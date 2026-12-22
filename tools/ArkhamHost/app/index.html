@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>房主控制台 1.2.1 · Arkham Horror LCG</title>
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="panel.css">
+<script defer src="panel.js"></script>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="launch" viewBox="0 0 24 24"><path d="M14 4h6v6M10 14 20 4M9 5H4v15h15v-5"/></symbol>
+<symbol id="mail" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/></symbol>
+<symbol id="archive" viewBox="0 0 24 24"><path d="M4 9h16v11H4zM2 4h20v5H2zm8 9h4"/></symbol>
+<symbol id="people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M2 20v-2a7 6 0 0 1 14 0v2M16 5a3 3 0 0 1 0 6m2 3q4 1 4 6"/></symbol>
+<symbol id="copyIcon" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></symbol>
+<symbol id="power" viewBox="0 0 24 24"><path d="M12 2v10m6-7a9 9 0 1 1-12 0"/></symbol>
+<symbol id="caret" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+</svg>
+<main>
+<header>
+  <div class="brand"><img src="mark.svg" width="43" height="43" alt=""><div><strong>ARKHAM HORROR</strong><small>THE CARD GAME</small></div></div>
+  <div class="bar"><span><svg><use href="#lock"/></svg>本機管理</span><button class="link" id="help">開房說明</button></div>
+</header>
+<div id="lost" class="warning" role="alert" hidden></div>
+<section class="intro">
+  <div class="dial" aria-hidden="true"><div></div><i></i><b></b></div>
+  <div class="title"><h1>房主控制台</h1><span class="status" id="badge">連線中</span></div>
+  <p>你在這台電腦開房，朋友用瀏覽器加入。整桌最多四人。</p>
+</section>
+<div class="notice" id="notice" role="status">
+  <i></i><div><span id="message">正在讀取本機狀態…</span>
+    <div id="trouble" hidden><a href="https://docs.docker.com/desktop/setup/install/windows-install/" target="_blank" rel="noreferrer">Docker Desktop 安裝頁 ↗</a></div>
+    <div id="compile" hidden><button id="build" class="subtle">從 KiringYJ 的原始碼建置</button></div>
+  </div>
+</div>
+<div class="grid" id="controls">
+  <section class="card">
+    <div class="kicker">01 <i></i> HOST</div>
+    <h2>本機遊戲</h2>
+    <div id="off">
+      <p>首次啟動會下載遊戲、資料庫並編譯繁中網頁。先在本機試玩，再邀請朋友。</p>
+      <button class="primary full" id="start"><svg><use href="#power"/></svg>啟動遊戲</button>
+      <p class="fine">只需房主安裝 <a href="https://docs.docker.com/desktop/setup/install/windows-install/" target="_blank" rel="noreferrer">Docker Desktop ↗</a>。請保持啟動視窗開啟，避免電腦進入睡眠。</p>
+    </div>
+    <div hidden id="on">
+      <p id="gameNote">首次遊玩請先註冊，續玩時用原帳號登入。</p>
+      <div class="line"><a class="button primary grow" id="open" target="_blank" rel="noreferrer">開啟遊戲<svg><use href="#launch"/></svg></a>
+      <a class="button" target="_blank" rel="noreferrer" id="new">新遊戲</a></div>
+      <p class="fine">選好總人數，按「與好友一起」，進入大廳後複製邀請連結。將滑鼠移到卡牌上或長按，就能查看卡文。</p>
+      <p class="fine"><a id="starter" target="_blank" rel="noreferrer">下載核心試玩牌組 ↗</a>　每人選一位不同調查員。</p>
+      <div class="line tools"><button id="test" class="link"><svg><use href="#people"/></svg>三人自測</button><button id="stop" class="link danger"><svg><use href="#power"/></svg>備份並關房</button></div>
+      <p class="fine" id="tested" hidden></p>
+    </div>
+  </section>
+  <section class="card">
+    <div class="kicker">02 <i></i> INVITE</div>
+    <h2>邀請朋友</h2>
+    <div id="privatePanel">
+      <label for="emails">朋友的電子郵件地址</label>
+      <textarea rows="2" id="emails" spellcheck="false" autocomplete="off" maxlength="1400" placeholder="每人一行，或用逗號分隔"></textarea>
+      <p class="fine">朋友用名單內的信箱收取 Cloudflare 驗證碼。房主在本機玩，免填自己的信箱。</p>
+      <button class="full" id="share" disabled><svg><use href="#mail"/></svg>開放邀請</button>
+    </div>
+    <div id="sharing" hidden>
+      <div class="line"><span id="allowed"></span><button id="private" class="link danger">停止分享</button></div>
+      <label for="invite">貼上遊戲大廳複製的邀請連結</label>
+      <input id="invite" type="url" autocomplete="off" spellcheck="false" placeholder="續玩原戰役可留空">
+      <p class="fine" id="linkHint"></p>
+      <div class="line"><input id="result" spellcheck="false" readonly aria-label="給朋友的網址"><button class="primary" id="copy"><svg><use href="#copyIcon"/></svg>複製</button></div>
+      <p class="fine"><a id="publicDecks" target="_blank" rel="noreferrer">朋友用的試玩牌組頁 ↗</a>　可複製此連結給朋友。</p>
+      <p id="copied" class="fine" role="status"></p>
+    </div>
+  </section>
+</div>
+<details id="storage">
+  <summary><svg><use href="#archive"/></svg>戰役備份<span id="last" class="meta"></span><svg><use href="#caret"/></svg></summary>
+  <div class="body">
+    <p>正常關房會自動備份帳號、牌組與戰役。還原時會另存目前進度，再切換到新的資料庫。備份含私人資料，請自行保管。</p>
+    <div class="line wrap"><button id="backup">立即備份</button><button id="files">開啟備份資料夾</button></div>
+    <div class="line wrap" id="restoreLine" hidden><select id="dumps" aria-label="選擇備份"></select><button id="restore">還原所選備份</button></div>
+    <p class="fine">備份與還原都需要先啟動遊戲。還原前請停止分享，關閉遊戲分頁。自備圖檔請另外保存。</p>
+  </div>
+</details>
+<details id="journal">
+  <summary>執行紀錄<span id="revision" class="meta"></span><svg><use href="#caret"/></svg></summary>
+  <div class="body"><div id="log"></div><p class="fine" id="project"></p></div>
+</details>
+<footer><span>ARKHAM HOST <b>✧</b> 1.2.1 · 繁中試玩版</span><button id="exit" class="link">關閉控制台</button></footer>
+</main>
+<dialog id="guide">
+  <form method="dialog"><button aria-label="關閉" class="link">×</button></form>
+  <div class="kicker">FIELD GUIDE</div><h2>第一次開房</h2>
+  <ol>
+    <li>啟動遊戲，先按「三人自測」可檢查本機連線、匯入試玩牌組、開始戰役與備份還原。這會另開測試資料庫，無須找朋友或填信箱。</li>
+    <li>按「開啟遊戲」並註冊本機遊戲帳號。建立新遊戲時選總人數與「與好友一起」（<b>With Friends</b>）。例如你和兩位朋友一起玩，就選 3。</li>
+    <li>在遊戲大廳複製邀請，回控制台填朋友信箱，按「開放邀請」。把大廳連結貼進欄位，複製轉換後的網址給朋友。</li>
+    <li>朋友在瀏覽器用受邀信箱收驗證碼，通過後各自註冊或登入遊戲。若登入後停在首頁，請再開一次原邀請連結，按加入或認領座位。</li>
+    <li>結束時按「備份並關房」。下一次重開分享會產生新網址，朋友用原本遊戲帳號登入，就能從首頁繼續。</li>
+  </ol>
+  <p class="fine">新玩家預設使用繁體中文。遊戲的「設定」可切換語言。卡文使用既有繁中資料。部分劇情與操作提示由既有中文轉換，缺譯處保留原文。卡圖維持原樣。首次遊玩請先註冊。</p>
+  <p class="fine">只有遊戲網頁經由 Cloudflare 傳輸，控制台和資料庫留在本機。受邀者可以使用這整個遊戲站台，請只邀請信任的朋友。修改名單前請先停止分享。</p>
+  <p class="fine">臨時連線適合朋友間短期遊玩，連線品質可能波動。<a target="_blank" rel="noreferrer" href="https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/">了解 Quick Tunnel ↗</a></p>
+</dialog>
+<dialog id="confirm"><h2 id="ask"></h2><p id="detail"></p><div class="line"><button id="cancel">取消</button><button id="accept" class="primary">確定</button></div></dialog>
+</body></html>

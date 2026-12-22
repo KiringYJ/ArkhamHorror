@@ -1,0 +1,1535 @@
+diff --git a/frontend/.gitignore b/frontend/.gitignore
+index b586f2231a1a38a28ffd03ff4d082a8d0f6e052c..c4626ff28a44d2536586ef82ec7e06be4d1fe9b0 100644
+--- a/frontend/.gitignore
++++ b/frontend/.gitignore
+@@ -4,6 +4,8 @@ dist/*
+ !dist/.gitkeep
+ public/cards/
+ public/locale-catalog/
++# Generated web translations and local review data are never PR inputs.
++/translation-private/
+ 
+ 
+ # local env files
+diff --git a/frontend/README.zh-TW.md b/frontend/README.zh-TW.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..dadc17d738e50fa540d6e4d75bd23fe8a2c6a006
+--- /dev/null
++++ b/frontend/README.zh-TW.md
+@@ -0,0 +1,48 @@
++# 繁體中文（台灣）
++
++在「設定」選擇「繁體中文（台灣）」。第一次開啟時會識別 zh-TW 和 zh-Hant-TW。保留既有的 zh、zh-cn 與其他語言選項。自行部署想要預選繁中，可在編譯前設定 VITE_DEFAULT_LANGUAGE=zh-tw。瀏覽器已儲存的選擇優先。
++
++## 程式與資料
++
++- 原生 Vue I18n 使用 src/locales/zh-tw.ts、zh-tw/base.json、zh-tw/campaigns.json。正式介面和人工修正放在這裡。未翻譯的訊息回到英文。
++- 網頁卡牌及原生語言目錄共用 public/cards_zh.json。原始檔、圖片與 zh、zh-cn 都不改。正反面和異版以卡號對應，禁止用同名卡直接替代。
++- 網頁可在編譯前載入 translation-private/zh-tw.generated.json。此檔已排除於 Git，輸出只含差異與補充訊息。原生語言目錄不讀這份本機資料。網頁會把補充資料送給該站使用者，請先確認閱覽及散布權限。檔名中的 private 只表示排除於版本控制。
++- 這個功能可獨立於 Windows 控制台使用。單套用變更會取得原生介面與現有卡表。欲重現 Windows 試玩版的劇情與遊玩提示，請執行下方含 --dictionary 的流程。
++
++## 產生、檢查及更新
++
++使用專案指定的 Node 版本，以下指令均在 frontend 執行。可單獨執行資料比對，過程不下載檔案。
++
++    node scripts/zh-tw.mjs --report translation-private/base.json
++    node scripts/zh-tw.mjs --dictionary ../../opencc --check-primary --apply --report translation-private/play.json
++    node scripts/zh-tw.mjs --dictionary ../../opencc --check
++    node --test tests/zhTW.test.mjs tests/localeMarkup.test.mjs
++
++--dictionary 指向 OpenCC 的 data/dictionary 目錄（STCharacters、STPhrases、TWVariants、TWVariantsPhrases 四個 txt 檔）。重現版使用 https://github.com/BYVoid/OpenCC/tree/6ec93bf4313c660b3e47ae275670c28eebde6aff/data/dictionary 。只處理指定介面和核心到第六循環缺少的訊息。先找現有中文，遇到需要轉換的字串才套用詞典及台灣用語。自動結果是待校稿草稿。卡文不做簡繁轉換。劇本選單名稱直接對應中文劇本參考卡。以英文索引檢查變數，有差異的項目保留英文。報告中的 play.gaps、play.provenance 和 play.counts 可供校對。ready 包含不需翻譯的符號及連結，draft 包含直接沿用的待審文字。字串覆蓋率無法衡量規則正確性。
++
++--check-primary 檢查 01 至 05 卡號的名稱、規則文字及這批戰役和操作訊息。只在使用 --dictionary 時有效。--fail-on-missing 額外要求整個卡表的名稱及規則欄位都有中文，第一版不使用這一關。核心到第四循環的檢查不包括重返系列、獨立劇本或新版第二章。第七至十循環沿用既有檔案。
++
++## 外部資料及人工審核
++
++另備一份可使用的 Kamalisk/arkhamdb-json-data 副本，包含 pack/、translations/zh/pack/、translations/zh/packs.json，或只使用人工審核檔。下列命令只做比對。沒有 --apply 時不會寫入建置用檔案。
++
++    node scripts/zh-tw.mjs --data ../../arkhamdb-json-data --dictionary ../../opencc --review ../../my-review.json --report translation-private/compare.json
++
++- 以 code、版本、包名代碼、位置、異版與重印關係比對。若外部英文有卡名、類型、經驗值，也要相符。拒絕互相衝突的來源。逐欄看 rows[].fields、differs、edition、warnings 及 extraExternalCodes。漢字檢查只篩出明顯缺譯，專有名詞、標點也可能被標記。
++- repo-zh-unverified 是原庫尚無逐欄官方證明的中文。repo-zh-face-reviewed 是單面卡 06132 將背面欄現有中文用於正面，僅在兩欄雜湊都吻合時使用。db-zh-community 是外部社群資料。missing 表示沒有已識別的中文。
++- print-transcription-1943 專指 https://github.com/Kamalisk/arkhamdb-json-data/pull/1943 的五個第二章調查員牌組。依提交者說明為繁中實卡謄錄校訂，僅在檔案指紋相符時採用。其他中文來源未逐筆核對前不標為官方。該 PR 不涵蓋第一版的 01 至 05 卡號。
++- 人工檔是 JSON 物件，可有 cards 與 guides 兩個陣列。每筆均須 kind 和可追溯的 reference。kind 可填 official-reviewed（已人工對照指定官方版本）、community-reviewed（社群核對）、contributor（自行補譯）。官方核對可覆寫卡片欄位。其他補譯只填缺漏，若與新上游譯文不合，腳本停止並要求比對。手工維護的原生介面優先於外部劇情補充。
++- cards 每筆另填 code、從報告複製的 edition 及 fields 物件。fields 只填要調整的欄位，如 name、text 或 back_text。guides 每筆另填相對於 src/locales/en 的 file（例如 nightOfTheZealot/scenarios/theGathering.json）、用點連接的 key、text、英文原字串 UTF-8 的 SHA-256 小寫十六進位值 englishSha256。英文改版、參數不符及重複資料會停止匯入。請另外保留人工輸入檔和出處，勿編輯 generated.json。
++- 更新上游後，先以相同參數比對報告，人工解決衝突，再加入 --apply。接著改為 --check 比對產物。每次都要指定原有的 --review、--data、--dictionary，因為產物會整份重建。參考 https://arkhamdb.com/api/ 和資料提供者的權利說明。資料可讀取不表示可另行發行整份卡文、劇情或卡圖。PR 中不要放入未取得再散布授權的資料。
++
++## 完整專案驗證
++
++    npm ci --ignore-scripts
++    npm run slim-cards
++    node --test tests/zhTW.test.mjs tests/language.test.mjs tests/dbCards.test.mjs tests/localeMarkup.test.mjs
++    npm run test:locale-catalog
++    node scripts/locale-catalog/generator-launcher.mjs generate.mjs
++    npm run build
++    node scripts/locale-catalog/generator-launcher.mjs verify-dist.mjs --publish
++
++在瀏覽器檢查從繁中切到英文、zh 和 zh-cn 再切回繁中。另測兩個不同玩家加入同一房間、選不同調查員、完成一個行動、關房後用原帳號續玩。不要把譯文比對或模擬測試當成多人實測。
+diff --git a/frontend/package.json b/frontend/package.json
+index 6bdb842c9812519f56121c7dd20cbf2d553cb21d..e4497cd7788aca8b7ac831198e6627199c7a38dd 100644
+--- a/frontend/package.json
++++ b/frontend/package.json
+@@ -23,6 +23,7 @@
+     "digest": "node ./scripts/digest.cjs",
+     "fetch-card-data": "node ./scripts/fetch-card-data.cjs --slim",
+     "import-fr-cards": "node ./scripts/import-card-translations.cjs --source-locale fr --output-lang fr --slim",
++    "audit:zh-tw": "node scripts/zh-tw.mjs",
+     "import-zh-cn-cards": "node ./scripts/import-card-translations.cjs --source-locale zh-cn --output-lang zh-cn --slim",
+     "slim-cards": "node ./scripts/slim-cards.cjs",
+     "check:locale-markup": "node ./scripts/check-locale-markup.cjs",
+diff --git a/frontend/scripts/locale-catalog/card-names.mjs b/frontend/scripts/locale-catalog/card-names.mjs
+index 94ed7ce1233c074b7ff9044305b524603e49a5e4..1e60124f652444c3bbd3ae7dee4056459f0d97aa 100644
+--- a/frontend/scripts/locale-catalog/card-names.mjs
++++ b/frontend/scripts/locale-catalog/card-names.mjs
+@@ -46,6 +46,9 @@ export const CARD_ONLY_LOCALES = Object.freeze({ pl: 'pl', pt: 'po', ru: 'ru', u
+ 
+ /** `public/cards_<file>.json`, the card file the catalog reads for a locale. */
+ export function cardSourcePath(locale) {
++  // A UI locale can share another UI locale's tracked text. Keep local
++  // web additions out of the reproducible native catalog.
++  if (locale === 'zh-tw') return 'public/cards_zh.json'
+   const file = Object.hasOwn(CARD_ONLY_LOCALES, locale) ? CARD_ONLY_LOCALES[locale] : locale
+   return `public/cards_${file}.json`
+ }
+diff --git a/frontend/scripts/locale-catalog/generator-module-digests.json b/frontend/scripts/locale-catalog/generator-module-digests.json
+index 6c08e9c17a369b3ebd1577261e6d2a4830a90900..71f3726f1686057784e96c2025d280d62d217a1a 100644
+--- a/frontend/scripts/locale-catalog/generator-module-digests.json
++++ b/frontend/scripts/locale-catalog/generator-module-digests.json
+@@ -1,11 +1,11 @@
+ {
+   "canonical.mjs": "4a29e660125e05dcd72d594befd3444dd0abf9473e8e0441920b8663baf22157",
+-  "card-names.mjs": "b066a276d4f42cc2d223b7cfd3ae870be1e2d4128db1b50f63a026e834d9917c",
++  "card-names.mjs": "76e7cdade17eebb9afd914450893f477cc654c367ce9dce2163882177e098f6f",
+   "generate.mjs": "bd84942a29233f5d8004cabc7a6313d40ce5b67af4ed5be1465ec4841623ce5d",
+   "inventory.mjs": "ef80e1288558de6df9cb0fd6f2c6055223a3ea1710621d484961eca08b48c6e9",
+   "known-gaps.json": "b3fcea27ce706838cacb5e0d2bca539fdde7773d7471dbc39ffad08b29ed7615",
+   "normalize.mjs": "e4c238d2d91ff48d79b62723eb28c4d69e233e9f590e61bc569380d140e25bbc",
+   "owned-build-dir.mjs": "291651caa27f72f851960f6262ad4d03e7d6480043c3e6e1fdf312d279ca2c58",
+-  "sources.mjs": "4920c5428515785baa0fce47137628cabfc8b7566d1e7f2760a2c149b5660b30",
++  "sources.mjs": "0330e60ccf5728e71e23c64cac2361f40456c774d871cd785e45d2bb61732c3d",
+   "verify-dist.mjs": "0d0c76de46d58936b5e868531cd08ddceab6fe7131d32243c91ace1e20b52a89"
+ }
+diff --git a/frontend/scripts/locale-catalog/sources.mjs b/frontend/scripts/locale-catalog/sources.mjs
+index 0747931fb6b40cb2a538125a7e514ebdfec909e7..ef88f70204d6289d5513a95471ab3ebd1dd91478 100644
+--- a/frontend/scripts/locale-catalog/sources.mjs
++++ b/frontend/scripts/locale-catalog/sources.mjs
+@@ -80,7 +80,7 @@ export function collectSourceFiles(frontendDir, cardLocales = []) {
+   for (const directory of SOURCE_DIRECTORIES) files.push(...walkFiles(join(frontendDir, directory)))
+   files.push(...homebrewSourceFiles(frontendDir))
+   for (const source of SEMANTIC_SOURCES) files.push(join(frontendDir, source))
+-  for (const locale of cardLocales) files.push(join(frontendDir, cardSourcePath(locale)))
++  for (const file of new Set(cardLocales.map(cardSourcePath))) files.push(join(frontendDir, file))
+ 
+   return files
+     .map((file) => {
+diff --git a/frontend/scripts/zh-tw-play.mjs b/frontend/scripts/zh-tw-play.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..69719948f1707d77e70d2081d55f8d4576937014
+--- /dev/null
++++ b/frontend/scripts/zh-tw-play.mjs
+@@ -0,0 +1,174 @@
++// Optional, local-only draft for selected missing gameplay and guide strings.
++// Never reads a Simplified card export. Never writes to tracked locales.
++import { readFileSync, existsSync, readdirSync } from 'node:fs'
++import { join } from 'node:path'
++import { createHash } from 'node:crypto'
++
++export const scopes = ['nightOfTheZealot', 'theDunwichLegacy', 'thePathToCarcosa',
++  'theForgottenAge', 'theCircleUndone', 'theDreamEaters', 'theInnsmouthConspiracy']
++const han = s => typeof s === 'string' && /\p{Script=Han}/u.test(s)
++const variables = s => [...new Set(s.match(/\{[a-zA-Z0-9_$]+\}/g) ?? [])].sort().join('|')
++const hash = s => createHash('sha256').update(s).digest('hex')
++const words = {
++  '調査員':'調查員','敵軍階段':'敵人階段','卡組':'牌組','戰役日誌':'戰役紀錄',
++  '劇本日誌':'劇本紀錄','冒險設置':'劇本設置','食尸鬼':'食屍鬼','卡爾克薩':'卡爾克薩',
++  '詭鎮奇談':'詭鎮奇談','阿卡姆市':'阿卡姆市','緋紅鑰匙':'緋紅密鑰',
++}
++const ui = {
++  '創建':'建立','跟朋友一起':'與好友一起','自定義':'自訂','電子郵箱':'電子信箱',
++  '賬號':'帳號','登錄':'登入','退出登錄':'登出','郵箱':'信箱','粘貼':'貼上',
++  '數據':'資料','鏈接':'連結','屏幕':'螢幕','顯示器':'螢幕','設置':'設定',
++  '日誌':'紀錄','默認':'預設','用戶名':'使用者名稱','用戶':'使用者','服務器':'伺服器',
++  '調試':'除錯','快捷鍵':'快速鍵','空格鍵':'空白鍵','加載':'載入','撤銷':'復原',
++  '單擊':'點選','點擊':'點選','鼠標':'滑鼠','菜單':'選單','保存':'儲存','導入':'匯入',
++  '導出':'匯出','文件':'檔案','搜索':'搜尋','過濾':'篩選','文本':'文字','圖標':'圖示',
++}
++
++function stage(entries) {
++  const longest = new Map()
++  for (const key of entries.keys()) longest.set(key[0], Math.max(key.length, longest.get(key[0]) || 0))
++  return input => {
++    let out = ''
++    for (let i = 0; i < input.length;) {
++      let n = Math.min(input.length-i, longest.get(input[i]) || 1)
++      while (n > 1 && !entries.has(input.slice(i, i+n))) n--
++      const token = input.slice(i,i+n)
++      out += entries.get(token) ?? token
++      i += n
++    }
++    return out
++  }
++}
++
++export function taiwanDraft(directory) {
++  const dictionary = (...files) => {
++    const map = new Map()
++    for (const file of files) {
++      for (const line of readFileSync(join(directory,file+'.txt'),'utf8').split(/\r?\n/)) {
++        if (!line || line.startsWith('#')) continue
++        const [src,dst] = line.split('\t')
++        if (!src || !dst || /[<>{}]/.test(dst)) throw Error('Unexpected dictionary entry in '+file)
++        map.set(src,dst.split(' ')[0])
++      }
++    }
++    return stage(map)
++  }
++  const first = dictionary('STCharacters','STPhrases')
++  const second = dictionary('TWVariants','TWVariantsPhrases')
++  const prose = stage(new Map(Object.entries(words)))
++  const menus = stage(new Map(Object.entries({...words, ...ui})))
++  // Never mutate HTML attributes, icon placeholders, URLs or translation references.
++  const markup = /(<[^<>]+>|\{[^{}]*\}|\[[a-zA-Z_0-9:-]+\]|@:[\w.]+|https?:\/\/[^\s<>"]+)/g
++  return (text, menu) => text.split(markup).map((part,i) =>
++    i%2 || !han(part) ? part : (menu ? menus : prose)(second(first(part)))).join('')
++}
++
++const allowedKey = key => !['__proto__','prototype','constructor'].includes(key)
++const valid = (s, original) => han(s) && variables(s) === variables(original)
++  && !/<(?:script|iframe|object|embed)\b|\son[a-z]+\s*=|javascript:/i.test(s)
++export function fillPlayText(root, directory, campaigns, chinese, additions) {
++  const convert = taiwanDraft(directory)
++  const files = {}, counts = {}, gaps = [], provenance = {}
++  const data = (lang,path) => {
++    const key = lang+'/'+path+'.json'
++    const file = join(root,'src/locales',key)
++    if (!existsSync(file)) return {}
++    const raw = readFileSync(file,'utf8').replaceAll('\r\n','\n')
++    files[key] = hash(raw)
++    return JSON.parse(raw)
++  }
++  const committed = {...data('zh-tw','base'), ...data('zh-tw','campaigns')}
++  const see = (obj,key) => obj && Object.hasOwn(obj,key) ? obj[key] : undefined
++  function missing(path, obj, older, simplified, dest, native, area) {
++    const stats = counts[area] ??= {source:0, ready:0, draft:0, missing:0}
++    for (const [key,source] of Object.entries(obj)) {
++      if (!allowedKey(key)) throw Error('Unsafe message key')
++      const id = path ? path+'.'+key : key
++      const a = see(older,key), b = see(simplified,key), saved = see(native,key)
++      if (source && typeof source === 'object') {
++        if (!Object.hasOwn(dest,key)) dest[key] = Array.isArray(source) ? [] : {}
++        if (typeof dest[key] === 'object') missing(id, source, a, b, dest[key], saved, area)
++        if (!Object.keys(dest[key]).length) delete dest[key]
++      } else if (typeof source === 'string') {
++        stats.source++
++        if (saved !== undefined || see(dest,key) !== undefined) {stats.ready++; continue}
++        const oldValid = valid(a,source), newValid = valid(b,source)
++        if (!oldValid && !newValid) {
++          if (!/[a-zA-Z]{2}/.test(source.replace(/@:[a-zA-Z0-9_.]+|<[^>]*>|\{[^}]*\}/g,'')) ||
++              ['arkham.build','ArkhamDB','Tabletop Simulator'].includes(source)) {
++            dest[key] = source
++            stats.ready++
++          } else {gaps.push(id); stats.missing++}
++          continue
++        }
++        const isUI = area === 'ui'
++        // Prefer existing Hant, then the matching older Chinese guide,
++        // then the zh-cn revision. Both Chinese trees contain mixed scripts.
++        const isHant = v => /[點員線調線體發與爲為開張檢後劇於賽戰陣斷過門擇]/u.test(v) &&
++          !/[点员线调体发与为开张检后剧于赛战阵断过门择]/u.test(v)
++        const useOld = oldValid && (!newValid || isHant(a) || (!isHant(b) && !isUI))
++        const text = useOld ? a : b
++        const origin = useOld ? 'zh' : 'zh-cn'
++        const value = isHant(text) ? text : convert(text,isUI)
++        dest[key] = value
++        provenance[id] = [origin, value === text ? 'source-unverified' : 'draft', hash(text)]
++        stats.draft++
++      }
++    }
++  }
++  for (const scope of scopes) {
++    const path = join(root,'src/locales/en',scope,'scenarios')
++    const files = ['base', ...readdirSync(path).sort().filter(x=>x.endsWith('.json')).map(x=>'scenarios/'+x.slice(0,-5))]
++    for (const suffix of files) {
++      const key = scope+'/'+suffix
++      const tree = campaigns[scope] ??= {}
++      const name = suffix.split('/')[1]
++      const dest = name ? tree[name] ??= {} : tree
++      const prefix = name ? scope+'.'+name : scope
++      missing(prefix, data('en',key),data('zh',key),data('zh-cn',key),dest,
++        name ? committed[scope]?.[name] : committed[scope],scope)
++    }
++  }
++  // Limit supplemental UI to actual play. No other campaigns, images,
++  // admin, custom content, or card catalogs are converted.
++  const play = new Set(['newDeck','deckList','deck','chooseDeck','game','deckToolbar','lobby',
++    'importGame','claimSeat','gameRow','home','scenarioSettings','campaignSettings','skillTestActions',
++    'investigatorRow','scenarioComponent','scenarioDeck','token','slot','draw','enemy','location',
++    'encounterDeck','player','phaseTransition','modifier','tooltips','campaignLog','campaignLogView',
++    'choice','campaign','campaignLogTooltip','questionFilter','resourcesAria','nav','headings','treachery',
++    'cardDetails','cardPool','cardBuilder','settingsForm','partnerStatus','pickSupplies','waitingOn'])
++  const filtered = Object.fromEntries(Object.entries(data('en','base')).filter(([key,v]) => play.has(key)||typeof v==='string'))
++  missing('',filtered,data('zh','base'),data('zh-cn','base'),campaigns,committed,'ui')
++  for (const [key,file] of Object.entries({create:'create',phase:'phases',skillTest:'skill_test',gameBar:'game_bar',
++    historyPanel:'history_panel',investigator:'investigator',scenario:'scenario',card:'card',upgrade:'upgrade',
++    base:'base',log:'log',label:'label',cards:'cards',event:'event',cardOption:'cardOption',campaignLog:'campaignLog',xp:'xp'})) {
++    const common = ['log','label','cards','event','cardOption','campaignLog','xp'].includes(file)
++    const path = common ? file : 'gameBoard/'+file
++    const flat = ['base','cardOption','event','campaignLog'].includes(key)
++    if (!flat && !campaigns[key]) campaigns[key] = {}
++    missing(flat ? '' : key,data('en',path),data('zh',path), data('zh-cn',path),
++      flat ? campaigns : campaigns[key],flat ? committed : committed[key],'ui')
++  }
++  if (campaigns.cards?.label) (campaigns.label ??= {}).cards = campaigns.cards.label
++  if (campaigns.theForgottenAge) campaigns.returnToTheForgottenAge = campaigns.theForgottenAge
++  // Scenario identifiers are the codes on the reference cards. Use the
++  // existing Traditional name for both the lobby and the catalog view.
++  const names = { campaigns: {}, scenarios: {} }
++  for (const [key, name] of Object.entries(committed.campaignNames)) {
++    if (/^0[1-7]$/.test(key)) names.campaigns[key] = { name }
++  }
++  const scenarios = campaigns.scenarioNames ??= {}
++  for (const card of chinese) {
++    const id = card.code
++    if (card.type_code !== 'scenario' || !/^0[1-7]\d{3}$/.test(id)) continue
++    const value = committed.scenarioNames[id] ?? additions[id]?.name ?? card.name
++    if (!han(value)) continue
++    if (id === '04205') {
++      scenarios['04205a'] = value + '，第一章'
++      scenarios['04205b'] = value + '，第二章'
++    } else scenarios[id] = value
++  }
++  for (const [key, name] of Object.entries(scenarios)) names.scenarios[key] = { name }
++  campaigns.catalogNames = names
++  return {files, counts, gaps, provenance, scenarioCodes:Object.keys(scenarios).sort()}
++}
+diff --git a/frontend/scripts/zh-tw.mjs b/frontend/scripts/zh-tw.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..c5442d2dd02ff2f988fc6fe5be47161bbed808a0
+--- /dev/null
++++ b/frontend/scripts/zh-tw.mjs
+@@ -0,0 +1,293 @@
++// Offline by design. This command never fetches text or changes existing cards.
++// Point --data at a separate checkout of Kamalisk/arkhamdb-json-data.
++import { createHash } from 'node:crypto'
++import { mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync, existsSync } from 'node:fs'
++import { dirname, join, relative, resolve } from 'node:path'
++import { fileURLToPath } from 'node:url'
++import { fillPlayText, scopes } from './zh-tw-play.mjs'
++import { parseArgs } from 'node:util'
++
++const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
++const fields = ['name', 'text', 'back_text', 'customization_text', 'subname',
++  'traits', 'back_traits', 'back_name', 'flavor', 'back_flavor', 'pack_name']
++const main = new Set(['text', 'back_text', 'customization_text'])
++const identity = ['pack_code', 'position', 'duplicate_of_code', 'alternate_of_code', 'type_code']
++const dig = bytes => createHash('sha256').update(bytes).digest('hex')
++const read = file => JSON.parse(readFileSync(file, 'utf8'))
++const clean = s => s.replaceAll('\r\n', '\n')
++const equal = (a, b) => (a ?? null) === (b ?? null)
++const hasHan = s => typeof s === 'string' && /\p{Script=Han}/u.test(s)
++const safeId = s => typeof s === 'string' && /^[0-9A-Za-z_:-]+$/.test(s)
++  && !['constructor','prototype','__proto__'].includes(s)
++// Byte-identical to the five files merged in PR 1943 after LF normalization.
++// Attribution is a statement by the transcriber, NOT a publisher grant.
++const decks = {
++  and: 'c4bea6f67030d89d0250f840e5417e76e8164015e640018cf30a4f0619a6f8e7',
++  car: '4dae377781327ff55c7a67a4e5d4cb872180b5df35c661b0542f07a601993fb7',
++  mar: '81b38d18bb65e30cbaf64cdbc1f8c97303867f1c86300e5f321fa381e0e6154d',
++  mig: '1a613618e67c016fe082e1f16fd231a6f87b3e650cad534860779c3cb6106196',
++  tom: '4e6b19be586efab9a7a43f1162eba70486a2da1a57d5742dc53e2d7b82a75380',
++}
++const packsHash = '79a32376ef142bb0b83b93999b15b723367185883488aac014d3d7d00606328c'
++export function editionHash(c) {
++  return dig(JSON.stringify([c.code, ...identity.map(k => c[k]), c.xp, ...fields.map(k => c[k])]))
++}
++function unique(rows, file) {
++  const result = new Map()
++  for (const c of rows) {
++    if (!safeId(c.code) || result.has(c.code)) throw Error(file + ': invalid or duplicate code ' + c.code)
++    result.set(c.code, c)
++  }
++  return result
++}
++function jsonPaths(dir) {
++  return readdirSync(dir, {withFileTypes:true}).flatMap(entry => {
++    const path = join(dir, entry.name)
++    if (entry.isDirectory()) return jsonPaths(path)
++    return entry.isFile() && path.endsWith('.json') ? [path] : []
++  }).sort()
++}
++
++export function readDatabase(db) {
++  const hashes = {}, versions = new Map(), translations = new Map()
++  function open(path) {
++    const s = clean(readFileSync(join(db, path), 'utf8'))
++    hashes[path] = dig(s)
++    return JSON.parse(s)
++  }
++  for (const path of jsonPaths(join(db, 'pack'))) {
++    const file = relative(db, path).replaceAll('\\', '/')
++    for (const c of open(file)) {
++      if (!safeId(c.code) || versions.has(c.code)) throw Error('Ambiguous English ID in ' + file)
++      versions.set(c.code, {file, c})
++    }
++  }
++  for (const path of jsonPaths(join(db, 'translations/zh/pack'))) {
++    const file = relative(db, path).replaceAll('\\', '/')
++    for (const c of open(file)) {
++      if (!safeId(c.code)) throw Error('Invalid ID in ' + file)
++      if (!translations.has(c.code)) translations.set(c.code, [])
++      translations.get(c.code).push({file, c})
++    }
++  }
++  const packs = unique(open('translations/zh/packs.json'), 'packs')
++  const attested = Object.keys(decks).filter(pack =>
++    hashes['translations/zh/pack/investigator_decks_ch2/' + pack + '.json'] === decks[pack])
++  return {versions, translations, packs, hashes, attested}
++}
++
++function selectSource(card, db, warnings) {
++  if (!db) return {}
++  const code = card.code
++  const origin = db.versions.get(code)
++  const candidates = db.translations.get(code) ?? []
++  const reject = reason => { warnings.push({code, reason}); return {} }
++  if (!origin) return reject('missing-external-edition')
++  const c = origin.c
++  const check = {pack_code:c.pack_code, position:c.position, duplicate_of_code:c.duplicate_of,
++    alternate_of_code:c.alternate_of}
++  for (const [key,v] of Object.entries(check)) if (!equal(card[key],v)) return reject('version:' + key)
++  for (const key of ['type_code','xp','name']) {
++    if (c[key] != null && !equal(card[key],c[key])) return reject('version:' + key)
++  }
++  if (candidates.length > 1) {
++    const conflict = candidates.some(d => fields.some(f => !equal(d.c[f],candidates[0].c[f])))
++    warnings.push({code,reason:conflict ? 'conflicting-translations' : 'duplicate-equivalent',
++      paths:candidates.map(d => d.file)})
++    if (conflict) return {}
++  }
++  const exact = candidates.find(d => d.file === 'translations/zh/' + origin.file)
++  if (!exact) return candidates.length ? reject('wrong-pack-path') : {}
++  const pack = card.pack_code
++  const attested = db.attested.includes(pack) &&
++    exact.file === 'translations/zh/pack/investigator_decks_ch2/' + pack + '.json'
++  if (Object.hasOwn(decks,pack) && !attested) return reject('review-updated-1943')
++  return { row: {...exact.c, pack_name:db.packs.get(pack)?.name}, path:exact.file, attested }
++}
++
++// The app renders card text as HTML. Permit only the small static typography
++// vocabulary. Block attributes, URLs in tags and executable markup.
++function safeText(text) {
++  return typeof text === 'string' && text.trim() && text.length < 64000 &&
++    !/[<>]/.test(text.replace(/<\/?(?:b|i|u|cite|blockquote|strong|em|p|hr|br|h[1-6])\s*\/?>/gi, ''))
++}
++const placeholders = text => JSON.stringify((text.match(/\{[\w$]+\}/g) ?? []).sort())
++function reviewed(x) {
++  if (!['official-reviewed','community-reviewed','contributor'].includes(x.kind) ||
++      typeof x.reference !== 'string' || !x.reference.trim()) throw Error('Missing source classification or reference')
++}
++function reviewIndex(list, raw) {
++  const m = unique(list, 'review')
++  for (const [code,r] of m) {
++    const c = raw.get(code)
++    reviewed(r)
++    if (!c || r.edition !== editionHash(c)) throw Error('Review edition changed: ' + code)
++    for (const [f,s] of Object.entries(r.fields)) {
++      if (!fields.includes(f) || !hasHan(s) || !safeText(s)) throw Error('Invalid review field: ' + code + '/' + f)
++    }
++  }
++  return m
++}
++
++export function analyze(english, chinese, db, reviews = []) {
++  const raw = unique(english, 'cards_en'), old = unique(chinese, 'cards_zh')
++  if (raw.size !== old.size || raw.size === 0) throw Error('English/zh card sets differ')
++  const edits = reviewIndex(reviews, raw)
++  const cards = {}, rows = [], warnings = []
++  const counters = {names:{}, rules:{}, byPack:{}, pr1943:0, changes:0}
++  const count = (where,k) => { where[k] = (where[k] ?? 0) + 1 }
++  for (const [code,c] of raw) {
++    const z = old.get(code)
++    if (!z || [...identity,'xp'].some(k => !equal(c[k],z[k])) || (z.real_name && z.real_name !== c.name)) {
++      throw Error('Local English/zh identity mismatch: ' + code)
++    }
++    const {row, path, attested} = selectSource(c,db,warnings)
++    const review = edits.get(code)
++    const record = {code, pack:c.pack_code, position:c.position, edition:editionHash(c),
++      reprintOf:c.duplicate_of_code ?? null, alternateOf:c.alternate_of_code ?? null,
++      path, reference:review?.reference, fields:{}, differs:[]}
++    if (attested) counters.pr1943++
++    for (const f of fields) {
++      const prior = z[f], value = row?.[f], manual = review?.fields?.[f]
++      if (f !== 'name' && !c[f] && !prior && !value && !manual) continue
++      let text = prior, kind = hasHan(prior) ? 'repo-zh-unverified' : 'missing'
++      if (hasHan(value)) {
++        const print = attested && (f !== 'pack_name' || db.hashes['translations/zh/packs.json'] === packsHash)
++        if (hasHan(prior) && prior !== value) record.differs.push(f)
++        if (print || kind === 'missing') {
++          if (safeText(value)) {
++            text = value
++            kind = print ? 'print-transcription-1943' : 'db-zh-community'
++          } else warnings.push({code, reason:'unsupported-markup', field:f})
++        }
++      }
++      // The reviewed, single-sided 06132 export puts its translated front
++      // in back_text. A change to either side requires a new human check.
++      if (code === '06132' && f === 'text' && kind === 'missing' && !z.double_sided &&
++          z.pack_code === 'sfk' && z.position === 132 &&
++          dig(z.text ?? '') === 'cd5600794d768ad8098d7bf80509d57148c06d5294d633763f5460f48161af65' &&
++          dig(z.back_text ?? '') === '23976b0d6fff822eeacf39a231c675dc9569b92388bde597dde6b2e5eca8324c') {
++        text = z.back_text
++        kind = 'repo-zh-face-reviewed'
++      }
++      if (manual) {
++        if (review.kind !== 'official-reviewed' && kind !== 'missing' && text !== manual) {
++          throw Error('A new translation conflicts with a saved supplement: ' + code + '/' + f)
++        }
++        if (review.kind === 'official-reviewed' || kind === 'missing') {
++          text = manual
++          kind = review.kind
++        }
++      }
++      if (text !== prior) {
++        if (!cards[code]) cards[code] = {}
++        cards[code][f] = text
++        counters.changes++
++      }
++      record.fields[f] = kind
++      if (f === 'name') {
++        count(counters.names, kind)
++        const p = counters.byPack[c.pack_code] ??= {}
++        count(p,kind)
++      }
++      if (main.has(f) && c[f]) count(counters.rules,kind)
++    }
++    rows.push(record)
++  }
++  const extraExternalCodes = db ? [...db.versions.keys()].filter(k=>!raw.has(k)).sort() : []
++  return {cards, report:{total:raw.size,counters,warnings,extraExternalCodes,rows}}
++}
++
++// A guide is a separate editorial input. An exact key and English source
++// fingerprint are required for each approved leaf. Missing keys fall back to en.
++export function guides(list, frontend = root) {
++  const campaigns = {}, report = []
++  for (const entry of list) {
++    reviewed(entry)
++    const {file, key, text} = entry
++    const match = /^([a-zA-Z][a-zA-Z0-9]*)\/(?:base|scenarios\/([a-zA-Z0-9]+))\.json$/.exec(file)
++    const keys = key.split('.')
++    if (!match || !safeId(match[1]) || (match[2] && !safeId(match[2])) ||
++        !keys.every(safeId) || !safeText(text) || !hasHan(text)) throw Error('Invalid campaign entry')
++    const original = keys.reduce((x,k)=>x && Object.hasOwn(x,k) ? x[k] : undefined,
++      read(join(frontend, 'src/locales/en', file)))
++    if (typeof original !== 'string' || dig(original) !== entry.englishSha256 ||
++        placeholders(original) !== placeholders(text)) throw Error('Guide source or variables changed: ' + file + '/' + key)
++    const route = [match[1], ...(match[2] ? [match[2]] : []), ...keys]
++    const leaf = route.pop()
++    let at = campaigns
++    for (const k of route) {
++      if (!Object.hasOwn(at,k)) at[k] = {}
++      if (!at[k] || typeof at[k] !== 'object') throw Error('Overlapping paths')
++      at = at[k]
++    }
++    if (Object.hasOwn(at,leaf)) throw Error('Duplicate campaign key: ' + key)
++    at[leaf] = text
++    report.push({file,key,kind:entry.kind,reference:entry.reference,englishSha256:entry.englishSha256})
++  }
++  return {campaigns, report}
++}
++
++function atomic(path, data) {
++  mkdirSync(dirname(path), {recursive:true})
++  const temp = path + '.' + process.pid + '.tmp'
++  writeFileSync(temp, data, {flag:'wx'})
++  renameSync(temp, path)
++}
++
++// Scope the first playable release by printed set number. Check each face
++// with rules in the English source. Subtitles and flavor stay in the audit.
++export function checkPrimary(report) {
++  if (!report.play) throw Error('Use --dictionary to check priority gameplay messages')
++  const priority = report.rows.filter(row => /^0[1-5]/.test(row.code))
++  for (const prefix of ['01','02','03','04','05']) {
++    if (!priority.some(row => row.code.startsWith(prefix))) throw Error('Missing card set ' + prefix)
++  }
++  const gaps = priority.filter(row => ['name', ...main].some(key => row.fields[key] === 'missing'))
++  if (gaps.length) throw Error('Missing priority names or rules: ' + gaps.map(row => row.code).join(', '))
++  for (const area of ['ui', ...scopes.slice(0,5)]) {
++    const count = report.play.counts[area]
++    if (!count?.source || count.missing) throw Error('Missing priority messages in ' + area)
++  }
++}
++
++function cli() {
++  const {values:v} = parseArgs({options:{
++    dictionary:{type:'string'}, data:{type:'string'}, review:{type:'string'}, report:{type:'string'},
++    apply:{type:'boolean'}, check:{type:'boolean'}, 'fail-on-missing':{type:'boolean'},
++    'check-primary':{type:'boolean'},
++  }})
++  if (v.check && v.apply) throw Error('Select either --apply or --check')
++  const local = join(root,'translation-private')
++  const output = join(local,'zh-tw.generated.json')
++  const review = v.review ? read(v.review) : {}
++  const db = v.data ? readDatabase(v.data) : null
++  const files = ['cards_en.json','cards_zh.json'].map(p=>join(root,'public',p))
++  const chinese = read(files[1])
++  const {cards,report} = analyze(read(files[0]),chinese,db,review.cards)
++  const story = guides(review.guides ?? [])
++  if (v.dictionary) report.play = fillPlayText(root,v.dictionary,story.campaigns,chinese,cards)
++  report.guides = story.report
++  report.sources = {english:dig(readFileSync(files[0])), zh:dig(readFileSync(files[1])),
++    external:db?.hashes, matched1943:db?.attested, review:v.review ? dig(readFileSync(v.review)) : undefined}
++  const body = JSON.stringify({cards, campaigns:story.campaigns, audit:dig(JSON.stringify(report))}) + '\n'
++  if (v.report) {
++    const filename = resolve(v.report)
++    const protectedDirs = ['public','src','scripts',...(v.data ? [resolve(v.data)] : []),
++      ...(v.dictionary ? [resolve(v.dictionary)] : [])].map(p=>resolve(root,p))
++    if (protectedDirs.some(p => filename.startsWith(join(p,'/'))) ||
++        [output,...(v.review ? [resolve(v.review)] : [])].includes(filename)) throw Error('Unsafe report path')
++    atomic(filename,JSON.stringify(report,null,2)+'\n')
++  }
++  const {names,rules,changes,pr1943} = report.counters
++  console.log(JSON.stringify({total:report.total,names,rules,pr1943,changes,
++    warnings:report.warnings.length,extra:report.extraExternalCodes.length,guides:report.guides.length}))
++  if (v['fail-on-missing'] && (names.missing || rules.missing)) throw Error('Untranslated cards remain')
++  if (v['check-primary']) checkPrimary(report)
++  if (v.apply) {
++    if (!v.dictionary && !v.review && !v.data) throw Error('No data or review input. Nothing was overwritten.')
++    atomic(output,body)
++  }
++  if (v.check && (!existsSync(output) || clean(readFileSync(output,'utf8')) !== body)) throw Error('Outdated local translations')
++}
++if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) cli()
+diff --git a/frontend/src/arkham/helpers.ts b/frontend/src/arkham/helpers.ts
+index aa23e3bb5eea06685ec751cb19fe31063b9a566d..4b3c58d587501a0099aac117950d6ce88e6f1d11 100644
+--- a/frontend/src/arkham/helpers.ts
++++ b/frontend/src/arkham/helpers.ts
+@@ -219,6 +219,7 @@ export function pluralize(w: string, n: number) {
+       return `${w} ${n}`
+     }
+     case 'zh':
++    case 'zh-tw':
+     case 'zh-cn': {
+       return `${n}${w}${n == 1 ? '' : ''}`
+     }
+@@ -370,6 +371,7 @@ export function localizeArkhamDBBaseUrl() {
+ 
+   const baseUrl = new URL('https://arkhamdb.com');
+   if (language === "en") return baseUrl.origin;
++  if (language === 'zh-tw') return 'https://zh.arkhamdb.com'
+   if (!['de', 'es', 'fr', 'it', 'ko', 'pl', 'po', 'ru', 'uk', 'zh'].includes(language))
+     return baseUrl.origin;
+ 
+diff --git a/frontend/src/arkham/taiwan.ts b/frontend/src/arkham/taiwan.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..a169ee38b95e8c18fbab466cc4aaad6d3e49275e
+--- /dev/null
++++ b/frontend/src/arkham/taiwan.ts
+@@ -0,0 +1,48 @@
++import type { ArkhamDBCard } from '@/stores/dbCards'
++import { loadLocaleMessages, normalizeIconPlaceholders } from '@/locales/messages'
++
++// A local web build may explicitly include reviewed data. Nothing fetches a
++// third-party database at runtime. The reproducible native catalog only sees
++// committed inputs via loadLocaleMessages.
++const fields = [
++  'name', 'subname', 'text', 'traits', 'flavor', 'back_name', 'back_traits',
++  'back_text', 'back_flavor', 'customization_text', 'pack_name',
++] as const
++type Row = Partial<Record<typeof fields[number], string>>
++type Supplement = {
++  cards: Record<string, Row>
++  campaigns: Record<string, Record<string, unknown>>
++}
++const additions = import.meta.glob<Supplement>('/translation-private/zh-tw.generated.json', { import: 'default' })
++const load = Object.values(additions)[0]
++
++export async function applyTaiwanCards(cards: ArkhamDBCard[]) {
++  if (!load) return
++  const extra = (await load()).cards
++  for (const card of cards) {
++    const row = extra[card.code]
++    if (!row) continue
++    for (const key of fields) {
++      const value = row[key]
++      if (typeof value === 'string' && value.trim()) card[key] = value
++    }
++  }
++}
++
++export async function loadWebLocaleMessages(locale: string) {
++  const loaded = await loadLocaleMessages(locale)
++  if (loaded.locale !== 'zh-tw' || !load) return loaded
++  const { campaigns } = await load()
++  // Merge into a fresh tree. A reviewed native string wins over any
++  // supplemental leaf, including if the PR later fills a previous gap.
++  function fill(a: Record<string, unknown>, b: Record<string, unknown>): Record<string, unknown> {
++    const out: Record<string, unknown> = { ...b }
++    for (const [key, x] of Object.entries(a)) {
++      const y = b[key]
++      out[key] = x && y && typeof x === 'object' && typeof y === 'object' && !Array.isArray(x)
++        ? fill(x as Record<string, unknown>, y as Record<string, unknown>) : x
++    }
++    return out
++  }
++  return { locale: loaded.locale, messages: fill(loaded.messages, normalizeIconPlaceholders(campaigns)) }
++}
+diff --git a/frontend/src/components/SettingsForm.vue b/frontend/src/components/SettingsForm.vue
+index b58e328d4517340592f4944773e969a3e5fb20ed..a1e4be46f3bdbb344d04fa2f8a9faf4ba1c438bc 100644
+--- a/frontend/src/components/SettingsForm.vue
++++ b/frontend/src/components/SettingsForm.vue
+@@ -8,7 +8,8 @@ import { useDbCardStore } from '@/stores/dbCards'
+ import { useSettings } from '@/stores/settings'
+ import { checkImageExists } from '@/arkham/helpers'
+ import { isDevBuild } from '@/arkham/displayRules'
+-import { loadLocaleMessages, normalizeLocale } from '@/locales/messages'
++import { normalizeLocale } from '@/locales/messages'
++import { loadWebLocaleMessages as loadLocaleMessages } from '@/arkham/taiwan'
+ import ApiKeys from '@/components/ApiKeys.vue'
+ import ArkhamBuildConnection from '@/components/ArkhamBuildConnection.vue'
+ 
+@@ -165,6 +166,7 @@ const updateLanguage = async (a: Event) => {
+             <option value="po">Português/Portuguese</option>
+             <option value="ru">Русский/Russian</option>
+             <option value="uk">українська/Ukrainian</option>
++            <option value="zh-tw">繁體中文（台灣）</option>
+             <option value="zh-cn">简体中文/Simplified Chinese</option>
+             <option value="zh">中文/Chinese</option>
+           </select>
+diff --git a/frontend/src/locales/language.ts b/frontend/src/locales/language.ts
+index 756b4c57643003147496ef31f426fd8646501f23..71d795ee1f8705e0cc5fbc51337ce5c15bb0f194 100644
+--- a/frontend/src/locales/language.ts
++++ b/frontend/src/locales/language.ts
+@@ -1,4 +1,4 @@
+-export const uiLocales = ['en', 'fr', 'it', 'ko', 'es', 'zh', 'zh-cn', 'de'] as const
++export const uiLocales = ['en', 'fr', 'it', 'ko', 'es', 'zh', 'zh-cn', 'zh-tw', 'de'] as const
+ 
+ export type UiLocale = (typeof uiLocales)[number]
+ 
+@@ -14,6 +14,8 @@ export function preferredLanguage(browserLocale: string): string {
+   const [language, ...subtags] = normalized.split('-')
+   if (language !== 'zh') return language
+ 
++  // Explicit script wins. Keep zh, zh-HK, zh-MO and bare zh-Hant unchanged.
++  if (subtags.includes('tw') && !subtags.includes('hans')) return 'zh-tw'
+   if (subtags.includes('hant')) return 'zh'
+ 
+   if (subtags.includes('hans') || subtags.includes('cn') || subtags.includes('sg')) {
+diff --git a/frontend/src/locales/messages.ts b/frontend/src/locales/messages.ts
+index 672163d24bc5c1b0fabd130d3f8b87c3451d7757..818fe9361eb05eba5cdcca949487f4f9b58a860e 100644
+--- a/frontend/src/locales/messages.ts
++++ b/frontend/src/locales/messages.ts
+@@ -9,6 +9,7 @@ const localeLoaders = {
+   es: () => import('@/locales/es'),
+   zh: () => import('@/locales/zh'),
+   'zh-cn': () => import('@/locales/zh-cn'),
++  'zh-tw': () => import('@/locales/zh-tw'),
+   de: () => import('@/locales/de'),
+ } satisfies Record<UiLocale, () => Promise<unknown>>
+ 
+@@ -41,7 +42,7 @@ export function escapeIconPlaceholders(text: string): string {
+   return text.replace(iconPlaceholder, "{'{'}$1{'}'}")
+ }
+ 
+-function normalizeIconPlaceholders<T>(value: T): T {
++export function normalizeIconPlaceholders<T>(value: T): T {
+   if (typeof value === 'string') return escapeIconPlaceholders(value) as T
+   if (Array.isArray(value)) return value.map(normalizeIconPlaceholders) as T
+   if (value && typeof value === 'object') {
+diff --git a/frontend/src/locales/zh-tw.ts b/frontend/src/locales/zh-tw.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..db01b191109e5caae885fc7ca2d7bb86e30be4ce
+--- /dev/null
++++ b/frontend/src/locales/zh-tw.ts
+@@ -0,0 +1,6 @@
++import base from '@/locales/zh-tw/base.json'
++import campaigns from '@/locales/zh-tw/campaigns.json'
++import { homebrewMessages } from '@/locales/homebrew'
++
++// Only reviewed Taiwan messages. Never fall through to a Simplified guide.
++export default { ...base, ...campaigns, ...homebrewMessages('zh-tw') }
+diff --git a/frontend/src/locales/zh-tw/base.json b/frontend/src/locales/zh-tw/base.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..69adb5e8d1933954534f5d17866cf8467ce7bc0d
+--- /dev/null
++++ b/frontend/src/locales/zh-tw/base.json
+@@ -0,0 +1,470 @@
++{
++  "newGame": "新遊戲",
++  "investigators": {
++    "joeDiamond": {
++      "hunchDeck": "直覺牌組"
++    }
++  },
++  "register": "註冊",
++  "username": "使用者名稱",
++  "password": "密碼",
++  "email": "電子信箱",
++  "logIn": "登入",
++  "settings": "設定",
++  "language": "語言",
++  "joinGame": "加入遊戲",
++  "invalidEmailOrPassword": "信箱或密碼錯誤",
++  "forgotPassword": "忘記密碼",
++  "resetPassword": "重設密碼",
++  "passwordResetRequested": "已送出重設密碼的要求",
++  "sessionExpired": "登入已逾時，請重新登入以繼續遊戲。",
++  "serviceUnavailable": "暫時無法連上遊戲伺服器",
++  "pleaseTryAgainLater": "請稍後再試。",
++  "activeGames": "進行中的遊戲",
++  "finishedGames": "已結束的遊戲",
++  "proceedToSetup": "前往_劇本設置_",
++  "newPassword": "新密碼",
++  "checkCampaignLog": "請查看戰役紀錄。",
++  "settingsForm": {
++    "languageHelp": "選擇介面與卡牌文字語言。繁中版沿用現有中文卡表，缺譯處保留原文。游標移到卡牌上或長按可查看卡文。卡圖上的文字維持原樣。",
++    "phaseTransitionNotifications": "階段切換通知",
++    "spectators": "允許觀戰",
++    "dangerZone": "危險操作",
++    "cannotBeUndone": "這項操作無法復原。",
++    "deleteAccount": "刪除帳號",
++    "epicMultiplayer": "史詩多人模式",
++    "customCards": "自訂卡牌",
++    "enrollInBeta": "加入測試"
++  },
++  "create": {
++    "withFriends": "與好友一起",
++    "multihandedSolo": "一人操控多位調查員",
++    "gameName": "遊戲名稱",
++    "campaign": "戰役模式",
++    "standalone": "單場劇本模式",
++    "fullCampaign": "完整戰役",
++    "partialCampaign": "部分戰役",
++    "campaignType": "戰役類型",
++    "difficulty": "難度",
++    "numberOfPlayers": "玩家人數",
++    "multiplayerVariant": "遊玩方式",
++    "pickScenario": "選擇劇本",
++    "create": "建立遊戲",
++    "chooseYourDeck": "選擇你的牌組",
++    "sideStory": "支線劇本",
++    "loadNewDeck": "載入新牌組",
++    "selectADeck": "選擇牌組",
++    "allowSpectators": "允許觀戰",
++    "bothScenarios": "兩個劇本（戰役）",
++    "newGame": "新遊戲",
++    "playMode": "遊戲模式",
++    "normal": "一般版",
++    "returnTo": "重返系列",
++    "Easy": "簡單",
++    "Standard": "普通",
++    "Hard": "困難",
++    "Expert": "專家",
++    "includeTarotReadings": "使用塔羅占卜",
++    "choose": "選擇",
++    "useExistingDeck": "使用已有的牌組",
++    "variant": "劇本變體",
++    "recommendedOptions": "建議選項",
++    "scenarios": "劇本",
++    "allowSpectatorsMakeDefault": "設為預設值",
++    "allowSpectatorsDefaultSaved": "已儲存為預設值",
++    "singleGroupMode": "單組模式",
++    "epicMultiplayerMode": "史詩多人模式",
++    "singleScenarioMode": "單場劇本",
++    "miniCampaignMode": "迷你戰役",
++    "numberOfGroups": "組數",
++    "groupName": "組名",
++    "groupPlayers": "玩家",
++    "imposeTimeLimit": "設定時限",
++    "timeLimitMinutes": "時限（分鐘）",
++    "decksChosen": "已選擇 {chosen}/{total} 副牌組",
++    "seatNumber": "調查員 {number}",
++    "seatNoDeckYet": "尚未選擇牌組",
++    "advancedRulesConfiguration": "進階規則設定",
++    "switchingPerspectives": "切換調查員視角",
++    "rulesPresets": "規則範本",
++    "presetCustom": "自訂",
++    "requiresInvestigator": "需要{name}",
++    "designedBy": "設計者為 {name}",
++    "narrative": {
++      "title": "劇情版本",
++      "campaignGuide": "戰役手冊",
++      "community": "社群版本"
++    }
++  },
++  "lobby": {
++    "campaign": "戰役",
++    "scenario": "劇本",
++    "inviteOthers": "邀請其他玩家加入",
++    "copy": "複製",
++    "copied": "✓ 已複製",
++    "takeASeat": "入座",
++    "claim": "認領座位",
++    "waitingForPlayers": "等待玩家加入",
++    "waitingForMorePlayers": "還在等 {remaining} 位玩家加入 | 還在等 {remaining} 位玩家加入",
++    "couldNotClaimSeat": "無法認領這個座位。可能已有其他玩家入座。",
++    "multiplayer": "多人遊戲",
++    "claimed": "已認領",
++    "waiting": "等待中",
++    "joined": "已加入"
++  },
++  "choice": {
++    "opaque": "繼續"
++  },
++  "campaignSettings": {
++    "title": "戰役設定"
++  },
++  "scenarioSettings": {
++    "title": "單場劇本設定",
++    "noSettings": "這個劇本沒有可調整的單場設定。",
++    "submitting": "正在準備調查員選擇畫面…",
++    "submitFailed": "無法完成設定。請重試以檢查存檔並繼續遊戲。",
++    "retry": "再試一次"
++  },
++  "questionFilter": {
++    "title": "選擇一張牌",
++    "view": "卡牌檢視",
++    "gridView": "格狀檢視",
++    "listView": "清單檢視",
++    "collectionTitle": "搜尋收藏",
++    "results": "{count} / {total} 張",
++    "clear": "清除篩選條件",
++    "search": "搜尋",
++    "searchPlaceholder": "搜尋卡牌…",
++    "sort": "排序方式",
++    "name": "卡名",
++    "level": "等級",
++    "original": "原始順序",
++    "class": "職階",
++    "type": "類型",
++    "trait": "特性",
++    "pack": "擴充",
++    "allClasses": "所有職階",
++    "allTypes": "所有類型",
++    "allLevels": "所有等級",
++    "allTraits": "所有特性",
++    "allPacks": "所有擴充",
++    "includeCustom": "包含自訂卡牌",
++    "customCards": "自訂卡牌",
++    "eligibleOnly": "只顯示符合條件的卡牌",
++    "choose": "選擇 {name}",
++    "noResults": "找不到符合條件的卡牌",
++    "tryFilters": "請換個關鍵字或調整篩選條件。",
++    "filter": "篩選",
++    "custom": "自訂"
++  },
++  "phase": {
++    "playerWindow": "玩家行動時機",
++    "enemyPhase": "敵人階段",
++    "investigatorTakesActionStep": "目前的調查員若有剩餘行動，可執行一次行動，再回到上一個玩家行動時機。行動用完後，進入 2.2.2。",
++    "mythosPhase": "神話階段",
++    "mythosPhaseBeginsStep": "新的一輪開始。進入神話階段。",
++    "placeDoomOnAgendaStep": "在目前的密謀卡上放置 1 個毀滅標記。",
++    "checkDoomThresholdStep": "檢查是否達到毀滅閾值。",
++    "eachInvestigatorDrawsEncounterCardStep": "每位調查員抽 1 張遭遇卡。",
++    "mythosPhaseEndsStep": "神話階段結束。",
++    "investigationPhase": "調查階段",
++    "investigationPhaseBeginsStep": "調查階段開始。",
++    "nextInvestigatorsTurnBeginsStep": "下一位調查員的回合開始。",
++    "investigationPhaseEndsStep": "調查階段結束。",
++    "enemyPhaseBeginsStep": "敵人階段開始。",
++    "hunterEnemiesMoveStep": "具有獵手關鍵字的敵人移動。",
++    "enemyPhaseEndsStep": "敵人階段結束。",
++    "upkeepPhase": "補給階段",
++    "upkeepPhaseBeginsStep": "補給階段開始。",
++    "resetActionsStep": "重設行動次數。",
++    "readyExhaustedStep": "重整所有已消耗的卡牌。",
++    "drawCardAndGainResourceStep": "每位調查員抽 1 張牌並獲得 1 點資源。",
++    "checkHandSizeStep": "每位調查員檢查手牌上限。",
++    "upkeepPhaseEndsStep": "補給階段及本輪結束。"
++  },
++  "continue": "繼續",
++  "doDeleteGame": "確定要刪除這場遊戲嗎？",
++  "passwordUpdatedSuccessfully": "已更新密碼。",
++  "updatePassword": "更新密碼",
++  "usernameOrEmailAlreadyTaken": "使用者名稱或電子信箱已有人使用。",
++  "name": "{name}",
++  "waitingForPlayer": "等待 {name}…",
++  "readyToBegin": "準備好了，可以開始遊戲。",
++  "Yes": "是",
++  "No": "否",
++  "On": "開啟",
++  "Off": "關閉",
++  "Back": "返回",
++  "back": "返回",
++  "yes": "是",
++  "no": "否",
++  "exchange": "交換",
++  "Parley": "談判",
++  "Resign": "撤退",
++  "Investigate": "調查",
++  "Evade": "躲避",
++  "Explore": "探索",
++  "Fight": "攻擊",
++  "Engage": "交戰",
++  "Forced": "強制",
++  "Reaction": "反應",
++  "Use": "使用",
++  "Delayed": "延遲效果",
++  "Objective": "目標",
++  "Haunted": "鬧鬼",
++  "basicAbility": "基本能力",
++  "Results": "結果",
++  "Story": "劇情",
++  "ChooseOne": "選擇一項",
++  "Choose": "選擇",
++  "setup": "設置",
++  "upgradeDecks": "升級牌組",
++  "addSideScenario": "加入支線劇本",
++  "lead": "隊長",
++  "skip": "略過",
++  "join": "加入",
++  "ok": "確定",
++  "decks": "牌組",
++  "deckSyncedSuccessfully": "已同步牌組。",
++  "areYouSureDeleteDeck": "確定要刪除這副牌組嗎？",
++  "noDecksMatchFilters": "沒有符合條件的牌組。",
++  "gameClosed": "這場遊戲已關閉。",
++  "discard": "棄掉{name}",
++  "drewCard": "{iname}抽到了",
++  "drewCards": "{iname}抽了{count}張牌",
++  "searchThisDeck": "搜尋這個牌庫，之後會洗牌",
++  "chooseLeadInvestigator": "選擇調查員隊長",
++  "fromHand": "手牌",
++  "fromDeck": "牌庫",
++  "fromDiscard": "棄牌堆",
++  "fromEncounterDeck": "遭遇牌庫",
++  "fromEncounterDiscard": "遭遇棄牌堆",
++  "applyAll": "全部套用",
++  "skillTestTitle": "技能檢定",
++  "toBeCommitted": "待投入",
++  "committedCards": "已投入的卡牌",
++  "waitingForMorePlayers": "等待其他玩家加入",
++  "showInviteLink": "分享連結以邀請其他玩家",
++  "gameOver": "遊戲結束",
++  "campaignWon": "戰役勝利",
++  "campaignLost": "戰役失敗",
++  "scenarioWon": "劇本勝利",
++  "scenarioLost": "劇本失敗",
++  "campaignWonUncertain": "戰役勝利……？",
++  "outcomeUncertain": "結局未定",
++  "watchReplay": "觀看重播",
++  "submit": "確認",
++  "cancel": "取消",
++  "close": "關閉",
++  "error": "錯誤",
++  "fileBug": "回報問題",
++  "nav": {
++    "home": "首頁",
++    "about": "關於",
++    "achievements": "成就",
++    "admin": "管理",
++    "cards": "卡牌",
++    "myDecks": "我的牌組",
++    "support": "贊助",
++    "cardBuilder": "自訂卡牌"
++  },
++  "home": {
++    "dismiss": "關閉",
++    "noActiveGames": "目前沒有進行中的遊戲。",
++    "loadGame": "載入遊戲",
++    "yourGames": "你的遊戲",
++    "tabsLabel": "遊戲清單",
++    "outcomeFilterLabel": "依結局篩選",
++    "allOutcomes": "所有結局",
++    "noFinishedGames": "還沒有已結束的遊戲。",
++    "noGamesForOutcome": "沒有符合此結局的遊戲。",
++    "watchGames": "觀戰"
++  },
++  "gameRow": {
++    "solo": "單人",
++    "won": "勝利",
++    "lost": "失敗",
++    "wonUncertain": "勝利……？",
++    "outcomeUncertain": "結局未定",
++    "watch": "觀戰",
++    "inactive": "暫停中"
++  },
++  "claimSeat": {
++    "goToGame": "前往遊戲 →",
++    "loading": "載入中…",
++    "unableToLoad": "無法載入遊戲資訊。"
++  },
++  "importGame": {
++    "multiplayer": "多人遊戲",
++    "multiplayerDescription": "把邀請連結傳給朋友，讓他們加入並認領調查員。",
++    "solo": "單人遊戲",
++    "soloDescription": "你將操控所有調查員。"
++  },
++  "deckList": {
++    "newDeck": "新增牌組",
++    "saveToDeckList": "儲存到我的牌組"
++  },
++  "newDeck": {
++    "save": "儲存",
++    "saveAndUse": "儲存並使用",
++    "useWithoutSaving": "直接使用，不儲存",
++    "sourceLink": "連結",
++    "sourceFile": "檔案",
++    "searchDecks": "搜尋牌組",
++    "loadingDecks": "載入牌組中…",
++    "noDecks": "沒有牌組。",
++    "noMatchingDecks": "找不到符合條件的牌組。",
++    "openSettings": "開啟設定",
++    "retry": "再試一次"
++  },
++  "deck": {
++    "viewOnArkhamDb": "在 ArkhamDB 查看",
++    "syncDeck": "同步牌組",
++    "changeUrl": "更改連結",
++    "changeUrlSave": "儲存連結",
++    "deckUrl": "牌組連結",
++    "deleteDeck": "刪除牌組",
++    "neverPlayed": "尚未遊玩",
++    "lastPlayed": "上次遊玩於 {date}"
++  },
++  "chooseDeck": {
++    "search": "搜尋…",
++    "useThisDeck": "使用這副牌組",
++    "alreadyPlayedThisCampaign": "這位調查員已參加過本戰役。",
++    "investigatorAlreadyChosen": "這位調查員已有人選用。"
++  },
++  "headings": {
++    "prologue": "序章",
++    "epilogue": "尾聲",
++    "scenario": "劇本",
++    "deckCreation": "構築牌組",
++    "interlude": "幕間 {number}"
++  },
++  "game": {
++    "areYouSureUndoScenario": "確定要回到這個劇本開始時的狀態嗎？",
++    "startOfAction": "行動開始時",
++    "startOfTurn": "回合開始時",
++    "startOfPhase": "階段開始時",
++    "startOfRound": "本輪開始時",
++    "playabilityChecks": "出牌條件檢查"
++  },
++  "gameBar": {
++    "closeLog": "關閉戰役紀錄",
++    "viewLog": "查看戰役紀錄",
++    "campaign": "戰役",
++    "viewRemovedFromPlay": "查看移出遊戲區",
++    "sectionPanels": "面板",
++    "sectionLayout": "版面",
++    "sectionPreferences": "偏好設定",
++    "sectionTools": "工具",
++    "sectionExports": "匯出",
++    "view": "查看",
++    "shortcuts": "快速鍵",
++    "shortcutsTitle": "快速鍵一覽",
++    "shortcutSkipTriggers": "略過觸發時機",
++    "shortcutUndo": "復原",
++    "shortcutShowOrHideShortcuts": "顯示或隱藏快速鍵",
++    "shortcutDraw": "抽牌",
++    "shortcutTakeResources": "獲得資源",
++    "shortcutEndTurn": "結束回合",
++    "shortcutRestartScenario": "重新開始劇本",
++    "viewSettings": "顯示設定",
++    "viewHistory": "歷程",
++    "viewSettingTitle": "{investigator}的設定",
++    "playerSettings": "玩家設定",
++    "viewSettingSkipTriggers": "略過觸發時機",
++    "viewSettingShowOtherPlayersHands": "顯示其他玩家的手牌",
++    "viewChaosBag": "查看混亂袋",
++    "chaosBag": "混亂袋",
++    "add": "加入",
++    "splitView": "分割畫面",
++    "viewBonded": "查看連結卡",
++    "outOfPlay": "場外",
++    "exportLog": "匯出紀錄"
++  },
++  "investigator": {
++    "discards": "棄牌堆",
++    "endTurn": "結束回合",
++    "endTurnShort": "結束",
++    "skipTriggers": "略過觸發時機",
++    "skipAllTriggers": "略過所有調查員的觸發時機",
++    "underneathCards": "置於下方（{count}）",
++    "devouredCards": "已吞噬（{count}）"
++  },
++  "scenario": {
++    "hollowed": "已掏空",
++    "discardCard": "卡牌",
++    "removedFromPlay": "移出遊戲",
++    "discards": "棄牌堆",
++    "cardsUnderScenarioReference": "劇本參考卡下方的卡牌",
++    "victoryDisplay": "勝利區"
++  },
++  "skillTest": {
++    "expandPanel": "展開技能檢定",
++    "collapsePanel": "收合技能檢定",
++    "determineSkillOfTestStep": "確認這次檢定的技能，開始檢定。",
++    "commitCardsFromHandToSkillTestStep": "從手牌投入卡牌。",
++    "revealChaosTokenStep": "揭示混亂標記。",
++    "resolveChaosSymbolEffectsStep": "結算混亂符號的效果。",
++    "determineInvestigatorsModifiedSkillValueStep": "計算調查員修正後的技能值。",
++    "determineSuccessOrFailureOfSkillTestStep": "判定檢定成功或失敗。",
++    "applySkillTestResultsStep": "套用檢定結果。",
++    "skillTestEndsStep": "技能檢定結束。",
++    "skipTriggersAdjust": "調整"
++  },
++  "historyPanel": {
++    "title": "遊戲歷程",
++    "round": "輪次",
++    "phase": "階段",
++    "turn": "回合",
++    "empty": "尚無紀錄。"
++  },
++  "upgrade": {
++    "newInvestigator": "新調查員",
++    "OR": "或",
++    "orUploadJson": "或上傳 JSON 檔案",
++    "Upgrade": "升級",
++    "continueWithoutUpgrading": "略過升級，繼續遊戲",
++    "waitingOtherPlayer": "等待其他玩家…",
++    "title": "升級牌組（共 {xp} 點經驗值）",
++    "fetching": "正在從 {deckSource} 取得牌組…",
++    "openDeck": "前往 {deckSource} 開啟牌組",
++    "pullUpdate": "從 {deckSource} 取得已升級的牌組"
++  },
++  "card": {
++    "front": "正面",
++    "resolvedSide": "已結算的一面",
++    "vengeance": "復仇 {value}"
++  },
++  "slot": {
++    "accessory": "飾品",
++    "ally": "盟友",
++    "arcane": "法術",
++    "body": "身體",
++    "hand": "手部",
++    "head": "頭部",
++    "tarot": "塔羅"
++  },
++  "token": {
++    "Clue": "線索",
++    "Doom": "毀滅",
++    "Damage": "傷害",
++    "Horror": "恐懼",
++    "Resource": "資源",
++    "Ammo": "子彈",
++    "Charge": "充能",
++    "Secret": "秘密",
++    "Supply": "補給",
++    "Evidence": "證據",
++    "Bounty": "賞金",
++    "Seal": "封印",
++    "Key": "密鑰",
++    "Time": "時間",
++    "AlarmLevel": "警戒等級",
++    "Depth": "深度",
++    "Lock": "鎖",
++    "Whistle": "哨子",
++    "Ticket": "票券",
++    "Target": "目標"
++  }
++}
+diff --git a/frontend/src/locales/zh-tw/campaigns.json b/frontend/src/locales/zh-tw/campaigns.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..d67874c6686ddbe168b4f46a3fd50c1b2ac08d22
+--- /dev/null
++++ b/frontend/src/locales/zh-tw/campaigns.json
+@@ -0,0 +1,54 @@
++{
++  "campaignNames": {
++    "01": "狂熱之夜",
++    "02": "敦威治遺產",
++    "03": "卡爾克薩之路",
++    "04": "失落的時代",
++    "05": "萬象無終",
++    "06": "食夢者",
++    "07": "印斯茅斯暗潮",
++    "08": "闇與地球之界",
++    "09": "緋紅密鑰",
++    "10": "鐵杉谷盛宴"
++  },
++  "scenarioNames": {
++    "01104": "聚集於此",
++    "01120": "午夜假面",
++    "01142": "地底噬魔"
++  },
++  "theDunwichLegacy": {
++    "undimensionedAndUnseen": {
++      "label": {
++        "playPowder": "打出伊本巴奇之粉末",
++        "doNotPlayPowder": "不打出伊本巴奇之粉末",
++        "doNotRemoveCluesAndFail": "不從猶格·索托斯之子移除線索，這次技能檢定失敗",
++        "doNotRemoveCluesAndTreatAsNegative4": "不從猶格·索托斯之子移除線索，將標記的修正值視為 −4"
++      }
++    }
++  },
++  "thePathToCarcosa": {
++    "thePallidMask": {
++      "resolutions": {
++        "label": {
++          "doneReadingActII": "調查員都讀完第二幕了"
++        }
++      }
++    }
++  },
++  "theForgottenAge": {
++    "shatteredAeons": {
++      "label": {
++        "ichtacaSetAgainst": "伊塔卡與你為敵。將 3 個 {'{'}tablet{'}'} 標記放入混亂袋。",
++        "alejandroSetAgainst": "亞歷山卓與你為敵。將 3 個 {'{'}cultist{'}'} 標記放入混亂袋。"
++      }
++    }
++  },
++  "theCircleUndone": {
++    "unionAndDisillusion": {
++      "label": {
++        "lightBrazier": "點燃火盆",
++        "unlightBrazier": "熄滅火盆"
++      }
++    }
++  }
++}
+diff --git a/frontend/src/main.ts b/frontend/src/main.ts
+index 4cb661da8add5249285da09690ac2cf4eb4ef01a..ac388b58b6a61baa930517afb5c18696633af460 100644
+--- a/frontend/src/main.ts
++++ b/frontend/src/main.ts
+@@ -12,7 +12,8 @@ import { library } from "@fortawesome/fontawesome-svg-core";
+ import { faExpeditedssl } from "@fortawesome/free-brands-svg-icons";
+ import { faCode, faFilter, faGear, faLayerGroup, faBan, faCircleExclamation, faGhost, faLocationDot, faSearch, faList, faImage, faAngleDown, faUndo, faTrash, faEye, faCopy, faExternalLink, faRefresh, faBook, faChevronLeft, faChevronRight, faBars, faTimes, faShieldHeart, faWrench, faPaperclip, faArrowLeft, faArrowUp, faStore, faTriangleExclamation, faShuffle, faTrophy, faDownload, faUpload, faCheckDouble, faFlask, faBug, faPen, faThumbsUp, faHourglassHalf, faCircleXmark, faCircleCheck, faClipboardCheck, faChartSimple, faRectangleList, faCircleQuestion, faBullhorn, faBoxArchive, faUserGear, faPlus, faLink, faLinkSlash, faUsers, faLock, faUnlock } from '@fortawesome/free-solid-svg-icons'
+ import * as VueI18n from 'vue-i18n'
+-import { loadLocaleMessages, normalizeLocale } from '@/locales/messages'
++import { normalizeLocale } from '@/locales/messages'
++import { loadWebLocaleMessages as loadLocaleMessages } from '@/arkham/taiwan'
+ import { setI18n } from '@/locales/i18n'
+ import { preferredLanguage } from '@/locales/language'
+ import mitt from 'mitt';
+@@ -26,7 +27,7 @@ installChunkRecovery()
+ async function bootstrap() {
+   const language = localStorage.getItem('language')
+   const naviLanguage = preferredLanguage(navigator.language || 'en')
+-  const currentLanguage = language ?? naviLanguage
++  const currentLanguage = language ?? (import.meta.env.VITE_DEFAULT_LANGUAGE === 'zh-tw' ? 'zh-tw' : naviLanguage)
+   const currentLocale = normalizeLocale(currentLanguage)
+   if (!language) { localStorage.setItem('language', currentLanguage) }
+ 
+@@ -41,7 +42,9 @@ async function bootstrap() {
+ 
+   const i18n = VueI18n.createI18n({
+     locale: currentLocale, // set locale
+-    fallbackLocale: 'en', // set fallback locale
++    // A previously loaded zh bundle contains Simplified text. Do not let
++    // implicit subtag fallback change Taiwan's UI after a language switch.
++    fallbackLocale: { 'zh-tw': ['en'], default: ['en'] },
+     legacy: false,
+     warnHtmlMessage: false,
+     messages: loadedMessages
+diff --git a/frontend/src/stores/dbCards.ts b/frontend/src/stores/dbCards.ts
+index 1b6de0b82ff7f67e386ba72e6585129fa2cf92d4..f8ddc517c2550b9444da364b15db2da6c2d02217 100644
+--- a/frontend/src/stores/dbCards.ts
++++ b/frontend/src/stores/dbCards.ts
+@@ -1,3 +1,4 @@
++import { applyTaiwanCards } from '@/arkham/taiwan'
+ import { defineStore } from 'pinia'
+ 
+ export interface ArkhamDBCard {
+@@ -126,7 +127,10 @@ export const useDbCardStore = defineStore("dbCards", {
+       // Document-relative on purpose: routing is hash-based, so this resolves
+       // against the app's own directory and keeps working when the offline
+       // package serves it from a subdirectory.
+-      const path = `/cards/cards_${lang}.json`.replace(/^\//, '')
++      // Both locales use the same committed text. Only Taiwan can load
++      // reviewed, local additions. No change to image language selection.
++      const sourceLocale = lang === 'zh-tw' ? 'zh' : lang
++      const path = `/cards/cards_${sourceLocale}.json`.replace(/^\//, '')
+       const response = await fetch(path)
+ 
+       if (!response.ok) {
+@@ -142,6 +146,7 @@ export const useDbCardStore = defineStore("dbCards", {
+       }
+ 
+       const data = await response.json() as ArkhamDBCard[]
++      if (lang === 'zh-tw') await applyTaiwanCards(data)
+ 
+       if (this.lang !== lang) return
+ 
+diff --git a/frontend/tests/language.test.mjs b/frontend/tests/language.test.mjs
+index f1109fe00a9be5b0adadea248bf1ac578f82a53f..ded8e1665fd8209c5752e31a18ebf274b89c577c 100644
+--- a/frontend/tests/language.test.mjs
++++ b/frontend/tests/language.test.mjs
+@@ -28,10 +28,19 @@ test('Simplified Chinese browser locales select zh-cn', async () => {
+   }
+ })
+ 
+-test('Traditional Chinese browser locales keep the existing zh language', async () => {
++test('Taiwan has a native UI locale without changing explicit Hans', async () => {
++  const { preferredLanguage, uiLocaleFor } = await importTsModule(modulePath)
++  for (const tag of ['zh-TW', 'zh-Hant-TW', 'ZH-tw', 'zh-TW-u-nu-hanidec']) {
++    assert.equal(preferredLanguage(tag), 'zh-tw')
++  }
++  assert.equal(preferredLanguage('zh-Hans-TW'), 'zh-cn')
++  assert.equal(uiLocaleFor('zh-TW'), 'zh-tw')
++})
++
++test('Other Traditional Chinese browser locales keep the existing zh language', async () => {
+   const { preferredLanguage } = await importTsModule(modulePath)
+ 
+-  for (const locale of ['zh-TW', 'zh-HK', 'zh-MO', 'zh-Hant', 'zh-Hant-TW', 'zh-Hant-CN']) {
++  for (const locale of ['zh', 'zh-HK', 'zh-MO', 'zh-Hant', 'zh-Hant-HK', 'zh-Hant-CN']) {
+     assert.equal(preferredLanguage(locale), 'zh')
+   }
+ })
+diff --git a/frontend/tests/localeCatalogCardNames.test.mjs b/frontend/tests/localeCatalogCardNames.test.mjs
+index 59bca94e2964fd929337e256d1da2ac1b4222645..21ee879321a41cf254454d588852e1ac42920a81 100644
+--- a/frontend/tests/localeCatalogCardNames.test.mjs
++++ b/frontend/tests/localeCatalogCardNames.test.mjs
+@@ -100,7 +100,7 @@ function cardNamesChunk(locale) {
+ test('every catalog locale publishes the names resolved from its own card file', () => {
+   // The UI locales plus the card-only ones; pt reads the web's cards_po.json.
+   const cardFiles = {
+-    de: 'de', en: 'en', es: 'es', fr: 'fr', it: 'it', ko: 'ko', pl: 'pl', pt: 'po', ru: 'ru', uk: 'uk', zh: 'zh', 'zh-cn': 'zh-cn',
++    de: 'de', en: 'en', es: 'es', fr: 'fr', it: 'it', ko: 'ko', pl: 'pl', pt: 'po', ru: 'ru', uk: 'uk', zh: 'zh', 'zh-cn': 'zh-cn', 'zh-tw': 'zh',
+   }
+   assert.deepEqual(manifest.locales.map((entry) => entry.locale.toLowerCase()).sort(), Object.keys(cardFiles).sort())
+   for (const [source, file] of Object.entries(cardFiles)) {
+diff --git a/frontend/tests/localeCatalogGenerate.test.mjs b/frontend/tests/localeCatalogGenerate.test.mjs
+index 0885df32e29064fa7395be169499f658dd7dd1bd..afd2d46ce67b8321d4746c04da978de9c2d6b269 100644
+--- a/frontend/tests/localeCatalogGenerate.test.mjs
++++ b/frontend/tests/localeCatalogGenerate.test.mjs
+@@ -124,7 +124,8 @@ test('every supported UI locale is published with an explicit fallback', () => {
+     assert.ok(entry.chunks.length > 0)
+   }
+   const resolution = new Map(built.manifest.languageResolution.map((row) => [row.tag, row.locale]))
+-  for (const tag of ['zh', 'zh-Hant', 'zh-TW']) {
++  assert.equal(resolution.get('zh-TW'), 'zh-TW')
++  for (const tag of ['zh', 'zh-Hant']) {
+     assert.equal(resolution.get(tag), 'zh', `${tag} resolves to zh`)
+   }
+   for (const tag of ['zh-CN', 'zh-Hans']) {
+diff --git a/frontend/tests/zhTW.test.mjs b/frontend/tests/zhTW.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..935e2c2cdae5f1879bf8d11065b34e363fe55b2b
+--- /dev/null
++++ b/frontend/tests/zhTW.test.mjs
+@@ -0,0 +1,113 @@
++import assert from 'node:assert/strict'
++import { createHash } from 'node:crypto'
++import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
++import { tmpdir } from 'node:os'
++import { join } from 'node:path'
++import test from 'node:test'
++import { analyze, checkPrimary, editionHash, guides } from '../scripts/zh-tw.mjs'
++import { scopes, taiwanDraft } from '../scripts/zh-tw-play.mjs'
++
++const card = { code: '01044', pack_code: 'test', name: 'Sample', position: 44, xp: 0, text: 'Sample text' }
++const zh = { ...card, name: '既有名稱', real_name: 'Sample' }
++const review = { code: card.code, edition: editionHash(card), reference: 'test edition',
++  kind: 'contributor', fields: { text: '補譯' } }
++function db(c = card) {
++  const file = 'pack/test.json'
++  return {
++    versions: new Map([[c.code, { file, c }]]), packs: new Map(), attested: [],
++    translations: new Map([[c.code, [
++      { file: 'translations/zh/' + file, c: { name: '社群版本', text: '社群測試' } },
++    ]]]),
++  }
++}
++function temporary(t) {
++  const root = mkdtempSync(join(tmpdir(), 'tw-check-'))
++  t.after(() => rmSync(root, { recursive: true, force: true }))
++  return root
++}
++
++test('exact community match fills holes without mutating either source', () => {
++  const { cards, report } = analyze([card], [zh], db())
++  assert.deepEqual(cards[card.code], { text: '社群測試' })
++  assert.equal(zh.text, 'Sample text')
++  assert.equal(report.rows[0].fields.name, 'repo-zh-unverified')
++  assert.equal(report.rows[0].fields.text, 'db-zh-community')
++  assert.deepEqual(report.rows[0].differs, ['name'])
++  assert.equal(JSON.stringify(report).includes('社群測試'), false)
++})
++
++test('wrong printing, xp, duplicate or conflicting data does not fill the field', () => {
++  for (const change of [{ position: 45 }, { xp: 2 }, { pack_code: 'other' }, { duplicate_of: '01000' }]) {
++    const { cards, report } = analyze([card], [zh], db({ ...card, ...change }))
++    assert.deepEqual(cards, {})
++    assert.match(report.warnings[0].reason, /^version:/)
++  }
++  assert.throws(() => analyze([card], [{ ...zh, xp: 1 }]), /identity/)
++  assert.throws(() => analyze([card, card], [zh]), /duplicate/)
++  const more = db()
++  more.translations.get(card.code).push({ file: 'other', c: { name: '其他' } })
++  assert.equal(analyze([card], [zh], more).report.warnings[0].reason, 'conflicting-translations')
++})
++
++test('previously transcribed pack needs matching file fingerprint', () => {
++  const c = { ...card, pack_code: 'and' }
++  const source = db(c)
++  const path = 'pack/investigator_decks_ch2/and.json'
++  source.versions.get(c.code).file = path
++  source.translations.get(c.code)[0].file = 'translations/zh/' + path
++  const local = { ...zh, pack_code: c.pack_code }
++  assert.equal(analyze([c], [local], source).report.warnings[0].reason, 'review-updated-1943')
++  source.attested.push('and')
++  const result = analyze([c], [local], source)
++  assert.equal(result.report.counters.pr1943, 1)
++  assert.equal(result.report.rows[0].fields.name, 'print-transcription-1943')
++})
++
++test('reviews preserve provenance, stop on edition drift and never silently discard supplements', () => {
++  assert.deepEqual(analyze([card], [zh], null, [review]).cards[card.code], review.fields)
++  assert.throws(() => analyze([card], [zh], db(), [review]), /conflicts/)
++  const paper = { ...review, kind: 'official-reviewed', fields: { name: '經核對的名稱' } }
++  assert.equal(analyze([card], [zh], db(), [paper]).cards[card.code].name, paper.fields.name)
++  assert.throws(() => analyze([{ ...card, text: 'Revised' }], [zh], null, [review]), /edition/)
++  assert.throws(() => analyze([card], [zh], null, [{ ...review, reference: '' }]), /classification/)
++  assert.throws(() => analyze([card], [zh], null, [{ ...review, fields: { name: '<img>名稱' } }]), /Invalid/)
++})
++
++test('guide import requires known file, unchanged English, unique key and matching parameters', t => {
++  const root = temporary(t)
++  const dir = join(root, 'src/locales/en/sample/scenarios')
++  mkdirSync(dir, { recursive: true })
++  const english = 'Choose {n}'
++  writeFileSync(join(dir, 'sample.json'), JSON.stringify({ label: { select: english } }))
++  const entry = { kind: 'community-reviewed', reference: 'fixture', file: 'sample/scenarios/sample.json',
++    key: 'label.select', text: '選擇 {n}', englishSha256: createHash('sha256').update(english).digest('hex') }
++  assert.equal(guides([entry], root).campaigns.sample.sample.label.select, entry.text)
++  assert.throws(() => guides([entry, entry], root), /Duplicate/)
++  assert.throws(() => guides([{ ...entry, file: '../sample.json' }], root), /Invalid/)
++  assert.throws(() => guides([{ ...entry, text: '選擇' }], root), /variables/)
++  assert.throws(() => guides([{ ...entry, englishSha256: 'old' }], root), /source/)
++})
++
++test('dictionary stage preserves markup, placeholders, URLs and icon syntax', t => {
++  const root = temporary(t)
++  for (const name of ['STCharacters','STPhrases','TWVariants','TWVariantsPhrases']) {
++    writeFileSync(join(root, name + '.txt'), name === 'STCharacters' ? '组\t組\n' : '')
++  }
++  const convert = taiwanDraft(root)
++  assert.equal(convert('<b title="组">卡组</b>{n} [test] @:next.id https://a.test/组', true),
++    '<b title="组">牌組</b>{n} [test] @:next.id https://a.test/组')
++})
++
++test('release gate ignores later cycles but fails on priority message or front/back rule holes', () => {
++  const counts = Object.fromEntries(['ui',...scopes].map(key => [key, { source: 1, missing: 0 }]))
++  counts.theDreamEaters.missing = 1
++  const rows = [1,2,3,4,5,6].map(i => ({ code: '0' + i + '003', fields: { name: 'repo-zh-unverified' } }))
++  rows[5].fields.name = 'missing'
++  const report = { rows, play: { counts } }
++  checkPrimary(report)
++  counts.theCircleUndone.missing++
++  assert.throws(() => checkPrimary(report), /messages/)
++  counts.theCircleUndone.missing--
++  rows[0].fields.back_text = 'missing'
++  assert.throws(() => checkPrimary(report), /01003/)
++})
+diff --git a/scripts/validate-locale-catalog.py b/scripts/validate-locale-catalog.py
+index 901d4ad043d6142c35c3eee6bc5462159b09f50c..9e77edc380b29e5947ab0810e083fd38a88f9c38 100644
+--- a/scripts/validate-locale-catalog.py
++++ b/scripts/validate-locale-catalog.py
+@@ -76,7 +76,7 @@ CLEAN_CLONE_PATTERNS = (re.compile(r"frontend/public/cards_[a-z]{2}(?:-[a-z]{2})
+ # Catalog locales whose card file has another name: the web's Portuguese card
+ # data is cards_po.json, published as the card-only locale pt. Keep in step
+ # with CARD_ONLY_LOCALES in frontend/scripts/locale-catalog/card-names.mjs.
+-CARD_SOURCE_ALIASES = {"pt": "po"}
++CARD_SOURCE_ALIASES = {"pt": "po", "zh-tw": "zh"}
+ CLEAN_CLONE_FILES = (
+     "frontend/package.json",
+     "frontend/package-lock.json",

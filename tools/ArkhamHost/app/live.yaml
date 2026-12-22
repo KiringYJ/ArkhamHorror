@@ -1,0 +1,11 @@
+services:
+  db:
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+  web:
+    volumes:
+      - type: bind
+        source: "${AH_IMAGES:?missing image directory}"
+        target: /opt/arkham/src/frontend/dist/img
+volumes:
+  pgdata: {}

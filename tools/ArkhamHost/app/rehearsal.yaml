@@ -1,0 +1,5 @@
+# This stack has its own random name, secrets and port. No live volume or bind.
+services:
+  db:
+    tmpfs:
+      - /var/lib/postgresql/data:size=512m

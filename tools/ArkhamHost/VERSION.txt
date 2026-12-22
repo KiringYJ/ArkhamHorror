@@ -1,0 +1,80 @@
+﻿Arkham Host 1.2.1 繁中試玩版 · Windows x64 · 2026-12-23
+
+用途
+本工具負責啟動既有的卡牌遊戲服務、管理外部連線及備份。附控制台、原生語言變更、
+OpenCC 詞典、三副試玩牌組的卡號清單、測試與說明。遊戲與資料庫在房主第一次啟動時取得。未對遠端 Git 專案寫入。
+
+1.2.1 控制台更新
+• 修正三人自測第 4、6 步。試玩牌組中的 01001 與遊戲傳回的 c01001
+  指向同一位調查員。比對時辨識單一前綴 c，保留卡號開頭的零。
+• 匯入和還原後都會比對試玩牌組的調查員、卡號與張數。還原後也核對牌組識別碼。
+  本版未變更 app/native、Docker 設定、遊戲規則、資料庫或繁中原始碼變更。
+• 依據固定提交的 API 範例與後端格式。
+  https://github.com/KiringYJ/ArkhamHorror/blob/0a42eb823c174c6189c035f82673fb1f80b369c3/contracts/fixtures/decks.json
+  https://github.com/KiringYJ/ArkhamHorror/blob/0a42eb823c174c6189c035f82673fb1f80b369c3/backend/arkham-api/library/Arkham/Card/CardCode.hs
+• 在同一個符合範例格式的本機模擬服務重現 1.2 的第 4 步錯誤，1.2.1 通過六步。
+  18 項 Python 及 5 項 JavaScript 離線測試通過。仍需在 Windows 執行實機自測。
+
+原始碼版本
+https://github.com/KiringYJ/ArkhamHorror/tree/0a42eb823c174c6189c035f82673fb1f80b369c3
+指定 fork 和上游 djensenius/ArkhamHorror 在檢查時指向同一提交。
+遊戲回報的 schemaRevision 預期為 0.1.65，遷移計畫共 52 筆。
+上游的建置、啟動檢查與映像發佈紀錄
+https://github.com/djensenius/ArkhamHorror/actions/runs/42798296099
+https://github.com/djensenius/ArkhamHorror/actions/runs/42798296099/job/129788527254
+
+預設使用該次發佈的兩個映像，以 digest 固定，另核對提交與資料格式標籤。
+ghcr.io/djensenius/arkham-horror@sha256:c9ebdb5fcd5d45676dfbff64448403d581f2eb022fdf78de29be86024187120d
+ghcr.io/djensenius/arkham-horror-migrate@sha256:310e2b97ee6de94bbbfe4e0422a8c49be68b4d72ed0fe2fa31e7b27b81b4c2a4
+若抓不到映像，可選擇交由 Docker 從 KiringYJ 的同一個 Git 提交建置。
+沒有使用原安裝腳本或滾動更新的 latest。
+
+原生繁體中文（台灣）
+• app/native/zh-tw.patch 可獨立套用在上述 Git 提交。Docker Buildx 套用後，
+  在編譯環境執行資料整理、優先範圍檢查、目錄產生與驗證。控制台不修改瀏覽器內容。
+• 公開再散布權限未逐項確認，未附整份卡表、劇情、圖檔或 ArkhamDB 資料庫。
+  卡牌預設只用原專案 cards_zh.json。外部比對使用的資料庫版本為
+  https://github.com/Kamalisk/arkhamdb-json-data/tree/390728810c91b27aa3b550c8de420bb1bc14f96b
+  https://github.com/Kamalisk/arkhamdb-json-data/pull/1943
+  僅對應第二章五副調查員牌組。請勿將社群來源標為全套官方繁中。
+• 本機草稿採 OpenCC 詞典，Apache License 2.0。原始詞典及聲明在 app/native/opencc。
+  https://github.com/BYVoid/OpenCC/tree/6ec93bf4313c660b3e47ae275670c28eebde6aff
+• app/native/local 可選放置已獲使用權的 review.json 和 arkhamdb 資料夾。
+  關房後再更新，重開將重新建置。放入的文字會送給遊戲玩家，不可放密碼或私人資料。
+  預設不需要提供任何檔案。開發者說明見原始碼包內的 frontend/README.zh-TW.md。
+
+與上游設定的差異
+• 正式與測試資料庫均選用 PostgreSQL 16.16 Alpine，使用獨立的新資料目錄。
+  上游發佈時用 PostgreSQL 14.6 測試。請勿直接接上不同主版本的舊 Volume。
+  postgres@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
+  https://github.com/docker-library/repo-info/blob/master/repos/postgres/remote/16-alpine.md
+• 資料庫只有內部網路。對主機只發佈回送位址上的卡牌版網頁，通常為 3000，
+  第一次啟動時若此埠被占用，會自動另選連接埠。管理頁另用本機隨機埠。
+• 保留映像進入點。app/web.sh 於容器內讀取指定版 nginx 設定，停用 MCP、
+  以本機版本的網頁程式為準，保留 WebSocket 升級，延長 API 閒置逾時，
+  並關閉 nginx 存取記錄。卡圖可取自原專案 CDN 或房主自備目錄。
+• 每份安裝獨立產生資料庫密碼與 JWT 金鑰。臨時外部連線僅在房主要求後建立。
+  信箱清單只用於這次分享，程式沒有自動寄邀請信、付費、開通網域或更動路由器。
+
+執行環境
+Python 3.14.11 Windows embeddable package (64-bit)
+https://www.python.org/downloads/release/python-31411/
+SHA-256  52b9775fe08eb7344068fb2ea161482cd78fdccbbe921603271cd60aaaec5964
+cloudflared 2026.12.2 Windows amd64
+https://github.com/cloudflare/cloudflared/releases/tag/2026.12.2
+SHA-256  6957105acaf646bd45a85f651057bde93738a7124dc41d6324f8abfe530a7264
+https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/
+https://docs.docker.com/desktop/setup/install/windows-install/
+
+測試範圍
+• 開發環境已用本機 HTTP 請求檢查控制台，並以模擬服務及前端單元測試驗證操作。
+  測試涵蓋管理權限、連線保護、網址轉換、三席位檢查程式、備份與還原失敗處理。
+• 已在取出的原版檔案副本測試套用變更、比對與重建相同輸出。
+  在模擬的瀏覽器資料載入環境執行卡表和卡文顯示函式，涵蓋第一優先 1,754 個
+  卡號與第二優先 749 個卡號。字串與欄位檢查未逐段比對紙本，無法保證規則無誤。
+• 上游建置紀錄只涵蓋原版映像。開發環境未實跑 Windows 批次檔、Docker、
+  完整前端建置、真實遊戲或 Quick Tunnel，未在實際瀏覽器檢視版面，也未確認外部卡圖可用性。
+• 使用者可以在控制台按「三人自測」，在本機執行實際服務檢查。
+  欲另外重跑離線單元測試，可在解壓縮目錄使用 Python 3.11 以上和 Node.js 22 以上。
+  python -B -m unittest discover -s tests
+  node --test tests/panel.test.cjs
