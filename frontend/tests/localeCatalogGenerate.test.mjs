@@ -124,7 +124,8 @@ test('every supported UI locale is published with an explicit fallback', () => {
     assert.ok(entry.chunks.length > 0)
   }
   const resolution = new Map(built.manifest.languageResolution.map((row) => [row.tag, row.locale]))
-  for (const tag of ['zh', 'zh-Hant', 'zh-TW']) {
+  assert.equal(resolution.get('zh-TW'), 'zh-TW')
+  for (const tag of ['zh', 'zh-Hant']) {
     assert.equal(resolution.get(tag), 'zh', `${tag} resolves to zh`)
   }
   for (const tag of ['zh-CN', 'zh-Hans']) {

@@ -4,6 +4,8 @@ dist/*
 !dist/.gitkeep
 public/cards/
 public/locale-catalog/
+# Generated web translations and local review data are never PR inputs.
+/translation-private/
 
 
 # local env files

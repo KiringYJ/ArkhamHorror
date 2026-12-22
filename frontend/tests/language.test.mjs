@@ -28,10 +28,19 @@ test('Simplified Chinese browser locales select zh-cn', async () => {
   }
 })
 
-test('Traditional Chinese browser locales keep the existing zh language', async () => {
+test('Taiwan has a native UI locale without changing explicit Hans', async () => {
+  const { preferredLanguage, uiLocaleFor } = await importTsModule(modulePath)
+  for (const tag of ['zh-TW', 'zh-Hant-TW', 'ZH-tw', 'zh-TW-u-nu-hanidec']) {
+    assert.equal(preferredLanguage(tag), 'zh-tw')
+  }
+  assert.equal(preferredLanguage('zh-Hans-TW'), 'zh-cn')
+  assert.equal(uiLocaleFor('zh-TW'), 'zh-tw')
+})
+
+test('Other Traditional Chinese browser locales keep the existing zh language', async () => {
   const { preferredLanguage } = await importTsModule(modulePath)
 
-  for (const locale of ['zh-TW', 'zh-HK', 'zh-MO', 'zh-Hant', 'zh-Hant-TW', 'zh-Hant-CN']) {
+  for (const locale of ['zh', 'zh-HK', 'zh-MO', 'zh-Hant', 'zh-Hant-HK', 'zh-Hant-CN']) {
     assert.equal(preferredLanguage(locale), 'zh')
   }
 })

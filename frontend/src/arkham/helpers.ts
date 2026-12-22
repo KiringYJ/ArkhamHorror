@@ -219,6 +219,7 @@ export function pluralize(w: string, n: number) {
       return `${w} ${n}`
     }
     case 'zh':
+    case 'zh-tw':
     case 'zh-cn': {
       return `${n}${w}${n == 1 ? '' : ''}`
     }
@@ -370,6 +371,7 @@ export function localizeArkhamDBBaseUrl() {
 
   const baseUrl = new URL('https://arkhamdb.com');
   if (language === "en") return baseUrl.origin;
+  if (language === 'zh-tw') return 'https://zh.arkhamdb.com'
   if (!['de', 'es', 'fr', 'it', 'ko', 'pl', 'po', 'ru', 'uk', 'zh'].includes(language))
     return baseUrl.origin;
 

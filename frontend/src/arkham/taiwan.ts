@@ -1,0 +1,48 @@
+import type { ArkhamDBCard } from '@/stores/dbCards'
+import { loadLocaleMessages, normalizeIconPlaceholders } from '@/locales/messages'
+
+// A local web build may explicitly include reviewed data. Nothing fetches a
+// third-party database at runtime. The reproducible native catalog only sees
+// committed inputs via loadLocaleMessages.
+const fields = [
+  'name', 'subname', 'text', 'traits', 'flavor', 'back_name', 'back_traits',
+  'back_text', 'back_flavor', 'customization_text', 'pack_name',
+] as const
+type Row = Partial<Record<typeof fields[number], string>>
+type Supplement = {
+  cards: Record<string, Row>
+  campaigns: Record<string, Record<string, unknown>>
+}
+const additions = import.meta.glob<Supplement>('/translation-private/zh-tw.generated.json', { import: 'default' })
+const load = Object.values(additions)[0]
+
+export async function applyTaiwanCards(cards: ArkhamDBCard[]) {
+  if (!load) return
+  const extra = (await load()).cards
+  for (const card of cards) {
+    const row = extra[card.code]
+    if (!row) continue
+    for (const key of fields) {
+      const value = row[key]
+      if (typeof value === 'string' && value.trim()) card[key] = value
+    }
+  }
+}
+
+export async function loadWebLocaleMessages(locale: string) {
+  const loaded = await loadLocaleMessages(locale)
+  if (loaded.locale !== 'zh-tw' || !load) return loaded
+  const { campaigns } = await load()
+  // Merge into a fresh tree. A reviewed native string wins over any
+  // supplemental leaf, including if the PR later fills a previous gap.
+  function fill(a: Record<string, unknown>, b: Record<string, unknown>): Record<string, unknown> {
+    const out: Record<string, unknown> = { ...b }
+    for (const [key, x] of Object.entries(a)) {
+      const y = b[key]
+      out[key] = x && y && typeof x === 'object' && typeof y === 'object' && !Array.isArray(x)
+        ? fill(x as Record<string, unknown>, y as Record<string, unknown>) : x
+    }
+    return out
+  }
+  return { locale: loaded.locale, messages: fill(loaded.messages, normalizeIconPlaceholders(campaigns)) }
+}

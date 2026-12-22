@@ -1,0 +1,54 @@
+{
+  "campaignNames": {
+    "01": "狂熱之夜",
+    "02": "敦威治遺產",
+    "03": "卡爾克薩之路",
+    "04": "失落的時代",
+    "05": "萬象無終",
+    "06": "食夢者",
+    "07": "印斯茅斯暗潮",
+    "08": "闇與地球之界",
+    "09": "緋紅密鑰",
+    "10": "鐵杉谷盛宴"
+  },
+  "scenarioNames": {
+    "01104": "聚集於此",
+    "01120": "午夜假面",
+    "01142": "地底噬魔"
+  },
+  "theDunwichLegacy": {
+    "undimensionedAndUnseen": {
+      "label": {
+        "playPowder": "打出伊本巴奇之粉末",
+        "doNotPlayPowder": "不打出伊本巴奇之粉末",
+        "doNotRemoveCluesAndFail": "不從猶格·索托斯之子移除線索，這次技能檢定失敗",
+        "doNotRemoveCluesAndTreatAsNegative4": "不從猶格·索托斯之子移除線索，將標記的修正值視為 −4"
+      }
+    }
+  },
+  "thePathToCarcosa": {
+    "thePallidMask": {
+      "resolutions": {
+        "label": {
+          "doneReadingActII": "調查員都讀完第二幕了"
+        }
+      }
+    }
+  },
+  "theForgottenAge": {
+    "shatteredAeons": {
+      "label": {
+        "ichtacaSetAgainst": "伊塔卡與你為敵。將 3 個 {'{'}tablet{'}'} 標記放入混亂袋。",
+        "alejandroSetAgainst": "亞歷山卓與你為敵。將 3 個 {'{'}cultist{'}'} 標記放入混亂袋。"
+      }
+    }
+  },
+  "theCircleUndone": {
+    "unionAndDisillusion": {
+      "label": {
+        "lightBrazier": "點燃火盆",
+        "unlightBrazier": "熄滅火盆"
+      }
+    }
+  }
+}
