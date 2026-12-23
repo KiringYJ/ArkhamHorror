@@ -18,6 +18,8 @@ import * as Api from '@/arkham/api'
 
 const { t } = useI18n()
 const K = 'adminNotifications.'
+// Decode the two catalog escapes as text. Vue still escapes the entire hint.
+const htmlHint = computed(() => t(`${K}htmlHint`).replaceAll('&lt;', '<').replaceAll('&gt;', '>'))
 
 const rows = ref<Api.AppNotification[]>([])
 const loading = ref(true)
@@ -191,7 +193,7 @@ const isFuture = (iso: string) => new Date(iso).getTime() > Date.now()
         :placeholder="t(`${K}bodyPlaceholder`)"
         @keydown.stop
       ></textarea>
-      <p class="hint">{{ t(`${K}htmlHint`) }}</p>
+      <p class="hint">{{ htmlHint }}</p>
 
       <!-- What the home page will show. The same markup and the same chrome,
            because the point of a preview is that nothing else differs. -->

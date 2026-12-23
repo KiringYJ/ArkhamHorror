@@ -117,7 +117,7 @@ test('the Doom of Arkham Part II intro names the token it adds (#5597)', async (
 })
 
 test('a message vue-i18n cannot compile is left alone', async (t) => {
-  // The Blob's Reality Acid table carries an inline <style> block, and CSS braces
+  // A legacy translation can carry an inline <style> block, and CSS braces
   // are not placeholders — the compiler gives up and hands back the raw source,
   // where a plain `{autoFail}` already reaches formatContent. Escaping it there
   // would put the escape itself on screen.

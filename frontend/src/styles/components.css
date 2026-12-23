@@ -492,7 +492,8 @@ h2.title {
   padding: 0.5rem 0.6rem;
 }
 
-/* Keep CSS braces out of the translated Reality Acid lookup table. */
+/* Keep CSS braces out of the Reality Acid lookup tables. */
+.reality-acid-table,
 .reality-acid-tw {
   width: 100%;
   border-collapse: collapse;
@@ -502,23 +503,22 @@ h2.title {
   color: #1f1a12;
 }
 
-.reality-acid-tw th,
-.reality-acid-tw td {
+:is(.reality-acid-table, .reality-acid-tw) :is(th, td) {
   padding: 4px 6px;
   border: 1px solid #8f9b86;
   vertical-align: top;
 }
 
-.reality-acid-tw th {
+:is(.reality-acid-table, .reality-acid-tw) th {
   background: #a2b695;
   font-weight: bold;
 }
 
-.reality-acid-tw tbody tr:nth-child(even) {
+:is(.reality-acid-table, .reality-acid-tw) tbody tr:nth-child(even) {
   background: #cdd0c3;
 }
 
-.reality-acid-tw .token {
+:is(.reality-acid-table, .reality-acid-tw) .token {
   width: 13%;
   text-align: center;
   white-space: nowrap;

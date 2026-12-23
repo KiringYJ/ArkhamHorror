@@ -297,6 +297,45 @@ test('rich fixture content keeps its instructions, images, and emphasis', () => 
   })
 })
 
+test('About, notification hints and scenario rules publish usable native content', () => {
+  function message(locale, key) {
+    const entry = chunkFor(built.files, built.manifest, locale, key)?.entries[key]
+    assert.equal(entry?.form, 'message', locale + ':' + key)
+    return entry.nodes
+  }
+  for (const locale of ['en', 'zh', 'zh-CN']) {
+    for (const [key, labels] of [
+      ['about.copyrightBody', ['game']],
+      ['about.projectBody', ['author', 'repository']],
+    ]) {
+      const links = message(locale, key).filter(n => n.type === 'linked')
+      assert.deepEqual(links.map(n => n.target), labels.map(name => ({ kind: 'static', key: 'about.links.' + name })))
+      for (const link of links) {
+        assert.ok(message(locale, link.target.key).some(n => n.type === 'text' && n.value.length > 0))
+      }
+    }
+  }
+  for (const locale of ['en', 'zh-CN']) {
+    const hint = message(locale, 'adminNotifications.htmlHint')
+    assert.ok(hint.every(n => n.type === 'text'))
+    assert.match(hint.map(n => n.value).join(''), /<a href="…">.+<\/a>.*<strong>.+<\/strong>/)
+    const table = message(locale, 'standalone.theBlobThatAteEverything.specialRules.4.body')
+      .find(n => n.type === 'table')
+    assert.equal(table.head[0].cells.length, 3)
+    assert.equal(table.body.length, 52)
+    assert.ok(table.body.every(row => row.cells.length === 3))
+  }
+  const rules = ['civilians', 'choosingARandomLocation', 'replacingLocations']
+  for (const [index, rule] of rules.entries()) {
+    for (const field of ['title', 'body']) {
+      const prefix = 'theScarletKeys.deadHeat'
+      const [link] = message('zh-CN', `${prefix}.specialRules.${index}.${field}`)
+      assert.deepEqual(link.target, { kind: 'static', key: `${prefix}.rules.${rule}.${field}` })
+      assert.ok(message('zh-CN', link.target.key).length > 0)
+    }
+  }
+})
+
 test('the published AST is closed, safe, and fully declared', () => {
   const reasons = new Map()
   let unsupported = 0
@@ -334,8 +373,7 @@ test('the published AST is closed, safe, and fully declared', () => {
 
   assert.ok(variables > 1000, 'typed variables are preserved across the catalog')
   assert.equal(unsupported, built.manifest.totals.unsupportedKeys)
-  // Explicitly marked, and a vanishingly small share of the catalog.
-  assert.ok(unsupported / built.manifest.totals.keys < 0.01, `${unsupported} unsupported entries`)
+  assert.equal(unsupported, 0, 'every published translation must be renderable')
   for (const reason of reasons.keys()) {
     assert.ok(
       [

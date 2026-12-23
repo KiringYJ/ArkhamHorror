@@ -30,14 +30,11 @@ coverage.
   whose declared variables it cannot supply as unavailable and non-actionable.**
   Rendering a raw key, a partial string, or a placeholder as if it were an
   instruction is a correctness bug in the consumer, not a fallback.
-* At the revision this was written, six backend-emitted keys have no text in
-  any locale file, and 23 more are published as unavailable because the backend
-  does not fill their slot in a form the message can render (the Vue client is
-  affected by both today, for the same reasons).
-  They are listed, with the emitter site that needs the text, in
-  `frontend/scripts/locale-catalog/known-gaps.json`. Closing them is a content
-  change and follow-up work; it is not something this catalog can do, and it is
-  not claimed here.
+* The current manifest reports 136 untranslated backend keys and 23 variable
+  gaps. The latter are missing substitutions, distinct from variables of
+  unknown type. Both lists are tracked in
+  `frontend/scripts/locale-catalog/known-gaps.json`. Check the generated
+  manifest for the counts in a specific deployment.
 
 ## What is published
 
@@ -291,18 +288,21 @@ the reason is one of a closed set: `message-syntax-error`,
 `misplaced-list-item`, `unresolved-link`, `unsupported-link-target`,
 `link-cycle`, `conflicting-variable-role`.
 
-At the revision this was written that is 5 of 38,817 entries (0.013%), and
-**none of them is a key the backend emits**: 4 `unsupported-element`
-(`<a href>` and a table of contents on the About page — web chrome, never sent
-by the backend) and 1 `message-syntax-error` (a `<style>` block whose CSS
-braces are not valid vue-i18n message syntax, so the Vue client cannot render
-it either). They are pinned, with justifications, in `known-gaps.json`. Source typos that used to swallow prose in the
-web client too — `<p.`/`<li.`/`<pSon`/`<?p`/`<<ul` instead of a closed tag, a
-`<ul>` whose first `<li>` was missing, an unterminated `<li`, a Korean
-paragraph opened with `<끔찍한`, a linked key with a misspelled target, and two
-backend keys with a trailing space — were fixed at the source rather than
-papered over here. A client should show any remaining unsupported entry as
-unavailable rather than blank.
+The current catalog has zero unsupported entries. The test suite checks
+every published chunk. The generator still rejects unsupported markup and
+unresolved links. Missing translations and missing backend variables are
+tracked separately.
+
+Keep external destinations in the web component. The About messages refer
+to localized labels through static links such as `@:{'about.links.game'}`.
+Native clients resolve the labels as text, and the web component wraps them
+in anchors with fixed destinations. Notification composer examples use
+escaped angle brackets so they remain literal text.
+
+The Reality Acid lookup table uses three header cells and 52 outcome rows.
+Its CSS belongs in `frontend/src/styles/components.css` because CSS braces
+inside a message interfere with interpolation. In Dead Heat, link the
+special rules to the corresponding `theScarletKeys.deadHeat.rules` entries.
 
 ## Generation and provenance
 
