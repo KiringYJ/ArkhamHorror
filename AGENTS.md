@@ -14,7 +14,9 @@ Use the target language for localized app content, including player-facing
 launcher messages, card text and campaign text. Keep original strings in
 translation dictionaries and test fixtures that exercise localization.
 Write explanations of those strings in English. Preserve third-party names,
-licenses and attribution.
+licenses and attribution. Keep provenance notes to license requirements
+and concise credit for borrowed work or ideas. Skip separate source logs
+and duplicate credits.
 
 ## Language and locale names
 

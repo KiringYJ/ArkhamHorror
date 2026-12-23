@@ -325,9 +325,9 @@ game.
 
 ## Community credits
 
-Thanks to [Matlin99](https://github.com/Matlin99/ArkhamHorror) for identifying
-skill-test, investigator replacement, Chinese localization and deployment issues.
-See the [source commits and integration notes](docs/matlin99.md).
+Thanks to [Matlin99 (mac)](https://github.com/Matlin99/ArkhamHorror/tree/bd619a1dff836834a42219990982dc169f550c07) for
+[skill-test timing reports](docs/matlin99.md), investigator replacement and
+card display findings, Chinese translation comparisons and Windows hosting fixes.
 
 ## Copyright Disclaimer
 

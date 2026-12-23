@@ -67,11 +67,7 @@ latest tag.
 ## Community contributions
 
 Thanks to [Matlin99](https://github.com/Matlin99/ArkhamHorror/tree/bd619a1dff836834a42219990982dc169f550c07)
-for the Windows hosting notes, the Chinese coverage comparison and the reports
-on stale card text, investigator replacement and skill-test timing. The web
-client uses independently written fixes and Traditional Chinese translations. See the
-[integration notes](../../../docs/matlin99.md) in the source repository for
-specific commits and translation provenance.
+for Windows hosting and build guidance.
 
 ## Windows runtime
 

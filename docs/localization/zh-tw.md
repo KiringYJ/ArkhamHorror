@@ -156,12 +156,11 @@ The web client fills remaining zh-tw gaps from `src/locales/zh-tw-cards.json`.
 Each contributor entry identifies its printing and source. The native card
 catalog continues to use the shared Chinese file.
 
-To compare a local copy of the [Matlin99 snapshot](../matlin99.md), run this
+To compare a local copy of the [Matlin99 snapshot](https://github.com/Matlin99/ArkhamHorror/tree/bd619a1dff836834a42219990982dc169f550c07), run this
 from `frontend/` with the path to its original `frontend/public/cards_zh.json`.
 
     npm run audit:zh-tw -- --compare-zh ../reference/cards_zh.json --report translation-private/comparison.json
 
-The snapshot SHA-256 is `9637a27f03a734658c499c831c2f3a450586f7be97a90161ee4013297ccd6488`.
 Inspect `comparison.mismatches` separately. The `comparison.gaps` list includes
 only matching editions with a missing field and Han characters in the reference.
 This identifies review candidates without importing the reference text. Follow
@@ -169,11 +168,8 @@ the review process above for any independently translated or authorized addition
 
 ## Completing the web card catalog
 
-The audit at `bbd8566642` identified 455 distinct printings with 444 missing
-names, 399 missing front texts and 129 missing back texts. The zh-tw web
-supplement now covers them. It also supplies a front for 06132 without a
-private build. The original single-sided export put the translation on the
-back. The offline importer still recognizes that exact reviewed export.
+The supplement supplies the front of 06132. The offline importer recognizes
+the original single-sided export with the translation on the back.
 
 Run `npm run audit:zh-tw -- --fail-on-missing` without external inputs to check
 the shipped baseline. The web test loads the slim card file and checks every
@@ -184,30 +180,13 @@ export. Coverage checks cannot establish that every translation is accurate.
 
 ### Sources and credit
 
-Each entry in [zh-tw-cards.json](../../frontend/src/locales/zh-tw-cards.json)
-records the English printing, edition digest and translation reference.
-The contributors used AI-assisted independent translation from the local
-English card data, with existing zh-tw terminology and the following
-references. These drafts have not received a complete human review.
-
-* [ArkhamDB contributors](https://github.com/Kamalisk/arkhamdb-json-data/tree/390728810c91b27aa3b550c8de420bb1bc14f96b/translations/zh/pack)
-  provided 46 matching names for this batch. Of these, 30 were from
-  [TomatoSoup0126's print transcriptions](https://github.com/Kamalisk/arkhamdb-json-data/pull/1943)
-  and 16 from [shkuo's community translation](https://github.com/Kamalisk/arkhamdb-json-data/pull/1733).
-  The print transcription also informed the independently worded rules for
-  60169 and 60459. Only PR 1943 explicitly reports checking printed Traditional
-  Chinese cards. With the pinned local database, the importer selected 32 print
-  fields, 16 community fields and 924 bundled fields among the 972 gaps.
-  It rejected mismatched external editions for 12193, 87038b and 98013.
-* The existing Chinese catalog supplied names and terminology for the paired
-  86038a, 86044a and 86049a faces and the nine 870xx story backs. The latter
-  use the corresponding front records' Chinese announcements for consistency
-  across eras. Compare by code and face, since several versions share a name.
-  The local Film Fatale scenario dictionary informed names in the film set.
-* [Matlin99 and earlier credits](../matlin99.md) document the previous
-  comparison. This final batch came from the English catalog audit, without
-  importing Matlin99 text. All original rights and credits remain with the
-  game creators, translators and other contributors.
+The [web supplement](../../frontend/src/locales/zh-tw-cards.json) uses the
+English card data, existing Chinese translations and terminology from
+[ArkhamDB contributors](https://github.com/Kamalisk/arkhamdb-json-data/tree/390728810c91b27aa3b550c8de420bb1bc14f96b/translations/zh/pack),
+including [TomatoSoup0126’s print transcriptions](https://github.com/Kamalisk/arkhamdb-json-data/pull/1943)
+and [shkuo’s Core Set 2026 community translation](https://github.com/Kamalisk/arkhamdb-json-data/pull/1733).
+The transcriptions also informed the wording of 60169 and 60459.
+Matlin99’s comparison identified gaps without supplying card prose.
 
 ### Rules and transcription decisions
 
@@ -226,8 +205,19 @@ concern displayed rules only.
 | 70033, 72050 | Preserve the deliberately scrambled puzzle and icon positions. Render the source's knowledge token as intellect. |
 | 12134, 12173 | Close the incomplete italic parenthesis and repair the broken Objective tag. |
 | 71006, 72038, 72049, 90069, 90096 | Label resolution-only backs in Chinese while preserving the destination codes. |
+| 12082 | Scrape By succeeds by zero. Automatic success is a different result. Follow the English erratum in `Arkham.Event.Cards.Core2026`. |
+| 12099 | Translate the remaining English Spawn label and retain the empty-location requirement. |
+| 60562, 60563 | Decoy Trap evades the entering enemy. Glassing investigates the attached location even when triggered remotely. |
+| 60566 | Lie in Wait offers the discard for extra damage only on success. See `Arkham.Event.Cards.MiguelDeLaCruz` for the three trap errata. |
+| 12074, 60574 | Discard Hunter's Instinct when its supplies run out. Preserve the distinct event level limits. See `Arkham.Asset.Cards.Core2026` and `Arkham.Asset.Cards.MiguelDeLaCruz`. |
+| 60565 | Hidden Shelter uses a reaction at round end in the local English, print transcription and engine. The pinned external English labels it forced. |
+| 60578 | Rope Trap triggers after entry in the print transcription and `Arkham.Event.Events.RopeTrap2`. The local English says when. The zh-tw text follows the implemented timing. |
+| 10503, 10609, 10697 | Close a malformed Ally trait, close a page reference and drop an unmatched bracket before the action icon, respectively. |
 
-## Descriptions and stories at 494289f6dd
+The importer rejects the two problematic Core Set text values by SHA-256,
+retaining names and unrelated fields. Revised text can be imported normally.
+
+## Descriptions and stories
 
 The audit found 2,277 unclassified descriptive fields on 1,142 printings.
 Of these, 2,262 needed Chinese wording. The other 15 contain punctuation,
@@ -259,13 +249,6 @@ work. They do not assert that every word came from that source.
 | `local` | Matching repository Chinese edition adapted to Traditional Chinese with OpenCC and editorial changes |
 | `title` | Matching title within the same pack, selected only when unambiguous |
 
-With the pinned ArkhamDB checkout, the 2,277-field comparison found 200
-print-transcription fields and 98 community fields. Those include 92
-flavor fields. The optional importer prefers eligible print data and uses
-community data to fill gaps. The shipped supplement uses locally adapted or
-independently translated prose. It includes neither an external database
-checkout nor a claim that ArkhamDB as a whole is official.
-
 ### Campaign coverage and credit
 
 The zh-tw client includes all 13 main campaign scopes, the Return to the
@@ -275,38 +258,11 @@ checkout. It also includes both optional Olaus Wormius narratives by
 per game. The original byline, links, notes, art and playtester credits stay
 with the corresponding works. The zh-tw locale adds no card artwork.
 
-[The source index](zh-tw-sources.json) identifies the starting Git revision,
-the primary source for each scope and exceptions by slash-separated key
-relative to that scope. Numeric segments are zero-based array indices.
-`english` denotes a direct translation or source-based correction,
-`zh` and `zh-cn` denote reuse of existing Chinese text with Traditional
-Chinese conversion and editing, `zh-tw` preserves earlier zh-tw entries,
-and `literal` denotes symbolic text or a message link. The index covers
-15,807 guide, log, label and supporting messages and 394 narrative variant
-messages. Its SHA-256 values cover the corresponding parsed JSON trees
-serialized as UTF-8 with sorted keys, compact separators and unescaped
-Unicode. The English trees are the composed locale modules before icon
-normalization. The `zhTwSha256` hashes cover the checked-in guides, the merged
-homebrew files per scope, the `core2` and `tooltips` subtrees of the zh-tw
-base file, the customization dictionary and the two dedicated variant files.
-
-The `cards_zh` entries use the printed headings of the shared ArkhamDB
-upgrade sheets in `frontend/public/cards_zh.json` at `8fc825b0b8`. Match
-the 113 choices by card code and option position on 09021–09023, 09040–09042,
-09059–09061, 09079–09081, 09099–09101 and 09119. The backend identifiers
-include the spelling `IndepedentVariable`. Matching the displayed sheets
-preserves existing terminology even where the translation is uncertain.
-The global shuffle instruction reuses the zh-tw Smoke and Mirrors setup.
-The chaos bag and enemy movement instructions follow the English base
-messages. The Elusive keyword uses the zh-tw wording on ArkhamDB sheets
-10011 and 10014.
-The clock tower and station prompts follow the English effects on 72052
-and 09668. Card tooltip aliases and reward links retain the target credits.
-
-The backend coverage update adds eight prompts or reward labels translated
-from the English rules and four links to existing messages. It also corrects
-the Queen of Ash resolution to match the awarded experience. The original
-translation credits and starting revision still apply.
+Campaign translations draw on the English originals and existing `zh`,
+`zh-cn` and `zh-tw` translations. Upgrade headings follow the shared
+ArkhamDB sheets in `frontend/public/cards_zh.json`. Match choices by card
+code and option position, preserving backend identifiers such as
+`IndepedentVariable`.
 
 Thanks to the existing Chinese contributors, including Littleku1,
 HyperActros, kaixinqi, llwwbb and Jiduo Zhang, and to Matthew Mongeau and
