@@ -26,13 +26,13 @@ help:
 	{ lastLine = $$0 }' $(MAKEFILE_LIST)
 .PHONY: help
 
-V2_IMAGE       ?= halogenandtoast/arkham-horror
+V2_IMAGE       ?= ghcr.io/kiringyj/arkham-horror
 V2_KUBECONFIG  ?= $(CURDIR)/terraform/kubeconfig
 V2_NAMESPACE   ?= arkham
 V2_DEPLOYMENT  ?= arkham-web
 V2_PLATFORM    ?= linux/amd64
-# The production sign-in cookie covers the whole domain.
-V2_BUILD_ARGS  ?= --build-arg AUTH_COOKIE_DOMAIN=.arkhamhorror.app
+# Hosting deployments can supply their own AUTH_COOKIE_DOMAIN build argument.
+V2_BUILD_ARGS  ?=
 V2_BUILDER     ?= arkham-multiarch
 V2_BUILDKITD_CONFIG ?= $(CURDIR)/infra/buildkitd.toml
 V2_BUILDKITD_FLAGS  ?= --allow-insecure-entitlement=network.host
@@ -40,7 +40,8 @@ V2_DO_CLUSTER  ?= arkham-horror-doks
 V2_CACHE_DIR   ?= $(CURDIR)/.buildx-cache/v2
 V2_CACHE_NEXT  ?= $(V2_CACHE_DIR).new
 V2_CACHE_PREV  ?= $(V2_CACHE_DIR).prev
-V2_ASSET_BUCKET ?= arkham-horror-assets
+V2_ASSET_BUCKET ?=
+V2_CHECK_ASSETS = if [ -z "$(V2_ASSET_BUCKET)" ] && [ "$${ARKHAM_SKIP_ASSET_SYNC:-0}" != "1" ]; then echo "Set V2_ASSET_BUCKET to your bucket, or set ARKHAM_SKIP_ASSET_SYNC=1." >&2; exit 1; fi
 # A build that dies part-way leaves the .stack-work cache mounts half-written:
 # valid .hi files beside truncated .o files that GHC never notices are stale.
 # scripts/docker-build-api.sh repairs that on the next run, so one retry turns a
@@ -123,20 +124,20 @@ v2-kubeconfig-ensure:
 ## Build, push, and roll out to the DigitalOcean k8s (terraform/) cluster
 v2-deploy: v2-buildx-setup v2-kubeconfig-ensure
 	@set -e; \
-	  TAG=$$(git rev-parse --short HEAD); \
+	  $(V2_CHECK_ASSETS); \
+	  TAG=deploy-$$(git rev-parse --short HEAD); \
 	  DIRTY=$$(git status --porcelain | head -1); \
-	  if [ -n "$$DIRTY" ]; then TAG="$$TAG-dirty"; fi; \
+	  if [ -n "$$DIRTY" ]; then TAG="$$TAG-dirty-$$(date -u +%Y%m%d%H%M%S)"; fi; \
 	  $(V2_CACHE_SETUP); \
 	  echo ">> building $(V2_IMAGE):$$TAG ($(V2_PLATFORM))"; \
 	  docker buildx build --builder $(V2_BUILDER) --platform $(V2_PLATFORM) $$CACHE_ARGS $(V2_BUILD_ARGS) \
 	    --tag $(V2_IMAGE):$$TAG \
-	    --tag $(V2_IMAGE):latest \
 	    --push . ; \
 	  $(V2_CACHE_PROMOTE); \
 	  $(V2_PUBLISH_ASSETS); \
-	  echo ">> rolling $(V2_DEPLOYMENT) (image stays :latest, restart forces pull)"; \
+	  echo ">> rolling $(V2_DEPLOYMENT) to $(V2_IMAGE):$$TAG"; \
 	  KUBECONFIG=$(V2_KUBECONFIG) kubectl -n $(V2_NAMESPACE) \
-	    rollout restart deployment/$(V2_DEPLOYMENT); \
+	    set image deployment/$(V2_DEPLOYMENT) web="$(V2_IMAGE):$$TAG"; \
 	  KUBECONFIG=$(V2_KUBECONFIG) kubectl -n $(V2_NAMESPACE) \
 	    rollout status deployment/$(V2_DEPLOYMENT) --timeout=10m
 .PHONY: v2-deploy
@@ -151,8 +152,9 @@ V2_GIT_REF ?= HEAD
 ## Build, push, and roll out from committed git contents only (ignores dirty working tree)
 v2-deploy-committed: v2-buildx-setup v2-kubeconfig-ensure
 	@set -e; \
+	  $(V2_CHECK_ASSETS); \
 	  REF="$(V2_GIT_REF)"; \
-	  TAG=$$(git rev-parse --short "$$REF"); \
+	  TAG=deploy-$$(git rev-parse --short "$$REF"); \
 	  LOG=$$(mktemp); STATUS=$$(mktemp); ATTEMPT=1; \
 	  trap 'rm -f "$$LOG" "$$STATUS"' EXIT; \
 	  while :; do \
@@ -160,7 +162,6 @@ v2-deploy-committed: v2-buildx-setup v2-kubeconfig-ensure
 	    echo ">> building $(V2_IMAGE):$$TAG ($(V2_PLATFORM)) from committed ref $$REF (attempt $$ATTEMPT)"; \
 	    ( set +e; git archive --format=tar "$$REF" | docker buildx build --builder $(V2_BUILDER) --platform $(V2_PLATFORM) $$CACHE_ARGS $(V2_BUILD_ARGS) \
 	        --tag $(V2_IMAGE):$$TAG \
-	        --tag $(V2_IMAGE):latest \
 	        --file Dockerfile \
 	        --push - ; echo $$? > "$$STATUS" ) 2>&1 | tee "$$LOG"; \
 	    if [ "$$(cat "$$STATUS")" = "0" ]; then break; fi; \
@@ -172,9 +173,9 @@ v2-deploy-committed: v2-buildx-setup v2-kubeconfig-ensure
 	  done; \
 	  $(V2_CACHE_PROMOTE); \
 	  $(V2_PUBLISH_ASSETS) "$$REF"; \
-	  echo ">> rolling $(V2_DEPLOYMENT) (image stays :latest, restart forces pull)"; \
+	  echo ">> rolling $(V2_DEPLOYMENT) to $(V2_IMAGE):$$TAG"; \
 	  KUBECONFIG=$(V2_KUBECONFIG) kubectl -n $(V2_NAMESPACE) \
-	    rollout restart deployment/$(V2_DEPLOYMENT); \
+	    set image deployment/$(V2_DEPLOYMENT) web="$(V2_IMAGE):$$TAG"; \
 	  KUBECONFIG=$(V2_KUBECONFIG) kubectl -n $(V2_NAMESPACE) \
 	    rollout status deployment/$(V2_DEPLOYMENT) --timeout=10m
 .PHONY: v2-deploy-committed
@@ -184,17 +185,16 @@ v2-deploy-committed-multiarch: V2_PLATFORM = linux/amd64,linux/arm64
 v2-deploy-committed-multiarch: v2-deploy-committed
 .PHONY: v2-deploy-committed-multiarch
 
-## Build+push linux/amd64 and linux/arm64 images to Docker Hub (no rollout)
+## Build and push linux/amd64 and linux/arm64 images to GHCR (no rollout)
 v2-push-multiarch: v2-buildx-setup
 	@set -e; \
-	  TAG=$$(git rev-parse --short HEAD); \
+	  TAG=deploy-$$(git rev-parse --short HEAD); \
 	  DIRTY=$$(git status --porcelain | head -1); \
-	  if [ -n "$$DIRTY" ]; then TAG="$$TAG-dirty"; fi; \
+	  if [ -n "$$DIRTY" ]; then TAG="$$TAG-dirty-$$(date -u +%Y%m%d%H%M%S)"; fi; \
 	  $(V2_CACHE_SETUP); \
 	  echo ">> building $(V2_IMAGE):$$TAG (linux/amd64,linux/arm64)"; \
 	  docker buildx build --builder $(V2_BUILDER) --platform linux/amd64,linux/arm64 $$CACHE_ARGS $(V2_BUILD_ARGS) \
 	    --tag $(V2_IMAGE):$$TAG \
-	    --tag $(V2_IMAGE):latest \
 	    --push . ; \
 	  $(V2_CACHE_PROMOTE)
 .PHONY: v2-push-multiarch

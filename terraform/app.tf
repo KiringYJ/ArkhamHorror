@@ -379,11 +379,8 @@ resource "kubernetes_deployment" "app" {
   ]
 
   lifecycle {
-    # `make v2-deploy` ships by pushing :latest and running `kubectl rollout
-    # restart`, which stamps this annotation to force the pull. It isn't in the
-    # config, so Terraform plans to strip it — changing the pod template and
-    # triggering a second, pointless rollout on every apply. Ignore it and the
-    # two tools stop undoing each other.
+    # Operators can restart a running deployment to pull a refreshed tag.
+    # Preserve kubectl's restart annotation so an apply won't restart it again.
     # The HPA owns spec.replicas once it exists, and this resource also declares
     # it (var.app_replicas). Without ignoring it, every apply scales the
     # Deployment back down to the baseline and the HPA has to climb out again --

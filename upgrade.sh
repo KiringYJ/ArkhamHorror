@@ -4,7 +4,7 @@
 #
 # Usage:
 #   # Docker self-host (the install.sh layout) — from anywhere:
-#   curl -fsSL https://raw.githubusercontent.com/halogenandtoast/ArkhamHorror/main/upgrade.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/KiringYJ/ArkhamHorror/zh-tw-windows-v1.2.1/upgrade.sh | bash
 #   # ...or from inside the install dir / a git checkout:
 #   ./upgrade.sh
 #
@@ -23,7 +23,7 @@
 #
 set -euo pipefail
 
-REPO_RAW="https://raw.githubusercontent.com/halogenandtoast/ArkhamHorror/main"
+REPO_RAW="https://raw.githubusercontent.com/KiringYJ/ArkhamHorror/${ARKHAM_SOURCE_REF:-zh-tw-windows-v1.2.1}"
 INSTALL_DIR="${ARKHAM_INSTALL_DIR:-arkham-horror}"
 
 info() { printf '\033[0;32m==> %s\033[0m\n' "$*"; }
@@ -32,8 +32,8 @@ die()  { printf '\033[0;31mERROR: %s\033[0m\n' "$*" >&2; exit 1; }
 
 # ── Locate ourselves (before any cd, so a relative $0 still resolves) ────────
 #
-# Empty when piped from curl (`curl … | bash`), which is also the case where we
-# already are the newest version and self-update is a no-op.
+# Empty when piped from curl (`curl … | bash`). The install directory can still
+# contain a persisted copy to update.
 SELF="${BASH_SOURCE[0]:-}"
 if [ -n "$SELF" ] && [ -f "$SELF" ]; then
   SELF="$(cd "$(dirname "$SELF")" && pwd)/$(basename "$SELF")"
@@ -44,8 +44,12 @@ fi
 # ── Detect install type ─────────────────────────────────────────────────────
 
 MODE=""
-if git rev-parse --show-toplevel >/dev/null 2>&1; then
-  cd "$(git rev-parse --show-toplevel)"
+if [ "${ARKHAM_INSTALL_BOOTSTRAP:-0}" = "1" ]; then
+  MODE="docker"
+elif [ -f docker-compose.yml ] && [ ! -f Dockerfile ]; then
+  MODE="docker"
+elif repo_root="$(git rev-parse --show-toplevel 2>/dev/null)" && [ -f "$repo_root/upgrade.sh" ] && [ -f "$repo_root/Dockerfile" ]; then
+  cd "$repo_root"
   MODE="git"
 elif [ -f docker-compose.yml ]; then
   MODE="docker"
@@ -63,8 +67,7 @@ info "Detected install type: $MODE  (in $(pwd))"
 # install can be running an arbitrarily old upgrade.sh. Re-fetch it, and if it
 # differs, swap it in and re-exec so the rest of the upgrade runs on new logic.
 #
-# Skipped when piped from curl (already newest) and in git checkouts (the file
-# is git-managed there — `git pull` owns it, see the post-pull re-exec below).
+# Skipped in git checkouts, where `git pull` owns the file.
 # Set ARKHAM_SKIP_SELF_UPDATE=1 to opt out; ARKHAM_UPGRADE_REEXEC guards against
 # an update loop if the fetched copy never compares equal.
 
@@ -95,7 +98,7 @@ self_update() {
   fi
 
   # Guard against a truncated/HTML response replacing a working script.
-  if ! head -n1 "$staged" | grep -q '^#!.*sh'; then
+  if ! head -n1 "$staged" | grep -q '^#!.*sh' || ! bash -n "$staged"; then
     rm -f "$staged"
     warn "Fetched upgrade.sh doesn't look like a shell script — continuing with this copy."
     return 0
@@ -113,6 +116,9 @@ self_update() {
 }
 
 if [ "$MODE" = "docker" ]; then
+  if [ -z "$SELF" ] && [ -f upgrade.sh ]; then
+    SELF="$(pwd)/upgrade.sh"
+  fi
   self_update "$@"
 fi
 
@@ -141,7 +147,9 @@ ensure_password_file() {
     head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' > "$f"
     echo "" >> "$f"
   fi
-  warn "If the db volume was already initialised with a different password, reset it: docker compose down -v"
+  if [ "${ARKHAM_INSTALL_BOOTSTRAP:-0}" != "1" ]; then
+    warn "If the database is already initialized, restore its original password before upgrading."
+  fi
 }
 
 if command -v docker >/dev/null 2>&1; then ensure_password_file; fi
@@ -154,9 +162,25 @@ apply_migrations() {
     # -T + </dev/null: this script is usually run via `curl … | bash`, where stdin
     # is the pipe — `compose run` would otherwise fail with "the input device is
     # not a TTY" (and could swallow the rest of the piped script).
-    docker compose run --rm -T migrate </dev/null
+    docker compose build migrate
+    docker compose run --pull never --rm -T migrate </dev/null
   else
     warn "No docker compose 'migrate' service here — apply migrations manually (sqitch/psql)."
+  fi
+}
+
+verify_release_images() {
+  local images web migrate web_labels migrate_labels
+  local labels='{{index .Config.Labels "org.opencontainers.image.revision"}}|{{index .Config.Labels "io.arkhamhorror.schemaRevision"}}'
+  images="$(docker compose config --images web migrate)"
+  web="$(grep -E '^ghcr\.io/kiringyj/arkham-horror[:@]' <<< "$images")" ||
+    die "Could not resolve the game image from Docker Compose."
+  migrate="$(grep -E '^ghcr\.io/kiringyj/arkham-horror-migrate[:@]' <<< "$images")" ||
+    die "Could not resolve the migration image from Docker Compose."
+  web_labels="$(docker image inspect --format "$labels" "$web")"
+  migrate_labels="$(docker image inspect --format "$labels" "$migrate")"
+  if ! [[ "$web_labels" =~ ^[[:xdigit:]]{40}\|[0-9]+\.[0-9]+\.[0-9]+$ ]] || [ "$web_labels" != "$migrate_labels" ]; then
+    die "The game and migration images must carry the same Git revision and schema version. Retry after publication completes."
   fi
 }
 
@@ -216,35 +240,31 @@ else
   docker info >/dev/null 2>&1      || die "Docker daemon is not running."
 
   info "Refreshing control files from GitHub..."
-  [ -f docker-compose.yml ] && cp docker-compose.yml docker-compose.yml.bak
-  curl -fsSL "$REPO_RAW/docker-compose.yml" -o docker-compose.yml
-  curl -fsSL "$REPO_RAW/setup.sql"          -o setup.sql
-  curl -fsSL "$REPO_RAW/migrate.sh"         -o migrate.sh
-  mkdir -p scripts migrations/deploy
-  curl -fsSL "$REPO_RAW/scripts/fetch-assets.sh" -o scripts/fetch-assets.sh
-  chmod +x scripts/fetch-assets.sh
-
-  info "Refreshing migrations..."
-  curl -fsSL "$REPO_RAW/migrations/sqitch.plan" -o migrations/sqitch.plan
-  grep -vE '^[[:space:]]*(%|#|$)' migrations/sqitch.plan | awk '{print $1}' | while read -r m; do
-    curl -fsSL "$REPO_RAW/migrations/deploy/$m.sql" -o "migrations/deploy/$m.sql"
-  done
-
-  if [ -f docker-compose.yml.bak ] && ! diff -q docker-compose.yml docker-compose.yml.bak >/dev/null 2>&1; then
-    warn "docker-compose.yml changed — your previous version is saved as docker-compose.yml.bak (re-apply any local env edits)."
+  mkdir -p scripts frontend/public/img
+  staged="$(mktemp -d .arkham-upgrade.XXXXXX)"
+  trap 'rm -rf -- "$staged"' EXIT
+  curl -fsSL "$REPO_RAW/docker-compose.yml" -o "$staged/docker-compose.yml"
+  curl -fsSL "$REPO_RAW/scripts/fetch-assets.sh" -o "$staged/fetch-assets.sh"
+  chmod +x "$staged/fetch-assets.sh"
+  if [ -f docker-compose.yml ] && ! cmp -s docker-compose.yml "$staged/docker-compose.yml"; then
+    cp docker-compose.yml docker-compose.yml.bak
+    warn "docker-compose.yml changed. Your previous version is saved as docker-compose.yml.bak."
   fi
+  mv -f "$staged/docker-compose.yml" docker-compose.yml
+  mv -f "$staged/fetch-assets.sh" scripts/fetch-assets.sh
 
-  info "Pulling latest images..."
-  docker compose pull
+  info "Pulling game and migration images..."
+  docker compose pull db web migrate
+  verify_release_images
 
-  apply_migrations
-
-  info "Recreating containers..."
-  docker compose up -d
+  info "Starting services and applying migrations..."
+  docker compose up -d --no-build --pull never
 
   # img is a live volume mount, so re-synced files are served without a restart.
-  resync_images
+  if [ "${ARKHAM_INSTALL_BOOTSTRAP:-0}" != "1" ]; then resync_images; fi
 
-  echo ""
-  info "Upgrade complete — http://localhost:3000"
+  if [ "${ARKHAM_INSTALL_BOOTSTRAP:-0}" != "1" ]; then
+    echo ""
+    info "Upgrade complete — http://localhost:3000"
+  fi
 fi

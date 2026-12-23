@@ -8,7 +8,7 @@ many of the rules implemented as possible.
 ## Warning
 
 This is very much a work in progress. Things may break at any time, but if they do,
-please file a bug.
+please [file a bug](https://github.com/KiringYJ/ArkhamHorror/issues/new/choose).
 
 ## Features
 
@@ -75,7 +75,7 @@ please file a bug.
 Install [Docker][docker], then run:
 
 ```
-curl -fsSL https://raw.githubusercontent.com/halogenandtoast/ArkhamHorror/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/KiringYJ/ArkhamHorror/zh-tw-windows-v1.2.1/install.sh | bash
 ```
 
 This creates an `arkham-horror/` directory, downloads the required files, generates
@@ -90,14 +90,14 @@ For the Windows x64 Traditional Chinese preview, follow the [Arkham Host
 quick start](tools/ArkhamHost/README.md). To work on the translations, see
 [Traditional Chinese localization](docs/localization/zh-tw.md).
 
-For the upstream installation through WSL, follow these steps.
+For the Compose installation through WSL, follow these steps.
 
 - Install Docker, specifically the version of Docker known as [Docker Desktop](https://docs.docker.com/desktop/).
 - Install a "terminal only" version of Ubuntu that can be run inside of Windows, for which the easiest available method is to [install from the Microsoft Store](https://documentation.ubuntu.com/wsl/latest/howto/install-ubuntu-wsl2/#method-3-install-from-the-microsoft-store). You may choose any Linux distro other than Ubuntu if you know what you are doing.
 - In Docker Desktop, go to `Settings > Resources > WSL Integration` and enable integration with Ubuntu Linux distro that you installed in the previous step. This allows us to access Docker from inside Ubuntu.
 - Start the Ubuntu terminal and run:
   ```
-  curl -fsSL https://raw.githubusercontent.com/halogenandtoast/ArkhamHorror/main/install.sh | bash
+  curl -fsSL https://raw.githubusercontent.com/KiringYJ/ArkhamHorror/zh-tw-windows-v1.2.1/install.sh | bash
   ```
 - The app should start being served at http://localhost:3000, if nothing went wrong.
 - Every time you want to start the app, you can use `docker compose up`
@@ -116,18 +116,19 @@ Possible problems:
 
 ### Manual setup (alternative)
 
-If you prefer not to use the install script, you'll need four files:
+For a fresh checkout, create the database password once. Keep the existing
+password when upgrading. Sign in to GHCR first if the packages are private.
 
+```sh
+mkdir -p config frontend/public/img
+(umask 077 && set -C && openssl rand -base64 32 > config/postgres_password.txt) &&
+  docker compose pull web migrate &&
+  docker compose up -d --no-build
 ```
-mkdir -p arkham-horror/config arkham-horror/scripts arkham-horror/frontend/public/img
-cd arkham-horror
-curl -fsSL https://raw.githubusercontent.com/halogenandtoast/ArkhamHorror/main/docker-compose.yml -o docker-compose.yml
-curl -fsSL https://raw.githubusercontent.com/halogenandtoast/ArkhamHorror/main/setup.sql -o setup.sql
-curl -fsSL https://raw.githubusercontent.com/halogenandtoast/ArkhamHorror/main/scripts/fetch-assets.sh -o scripts/fetch-assets.sh
-# Generate a strong password
-openssl rand -base64 32 > config/postgres_password.txt
-docker compose up -d
-```
+
+Use `./upgrade.sh` for updates. It checks the image pair before migration.
+To build locally, run `docker compose pull db`, then `docker compose build web migrate`
+and `docker compose up -d --pull never`.
 
 The app automatically detects whether local images are present:
 - **No local images** (default after install) → images load from the CDN automatically
@@ -138,12 +139,18 @@ when none of the `ARKHAM_LOCALE_CATALOG_*` environment variables are set. To opt
 out and let the backend omit `i18n.locale-catalog.v1`, set any one of those
 variables to an empty value, for example `ARKHAM_LOCALE_CATALOG_MANIFEST_URL=`.
 
-This fork publishes production images as `ghcr.io/djensenius/arkham-horror` and
-migrations images as `ghcr.io/djensenius/arkham-horror-migrate`. Every publish
-creates immutable `sha-<full commit>` tags. Only a `push` to `main` may move the
-`:main` tags, and the workflow re-checks that `main` still points at the built
-commit immediately before pushing them. Manual `workflow_dispatch` publishes an
-arbitrary requested ref as `sha-<full commit>` only; it never moves `:main`.
+The [publish workflow](.github/workflows/publish-image.yml) smoke-tests
+`ghcr.io/kiringyj/arkham-horror` and `ghcr.io/kiringyj/arkham-horror-migrate`
+before publishing matching `sha-<full commit>` tags. A push to `main` or
+`zh-tw-windows-v1.2.1` can update its own branch tag only while that commit
+remains the branch head. Manual builds publish SHA tags only. Compose defaults
+to `zh-tw-windows-v1.2.1`. The migration image includes the baseline SQL and
+migration plan. Anonymous installs require public access to both packages.
+
+For Kubernetes, Terraform defaults to the same branch tag. Custom Make
+deployments publish separate `deploy-…` tags. Set Terraform's `app_image`
+to the deployed reference to retain it across applies. Provide your own
+`V2_ASSET_BUCKET` or set `ARKHAM_SKIP_ASSET_SYNC=1` to skip asset uploads.
 
 To fetch images locally, use the `fetch-images` Docker service.
 Once fetched, restart with `docker compose restart web` and the app will switch to local images.
@@ -186,7 +193,7 @@ them.
 Run it from anywhere:
 
 ```
-curl -fsSL https://raw.githubusercontent.com/halogenandtoast/ArkhamHorror/main/upgrade.sh | bash
+curl -fsSL https://raw.githubusercontent.com/KiringYJ/ArkhamHorror/zh-tw-windows-v1.2.1/upgrade.sh | bash
 ```
 
 Or, from inside your install directory (or a git checkout):
@@ -200,11 +207,13 @@ Options (environment variables):
 | Variable | Purpose |
 | --- | --- |
 | `ARKHAM_INSTALL_DIR` | Install directory to upgrade (default: `arkham-horror`). Set this if you installed somewhere else. |
+| `ARKHAM_SOURCE_REF` | Git ref for standalone control files. Use a full commit SHA to pin it. |
+| `ARKHAM_IMAGE_TAG` | Shared tag for web and migration images. Use `sha-<full commit>` with the same source revision. |
 | `ARKHAM_IMAGE_TARGET` | Force an image-sync target (e.g. `en`, `en+fr`, `all`) instead of auto-detecting from what's already on disk. |
 
 ```
 # Upgrade an install in a custom directory
-ARKHAM_INSTALL_DIR=~/games/arkham curl -fsSL https://raw.githubusercontent.com/halogenandtoast/ArkhamHorror/main/upgrade.sh | bash
+curl -fsSL https://raw.githubusercontent.com/KiringYJ/ArkhamHorror/zh-tw-windows-v1.2.1/upgrade.sh | ARKHAM_INSTALL_DIR=~/games/arkham bash
 
 # Force re-syncing English + French images
 ARKHAM_IMAGE_TARGET=en+fr ./upgrade.sh

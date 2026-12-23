@@ -1768,7 +1768,7 @@ if [ -z "$ARCHIVE" ]; then
     printf "    Expected pattern: ArkhamHorror-<platform>-v<YYYYMMDD.N>.tar.gz\n" >&2
     echo "" >&2
     printf "    Download the latest release from:\n" >&2
-    printf "      ${GREEN}https://github.com/halogenandtoast/ArkhamHorror/releases${RESET}\n" >&2
+    printf "      ${GREEN}https://github.com/KiringYJ/ArkhamHorror/releases${RESET}\n" >&2
     exit 1
 fi
 
@@ -1785,7 +1785,7 @@ if [ "$NEW_VERSION" = "$CURRENT_VERSION" ]; then
     warn "Current version is already ${CURRENT_VERSION}. Nothing to do."
     echo ""
     info "Download newer releases from:"
-    printf "  ${GREEN}https://github.com/halogenandtoast/ArkhamHorror/releases${RESET}\n"
+    printf "  ${GREEN}https://github.com/KiringYJ/ArkhamHorror/releases${RESET}\n"
     exit 0
 fi
 
@@ -1793,7 +1793,7 @@ if [ "$CURRENT_VER_CMP" != "dev" ] && [ "$CURRENT_VER_CMP" \> "$NEW_VER_CMP" ]; 
     warn "Archive version ${NEW_VERSION} is older than current ${CURRENT_VERSION}. Skipping."
     echo ""
     info "Download newer releases from:"
-    printf "  ${GREEN}https://github.com/halogenandtoast/ArkhamHorror/releases${RESET}\n"
+    printf "  ${GREEN}https://github.com/KiringYJ/ArkhamHorror/releases${RESET}\n"
     exit 0
 fi
 

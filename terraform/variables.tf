@@ -49,7 +49,7 @@ variable "redis_version" {
 variable "app_image" {
   description = "Container image for the arkham-horror app, including tag"
   type        = string
-  default     = "halogenandtoast/arkham-horror:latest"
+  default     = "ghcr.io/kiringyj/arkham-horror:zh-tw-windows-v1.2.1"
 }
 
 variable "app_replicas" {
@@ -253,9 +253,9 @@ variable "app_secrets" {
 }
 
 variable "registry_server" {
-  description = "Container registry server (e.g. https://index.docker.io/v1/)"
+  description = "Container registry server used for private image pulls"
   type        = string
-  default     = "https://index.docker.io/v1/"
+  default     = "ghcr.io"
 }
 
 variable "registry_username" {
