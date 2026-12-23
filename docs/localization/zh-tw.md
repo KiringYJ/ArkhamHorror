@@ -169,7 +169,7 @@ the review process above for any independently translated or authorized addition
 
 ## Completing the web card catalog
 
-The audit at `be037c50b1` identified 455 distinct printings with 444 missing
+The audit at `bbd8566642` identified 455 distinct printings with 444 missing
 names, 399 missing front texts and 129 missing back texts. The zh-tw web
 supplement now covers them. It also supplies a front for 06132 without a
 private build. The original single-sided export put the translation on the
@@ -227,7 +227,7 @@ concern displayed rules only.
 | 12134, 12173 | Close the incomplete italic parenthesis and repair the broken Objective tag. |
 | 71006, 72038, 72049, 90069, 90096 | Label resolution-only backs in Chinese while preserving the destination codes. |
 
-## Descriptions and stories at 3a859cfc68
+## Descriptions and stories at 494289f6dd
 
 The audit found 2,277 unclassified descriptive fields on 1,142 printings.
 Of these, 2,262 needed Chinese wording. The other 15 contain punctuation,
@@ -291,7 +291,7 @@ homebrew files per scope, the `core2` and `tooltips` subtrees of the zh-tw
 base file, the customization dictionary and the two dedicated variant files.
 
 The `cards_zh` entries use the printed headings of the shared ArkhamDB
-upgrade sheets in `frontend/public/cards_zh.json` at `d9e63d8bca`. Match
+upgrade sheets in `frontend/public/cards_zh.json` at `8fc825b0b8`. Match
 the 113 choices by card code and option position on 09021–09023, 09040–09042,
 09059–09061, 09079–09081, 09099–09101 and 09119. The backend identifiers
 include the spelling `IndepedentVariable`. Matching the displayed sheets

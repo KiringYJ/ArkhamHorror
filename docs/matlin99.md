@@ -86,7 +86,7 @@ Existing Chinese card text and authorized private
 overrides take precedence. Treat new contributor translations as drafts.
 See the [zh-tw guide](localization/zh-tw.md) for offline comparison and review.
 
-### Remaining fields at 5ebab26973
+### Remaining fields at df907eac15
 
 The [coverage fixture](../frontend/tests/fixtures/zh-tw-coverage.json) records
 only the codes and field names identified by comparison with Matlin99. The
