@@ -47,6 +47,21 @@ and TypeScript client in `frontend/` serves the Living Card Game (LCG).
 - For native client contract changes, follow `CONTRIBUTING.md` and run
   `mise run contracts:validate` from the repository root.
 
+## Docker image cleanup
+
+- For build-only checks, use `docker buildx build --output=type=cacheonly`
+  to keep the build cache without loading an image into Docker.
+- When tests need a local image, use `--load` with a unique project tag
+  per build. Record the tag and image ID. Run disposable containers with
+  `docker run --rm`.
+- In a `finally` block or shell exit trap, remove temporary tags with
+  `docker image rm --no-prune <tag>` after the containers exit, even if
+  tests fail. First verify each tag still points to the recorded ID.
+  Check for leftovers and report any that could not be removed safely.
+- Limit routine cleanup to artifacts created by the current task. Preserve
+  launcher images, pre-existing images, volumes and build caches. Never
+  use forced removal or global prune commands for routine cleanup.
+
 ## Localization and contracts
 
 Keep `frontend/src/locales/zh-tw/` distinct from `zh-cn/` and `zh/`.
