@@ -292,12 +292,18 @@ rows. Its CSS lives in the web stylesheet so Vue can compile the message.
 The Dark Matter K2 choice is in the scenario's label tree because composing
 the English base and scenario files otherwise shadows that label.
 
-The web messages retain the English variables. Twenty additional Taiwan
-entries mirror existing English `unusable-variable-type` exceptions in the
-native catalog. Their backend variable types are still unresolved. See
-[the native catalog documentation](../locale-catalog.md#unsupported-entries)
-and the reviewed [gap list](../../frontend/scripts/locale-catalog/known-gaps.json).
-No backend contract or fallback language was changed.
+The 20 previously unsupported Taiwan prompts, logs and resolution bodies
+now have explicit backend types for 18 integer slots, seven text slots and
+one skill icon slot. The native catalog publishes all 20 under `zh-TW`.
+The JSON values and message keys on the wire are unchanged. The full
+skill icon vocabulary includes `wildMinus`, rendered as a minus sign and
+the wild glyph. The five Passenger Car labels retain the smaller domain
+proved by their literal call sites.
+
+See [the native catalog documentation](../locale-catalog.md#unsupported-entries)
+and the [remaining gaps](../../frontend/scripts/locale-catalog/known-gaps.json).
+An unsupported translation, an untranslated backend key and a missing
+variable are separate diagnostics.
 
 ## Verify the full project
 

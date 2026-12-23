@@ -72,6 +72,16 @@ test('an icon named by a parameter still renders', async (t) => {
   )
 })
 
+test('the Taiwan skill prompt distinguishes a negative wild from a wild', async (t) => {
+  const { loadLocaleMessages, formatContent } = await loadModules(t)
+  const { messages } = await loadLocaleMessages('zh-tw')
+  const translate = translator(messages)
+  for (const [skillIcon, glyph] of [['wild', 'wild-icon'], ['wildMinus', 'wild-minus-icon']]) {
+    const rendered = formatContent(translate('label.chooseSkillIcon', { skillIcon }))
+    assert.ok(rendered.includes(`<span class="${glyph}"></span>`), rendered)
+  }
+})
+
 test('homebrew icons and runes are escaped too', async (t) => {
   const { escapeIconPlaceholders, formatContent } = await loadModules(t)
 

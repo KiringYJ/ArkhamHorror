@@ -6,8 +6,14 @@
 - After committing localization updates, run the following command from the repository root to rebuild the patch if the base revision is unchanged. Review the diff first to ensure it includes only the intended changes. The command uses the committed `HEAD`.
 
 ```sh
-git diff --binary --full-index --output=tools/ArkhamHost/app/native/zh-tw.patch 0a42eb823c174c6189c035f82673fb1f80b369c3 HEAD -- frontend scripts/validate-locale-catalog.py
+git diff --binary --full-index --output=tools/ArkhamHost/app/native/zh-tw.patch 0a42eb823c174c6189c035f82673fb1f80b369c3 HEAD -- frontend backend/arkham-api/i18n-emitted-keys.json scripts/validate-locale-catalog.py
 ```
+
+The interface build also consumes the generated backend registry. The typed
+emitters preserve the pinned API's message keys, variable names and JSON
+representations. Before updating the patch, check registry drift and confirm
+the pinned API still sends compatible values. A change to the wire format
+requires a matching API build.
 
 ## Offline tests
 

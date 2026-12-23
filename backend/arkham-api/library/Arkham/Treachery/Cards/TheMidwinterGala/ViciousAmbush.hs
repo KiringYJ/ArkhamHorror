@@ -41,7 +41,7 @@ instance RunMessage ViciousAmbush where
           enemyEngageInvestigator enemy iid
           initiateEnemyAttack enemy attrs iid
         else do
-          formatted <- String <$> getFormatted enemy
-          send $ scenarioI18n $ withVar "enemy" formatted $ toI18n "message.viciousAmbush.couldNotMove"
+          formatted <- getFormatted enemy
+          send $ scenarioI18n $ keyVar "enemy" formatted $ toI18n "message.viciousAmbush.couldNotMove"
       pure t
     _ -> ViciousAmbush <$> liftRunMessage msg attrs

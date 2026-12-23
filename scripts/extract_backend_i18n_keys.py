@@ -2030,7 +2030,9 @@ def _specialized_variables_for_key(
         return variables
     specialized = icon_variable_types.get("discardCardsWithMatchingIcons", "text")
     current = variables.get("skillIcon")
-    if specialized == "text" or current not in {None, "text", "unknown"}:
+    # The literal discard sites prove a narrower domain even when every
+    # skillIconVar face has a glyph. Keep the per-site proof below.
+    if specialized == "text" or current not in {None, "text", "unknown", SKILL_ICON_FACE_TYPE}:
         return variables
     if node is None or source is None or skill_icon_literal_values is None:
         return variables

@@ -664,6 +664,7 @@ test('label.test-style skill icons keep an explicit icon-variable shape', async 
 test('proved skillIconVar, replacedSkill, and seal labels are supported icon-variable entries', async () => {
   const built = await buildCatalog({})
   const expected = new Map([
+    ['label.chooseSkillIcon', ['skillIcon']],
     ['label.discardCardsWithMatchingIcons', ['skillIcon']],
     ['label.ignoreUseSkillTypeInsteadOf', ['skill', 'replacedSkill']],
     ['label.chooseInvestigatorToTakeSeal', ['seal']],
@@ -691,19 +692,43 @@ test('proved skillIconVar, replacedSkill, and seal labels are supported icon-var
     )
   }
 
-  const chooseSkillIcon = chunkFor(
-    built.files,
-    built.manifest,
-    built.manifest.defaultLocale,
-    'label.chooseSkillIcon',
-  )?.entries['label.chooseSkillIcon']
-  assert.equal(chooseSkillIcon?.form, 'unsupported')
-  assert.ok(
-    built.manifest.backend.unknownVariableTypes.some(
-      (gap) => gap.key === 'label.chooseSkillIcon' && gap.variable === 'skillIcon' && gap.type === 'text',
-    ),
-    'label.chooseSkillIcon must stay unsupported while skillIconVar can emit wildMinus without a glyph',
-  )
+  assert.deepEqual(backendRegistry.variableTypes.skillIconFace.values,
+    ['willpower', 'intellect', 'combat', 'agility', 'wild', 'wildMinus'])
+})
+
+test('Taiwan publishes typed prompts, logs and resolution bodies in its own chunks', () => {
+  const expected = new Map([
+    ['label.chooseSkillIcon', { skillIcon: 'skillIconFace' }],
+    ['label.healDamageAndHorror', { damage: 'integer', horror: 'integer' }],
+    ['label.removeTokensFrom', { token: 'text' }],
+    ['label.takeControlOfSpecificKey', { name: 'text' }],
+    ['log.attackOfOpportunityIgnoredBy', { source: 'text' }],
+    ['standalone.theMidwinterGala.message.viciousAmbush.couldNotMove', { enemy: 'text' }],
+    ['standalone.theMidwinterGala.resolutions.resolution7.body', { score: 'integer' }],
+    ['theDreamEaters.wakingNightmare.message.infestationTokenDrawn', { token: 'text' }],
+    ['theFeastOfHemlockVale.hemlockHouse.message.predationTokenDrawn', { token: 'text' }],
+    ['theFeastOfHemlockVale.theTwistedHollow.resolutions.standalone.body', { darkness: 'integer', clues: 'integer' }],
+    ['theFeastOfHemlockVale.writtenInRock.resolutions.standalone.body', { doom: 'integer' }],
+    ['theInnsmouthConspiracy.thePitOfDespair.label.placeKeyOnTheAmalgam', { key: 'text' }],
+  ])
+  for (const resolution of ['resolution1', 'resolution2']) {
+    expected.set(`edgeOfTheEarth.cityOfTheElderThings.resolutions.${resolution}.body`, { xp: 'integer' })
+    expected.set(`standalone.byTheBook.resolutions.${resolution}.body`, { rolandXp: 'integer', otherXp: 'integer' })
+    expected.set(`standalone.laidToRest.resolutions.${resolution}.body`, { jimXp: 'integer', xp: 'integer' })
+  }
+  for (const resolution of ['noResolution', 'resolution2']) {
+    expected.set(`edgeOfTheEarth.iceAndDeath.part3.resolutions.${resolution}.body`, { xp: 'integer' })
+  }
+  for (const [key, slots] of expected) {
+    const entry = chunkFor(built.files, built.manifest, 'zh-TW', key)?.entries[key]
+    assert.ok(entry && entryNodes(entry).length > 0, key)
+    const record = backendRegistry.keys.find(row => row.key === key)
+    for (const [name, type] of Object.entries(slots)) {
+      const role = type === 'skillIconFace' ? 'iconVariable' : 'text'
+      assert.equal(record.variables.find(v => v.name === name)?.type, type, key + '.' + name)
+      assert.ok(entry.variables.some(v => v.name === name && v.role === role && v.source === 'named'), key + '.' + name)
+    }
+  }
 })
 
 test('icon-variable slots reject unproven text values', () => {
@@ -849,30 +874,24 @@ test('undeclared icon-variable slots are reported as variable gaps', () => {
   ])
 })
 
-test('an entry that links an unusable one is unusable too, in every locale', async () => {
-  const built = await buildCatalog({})
-  const unusable = new Set(built.manifest.backend.unknownVariableTypes.map((entry) => entry.key))
-  assert.ok(unusable.size > 0, 'nothing to check')
-
-  // Nothing published may render *through* an entry the backend cannot fill.
-  const linkTargets = (entry) => {
-    const targets = []
+test('every published static link resolves to a renderable entry locally or through fallback', () => {
+  const forms = new Map()
+  const links = []
+  eachEntry(built.files, (chunk, key, entry) => {
+    forms.set(`${chunk.locale}:${key}`, entry.form)
     for (const nodes of entryNodes(entry)) {
       walkNodes(nodes, (node) => {
-        if (node.type === 'linked' && node.target.kind === 'static') targets.push(node.target.key)
+        if (node.type === 'linked' && node.target.kind === 'static') {
+          links.push({ locale: chunk.locale, key, target: node.target.key })
+        }
       })
     }
-    return targets
-  }
-  eachEntry(built.files, (chunk, key, entry) => {
-    if (entry.form === 'unsupported') return
-    for (const target of linkTargets(entry)) {
-      assert.ok(
-        !unusable.has(target),
-        `${key} is published as renderable in ${chunk.locale} but links ${target}, which is not`,
-      )
-    }
   })
+  assert.ok(links.length > 0, 'nothing to check')
+  for (const { locale, key, target } of links) {
+    const form = forms.get(`${locale}:${target}`) ?? forms.get(`${built.manifest.defaultLocale}:${target}`)
+    assert.ok(form && form !== 'unsupported', `${locale}:${key} links to unusable ${target}`)
+  }
 })
 
 test('a parent that links an unusable entry is downgraded, transitively and through the fallback', () => {

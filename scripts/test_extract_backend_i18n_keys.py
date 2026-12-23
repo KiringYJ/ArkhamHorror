@@ -1092,6 +1092,34 @@ run = withI18n $ skillIconVar #wild $ labeled' "discardCardsWithMatchingIcons"
     )
 
 
+def test_full_skill_icon_vocabulary_preserves_the_narrower_literal_discard_type() -> None:
+    artifact = registry_of(
+        {
+            "Arkham/I18n.hs": SKILL_I18N,
+            "Arkham/SkillType.hs": SKILL_TYPE_I18N,
+            "Test/Labels.hs": """module Test.Labels where
+
+import Arkham.I18n
+
+choose icon = withI18n $ skillIconVar icon $ labeled' "chooseSkillIcon"
+discard = withI18n $ skillIconVar #wild $ labeled' "discardCardsWithMatchingIcons"
+""",
+        },
+        icon_tags=set(extractor.SKILL_ICON_FACE_VALUES),
+    )
+    labels = {row["key"]: row["variables"] for row in artifact["keys"]}
+    check(
+        labels["label.chooseSkillIcon"] == [{"name": "skillIcon", "type": extractor.SKILL_ICON_FACE_TYPE}],
+        f"the open selector lost its full icon type: {labels}",
+    )
+    check(
+        labels[extractor.SKILL_ICON_DISCARD_KEY]
+        == [{"name": "skillIcon", "type": extractor.SKILL_ICON_DISCARD_TYPE}]
+        and artifact["variableTypes"][extractor.SKILL_ICON_DISCARD_TYPE]["values"] == ["wild"],
+        f"the literal discard sites must retain their own domain: {labels}",
+    )
+
+
 def test_discard_matching_icons_is_typed_from_a_qualified_skill_icon_var_call_site() -> None:
     variables = variable_types_of(
         {
@@ -2658,6 +2686,7 @@ TESTS = (
     test_seal_falls_back_to_text_for_a_let_bound_to_scope_shadow,
     test_seal_falls_back_to_text_for_a_where_bound_tshow_shadow,
     test_discard_matching_icons_is_typed_from_literal_skill_icon_call_sites,
+    test_full_skill_icon_vocabulary_preserves_the_narrower_literal_discard_type,
     test_discard_matching_icons_is_typed_from_a_qualified_skill_icon_var_call_site,
     test_discard_matching_icons_falls_back_to_text_for_a_variable_skill_icon,
     test_discard_matching_icons_falls_back_to_text_without_a_glyph_for_a_literal_site,

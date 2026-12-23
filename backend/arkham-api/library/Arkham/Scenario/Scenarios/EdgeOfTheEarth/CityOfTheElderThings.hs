@@ -484,7 +484,7 @@ instance RunMessage CityOfTheElderThings where
               then allGainXpWithBonus' attrs $ toBonus "bonus" bonus
               else allGainXp' attrs
           story
-            $ withVars ["xp" .= base]
+            $ withXp base
             $ i18nWithTitle "resolution1"
           record TheTeamFoundTheHiddenTunnel
           endOfScenario
@@ -494,7 +494,7 @@ instance RunMessage CityOfTheElderThings where
               then allGainXpWithBonus' attrs $ toBonus "bonus" bonus
               else allGainXp' attrs
           story
-            $ withVars ["xp" .= base]
+            $ withXp base
             $ i18nWithTitle "resolution2"
           record TheTeamWasGuidedToTheHiddenTunnel
           endOfScenario

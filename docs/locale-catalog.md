@@ -160,10 +160,12 @@ for the web. A `role: "icon"` node is the existing name-based icon placeholder:
 production `replaceIcons()` renders the node's own name as a glyph (`{skull}`,
 `{elderThing}`, homebrew icons, …), and the catalog preserves that placeholder
 instead of rendering it. A `role: "iconVariable"` node is value-based: the
-backend-supplied variable value names the glyph to render. Only closed backend
-variable types may fill that slot today: `chaosTokenFace` (`skull`, `cultist`,
-`tablet`, `elderThing`, `autoFail`, `elderSign`, `curse`, `bless`, `frost`,
-`blood`) and `skillIcon` (`willpower`, `intellect`, `combat`, `agility`). If the
+backend-supplied variable value names the glyph to render. The registry
+publishes the allowed values for each closed type. `chaosTokenFace` covers
+the symbol tokens and `sealIconFace` covers seals. `skillIcon` is limited to
+the four skills. `skillIconFace` also covers `wild` and `wildMinus`, while
+`skillIconDiscardFace` retains the narrower domain proved from the literal
+discard prompts. If the
 backend registry cannot prove the variable has one of those types, or if the
 runtime value is missing or outside the type's advertised values, the client
 must fail closed for that entry rather than displaying the raw value.

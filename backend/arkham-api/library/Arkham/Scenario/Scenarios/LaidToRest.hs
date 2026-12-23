@@ -313,7 +313,7 @@ instance RunMessage LaidToRest where
           push R2
         Resolution 1 -> do
           (jimXp, otherXp) <- gainLaidToRestXp attrs
-          withVars ["jimXp" .= jimXp, "xp" .= otherXp] $ resolution "resolution1"
+          numberVar "jimXp" jimXp $ withXp otherXp $ resolution "resolution1"
           mJim <- selectOne $ IncludeEliminated jimCulver
           for_ mJim \jim -> do
             hasTrumpet <- hasCampaignCard jim Assets.jimsTrumpet
@@ -329,7 +329,7 @@ instance RunMessage LaidToRest where
           endOfScenario
         Resolution 2 -> do
           (jimXp, otherXp) <- gainLaidToRestXp attrs
-          withVars ["jimXp" .= jimXp, "xp" .= otherXp] $ resolution "resolution2"
+          numberVar "jimXp" jimXp $ withXp otherXp $ resolution "resolution2"
           mJim <- selectOne $ IncludeEliminated jimCulver
           for_ mJim \jim -> do
             hasRhapsody <- hasCampaignCard jim Treacheries.finalRhapsody

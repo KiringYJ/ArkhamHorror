@@ -1574,7 +1574,7 @@ instance RunMessage EnemyAttrs where
                     -- A forced ignore drops the attack silently, but it was still made
                     let ignoredBy = mapMaybe (\m -> m.card) $ filter (\m -> m.kind == IgnoreAttacksOfOpportunity) fullMods
                     withI18n $ cardNameVar a $ case ignoredBy of
-                      (card : _) -> withVar "source" (String $ format card) $ sendI18n "log.attackOfOpportunityIgnoredBy"
+                      (card : _) -> keyVar "source" (format card) $ sendI18n "log.attackOfOpportunityIgnoredBy"
                       [] -> sendI18n "log.attackOfOpportunityIgnored"
                     push $ UpdateHistory iid (HistoryItem HistoryAttacksOfOpportunity 1)
               else push $ Do msg

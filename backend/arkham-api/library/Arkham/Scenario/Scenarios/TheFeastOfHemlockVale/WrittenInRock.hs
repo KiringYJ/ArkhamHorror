@@ -383,7 +383,7 @@ instance RunMessage WrittenInRock where
         -- being defeated, and the "score" is the flat doom on the agenda.
         NoResolution | standalone -> do
           doom <- selectOne AnyAgenda >>= maybe (pure 0) (field AgendaDoom)
-          withVars ["doom" .= doom] $ resolution "standalone"
+          numberVar "doom" doom $ resolution "standalone"
           endOfScenario
         NoResolution -> scope "noResolution" do
           time <- getCampaignTime
