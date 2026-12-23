@@ -24,20 +24,6 @@
     /capabilities ApiV1CapabilitiesR GET
     /maintenance ApiV1MaintenanceR GET POST DELETE
     /notifications ApiV1NotificationsR GET
-    /3ed ApiV1ThirdEditionP:
-      /catalog ApiV1ThirdEditionCatalogR GET
-      /tables ApiV1ThirdEditionTablesR GET POST
-      !/tables/import ApiV1ThirdEditionImportR POST
-      /tables/#UUID ApiV1ThirdEditionTableP:
-        / ApiV1ThirdEditionTableR GET DELETE
-        /join ApiV1ThirdEditionJoinR POST
-        /leave ApiV1ThirdEditionLeaveR POST
-        /start ApiV1ThirdEditionStartR POST
-        /answer ApiV1ThirdEditionAnswerR POST
-        /debug ApiV1ThirdEditionDebugR POST
-        /undo ApiV1ThirdEditionUndoR POST
-        /export ApiV1ThirdEditionExportR GET
-        /file-bug ApiV1ThirdEditionBugR POST
     /arkham ApiV1ArkhamP:
       /campaign-catalog ApiV1ArkhamCampaignCatalogR GET
       /cards ApiV1ArkhamCardsR GET

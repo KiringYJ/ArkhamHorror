@@ -73,7 +73,6 @@ library
       Api.Handler.Arkham.PublishedCardSets
       Api.Handler.Arkham.Replay
       Api.Handler.Arkham.Undo
-      Api.Handler.ThirdEdition
       Application
       Arkham.Ability
       Arkham.Ability.Builder
@@ -9550,7 +9549,6 @@ library
       Entity.Arkham.ReplayAttestation
       Entity.Arkham.StatsRefresh
       Entity.Arkham.Step
-      Entity.Arkham.ThirdEditionTable
       Entity.Notification
       Entity.PasswordReset
       Entity.User
@@ -9563,8 +9561,6 @@ library
       Model
       Orphans
       Settings
-      ThirdEdition.Store
-      ThirdEdition.Table
       Types
   other-modules:
       Paths_arkham_api
@@ -9602,7 +9598,6 @@ library
     , aeson
     , aeson-casing
     , aeson-diff
-    , ah3e
     , amazonka
     , amazonka-core
     , amazonka-s3
@@ -9860,7 +9855,6 @@ test-suite arkhamdb-postgres
       Postgres.Production
       Postgres.RedactRestSpec
       Postgres.Remote
-      Postgres.ThirdEditionSpec
       Postgres.WriteBackSpec
       Paths_arkham_api
   hs-source-dirs:
@@ -9896,7 +9890,6 @@ test-suite arkhamdb-postgres
   build-depends:
       aeson
     , aeson-diff
-    , ah3e
     , amazonka
     , amazonka-core
     , arkham-api

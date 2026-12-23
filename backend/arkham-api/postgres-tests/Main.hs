@@ -55,7 +55,6 @@ import Postgres.EventDeleteSpec qualified as EventDeleteSQL
 import Postgres.EventReplicateSpec qualified as EventReplicateSQL
 import Postgres.MainStreetSwapSpec qualified as MainStreetSwapSQL
 import Postgres.EndToEndSpec qualified as EndToEndSQL
-import Postgres.ThirdEditionSpec qualified as ThirdEditionSQL
 import Postgres.Production
 import Postgres.RedactRestSpec qualified as RedactRestSQL
 import Postgres.WriteBackSpec qualified as WriteBackSQL
@@ -87,7 +86,6 @@ main = withHarness \harness -> withProductionApp harness \app ->
     ConcurrencySQL.spec harness app settings transport remote (writeBackSeed app)
     DeleteSQL.spec harness app settings transport remote (writeBackSeed app)
     EndToEndSQL.spec harness app settings transport remote (writeBackSeed app)
-    ThirdEditionSQL.spec harness app
     ArchiveSQL.spec harness app
     ClaimSeatSQL.spec harness app seedUser
     PendingJoinSQL.spec harness app seedUser

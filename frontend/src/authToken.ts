@@ -1,5 +1,5 @@
 // The sign-in token lives in a cookie on the parent domain so other
-// arkhamhorror.app subdomains (e.g. 3ed) share the login. localStorage is
+// arkhamhorror.app subdomains share the login. localStorage is
 // the fallback: tokens saved before the cookie existed load from there.
 const KEY = 'arkham-token'
 const MAX_AGE = 60 * 60 * 24 * 365

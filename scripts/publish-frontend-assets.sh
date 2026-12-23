@@ -112,10 +112,6 @@ upload() {
     --exclude "*.DS_Store"
 }
 
-# Both frontends share the prefix. Their bundle names can only collide if the
-# base name AND the hash match, and the hash is taken over the contents -- so a
-# collision would be two identical files.
 upload "$DEST/frontend/assets" "frontend"
-upload "$DEST/frontend-3ed/assets" "frontend-3ed"
 
 echo ">> done"

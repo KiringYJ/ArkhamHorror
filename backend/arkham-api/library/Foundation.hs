@@ -48,7 +48,6 @@ import Data.Bugsnag.Settings qualified as Bugsnag
 import Data.ByteString.Lazy qualified as BSL
 import Data.Time.Clock (UTCTime, diffUTCTime, getCurrentTime)
 import Data.Traversable (for)
-import Data.UUID (UUID)
 import Database.Persist.Sql (
   ConnectionPool,
   SqlBackend,
@@ -66,7 +65,6 @@ import Network.Bugsnag.Yesod (bugsnagYesodMiddleware)
 import Network.HTTP.Client.Conduit (HasHttpManager (..), Manager)
 import Network.HTTP.Types (status429, status503)
 import Orphans ()
-import ThirdEdition.Store qualified as ThirdEdition
 import Yesod.Core.Types (Logger)
 import Yesod.Core.Unsafe qualified as Unsafe
 import "bugsnag" Network.Bugsnag qualified as Bugsnag
@@ -127,8 +125,7 @@ data SubscriberInfo = SubscriberInfo
 
 {- | A subscriber nothing is known about, for the rooms that are not inspected.
 
-Event and third-edition rooms do not appear on the admin rooms page and have no
-seats to distinguish, so there is nothing for an identity to say about them.
+Event rooms do not appear on the admin rooms page and have no seats to distinguish.
 The ping is a no-op rather than a lie about having asked.
 -}
 anonymousSubscriber :: MonadIO m => m SubscriberInfo
@@ -404,9 +401,6 @@ data App = App
   {- ^ Epic Multiplayer: per-event websocket rooms (organizer dashboard feed),
   sibling of 'appGameRooms'.
   -}
-  , appThirdEditionRooms :: !(MVar (Map UUID Room))
-  -- ^ Third edition: per-table websocket rooms, sibling of 'appGameRooms'.
-  , appThirdEditionStore :: ThirdEdition.Store
   , appPubSubHealth :: !(TVar UTCTime)
   {- ^ When this pod last saw a message arrive on the pub/sub subscriber
   socket. A half-open subscriber TCP connection is invisible to hedis --

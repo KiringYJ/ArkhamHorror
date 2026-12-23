@@ -20,7 +20,6 @@ licenses and attribution.
 
 The Haskell API and game engine live in `backend/arkham-api/`. The Vue 3
 and TypeScript client in `frontend/` serves the Living Card Game (LCG).
-Third Edition uses `backend/ah3e/` and `frontend-3ed/` separately.
 
 ## Build and test commands
 

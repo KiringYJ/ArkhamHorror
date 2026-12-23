@@ -1924,6 +1924,11 @@ existing field changes, so clients pinned to `0.1.57` through `0.1.64` keep
 decoding today's payloads. A client with a closed investigator decoder must
 repin to `0.1.65` before the server starts emitting `handCount`.
 
+#### LCG route inventory (revision 0.1.66)
+
+Revision `0.1.66` limits the route inventory to the LCG service. All LCG
+routes and their request and response formats remain unchanged.
+
 ### Locale catalog discovery
 
 `GET /capabilities` advertises a catalog with the `i18n.locale-catalog.v1`

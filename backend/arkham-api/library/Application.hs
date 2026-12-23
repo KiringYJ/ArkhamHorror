@@ -145,7 +145,6 @@ import Api.Handler.Arkham.PendingGames
 import Api.Handler.Arkham.PublishedCardSets
 import Api.Handler.Arkham.Replay
 import Api.Handler.Arkham.Undo
-import Api.Handler.ThirdEdition
 import Arkham.ArkhamDB (httpArkhamDBClient)
 import Base.Api.Handler.Account
 import Base.Api.Handler.Authentication
@@ -157,7 +156,6 @@ import Base.Api.Handler.Registration
 import Base.Api.Handler.Settings
 import Base.Api.Types.LocaleCatalog.SettingsPreflight (captureSettingsSnapshot, loadSettingsSnapshot)
 import Handler.Health
-import ThirdEdition.Store qualified as ThirdEdition
 
 -- This line actually creates our YesodDispatch instance. It is the second half
 -- of the call to mkYesodData which occurs in Foundation.hs. Please see the
@@ -194,7 +192,6 @@ makeFoundation appSettings = do
 
   appGameRooms <- newMVar mempty
   appEventRooms <- newMVar mempty
-  appThirdEditionRooms <- newMVar mempty
   appPubSubHealth <- newTVarIO =<< getCurrentTime
   appMaintenance <- newTVarIO Nothing
   appPodId <- currentPodId
@@ -202,7 +199,7 @@ makeFoundation appSettings = do
   -- Closed over by the pub/sub handler below, which is built before the
   -- foundation exists -- so it gets the room maps, not the 'App'.
   let maintenanceRooms =
-        roomSourcesFrom appGameRooms appEventRooms appThirdEditionRooms
+        roomSourcesFrom appGameRooms appEventRooms
 
   (appMessageBroker, appPubSubSupervisorThread) <- case appRedisConnectionInfo appSettings of
     Nothing -> pure (WebSocketBroker, Nothing)
@@ -234,14 +231,13 @@ makeFoundation appSettings = do
   -- logging function. To get out of this loop, we initially create a
   -- temporary foundation without a real connection pool, get a log function
   -- from there, and then create the real foundation.
-  let mkFoundation appConnPool appThirdEditionStore appRoomHeartbeatThread appArchiveThreads = App {..}
+  let mkFoundation appConnPool appRoomHeartbeatThread appArchiveThreads = App {..}
       -- The App {..} syntax is an example of record wild cards. For more
       -- information, see:
       -- https://ocharles.org.uk/blog/posts/2014-12-04-record-wildcards.html
       tempFoundation =
         mkFoundation
           (error "connPool forced in tempFoundation")
-          (error "thirdEditionStore forced in tempFoundation")
           Nothing
           []
       logFunc = messageLoggerSource tempFoundation appLogger
@@ -256,13 +252,10 @@ makeFoundation appSettings = do
   -- Perform database migration using our application's logging settings.
   -- runLoggingT (runSqlPool (runMigration migrateAll) pool) logFunc
 
-  -- Third-edition tables are state, so they live in the database.
-  thirdEditionStore <- ThirdEdition.newPostgresStore pool
-
   -- The background workers close over a foundation that does not yet know
   -- their own thread ids; only 'shutdownApp' reads those, from the foundation
   -- returned below.
-  let workerFoundation = mkFoundation pool thirdEditionStore Nothing []
+  let workerFoundation = mkFoundation pool Nothing []
 
   -- Per-pod room upkeep, on one timer. Refreshes the 'arkham:rooms:seen'
   -- timestamps for any game this pod is still serving, so admin counts age out
@@ -278,7 +271,7 @@ makeFoundation appSettings = do
   archiveThreads <-
     traverse forkIO [archiveSweeper workerFoundation, restoreWorker workerFoundation]
 
-  let foundation = mkFoundation pool thirdEditionStore (Just roomHeartbeatThread) archiveThreads
+  let foundation = mkFoundation pool (Just roomHeartbeatThread) archiveThreads
   startCampaignWriteBack foundation
   pure foundation
 

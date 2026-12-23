@@ -31,7 +31,7 @@ V2_KUBECONFIG  ?= $(CURDIR)/terraform/kubeconfig
 V2_NAMESPACE   ?= arkham
 V2_DEPLOYMENT  ?= arkham-web
 V2_PLATFORM    ?= linux/amd64
-# the sign-in cookie covers every subdomain, so 3ed.arkhamhorror.app shares it
+# The production sign-in cookie covers the whole domain.
 V2_BUILD_ARGS  ?= --build-arg AUTH_COOKIE_DOMAIN=.arkhamhorror.app
 V2_BUILDER     ?= arkham-multiarch
 V2_BUILDKITD_CONFIG ?= $(CURDIR)/infra/buildkitd.toml
@@ -220,12 +220,12 @@ db-unstick-kill:
 	@./scripts/db-unstick.sh --kill
 .PHONY: db-unstick-kill
 
-## Sync local images to s3 bucket (public/ plus homebrew campaign and third edition images)
+## Sync local images to the S3 bucket (public/ plus homebrew campaign images)
 ##
 ## Card faces are split in two: the clean masters go to the PRIVATE originals
 ## bucket, and only the watermarked, resolution-capped renditions built by
 ## scripts/watermark-cards.sh reach the public bucket. Everything else (boxes,
-## sets, portraits, homebrew, 3ed) syncs from public/ as before.
+## sets, portraits, homebrew) syncs from public/ as before.
 ##
 ## No --acl public-read anywhere: CloudFront reads the bucket through its origin
 ## access identity, so objects do not need to be world-readable, and dropping it
@@ -255,7 +255,6 @@ sync-images: watermark-cards
 		--include "img/arkham/ko/cards/*" --include "img/arkham/rus/cards/*" \
 		--include "img/arkham/zh/cards/*" --exclude "*.DS_Store"
 	./scripts/sync-homebrew-images.sh
-	aws s3 sync frontend-3ed/public/img/ah3e s3://arkham-horror-assets/img/ah3e --exclude "*.DS_Store" --cache-control "$(IMAGE_CACHE_CONTROL)"
 .PHONY: sync-images
 
 ## Build the watermarked, resolution-capped card renditions (incremental)
@@ -277,11 +276,6 @@ fetch-images:
 fetch-cards:
 	./scripts/fetch-assets.sh cards
 .PHONY: fetch-cards
-
-## Fetch only third edition images via CloudFront (requires aws + curl)
-fetch-images-3ed:
-	./scripts/fetch-assets.sh 3ed
-.PHONY: fetch-images-3ed
 
 ## Fetch English images via Docker (no local aws CLI required)
 fetch-images-docker:
