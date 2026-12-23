@@ -42,6 +42,27 @@ const withStore = async (t, cards) => {
   return store
 }
 
+test('a new Taiwan session revalidates the shared Chinese file once', async (t) => {
+  const store = await withStore(t, [])
+  const requests = []
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
+  t.after(() => {
+    if (previous === undefined) delete globalThis.localStorage
+    else Object.defineProperty(globalThis, 'localStorage', previous)
+  })
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true, value: { getItem: () => 'zh-tw' },
+  })
+  globalThis.fetch = (path, options) => {
+    requests.push([path, options?.cache])
+    return respondWith([{ code: 'sample', name: '測試' }])()
+  }
+  await store.initDbCards()
+  await store.initDbCards()
+  assert.deepEqual(requests, [['cards/cards_zh.json', 'no-cache']])
+  assert.equal(store.getDbCard('sample').name, '測試')
+})
+
 test('unsuffixed runtime codes resolve split-card front translations', async (t) => {
   const dagonFront = { code: '07330a', name: '达贡', real_name: 'Dagon' }
   const dagonBack = { code: '07330b', name: '达贡', real_name: 'Dagon' }

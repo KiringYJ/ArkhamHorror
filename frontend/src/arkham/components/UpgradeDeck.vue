@@ -41,11 +41,9 @@ const emit = defineEmits<{ choose: [value: number]; update: [game: Game] }>()
 const choose = (idx: number) => emit('choose', idx)
 const waiting = ref(false)
 
-function hasUpgradeQuestions(game: Game): boolean {
-  return Object.values(game.question).some((question) =>
-    question.tag === 'ChooseUpgradeDeck'
-      || (question.tag === 'QuestionLabel' && question.question.tag === 'ChooseUpgradeDeck')
-  )
+function isUpgradeQuestion(question: Game['question'][string]): boolean {
+  return question.tag === 'ChooseUpgradeDeck'
+    || (question.tag === 'QuestionLabel' && question.question.tag === 'ChooseUpgradeDeck')
 }
 
 // Probing the step first keeps this off the expensive game endpoint for every
@@ -55,7 +53,7 @@ const waitingPoll = useStepPoller({
   onChange: async () => {
     const { game } = await fetchGame(props.game.id)
     emit('update', game)
-    if (!hasUpgradeQuestions(game)) waiting.value = false
+    if (!Object.values(game.question).some(isUpgradeQuestion)) waiting.value = false
   },
   shouldContinue: () => waiting.value,
 })
@@ -88,9 +86,14 @@ const killedInvestigators = computed(() => {
   if (!campaign) { return [] }
   const {recordedSets} = campaign.log
   const toInvestigators = (k: string) => {
-    return (recordedSets[baseKey(k)] ?? []).flatMap((r) =>
-      typeof r === 'object' && r !== null && 'contents' in r && typeof r.contents === 'string' ? [r.contents] : []
-    )
+    // Match recordedCardCodes on the server. Crossed-out entries no longer
+    // require a replacement or prevent another player from choosing that deck.
+    return (recordedSets[baseKey(k)] ?? []).flatMap((r) => {
+      if (typeof r !== 'object' || r === null || !('contents' in r) || typeof r.contents !== 'string') return []
+      if ('tag' in r && r.tag !== 'Recorded') return []
+      if ('recordType' in r && r.recordType !== 'RecordableCardCode') return []
+      return [r.contents]
+    })
   }
   return [...toInvestigators('KilledInvestigators'), ...toInvestigators('DrivenInsaneInvestigators')]
 })
@@ -506,12 +509,12 @@ const tabooList = function (investigator: Investigator) {
 <template>
   <div id="upgrade-deck">
     <h2 class="title">{{ $t('upgrade.title', {xp: xp}) }}</h2>
+    <h3 v-if="!waiting && questionLabel" class="question-label">{{ questionLabel }}</h3>
 
     <div v-if="!waiting" class="panel">
-      <template v-if="question && investigator && question.tag !== 'ChooseUpgradeDeck'">
+      <template v-if="question && investigator && !isUpgradeQuestion(question)">
         <img v-if="investigatorId" class="portrait" :src="portraitImage(investigatorId)" />
         <div v-if="question && playerId == investigator.playerId" class="content question-pane">
-          <h3 v-if="questionLabel" class="question-label">{{ questionLabel }}</h3>
           <Question :game="game" :playerId="playerId" @choose="choose" />
         </div>
         <div v-else class="content">

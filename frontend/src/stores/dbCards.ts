@@ -131,7 +131,9 @@ export const useDbCardStore = defineStore("dbCards", {
       // reviewed, local additions. No change to image language selection.
       const sourceLocale = lang === 'zh-tw' ? 'zh' : lang
       const path = `/cards/cards_${sourceLocale}.json`.replace(/^\//, '')
-      const response = await fetch(path)
+      // The URL stays the same across releases. Revalidate on first load
+      // and keep using the indexed data for subsequent lookups.
+      const response = await fetch(path, { cache: 'no-cache' })
 
       if (!response.ok) {
         throw new Error(`${path}: ${response.status} ${response.statusText}`)
