@@ -51934,39 +51934,32 @@ index 9642c5996aafca56d0bd22d8e202d7b389c1c13d..da2b4c752d06325adc540c742294f30e
  test('a Masked Carnevale-Goer never resolves to the enemy it hides', async (t) => {
 diff --git a/frontend/tests/dynamicI18n.test.mjs b/frontend/tests/dynamicI18n.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..353a1192595eef1c787645ebe0258c9e0fa1517a
+index 0000000000000000000000000000000000000000..9f40c743fe8b9d3c26ad6547abfb60654731b6a1
 --- /dev/null
 +++ b/frontend/tests/dynamicI18n.test.mjs
-@@ -0,0 +1,153 @@
+@@ -0,0 +1,155 @@
 +import assert from 'node:assert/strict'
-+import { readFileSync } from 'node:fs'
++import { writeFileSync } from 'node:fs'
 +import { test } from 'node:test'
 +import { fileURLToPath } from 'node:url'
 +import { createParser } from '@intlify/message-compiler'
 +import { createServer } from 'vite'
 +import { createI18n } from 'vue-i18n'
 +
++import { coverage, readTrace, wireRows } from './dynamicI18n/replay.mjs'
 +import { examples } from './dynamicI18n/fixtures.mjs'
 +
 +const root = fileURLToPath(new URL('../', import.meta.url))
 +
-+// Accept only the synthetic TestImport JSONL or rawQuestion from the
-+// campaign bot. Do not treat $amount identifiers or raw card data as labels.
-+function wireRows(value, parseInput, rows) {
-+  if (!value || typeof value !== 'object') return
-+  function token(text) {
-+    if (typeof text !== 'string' || !text.startsWith('$')) return
-+    const { key, params } = parseInput(text)
-+    rows.push({ key, vars: params, entry: false })
-+  }
-+  if (value.tag === 'I18nEntry' || value.tag === 'HeaderEntry') {
-+    rows.push({ key: value.key, vars: value.variables ?? {}, entry: value.tag === 'I18nEntry' })
-+  }
-+  if (value.tag?.endsWith?.('Label') || value.tag === 'Done') token(value.label)
-+  token(value.tooltip)
-+  if (Array.isArray(value.body)) token(value.title)
-+  for (const child of Object.values(value)) wireRows(child, parseInput, rows)
-+}
++test('replay coverage distinguishes narrative variants and unchosen effects', () => {
++  const rows = []
++  const key = 'story.body'
++  wireRows({ tag: 'Label', label: '$choice', messages: [{ tag: 'I18nEntry', key }] },
++    () => ({ key: 'choice', params: {} }), rows)
++  assert.deepEqual(coverage([{ key }, { key, variant: true }], [...rows, { key }]),
++    { covered: [key], missing: ['olausWormius:' + key] })
++  assert.equal(rows.length, 1)
++})
 +
 +async function replay(server, rows, t) {
 +  const { parseInput } = await server.ssrLoadModule('/src/arkham/i18n.ts')
@@ -51985,7 +51978,6 @@ index 0000000000000000000000000000000000000000..353a1192595eef1c787645ebe0258c9e
 +  ])
 +  // These trace regressions and the other enemy movement prompts are
 +  // static keys. Keep them separate from dynamic example and overlap counts.
-+  const keys = new Set(rows.map(row => row.key))
 +  const prompts = []
 +  wireRows({ tag: 'I18nEntry', key: 'addToken', variables: { token: 'elderThing' } }, parseInput, prompts)
 +  for (const tooltip of ['$elusive.flee', '$hunter.move', '$patrol.move']) {
@@ -51994,19 +51986,17 @@ index 0000000000000000000000000000000000000000..353a1192595eef1c787645ebe0258c9e
 +  assert.equal(prompts.length, 4)
 +  for (const row of prompts) rows.push({ ...row, index: 'prompt', variant: false })
 +  const path = process.env.ARKHAM_TEST_I18N_JSONL
-+  if (!path) return
-+  const observed = []
-+  for (const line of readFileSync(path, 'utf8').split(/\r?\n/)) {
-+    if (!line.trim()) continue
-+    const q = JSON.parse(line)
-+    wireRows(q.rawQuestion ?? q, parseInput, observed)
++  if (!path) {
++    assert.ok(!process.env.ARKHAM_TEST_I18N_REQUIRE_ALL, 'A trace is required for full replay coverage')
++    return
 +  }
-+  assert.ok(observed.length > 0, 'No messages in the supplied trace')
-+  const actual = new Set(observed.map(row => row.key))
-+  const overlap = [...actual].filter(key => keys.has(key))
-+  t.diagnostic(`Trace: ${observed.length} messages, ${actual.size} distinct keys, ${overlap.length} also in the dynamic fixtures`)
++  const observed = readTrace(path, parseInput)
++  const targets = rows.filter(row => typeof row.index === 'number')
++  const report = coverage(targets, observed)
++  t.diagnostic(`Trace: ${observed.length} messages, ${report.covered.length} covered, ${report.missing.length} missing`)
 +  const unique = new Set(observed.map(row => JSON.stringify(row)))
-+  for (const row of unique) rows.push({ ...JSON.parse(row), index: 'trace', variant: false })
++  for (const row of unique) rows.push({ ...JSON.parse(row), index: 'trace' })
++  return report
 +}
 +
 +// Vue silently interpolates a missing value as the empty string. Check all
@@ -52014,7 +52004,7 @@ index 0000000000000000000000000000000000000000..353a1192595eef1c787645ebe0258c9e
 +const parser = createParser({ onError(error) { throw error } })
 +function inspect(message, vars, link) {
 +  function visit(node) {
-+    if (node.type === 4 && vars[node.key] == null) throw Error('missing {' + node.key + '}')
++    if (node.type === 4 && (!Object.hasOwn(vars, node.key) || vars[node.key] == null)) throw Error('missing {' + node.key + '}')
 +    if (node.type === 5) assert.fail('unexpected positional interpolation')
 +    if (node.type === 6) link(node.key.value)
 +    for (const child of node.cases ?? node.items ?? []) visit(child)
@@ -52043,7 +52033,8 @@ index 0000000000000000000000000000000000000000..353a1192595eef1c787645ebe0258c9e
 +  const errors = new Set()
 +  const skipped = [...groups.values()].filter(Boolean).length
 +  t.diagnostic(`${total} extractor occurrences, ${groups.size} groups, ${skipped} non-message groups, ${rows.length} examples`)
-+  await replay(server, rows, t)
++  const report = await replay(server, rows, t)
++  const { renderLogPart } = await server.ssrLoadModule('/src/arkham/logTranscript.ts')
 +  for (const locale of supportedLocales) {
 +    const local = locale === 'en' ? english : (await loadLocaleMessages(locale)).messages
 +    const { global: i18n } = createI18n({
@@ -52062,11 +52053,19 @@ index 0000000000000000000000000000000000000000..353a1192595eef1c787645ebe0258c9e
 +        if (row.variant !== variant) continue
 +        const { index, key } = row
 +        const vars = { ...row.vars }
++        if (row.parts) {
++          for (const [name, part] of Object.entries(row.parts)) {
++            vars[name] = renderLogPart(part, { t: i18n.t, dbCards: { getDbCard: () => undefined } })
++          }
++        }
 +        if (row.entry) {
 +          Object.assign(vars, { imgPath: '/img/arkham', setImgPath: '/img/arkham/encounter-sets' })
 +        }
 +        const visited = new Set()
 +        function check(path) {
++          if ((locale === 'en' || locale === 'zh-tw') && !i18n.te(path, locale)) {
++            throw Error('missing local message ' + path)
++          }
 +          if (visited.has(path)) throw Error('cyclic link to ' + path)
 +          visited.add(path)
 +          const message = i18n.tm(path)
@@ -52075,12 +52074,11 @@ index 0000000000000000000000000000000000000000..353a1192595eef1c787645ebe0258c9e
 +          visited.delete(path)
 +        }
 +        try {
-+          if (!i18n.te(key, locale)) {
-+            if (locale === 'en' || locale === 'zh-tw') throw Error('missing local message')
-+            fallbacks++
-+          }
++          if (!i18n.te(key, locale)) fallbacks++
 +          check(key)
-+          const text = i18n.t(key, { ...vars })
++          const text = row.parts?.count?.tag === 'LogNumber'
++            ? i18n.t(key, { ...vars }, { plural: row.parts.count.contents })
++            : i18n.t(key, { ...vars })
 +          if (!text.trim() || text === key) throw Error('empty or unresolved output')
 +        } catch (error) {
 +          errors.add(`${locale} [${index}] ${key}: ${error.message}`)
@@ -52090,6 +52088,10 @@ index 0000000000000000000000000000000000000000..353a1192595eef1c787645ebe0258c9e
 +    t.diagnostic(`${locale}: ${fallbacks} examples use fallback`)
 +  }
 +  assert.equal(errors.size, 0, [...errors].join('\n'))
++  if (report && process.env.ARKHAM_TEST_I18N_REPORT) {
++    writeFileSync(process.env.ARKHAM_TEST_I18N_REPORT, JSON.stringify(report, null, 2) + '\n')
++  }
++  if (process.env.ARKHAM_TEST_I18N_REQUIRE_ALL) assert.deepEqual(report.missing, [])
 +})
 diff --git a/frontend/tests/dynamicI18n/ages.mjs b/frontend/tests/dynamicI18n/ages.mjs
 new file mode 100644
@@ -53163,6 +53165,71 @@ index 0000000000000000000000000000000000000000..7799781f95e02a1fd470c560a3a4af67
 +    target: location, count: 2,
 +  })
 +}
+diff --git a/frontend/tests/dynamicI18n/replay.mjs b/frontend/tests/dynamicI18n/replay.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..57315490de44072b7db927d0cc9311237c6fe40c
+--- /dev/null
++++ b/frontend/tests/dynamicI18n/replay.mjs
+@@ -0,0 +1,59 @@
++import assert from 'node:assert/strict'
++import { readFileSync } from 'node:fs'
++
++// Accept only the synthetic TestImport JSONL or rawQuestion from the
++// campaign bot. Do not treat $amount identifiers or raw card data as labels.
++export function wireRows(value, parseInput, rows) {
++  if (!value || typeof value !== 'object') return
++  function token(text) {
++    if (typeof text !== 'string' || !text.startsWith('$')) return
++    const { key, params } = parseInput(text)
++    rows.push({ key, vars: params, entry: false })
++  }
++  if (value.tag === 'I18nEntry' || value.tag === 'HeaderEntry') {
++    rows.push({ key: value.key, vars: value.variables ?? {}, entry: value.tag === 'I18nEntry' })
++  }
++  if (value.tag?.endsWith?.('Label') || value.tag === 'Done' || value.tag === 'ChooseAmounts') token(value.label)
++  if (value.tag === 'DropDown') {
++    for (const [label] of value.options) token(label)
++    return
++  }
++  if (value.tag === 'ImportantToScenario') token(value.contents)
++  if (value.tag === 'AdditionalActions') token(value.contents[0])
++  token(value.tooltip)
++  if (Array.isArray(value.body)) token(value.title)
++  if (value.tag === 'LogI18n') {
++    const [key, parts] = value.contents
++    rows.push({ key, parts, entry: false })
++  }
++  if (value.sourceName && value.amount != null) token(value.sourceName)
++  // Messages parked behind a choice are not displayed until it is picked.
++  // Inspect the label itself but wait for the next engine output for its effects.
++  for (const [field, child] of Object.entries(value)) {
++    if (['messages', 'before', 'continuation'].includes(field)) continue
++    wireRows(child, parseInput, rows)
++  }
++}
++
++export function coverage(targets, observed) {
++  const id = ({ key, variant }) => (variant ? 'olausWormius:' : '') + key
++  const wanted = [...new Set(targets.map(id))].sort()
++  const seen = new Set(observed.map(id))
++  return {
++    covered: wanted.filter(key => seen.has(key)),
++    missing: wanted.filter(key => !seen.has(key)),
++  }
++}
++
++export function readTrace(path, parseInput) {
++  const observed = []
++  for (const line of readFileSync(path, 'utf8').split(/\r?\n/)) {
++    if (!line.trim()) continue
++    const q = JSON.parse(line)
++    const batch = []
++    wireRows(q.i18nReplay ? q.output : q.rawQuestion ?? q, parseInput, batch)
++    for (const row of batch) observed.push({ ...row, variant: q.i18nReplay === 'olausWormius' })
++  }
++  assert.ok(observed.length > 0, 'No messages in the supplied trace')
++  return observed
++}
 diff --git a/frontend/tests/dynamicI18n/scenarios.mjs b/frontend/tests/dynamicI18n/scenarios.mjs
 new file mode 100644
 index 0000000000000000000000000000000000000000..5746598e83dd041bc51330c423a82bc500494a58
@@ -53760,18 +53827,19 @@ index 59bca94e2964fd929337e256d1da2ac1b4222645..21ee879321a41cf254454d588852e1ac
    assert.deepEqual(manifest.locales.map((entry) => entry.locale.toLowerCase()).sort(), Object.keys(cardFiles).sort())
    for (const [source, file] of Object.entries(cardFiles)) {
 diff --git a/frontend/tests/localeCatalogGenerate.test.mjs b/frontend/tests/localeCatalogGenerate.test.mjs
-index 0885df32e29064fa7395be169499f658dd7dd1bd..b5683b76ed8325110fc1897ab84ed77d91c8ef95 100644
+index 0885df32e29064fa7395be169499f658dd7dd1bd..cf5148b161566f6924f971a67506a4279ecb92d7 100644
 --- a/frontend/tests/localeCatalogGenerate.test.mjs
 +++ b/frontend/tests/localeCatalogGenerate.test.mjs
-@@ -9,6 +9,7 @@ import assert from 'node:assert/strict'
+@@ -9,6 +9,8 @@ import assert from 'node:assert/strict'
  import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
  import { join, resolve } from 'node:path'
  import test from 'node:test'
++import { readTrace } from './dynamicI18n/replay.mjs'
 +import { examples } from './dynamicI18n/fixtures.mjs'
  
  import {
    BASE_PATH,
-@@ -63,6 +64,27 @@ function eachEntry(files, visit) {
+@@ -63,6 +65,45 @@ function eachEntry(files, visit) {
    }
  }
  
@@ -53779,6 +53847,23 @@ index 0885df32e29064fa7395be169499f658dd7dd1bd..b5683b76ed8325110fc1897ab84ed77d
 +  // Narrative overrides are applied by the Vue client only.
 +  const { rows } = await examples()
 +  const gameplay = rows.filter(row => !row.variant)
++  const trace = process.env.ARKHAM_TEST_I18N_JSONL
++  if (trace) {
++    const { createServer } = await import('vite')
++    const server = await createServer({
++      appType: 'custom', logLevel: 'silent',
++      server: { middlewareMode: true, hmr: false, watch: null },
++    })
++    try {
++      const { parseInput } = await server.ssrLoadModule('/src/arkham/i18n.ts')
++      const expected = new Set(gameplay.map(row => row.key))
++      for (const row of readTrace(trace, parseInput)) {
++        if (!row.variant && expected.has(row.key)) gameplay.push({ ...row, vars: row.parts ?? row.vars })
++      }
++    } finally {
++      await server.close()
++    }
++  }
 +  const entries = new Map()
 +  eachEntry(built.files, (chunk, key, entry) => {
 +    if (chunk.pack !== 'cardNames') entries.set(chunk.locale + '/' + key, entry)
@@ -53786,6 +53871,7 @@ index 0885df32e29064fa7395be169499f658dd7dd1bd..b5683b76ed8325110fc1897ab84ed77d
 +  for (const { locale } of built.manifest.locales) {
 +    for (const { key, vars, entry: formatted } of gameplay) {
 +      const path = locale + '/' + key
++      if (locale === 'en' || locale === 'zh-TW') assert.ok(entries.has(path), path)
 +      const message = entries.get(path) ?? entries.get('en/' + key)
 +      assert.ok(message && message.form !== 'unsupported', path)
 +      for (const { name, source } of message.variables) {
@@ -53799,7 +53885,7 @@ index 0885df32e29064fa7395be169499f658dd7dd1bd..b5683b76ed8325110fc1897ab84ed77d
  function walkNodes(nodes, visit) {
    for (const node of nodes) {
      visit(node)
-@@ -124,7 +146,8 @@ test('every supported UI locale is published with an explicit fallback', () => {
+@@ -124,7 +165,8 @@ test('every supported UI locale is published with an explicit fallback', () => {
      assert.ok(entry.chunks.length > 0)
    }
    const resolution = new Map(built.manifest.languageResolution.map((row) => [row.tag, row.locale]))
@@ -53809,7 +53895,7 @@ index 0885df32e29064fa7395be169499f658dd7dd1bd..b5683b76ed8325110fc1897ab84ed77d
      assert.equal(resolution.get(tag), 'zh', `${tag} resolves to zh`)
    }
    for (const tag of ['zh-CN', 'zh-Hans']) {
-@@ -249,6 +272,10 @@ test('every backend-emitted key the default locale translates renders', () => {
+@@ -249,6 +291,10 @@ test('every backend-emitted key the default locale translates renders', () => {
      assert.equal(entries.get(key)?.reason, 'unusable-variable-type', `${key} reason`)
    }
    assert.equal(built.manifest.backend.emittedKeys, emitted.length)
@@ -53820,7 +53906,7 @@ index 0885df32e29064fa7395be169499f658dd7dd1bd..b5683b76ed8325110fc1897ab84ed77d
    assert.deepEqual(
      built.manifest.backend.untranslatedKeys,
      emitted.filter((key) => !entries.has(key)).sort(),
-@@ -296,6 +323,45 @@ test('rich fixture content keeps its instructions, images, and emphasis', () =>
+@@ -296,6 +342,45 @@ test('rich fixture content keeps its instructions, images, and emphasis', () =>
    })
  })
  
@@ -53866,7 +53952,7 @@ index 0885df32e29064fa7395be169499f658dd7dd1bd..b5683b76ed8325110fc1897ab84ed77d
  test('the published AST is closed, safe, and fully declared', () => {
    const reasons = new Map()
    let unsupported = 0
-@@ -333,8 +399,7 @@ test('the published AST is closed, safe, and fully declared', () => {
+@@ -333,8 +418,7 @@ test('the published AST is closed, safe, and fully declared', () => {
  
    assert.ok(variables > 1000, 'typed variables are preserved across the catalog')
    assert.equal(unsupported, built.manifest.totals.unsupportedKeys)
@@ -53876,7 +53962,7 @@ index 0885df32e29064fa7395be169499f658dd7dd1bd..b5683b76ed8325110fc1897ab84ed77d
    for (const reason of reasons.keys()) {
      assert.ok(
        [
-@@ -663,6 +728,7 @@ test('label.test-style skill icons keep an explicit icon-variable shape', async
+@@ -663,6 +747,7 @@ test('label.test-style skill icons keep an explicit icon-variable shape', async
  test('proved skillIconVar, replacedSkill, and seal labels are supported icon-variable entries', async () => {
    const built = await buildCatalog({})
    const expected = new Map([
@@ -53884,7 +53970,7 @@ index 0885df32e29064fa7395be169499f658dd7dd1bd..b5683b76ed8325110fc1897ab84ed77d
      ['label.discardCardsWithMatchingIcons', ['skillIcon']],
      ['label.ignoreUseSkillTypeInsteadOf', ['skill', 'replacedSkill']],
      ['label.chooseInvestigatorToTakeSeal', ['seal']],
-@@ -690,19 +756,43 @@ test('proved skillIconVar, replacedSkill, and seal labels are supported icon-var
+@@ -690,19 +775,43 @@ test('proved skillIconVar, replacedSkill, and seal labels are supported icon-var
      )
    }
  
@@ -53941,7 +54027,7 @@ index 0885df32e29064fa7395be169499f658dd7dd1bd..b5683b76ed8325110fc1897ab84ed77d
  })
  
  test('icon-variable slots reject unproven text values', () => {
-@@ -848,30 +938,24 @@ test('undeclared icon-variable slots are reported as variable gaps', () => {
+@@ -848,30 +957,24 @@ test('undeclared icon-variable slots are reported as variable gaps', () => {
    ])
  })
  

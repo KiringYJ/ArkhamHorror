@@ -1,32 +1,25 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { writeFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { createParser } from '@intlify/message-compiler'
 import { createServer } from 'vite'
 import { createI18n } from 'vue-i18n'
 
+import { coverage, readTrace, wireRows } from './dynamicI18n/replay.mjs'
 import { examples } from './dynamicI18n/fixtures.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 
-// Accept only the synthetic TestImport JSONL or rawQuestion from the
-// campaign bot. Do not treat $amount identifiers or raw card data as labels.
-function wireRows(value, parseInput, rows) {
-  if (!value || typeof value !== 'object') return
-  function token(text) {
-    if (typeof text !== 'string' || !text.startsWith('$')) return
-    const { key, params } = parseInput(text)
-    rows.push({ key, vars: params, entry: false })
-  }
-  if (value.tag === 'I18nEntry' || value.tag === 'HeaderEntry') {
-    rows.push({ key: value.key, vars: value.variables ?? {}, entry: value.tag === 'I18nEntry' })
-  }
-  if (value.tag?.endsWith?.('Label') || value.tag === 'Done') token(value.label)
-  token(value.tooltip)
-  if (Array.isArray(value.body)) token(value.title)
-  for (const child of Object.values(value)) wireRows(child, parseInput, rows)
-}
+test('replay coverage distinguishes narrative variants and unchosen effects', () => {
+  const rows = []
+  const key = 'story.body'
+  wireRows({ tag: 'Label', label: '$choice', messages: [{ tag: 'I18nEntry', key }] },
+    () => ({ key: 'choice', params: {} }), rows)
+  assert.deepEqual(coverage([{ key }, { key, variant: true }], [...rows, { key }]),
+    { covered: [key], missing: ['olausWormius:' + key] })
+  assert.equal(rows.length, 1)
+})
 
 async function replay(server, rows, t) {
   const { parseInput } = await server.ssrLoadModule('/src/arkham/i18n.ts')
@@ -45,7 +38,6 @@ async function replay(server, rows, t) {
   ])
   // These trace regressions and the other enemy movement prompts are
   // static keys. Keep them separate from dynamic example and overlap counts.
-  const keys = new Set(rows.map(row => row.key))
   const prompts = []
   wireRows({ tag: 'I18nEntry', key: 'addToken', variables: { token: 'elderThing' } }, parseInput, prompts)
   for (const tooltip of ['$elusive.flee', '$hunter.move', '$patrol.move']) {
@@ -54,19 +46,17 @@ async function replay(server, rows, t) {
   assert.equal(prompts.length, 4)
   for (const row of prompts) rows.push({ ...row, index: 'prompt', variant: false })
   const path = process.env.ARKHAM_TEST_I18N_JSONL
-  if (!path) return
-  const observed = []
-  for (const line of readFileSync(path, 'utf8').split(/\r?\n/)) {
-    if (!line.trim()) continue
-    const q = JSON.parse(line)
-    wireRows(q.rawQuestion ?? q, parseInput, observed)
+  if (!path) {
+    assert.ok(!process.env.ARKHAM_TEST_I18N_REQUIRE_ALL, 'A trace is required for full replay coverage')
+    return
   }
-  assert.ok(observed.length > 0, 'No messages in the supplied trace')
-  const actual = new Set(observed.map(row => row.key))
-  const overlap = [...actual].filter(key => keys.has(key))
-  t.diagnostic(`Trace: ${observed.length} messages, ${actual.size} distinct keys, ${overlap.length} also in the dynamic fixtures`)
+  const observed = readTrace(path, parseInput)
+  const targets = rows.filter(row => typeof row.index === 'number')
+  const report = coverage(targets, observed)
+  t.diagnostic(`Trace: ${observed.length} messages, ${report.covered.length} covered, ${report.missing.length} missing`)
   const unique = new Set(observed.map(row => JSON.stringify(row)))
-  for (const row of unique) rows.push({ ...JSON.parse(row), index: 'trace', variant: false })
+  for (const row of unique) rows.push({ ...JSON.parse(row), index: 'trace' })
+  return report
 }
 
 // Vue silently interpolates a missing value as the empty string. Check all
@@ -74,7 +64,7 @@ async function replay(server, rows, t) {
 const parser = createParser({ onError(error) { throw error } })
 function inspect(message, vars, link) {
   function visit(node) {
-    if (node.type === 4 && vars[node.key] == null) throw Error('missing {' + node.key + '}')
+    if (node.type === 4 && (!Object.hasOwn(vars, node.key) || vars[node.key] == null)) throw Error('missing {' + node.key + '}')
     if (node.type === 5) assert.fail('unexpected positional interpolation')
     if (node.type === 6) link(node.key.value)
     for (const child of node.cases ?? node.items ?? []) visit(child)
@@ -103,7 +93,8 @@ test('dynamic backend messages render with the variables their callers supply', 
   const errors = new Set()
   const skipped = [...groups.values()].filter(Boolean).length
   t.diagnostic(`${total} extractor occurrences, ${groups.size} groups, ${skipped} non-message groups, ${rows.length} examples`)
-  await replay(server, rows, t)
+  const report = await replay(server, rows, t)
+  const { renderLogPart } = await server.ssrLoadModule('/src/arkham/logTranscript.ts')
   for (const locale of supportedLocales) {
     const local = locale === 'en' ? english : (await loadLocaleMessages(locale)).messages
     const { global: i18n } = createI18n({
@@ -122,11 +113,19 @@ test('dynamic backend messages render with the variables their callers supply', 
         if (row.variant !== variant) continue
         const { index, key } = row
         const vars = { ...row.vars }
+        if (row.parts) {
+          for (const [name, part] of Object.entries(row.parts)) {
+            vars[name] = renderLogPart(part, { t: i18n.t, dbCards: { getDbCard: () => undefined } })
+          }
+        }
         if (row.entry) {
           Object.assign(vars, { imgPath: '/img/arkham', setImgPath: '/img/arkham/encounter-sets' })
         }
         const visited = new Set()
         function check(path) {
+          if ((locale === 'en' || locale === 'zh-tw') && !i18n.te(path, locale)) {
+            throw Error('missing local message ' + path)
+          }
           if (visited.has(path)) throw Error('cyclic link to ' + path)
           visited.add(path)
           const message = i18n.tm(path)
@@ -135,12 +134,11 @@ test('dynamic backend messages render with the variables their callers supply', 
           visited.delete(path)
         }
         try {
-          if (!i18n.te(key, locale)) {
-            if (locale === 'en' || locale === 'zh-tw') throw Error('missing local message')
-            fallbacks++
-          }
+          if (!i18n.te(key, locale)) fallbacks++
           check(key)
-          const text = i18n.t(key, { ...vars })
+          const text = row.parts?.count?.tag === 'LogNumber'
+            ? i18n.t(key, { ...vars }, { plural: row.parts.count.contents })
+            : i18n.t(key, { ...vars })
           if (!text.trim() || text === key) throw Error('empty or unresolved output')
         } catch (error) {
           errors.add(`${locale} [${index}] ${key}: ${error.message}`)
@@ -150,4 +148,8 @@ test('dynamic backend messages render with the variables their callers supply', 
     t.diagnostic(`${locale}: ${fallbacks} examples use fallback`)
   }
   assert.equal(errors.size, 0, [...errors].join('\n'))
+  if (report && process.env.ARKHAM_TEST_I18N_REPORT) {
+    writeFileSync(process.env.ARKHAM_TEST_I18N_REPORT, JSON.stringify(report, null, 2) + '\n')
+  }
+  if (process.env.ARKHAM_TEST_I18N_REQUIRE_ALL) assert.deepEqual(report.missing, [])
 })

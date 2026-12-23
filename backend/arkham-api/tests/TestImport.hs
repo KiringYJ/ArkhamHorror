@@ -83,6 +83,7 @@ import Arkham.Keyword qualified as Keyword
 import Arkham.Location.CardDefs.NightOfTheZealot.TheGathering qualified as Cards
 import Arkham.Location.CardDefs.NightOfTheZealot.TheMidnightMasks qualified as Cards
 import Arkham.Location.Types
+import Arkham.GameEnv qualified as GameEnv
 import Arkham.LocationSymbol
 import Arkham.Matcher hiding (DuringTurn, FastPlayerWindow)
 import Arkham.Message qualified as Msg
@@ -244,6 +245,35 @@ instance CardGen TestAppT where
     ref <- gets game
     atomicModifyIORef' ref $ \g -> (g {gameCards = filterMap (not . isEncounterCard) (gameCards g)}, ())
 
+-- Deliver one real event against the current snapshot. Return the resulting
+-- batch before the next question or EndOfScenario can change the board.
+-- Keep messages already waiting on the test queue out of this observation.
+dispatchReplay :: RunMessage a => a -> Message -> TestAppT [Message]
+dispatchReplay subject input = do
+  env <- get
+  saved <- withQueue ([],)
+  runReaderT (GameEnv.runWithEnv $ void $ runMessage input subject) env
+  withQueue (saved,)
+
+-- Retain the engine output and the overlay used to interpret its keys.
+traceI18n :: Aeson.ToJSON a => a -> TestAppT ()
+traceI18n = traceOutput "game"
+
+traceNarrative :: Aeson.ToJSON a => a -> TestAppT ()
+traceNarrative = traceOutput "olausWormius"
+
+traceOutput :: Aeson.ToJSON a => Text -> a -> TestAppT ()
+traceOutput origin payload = liftIO do
+  traceDir <- Environment.lookupEnv "ARKHAM_TEST_I18N_DIR"
+  for_ traceDir \dir -> appendReplay dir $ Aeson.object
+    ["i18nReplay" Aeson..= origin, "output" Aeson..= payload]
+
+-- Hspec runs examples in parallel. Each worker owns its output file.
+appendReplay :: Aeson.ToJSON a => FilePath -> a -> IO ()
+appendReplay dir payload = do
+  tid <- Concurrent.myThreadId
+  BL.appendFile (dir </> (show tid <> ".jsonl")) (Aeson.encode payload <> "\n")
+
 runTestApp :: TestApp -> TestAppT a -> IO a
 runTestApp testApp action = do
   traceDir <- Environment.lookupEnv "ARKHAM_TEST_I18N_DIR"
@@ -252,14 +282,11 @@ runTestApp testApp action = do
     -- observers, including message checkers installed by individual specs.
     observe dir msg = do
       for_ (testLogger testApp) ($ msg)
-      -- Hspec runs examples in parallel. Each worker owns its output file.
-      let appendPrompt q = do
-            tid <- Concurrent.myThreadId
-            BL.appendFile (dir </> (show tid <> ".jsonl")) (Aeson.encode q <> "\n")
       case msg of
-        Msg.Ask _ q -> appendPrompt q
-        Msg.WindowAsk _ _ q -> appendPrompt q
-        Msg.AskMap qs -> traverse_ appendPrompt qs
+        Msg.Ask _ q -> appendReplay dir q
+        Msg.WindowAsk _ _ q -> appendReplay dir q
+        Msg.AskMap qs -> traverse_ (appendReplay dir) qs
+        Msg.ReportXp breakdown -> appendReplay dir breakdown
         _ -> pure ()
     app = case traceDir of
       Nothing -> testApp

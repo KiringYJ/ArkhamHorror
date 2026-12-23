@@ -9,6 +9,7 @@ import assert from 'node:assert/strict'
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import test from 'node:test'
+import { readTrace } from './dynamicI18n/replay.mjs'
 import { examples } from './dynamicI18n/fixtures.mjs'
 
 import {
@@ -68,6 +69,23 @@ test('native catalog provides the dynamic gameplay messages and accepts caller v
   // Narrative overrides are applied by the Vue client only.
   const { rows } = await examples()
   const gameplay = rows.filter(row => !row.variant)
+  const trace = process.env.ARKHAM_TEST_I18N_JSONL
+  if (trace) {
+    const { createServer } = await import('vite')
+    const server = await createServer({
+      appType: 'custom', logLevel: 'silent',
+      server: { middlewareMode: true, hmr: false, watch: null },
+    })
+    try {
+      const { parseInput } = await server.ssrLoadModule('/src/arkham/i18n.ts')
+      const expected = new Set(gameplay.map(row => row.key))
+      for (const row of readTrace(trace, parseInput)) {
+        if (!row.variant && expected.has(row.key)) gameplay.push({ ...row, vars: row.parts ?? row.vars })
+      }
+    } finally {
+      await server.close()
+    }
+  }
   const entries = new Map()
   eachEntry(built.files, (chunk, key, entry) => {
     if (chunk.pack !== 'cardNames') entries.set(chunk.locale + '/' + key, entry)
@@ -75,6 +93,7 @@ test('native catalog provides the dynamic gameplay messages and accepts caller v
   for (const { locale } of built.manifest.locales) {
     for (const { key, vars, entry: formatted } of gameplay) {
       const path = locale + '/' + key
+      if (locale === 'en' || locale === 'zh-TW') assert.ok(entries.has(path), path)
       const message = entries.get(path) ?? entries.get('en/' + key)
       assert.ok(message && message.form !== 'unsupported', path)
       for (const { name, source } of message.variables) {

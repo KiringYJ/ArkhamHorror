@@ -10286,9 +10286,21 @@ test-suite spec
       Arkham.MissingCustomCardSpec
       Arkham.Modifier.CannotAttackDuringEnemyPhaseSpec
       Arkham.Modifier.SearchAllInvestigatorsSpec
+      Arkham.Replay.AgesSpec
       Arkham.Replay.CheckpointSpec
+      Arkham.Replay.ChoicesSpec
+      Arkham.Replay.CodexSpec
+      Arkham.Replay.HomebrewSpec
+      Arkham.Replay.InterludesSpec
+      Arkham.Replay.LogSpec
       Arkham.Replay.MessageTimeoutSpec
+      Arkham.Replay.NoticesSpec
       Arkham.Replay.OutputSpec
+      Arkham.Replay.RewardsSpec
+      Arkham.Replay.ScenariosSpec
+      Arkham.Replay.TasksSpec
+      Arkham.Replay.TooltipSpec
+      Arkham.Replay.VariantsSpec
       Arkham.Scenario.DancingMadSpec
       Arkham.Scenario.Scenarios.DarkSideOfTheMoonSpec
       Arkham.Scenario.Scenarios.DeadHeatSpec

@@ -43,43 +43,60 @@ and older servers. For structured logs the extractor records literal
 `Arkham.Log.ikeyPart` keys and their named display slots. Arrival narration
 overrides receive investigator and location references from the narrator.
 
-### Exercising dynamic messages
+### Replaying dynamic messages
 
-The registry currently counts 482 extractor occurrences in 234 groups.
-Repeated visits to a curried application can count more than once.
-`frontend/tests/dynamicI18n/fixtures.mjs` pins the ordered groups and their
-multiplicities. When that fingerprint changes, compare both inventories and
-update the fixture mappings before accepting the new digest. The examples
-are based on backend call sites and their callers, independent of the locale
-files. They exercise 228 groups. Three calls record named game state, two
-call unrelated Haskell functions and one helper has no caller. These six
-groups carry explicit reasons in the fixtures.
+The registry counts 482 extractor occurrences in 234 groups. A curried
+application can produce more than one occurrence. The examples cover the
+228 groups that emit messages. Three other calls record named game state,
+two call unrelated functions and one helper has no caller. The fixtures
+explain these six cases. Their inventory fingerprint protects the mapping
+from indexes to groups. Compare both inventories before updating the digest
+in `frontend/tests/dynamicI18n/fixtures.mjs`.
 
-From `frontend/`, run `node --test tests/dynamicI18n.test.mjs`. It uses the
-Vue message loader, narrative overrides, links, plural cases and actual
-interpolation. English and Taiwan messages must exist locally. Other
-languages use the game's fallback policy, with counts reported separately.
-`npm run test:locale-catalog` checks the native entries and named slots for
-the same gameplay inputs. Narrative overlays are a web feature.
+Run `node --test tests/dynamicI18n.test.mjs` from `frontend/` for the Vue
+rendering checks. The caller-derived examples exercise plural arms, links,
+variables and narrative overlays. They define the expected keys and do not
+count as replay observations. English and Taiwan messages must resolve
+locally. Other languages use the game’s fallback policy, with counts
+reported separately. `npm run test:locale-catalog` checks the native entries
+and named slots for the gameplay inputs. Narrative overlays are a web feature.
 
-To replay real questions from the synthetic game tests, use a fresh local
-trace directory. Run the backend with its normal PostgreSQL test setup.
+To verify engine coverage from the repository root, use a new temporary
+directory, the pinned tools and the normal PostgreSQL test environment.
 
 ```sh
-export ARKHAM_TEST_I18N_DIR="$(mktemp -d)"
+set -eu
+trace="$(mktemp -d)"
+export ARKHAM_TEST_I18N_DIR="$trace/questions"
+export ARKHAM_NOTZ_COVERAGE_DIR="$trace/solo"
+export ARKHAM_NOTZ_MULTIPLAYER_COVERAGE_DIR="$trace/multi"
+mkdir "$trace/questions" "$trace/solo" "$trace/multi"
 (cd backend && make test)
-export ARKHAM_TEST_I18N_JSONL="$ARKHAM_TEST_I18N_DIR/questions.ndjson"
-cat "$ARKHAM_TEST_I18N_DIR"/*.jsonl > "$ARKHAM_TEST_I18N_JSONL"
-(cd frontend && node --test tests/dynamicI18n.test.mjs)
+export ARKHAM_TEST_I18N_JSONL="$trace/game.ndjson"
+cat "$trace/questions/"*.jsonl "$trace/solo/"*.jsonl "$trace/multi/"*.jsonl > "$ARKHAM_TEST_I18N_JSONL"
+export ARKHAM_TEST_I18N_REPORT="$trace/coverage.json"
+export ARKHAM_TEST_I18N_REQUIRE_ALL=1
+(cd frontend && node --test tests/dynamicI18n.test.mjs && npm run test:locale-catalog)
 ```
 
-The test harness writes a separate JSONL file per thread when the directory
-is set. Use a fresh directory for each run. The replay also accepts
-the campaign bot's JSONL with a `rawQuestion` field. Keep traces outside
-version control. The reported overlap counts distinct keys observed in both
-the trace and the examples. Multiple call sites can emit one key. A passing
-fixture does not establish that the test games traversed every branch or
-that future custom content will use the same inputs.
+The test harness writes separate files for parallel workers. Keep traces
+outside version control. The report lists covered and missing keys
+without player data. The current target set has 1,664 base keys and 144
+overlay keys. The native tests use the actual slots from the trace for the
+base keys alongside the original examples. A partial run can omit
+`ARKHAM_TEST_I18N_REQUIRE_ALL` to inspect gaps. An empty trace always fails.
+
+The trace combines campaign bot questions and tests under
+`backend/arkham-api/tests/Arkham/Replay/`. The latter set up specific game
+states, construct abilities from registered cards, run production event
+handlers and capture their output before unrelated follow-up effects.
+The reader distinguishes Olaus Wormius messages by the selected overlay,
+uses the game's token parser and renders structured log variables through
+the transcript renderer. It excludes effects stored behind unchosen buttons.
+Coverage measures distinct translation keys reached by these tests.
+It does not claim that a bot played through every campaign, that every
+combination of arguments was reached or that a key emitted by several
+callers was reached through every one of them.
 
 ## What is published
 
