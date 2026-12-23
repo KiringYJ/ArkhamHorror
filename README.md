@@ -72,7 +72,7 @@ please [file a bug](https://github.com/KiringYJ/ArkhamHorror/issues/new/choose).
 
 ### Linux Users
 
-Install [Docker][docker]. The two GHCR packages are private. Sign in with
+Install [Docker][docker]. Both images share a private GHCR package. Sign in with
 `docker login ghcr.io` using an account with package read access before
 running the installer. Without package access, build from a checkout using
 the [manual setup](#manual-setup-alternative).
@@ -122,7 +122,7 @@ Possible problems:
 ### Manual setup (alternative)
 
 For a fresh checkout, create the database password once. Keep the existing
-password when upgrading. Use the same Docker login for both private packages.
+password when upgrading. Use the same Docker login for both private images.
 
 ```sh
 mkdir -p config frontend/public/img
@@ -150,13 +150,14 @@ out and let the backend omit `i18n.locale-catalog.v1`, set any one of those
 variables to an empty value, for example `ARKHAM_LOCALE_CATALOG_MANIFEST_URL=`.
 
 The [publish workflow](.github/workflows/publish-image.yml) smoke-tests
-`ghcr.io/kiringyj/arkham-horror` and `ghcr.io/kiringyj/arkham-horror-migrate`
-before publishing matching `sha-<full commit>` tags. A push to `main` or
+both images before publishing them in `ghcr.io/kiringyj/arkham-horror`.
+The web image uses `sha-<full commit>` and the database tool uses
+`migrate-sha-<full commit>`. A push to `main` or
 `zh-tw-windows-v1.2.1` updates its own branch tag only if the branch head
 still has the same inputs, ignoring launcher and Markdown changes.
 Manual builds publish SHA tags only. Compose defaults
 to `zh-tw-windows-v1.2.1`. The migration image includes the baseline SQL and
-migration plan. Use the same tag for both private packages.
+migration plan. Compose adds the `migrate-` prefix automatically.
 During a build the branch may contain newer control files than the published
 images. To install an exact release, set both `ARKHAM_SOURCE_REF` and
 `ARKHAM_IMAGE_TAG` on every invocation using the same full commit SHA.

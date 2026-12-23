@@ -48,7 +48,6 @@ defaults:
 
 env:
   WEB_IMAGE: ghcr.io/kiringyj/arkham-horror
-  MIGRATE_IMAGE: ghcr.io/kiringyj/arkham-horror-migrate
   POSTGRES_IMAGE: postgres:14.6-alpine@sha256:a0f7890719c3c42b9f78f1ad98b2cd45aa2ee3472da12f9d2d3bfbc07f421146
 
 jobs:
@@ -67,6 +66,15 @@ jobs:
       # Drop preinstalled SDKs this job never uses. Docker, curl, python3,
       # zstd and the rest of /opt/hostedtoolcache are kept. Runs before
       # checkout, so the repository does not exist yet.
+      - name: Verify the destination is an existing private package
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          visibility="$(gh api users/KiringYJ/packages/container/arkham-horror --jq .visibility)"
+          [[ "$visibility" == private ]] || { echo "Refusing to publish outside the private package." >&2; exit 1; }
+
       - name: Free runner disk space
         working-directory: /
         run: |
@@ -138,8 +146,8 @@ jobs:
             echo "schema-revision=${schema_revision}"
             echo "web-sha=${WEB_IMAGE}:sha-${git_sha}"
             echo "web-branch=${WEB_IMAGE}:${branch_tag}"
-            echo "migrate-sha=${MIGRATE_IMAGE}:sha-${git_sha}"
-            echo "migrate-branch=${MIGRATE_IMAGE}:${branch_tag}"
+            echo "migrate-sha=${WEB_IMAGE}:migrate-sha-${git_sha}"
+            echo "migrate-branch=${WEB_IMAGE}:migrate-${branch_tag}"
             echo "publish-branch=${publish_branch}"
           } >> "${GITHUB_OUTPUT}"
 
@@ -379,6 +387,8 @@ jobs:
         run: |
           set -euo pipefail
 
+          visibility="$(gh api users/KiringYJ/packages/container/arkham-horror --jq .visibility)"
+          [[ "$visibility" == private ]] || { echo "Package visibility changed. Stopping." >&2; exit 1; }
           web_sha_already_published=false
           migrate_sha_already_published=false
 
@@ -386,14 +396,14 @@ jobs:
             echo "${WEB_SHA} already published; keeping the existing digest"
             web_sha_already_published=true
           else
-            docker push "${WEB_SHA}"
+            docker push --platform linux/amd64 "${WEB_SHA}"
           fi
 
           if docker buildx imagetools inspect "${MIGRATE_SHA}" >/dev/null 2>&1; then
             echo "${MIGRATE_SHA} already published; keeping the existing digest"
             migrate_sha_already_published=true
           else
-            docker push "${MIGRATE_SHA}"
+            docker push --platform linux/amd64 "${MIGRATE_SHA}"
           fi
 
           if [[ "${PUBLISH_BRANCH}" == "true" ]]; then
@@ -417,14 +427,14 @@ jobs:
               fi
             fi
             if [[ "${web_sha_already_published}" == "true" ]]; then
-              docker buildx imagetools create -t "${WEB_BRANCH}" "${WEB_SHA}"
+              docker buildx imagetools create --prefer-index=false -t "${WEB_BRANCH}" "${WEB_SHA}"
             else
-              docker push "${WEB_BRANCH}"
+              docker push --platform linux/amd64 "${WEB_BRANCH}"
             fi
             if [[ "${migrate_sha_already_published}" == "true" ]]; then
-              docker buildx imagetools create -t "${MIGRATE_BRANCH}" "${MIGRATE_SHA}"
+              docker buildx imagetools create --prefer-index=false -t "${MIGRATE_BRANCH}" "${MIGRATE_SHA}"
             else
-              docker push "${MIGRATE_BRANCH}"
+              docker push --platform linux/amd64 "${MIGRATE_BRANCH}"
             fi
           else
             echo "Skipping moving branch tags; workflow_dispatch publishes sha tags only."

@@ -28,14 +28,14 @@ case "$*" in
   'info'|'compose pull db web migrate'|'compose up -d --no-build --pull never') ;;
   'compose config --images web migrate')
     tag="${ARKHAM_IMAGE_TAG:-zh-tw-windows-v1.2.1}"
-    printf '%s\n' "postgres:14.6-alpine" "ghcr.io/kiringyj/arkham-horror:$tag" "ghcr.io/kiringyj/arkham-horror-migrate:$tag"
+    printf '%s\n' "postgres:14.6-alpine" "ghcr.io/kiringyj/arkham-horror:$tag" "ghcr.io/kiringyj/arkham-horror:migrate-$tag"
     ;;
   'compose config --services') printf '%s\n' db migrate web ;;
   'compose build migrate'|'compose run --pull never --rm -T migrate') ;;
   'image inspect --format '*)
     revision=0123456789012345678901234567890123456789
     schema=0.1.65
-    if [[ "${5}" == *"-migrate:"* ]]; then
+    if [[ "${5}" == *":migrate-"* ]]; then
       revision="${MIGRATE_REVISION:-$revision}"
       schema="${MIGRATE_SCHEMA:-$schema}"
     fi
@@ -75,7 +75,7 @@ original_secret="$(cksum < "$secret")"
   ARKHAM_SOURCE_REF=abc123 ARKHAM_IMAGE_TAG=sha-abc123 bash ./upgrade.sh
 )
 grep -Fx 'download https://raw.githubusercontent.com/KiringYJ/ArkhamHorror/abc123/docker-compose.yml' "$COMMAND_LOG"
-grep -F 'ghcr.io/kiringyj/arkham-horror-migrate:sha-abc123' "$COMMAND_LOG"
+grep -F 'ghcr.io/kiringyj/arkham-horror:migrate-sha-abc123' "$COMMAND_LOG"
 [ "$(cksum < "$secret")" = "$original_secret" ]
 
 for mismatch in revision schema source tag; do

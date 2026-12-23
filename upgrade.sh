@@ -177,9 +177,9 @@ verify_release_images() {
   local images web migrate web_labels migrate_labels
   local labels='{{index .Config.Labels "org.opencontainers.image.revision"}}|{{index .Config.Labels "io.arkhamhorror.schemaRevision"}}'
   images="$(docker compose config --images web migrate)"
-  web="$(grep -E '^ghcr\.io/kiringyj/arkham-horror[:@]' <<< "$images")" ||
+  web="$(grep -E '^ghcr\.io/kiringyj/arkham-horror:' <<< "$images" | grep -v ':migrate-')" ||
     die "Could not resolve the game image from Docker Compose."
-  migrate="$(grep -E '^ghcr\.io/kiringyj/arkham-horror-migrate[:@]' <<< "$images")" ||
+  migrate="$(grep -E '^ghcr\.io/kiringyj/arkham-horror:migrate-' <<< "$images")" ||
     die "Could not resolve the migration image from Docker Compose."
   web_labels="$(docker image inspect --format "$labels" "$web")"
   migrate_labels="$(docker image inspect --format "$labels" "$migrate")"
