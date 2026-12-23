@@ -1,1 +1,1 @@
-此資料夾供已審核的本機翻譯使用。預設不含任何遊戲資料。
+Place reviewed local translations here. This folder contains no game data by default.

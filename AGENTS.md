@@ -4,6 +4,18 @@ Read and follow `AI_AGENT_GUIDE.md` before starting work. Open it directly if im
 
 # Project-Specific Agent Context
 
+## Repository language
+
+Use English for filenames, documentation, code, comments, test descriptions,
+developer diagnostics and commit messages. This includes the Windows host
+guides and documentation embedded in its build patch.
+
+Use the target language for localized app content, including player-facing
+launcher messages, card text and campaign text. Keep original strings in
+translation dictionaries and test fixtures that exercise localization.
+Write explanations of those strings in English. Preserve third-party names,
+licenses and attribution.
+
 ## Architecture
 
 The Haskell API and game engine live in `backend/arkham-api/`. The Vue 3

@@ -250,14 +250,14 @@ class CoreDeckCheck(unittest.TestCase):
 
     def test_prefixed_api_codes_and_plain_file_codes(self):
         before=deepcopy((self.saved,self.original))
-        self.assertEqual(verify.check_deck(self.saved,self.original,"匯入後"),self.key)
-        self.assertEqual(verify.check_deck(self.saved,self.original,"還原後",self.key),self.key)
+        self.assertEqual(verify.check_deck(self.saved,self.original,"after import"),self.key)
+        self.assertEqual(verify.check_deck(self.saved,self.original,"after restore",self.key),self.key)
         self.assertEqual((self.saved,self.original),before)
         self.saved["list"]=self.original
-        self.assertEqual(verify.check_deck(self.saved,self.original,"匯入後"),self.key)
+        self.assertEqual(verify.check_deck(self.saved,self.original,"after import"),self.key)
 
     def test_detect_wrong_investigator_during_import_and_restore(self):
-        for stage in ("匯入後","還原後"):
+        for stage in ("after import","after restore"):
             self.saved["list"]["investigator_code"]="c01002"
             with self.assertRaisesRegex(Problem,stage+".*01001.*01002"):
                 verify.check_deck(self.saved,self.original,stage,self.key)
@@ -266,7 +266,7 @@ class CoreDeckCheck(unittest.TestCase):
         for code in (None,1001,"0101","c1001","cc01001","01001b","01001 ","C01001","０１００１"):
             with self.subTest(code=code),self.assertRaises(Problem):
                 self.saved["list"]["investigator_code"]=code
-                verify.check_deck(self.saved,self.original,"匯入後")
+                verify.check_deck(self.saved,self.original,"after import")
 
     def test_reject_incomplete_or_changed_card_list(self):
         for slots in (None,{},{"01016":2},{"c01016":1,"c01018":1},
@@ -274,14 +274,14 @@ class CoreDeckCheck(unittest.TestCase):
                       {"c01016":2,"01019":1}):
             with self.subTest(slots=slots),self.assertRaises(Problem):
                 self.saved["list"]["slots"]=slots
-                verify.check_deck(self.saved,self.original,"還原後",self.key)
+                verify.check_deck(self.saved,self.original,"after restore",self.key)
 
     def test_reject_changed_deck_reference(self):
         with self.assertRaisesRegex(Problem,"識別碼"):
-            verify.check_deck(self.saved,self.original,"還原後",str(uuid4()))
+            verify.check_deck(self.saved,self.original,"after restore",str(uuid4()))
         for missing in (None,{},{"list":None},{"list":{}},{"list":self.original}):
             with self.subTest(missing=missing),self.assertRaises(Problem):
-                verify.check_deck(missing,self.original,"匯入後")
+                verify.check_deck(missing,self.original,"after import")
 
 
 class Fixture(BaseHTTPRequestHandler):

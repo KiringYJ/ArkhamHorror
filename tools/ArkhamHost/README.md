@@ -1,31 +1,31 @@
 # Arkham Host 1.2.1 · Windows x64
 
-房主安裝 Docker Desktop，切換至 Linux 容器後，執行本資料夾的 `Start.cmd`。朋友使用瀏覽器加入。操作、備份及更新步驟請見[使用說明](使用說明.txt)，建置版本與資料來源見 [VERSION.txt](VERSION.txt)。
+The host installs Docker Desktop, switches to Linux containers and runs `Start.cmd` in this folder. Friends join in a browser. See the [user guide](USER_GUIDE.txt) for setup, backups and upgrades. [VERSION.txt](VERSION.txt) lists build versions and data sources.
 
-## 版本與開發
+## Releases and development
 
-- 這是可獨立複製的 Windows 1.2.1 工具，沿用繁中 1.2。原發行檔內的 32 個檔案保留原樣。原始資料庫和金鑰留在房主電腦，不要提交設定、記錄或備份。
-- 遊戲的繁中實作位於本分支的 [frontend](../../frontend/README.zh-TW.md)。先在該處修改及測試。編譯時產生的譯文和外部卡表不納入版控。
-- 開房工具從 [固定版本](https://github.com/KiringYJ/ArkhamHorror/tree/0a42eb823c174c6189c035f82673fb1f80b369c3) 建置，套用 [app/native/zh-tw.patch](app/native/zh-tw.patch)。直接修改工作目錄的 frontend 不會自動改變開房工具建出的網頁。本分支已包含該差異，不要在本分支重複套用。
-- 更新繁中變更後，如基準仍相同，可在儲存庫根目錄使用以下指令重建開房工具內的差異檔。先確認差異只含要交付的修改。指令以已提交的 HEAD 為準。
+- This standalone Windows launcher uses the Traditional Chinese localization from 1.2. The original 1.2.1 distribution contained 32 files. Keep the database and keys on the host computer. Never commit settings, logs or backups.
+- Make and test localization changes in this branch's [frontend](../../frontend/README.zh-TW.md). Keep build-generated translations and external card data out of version control.
+- The launcher builds a [pinned revision](https://github.com/KiringYJ/ArkhamHorror/tree/0a42eb823c174c6189c035f82673fb1f80b369c3) with [app/native/zh-tw.patch](app/native/zh-tw.patch). Editing the frontend in your working tree does not automatically change the site the launcher builds. This branch already includes the patch. Do not apply it again here.
+- After committing localization updates, run the following command from the repository root to rebuild the patch if the base revision is unchanged. Review the diff first to ensure it includes only the intended changes. The command uses the committed `HEAD`.
 
 ```sh
 git diff --binary --full-index --output=tools/ArkhamHost/app/native/zh-tw.patch 0a42eb823c174c6189c035f82673fb1f80b369c3 HEAD -- frontend scripts/validate-locale-catalog.py
 ```
 
-## 交接時的測試結果
+## Test results at handoff
 
-Windows 已通過本機三人自測、單人遊玩及關房後續玩。三人自測使用獨立資料庫。以下指令可在本目錄執行離線測試。
+The local three-player self-test, solo play and resuming a game after shutdown passed on Windows. The self-test uses a separate database. Run the offline tests from this folder.
 
 ```sh
 python -I -B -m unittest discover -s tests
 node --test tests/panel.test.cjs
 ```
 
-### 尚待排查的外網註冊
+### Open issue with remote registration
 
-受邀者通過信箱驗證後可到註冊頁。送出後曾停在原頁，登入曾顯示信箱或密碼錯誤，登入頁也曾反覆顯示遊戲服務無法連線。外網雙人入座與連續遊玩尚待驗證。
+An invited player passed email verification and reached the registration page. In one attempt, submitting the form left the player on that page. Sign-in attempts also produced an incorrect email or password message and repeated connection errors. Two remote players still need to verify that they can take seats and continue playing together.
 
-1. [SignUp.vue](../../frontend/src/views/SignUp.vue) 捕捉錯誤後設定 signUpError，目前範本未顯示此值。[SignIn.vue](../../frontend/src/views/SignIn.vue) 每五秒檢查 /health，且將驗證請求的例外統一顯示成帳密錯誤。尚無實際回應碼可判斷原因。
-2. 建議在同一時段比對本機與受邀瀏覽器的 GET /health、GET /api/v1/capabilities，並確認 POST /api/v1/register、POST /api/v1/authenticate、GET /api/v1/whoami 是否抵達服務、回應狀態及有無重新導向。
-3. 記錄時只保留時間、端點路徑和狀態碼。不要公開請求內容、標頭、憑證、完整網址、個人信箱或未遮蔽的瀏覽器網路紀錄。
+1. [SignUp.vue](../../frontend/src/views/SignUp.vue) sets `signUpError` on failure, but the template does not display it. [SignIn.vue](../../frontend/src/views/SignIn.vue) checks `/health` every five seconds and reports any authentication request exception as invalid credentials. No response codes were captured to identify the cause.
+2. Compare `GET /health` and `GET /api/v1/capabilities` in the local and invited browsers at the same time. Check whether `POST /api/v1/register`, `POST /api/v1/authenticate` and `GET /api/v1/whoami` reach the service. Check the response status and any redirects.
+3. Record only timestamps, endpoint paths and status codes. Keep request bodies, headers, credentials, full URLs, personal email addresses and unredacted browser network logs private.

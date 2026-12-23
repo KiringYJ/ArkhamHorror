@@ -1,41 +1,133 @@
-# 繁體中文（台灣）
+# Traditional Chinese (Taiwan)
 
-在「設定」選擇「繁體中文（台灣）」。第一次開啟時會識別 zh-TW 和 zh-Hant-TW。保留既有的 zh、zh-cn 與其他語言選項。自行部署想要預選繁中，可在編譯前設定 VITE_DEFAULT_LANGUAGE=zh-tw。瀏覽器已儲存的選擇優先。
+Choose **Traditional Chinese (Taiwan)** in Settings. On first launch, the app
+recognizes both `zh-TW` and `zh-Hant-TW`. The existing `zh`, `zh-cn` and other
+language options remain available. To make Taiwanese Traditional Chinese the
+default for a self-hosted deployment, set `VITE_DEFAULT_LANGUAGE=zh-tw` before
+building. A language saved in the browser takes precedence.
 
-## 程式與資料
+## Where translations live
 
-- 原生 Vue I18n 使用 src/locales/zh-tw.ts、zh-tw/base.json、zh-tw/campaigns.json。正式介面和人工修正放在這裡。未翻譯的訊息回到英文。
-- 網頁卡牌及原生語言目錄共用 public/cards_zh.json。原始檔、圖片與 zh、zh-cn 都不改。正反面和異版以卡號對應，禁止用同名卡直接替代。
-- 網頁可在編譯前載入 translation-private/zh-tw.generated.json。此檔已排除於 Git，輸出只含差異與補充訊息。原生語言目錄不讀這份本機資料。網頁會把補充資料送給該站使用者，請先確認閱覽及散布權限。檔名中的 private 只表示排除於版本控制。
-- 這個功能可獨立於 Windows 控制台使用。單套用變更會取得原生介面與現有卡表。欲重現 Windows 試玩版的劇情與遊玩提示，請執行下方含 --dictionary 的流程。
+- Maintain reviewed UI text and corrections in [the Vue I18n locale](src/locales/zh-tw.ts),
+  [base.json](src/locales/zh-tw/base.json) and [campaigns.json](src/locales/zh-tw/campaigns.json).
+  Missing messages fall back to English.
+- The web client and native locale catalog share `public/cards_zh.json`.
+  Leave the source file, images and the `zh` and `zh-cn` locales unchanged.
+  Match card faces and printings by card code. A shared name alone is
+  insufficient to identify a card.
+- The web build can also load `translation-private/zh-tw.generated.json`.
+  This Git-ignored file contains only changes and supplemental messages.
+  The native locale catalog ignores it. The web client serves its contents
+  to site users, so confirm that you have permission to view and distribute
+  the material. Here, `private` refers only to exclusion from version control.
+- The locale works independently of the Windows control panel. The checked-in
+  files provide the UI and existing card data. To reproduce the story text and
+  gameplay prompts in the Windows preview, follow the `--dictionary` steps below.
 
-## 產生、檢查及更新
+## Generate and check local translations
 
-使用專案指定的 Node 版本，以下指令均在 frontend 執行。可單獨執行資料比對，過程不下載檔案。
+Run these commands from `frontend/` with the Node version specified in
+`package.json`. You can run the first comparison on its own. The script
+does not download files.
 
     node scripts/zh-tw.mjs --report translation-private/base.json
     node scripts/zh-tw.mjs --dictionary ../../opencc --check-primary --apply --report translation-private/play.json
     node scripts/zh-tw.mjs --dictionary ../../opencc --check
     node --test tests/zhTW.test.mjs tests/localeMarkup.test.mjs
 
---dictionary 指向 OpenCC 的 data/dictionary 目錄（STCharacters、STPhrases、TWVariants、TWVariantsPhrases 四個 txt 檔）。重現版使用 https://github.com/BYVoid/OpenCC/tree/6ec93bf4313c660b3e47ae275670c28eebde6aff/data/dictionary 。只處理指定介面和核心到第六循環缺少的訊息。先找現有中文，遇到需要轉換的字串才套用詞典及台灣用語。自動結果是待校稿草稿。卡文不做簡繁轉換。劇本選單名稱直接對應中文劇本參考卡。以英文索引檢查變數，有差異的項目保留英文。報告中的 play.gaps、play.provenance 和 play.counts 可供校對。ready 包含不需翻譯的符號及連結，draft 包含直接沿用的待審文字。字串覆蓋率無法衡量規則正確性。
+Point `--dictionary` at the OpenCC `data/dictionary` directory containing
+`STCharacters.txt`, `STPhrases.txt`, `TWVariants.txt` and `TWVariantsPhrases.txt`.
+Use [this OpenCC revision](https://github.com/BYVoid/OpenCC/tree/6ec93bf4313c660b3e47ae275670c28eebde6aff/data/dictionary)
+to reproduce the preview.
 
---check-primary 檢查 01 至 05 卡號的名稱、規則文字及這批戰役和操作訊息。只在使用 --dictionary 時有效。--fail-on-missing 額外要求整個卡表的名稱及規則欄位都有中文，第一版不使用這一關。核心到第四循環的檢查不包括重返系列、獨立劇本或新版第二章。第七至十循環沿用既有檔案。
+The script fills gaps in selected UI messages and campaigns from the core set
+through cycle six. It looks for existing Chinese text first, applying dictionary
+conversion and Taiwanese terminology only where needed. Treat automatic output
+as a draft. The script leaves card text unconverted and takes scenario menu
+titles directly from Chinese scenario reference cards. It checks placeholders
+against the English messages and keeps English when they differ.
 
-## 外部資料及人工審核
+Review `play.gaps`, `play.provenance` and `play.counts` in the report.
+The `ready` count includes symbols and links that need no translation.
+The `draft` count includes reused text awaiting review. Coverage alone cannot
+establish that a translation conveys the rules correctly.
 
-另備一份可使用的 Kamalisk/arkhamdb-json-data 副本，包含 pack/、translations/zh/pack/、translations/zh/packs.json，或只使用人工審核檔。下列命令只做比對。沒有 --apply 時不會寫入建置用檔案。
+- `--check-primary` requires `--dictionary`. It checks names and rules text for
+  card codes starting with `01` through `05`, plus the selected UI and campaign
+  messages from the core set through cycle four. This check excludes Return to
+  sets, standalone scenarios and the new Chapter Two release. Cycles seven
+  through ten use existing files.
+- `--fail-on-missing` additionally requires Chinese names and rules text across
+  the entire card list. The initial release does not require this check.
+
+## Compare external data and manual reviews
+
+Use a local copy of `Kamalisk/arkhamdb-json-data` that you have permission to use,
+including `pack/`, `translations/zh/pack/` and `translations/zh/packs.json`.
+You can also use a review file alone. The following command writes a comparison
+report. Only `--apply` writes the file consumed by the build.
 
     node scripts/zh-tw.mjs --data ../../arkhamdb-json-data --dictionary ../../opencc --review ../../my-review.json --report translation-private/compare.json
 
-- 以 code、版本、包名代碼、位置、異版與重印關係比對。若外部英文有卡名、類型、經驗值，也要相符。拒絕互相衝突的來源。逐欄看 rows[].fields、differs、edition、warnings 及 extraExternalCodes。漢字檢查只篩出明顯缺譯，專有名詞、標點也可能被標記。
-- repo-zh-unverified 是原庫尚無逐欄官方證明的中文。repo-zh-face-reviewed 是單面卡 06132 將背面欄現有中文用於正面，僅在兩欄雜湊都吻合時使用。db-zh-community 是外部社群資料。missing 表示沒有已識別的中文。
-- print-transcription-1943 專指 https://github.com/Kamalisk/arkhamdb-json-data/pull/1943 的五個第二章調查員牌組。依提交者說明為繁中實卡謄錄校訂，僅在檔案指紋相符時採用。其他中文來源未逐筆核對前不標為官方。該 PR 不涵蓋第一版的 01 至 05 卡號。
-- 人工檔是 JSON 物件，可有 cards 與 guides 兩個陣列。每筆均須 kind 和可追溯的 reference。kind 可填 official-reviewed（已人工對照指定官方版本）、community-reviewed（社群核對）、contributor（自行補譯）。官方核對可覆寫卡片欄位。其他補譯只填缺漏，若與新上游譯文不合，腳本停止並要求比對。手工維護的原生介面優先於外部劇情補充。
-- cards 每筆另填 code、從報告複製的 edition 及 fields 物件。fields 只填要調整的欄位，如 name、text 或 back_text。guides 每筆另填相對於 src/locales/en 的 file（例如 nightOfTheZealot/scenarios/theGathering.json）、用點連接的 key、text、英文原字串 UTF-8 的 SHA-256 小寫十六進位值 englishSha256。英文改版、參數不符及重複資料會停止匯入。請另外保留人工輸入檔和出處，勿編輯 generated.json。
-- 更新上游後，先以相同參數比對報告，人工解決衝突，再加入 --apply。接著改為 --check 比對產物。每次都要指定原有的 --review、--data、--dictionary，因為產物會整份重建。參考 https://arkhamdb.com/api/ 和資料提供者的權利說明。資料可讀取不表示可另行發行整份卡文、劇情或卡圖。PR 中不要放入未取得再散布授權的資料。
+Match cards by code, edition, pack code, position, variants and reprint
+relationships. Where available, the external English name, type and experience
+cost must also match. Reject conflicting sources. Review `rows[].fields`,
+`differs`, `edition`, `warnings` and `extraExternalCodes` field by field.
+The Han character check detects obvious gaps and can flag proper names or
+punctuation.
 
-## 完整專案驗證
+### Source labels
+
+- `repo-zh-unverified` marks existing Chinese text without field-level
+  confirmation against an official edition.
+- `repo-zh-face-reviewed` uses the Chinese back field for the front of
+  single-sided card `06132` only when both field hashes match.
+- `db-zh-community` marks external community data.
+- `missing` means the script found no recognizable Chinese text.
+- `print-transcription-1943` applies only to the five Chapter Two investigator
+  decks in [arkhamdb-json-data PR 1943](https://github.com/Kamalisk/arkhamdb-json-data/pull/1943).
+  The contributor reports transcribing and proofreading printed Traditional
+  Chinese cards. The script requires matching file fingerprints. This PR does
+  not cover the initial release's `01` through `05` codes. Verify other Chinese
+  sources individually before labeling them official.
+
+### Review file
+
+The review file is a JSON object with optional `cards` and `guides` arrays.
+Every entry needs a traceable `reference` and one of the following `kind` values.
+
+- `official-reviewed` means a reviewer checked the specified official edition.
+  These entries can overwrite card fields.
+- `community-reviewed` means the community verified the text.
+- `contributor` identifies a contributor's own translation.
+
+The last two kinds only fill gaps. If a new upstream translation conflicts
+with either, the script stops for review. Manually maintained UI text takes
+precedence over external story supplements.
+
+For each `cards` entry, supply `code`, the `edition` copied from the report and
+a `fields` object. Include only the fields to change, such as `name`, `text` or
+`back_text`.
+
+For each `guides` entry, supply `file` relative to `src/locales/en` (for example,
+`nightOfTheZealot/scenarios/theGathering.json`), a dot-separated `key`, translated
+`text` and `englishSha256`. Compute the latter as the lowercase hexadecimal
+SHA-256 digest of the original English string encoded in UTF-8. Changes to
+the English source, mismatched placeholders and duplicate entries stop the
+import. Save review inputs and their sources separately. Leave
+`zh-tw.generated.json` untouched.
+
+After an upstream update, compare reports using the same arguments, resolve
+conflicts manually, then add `--apply`. Replace it with `--check` to verify the
+output. Each run rebuilds the entire result, so keep the same `--review`,
+`--data` and `--dictionary` inputs throughout.
+
+Consult the [ArkhamDB API](https://arkhamdb.com/api/) and each provider's terms.
+Access alone does not grant redistribution rights for full card text, stories
+or artwork. Exclude material from pull requests unless you have permission
+to redistribute it.
+
+## Verify the full project
 
     npm ci --ignore-scripts
     npm run slim-cards
@@ -45,4 +137,8 @@
     npm run build
     node scripts/locale-catalog/generator-launcher.mjs verify-dist.mjs --publish
 
-在瀏覽器檢查從繁中切到英文、zh 和 zh-cn 再切回繁中。另測兩個不同玩家加入同一房間、選不同調查員、完成一個行動、關房後用原帳號續玩。不要把譯文比對或模擬測試當成多人實測。
+In a browser, switch from `zh-tw` to English, `zh` and `zh-cn`, then back to
+`zh-tw`. Test multiplayer separately with two different players. Join the same
+room, choose different investigators, complete an action, close the room and
+resume with the original accounts. Translation comparisons and simulated tests
+cannot establish that live multiplayer works.
