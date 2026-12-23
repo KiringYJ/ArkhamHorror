@@ -1,0 +1,30 @@
+{
+  "name": "歌劇魅影",
+  "about": {
+    "sections": [
+      {
+        "rows": [
+          {
+            "role": "設計",
+            "names": "The Beard"
+          }
+        ],
+        "text": [
+          "《歌劇魅影》是改編自 Gaston Leroux 經典故事的《詭鎮奇談：卡牌版》劇本。你可以將它當作單場劇本遊玩，也可以在任何戰役中作為支線劇本遊玩。",
+          "本劇本使用隱匿效果，需要《緋紅密鑰》戰役擴充中附帶的隱匿誘餌迷你卡。",
+          "遊玩《緋紅密鑰》戰役時，你可以造訪世界地圖上的巴黎來遊玩本劇本（視為有一個與倫敦、威尼斯和蒙地卡羅相連的支線劇本地點）。",
+          "多虧 Matt Newman、Nate French 和 FFG 所有參與《詭鎮奇談：卡牌版》製作的夥伴打造了這麼出色的設計架構，這個劇本才得以問世。"
+        ]
+      }
+    ],
+    "notes": [
+      "本劇本為玩家自製的非官方作品，未獲 Fantasy Flight Games 任何形式的認可。所有美術作品的權利均歸各自的藝術家所有。"
+    ]
+  },
+  "key": {
+    "thePhantomEscapedJustice": "魅影逃過了制裁。",
+    "thePhantomDestroyedHimself": "魅影自取滅亡。",
+    "thePhantomHasFallen": "魅影已殞落。",
+    "erikLivesOnBeneathParis": "艾瑞克仍活在巴黎地下。"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "selectSideScenario": "選擇要添加的支線冒險",
+  "variant": "此戰役的部分遊戲內容可能有所改動",
+  "requiresInvestigator": "需要{name}",
+  "xpAsymmetric": "（{name}獲得{signatureXp}經驗，其他每位調查員各獲得{otherXp}經驗）"
+}

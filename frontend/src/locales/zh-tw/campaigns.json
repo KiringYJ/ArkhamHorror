@@ -116,41 +116,6 @@
     "13031": "新的地平線",
     "13068": "血錢"
   },
-  "theDunwichLegacy": {
-    "undimensionedAndUnseen": {
-      "label": {
-        "playPowder": "打出伊本巴奇之粉末",
-        "doNotPlayPowder": "不打出伊本巴奇之粉末",
-        "doNotRemoveCluesAndFail": "不從猶格·索托斯之子移除線索，這次技能檢定失敗",
-        "doNotRemoveCluesAndTreatAsNegative4": "不從猶格·索托斯之子移除線索，將標記的修正值視為 −4"
-      }
-    }
-  },
-  "thePathToCarcosa": {
-    "thePallidMask": {
-      "resolutions": {
-        "label": {
-          "doneReadingActII": "調查員都讀完第二幕了"
-        }
-      }
-    }
-  },
-  "theForgottenAge": {
-    "shatteredAeons": {
-      "label": {
-        "ichtacaSetAgainst": "伊塔卡與你為敵。將 3 個 {'{'}tablet{'}'} 標記放入混亂袋。",
-        "alejandroSetAgainst": "亞歷山卓與你為敵。將 3 個 {'{'}cultist{'}'} 標記放入混亂袋。"
-      }
-    }
-  },
-  "theCircleUndone": {
-    "unionAndDisillusion": {
-      "label": {
-        "lightBrazier": "點燃火盆",
-        "unlightBrazier": "熄滅火盆"
-      }
-    }
-  },
   "catalogNames": {
     "sideStories": {
       "81001": {

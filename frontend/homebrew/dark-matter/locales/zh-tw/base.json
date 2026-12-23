@@ -1,0 +1,220 @@
+{
+  "difficulty": {
+    "Easy": "我想去月球",
+    "Standard": "我想去火星",
+    "Hard": "我想進行星際旅行",
+    "Expert": "我想前往前人從未到過的地方"
+  },
+  "name": "暗物質",
+  "about": {
+    "sections": [
+      {
+        "rows": [
+          {
+            "role": "設計",
+            "names": "Axolotl"
+          },
+          {
+            "role": "特別感謝（排名不分先後）",
+            "names": "MJ Grenier, bluehg (Pat), Ekthelion, Jaxtraxi, Eole, Syndicateassassin, The Beard, Zow Martinez, Spencer Wilkinson, Goober, Knot_I, Serpentine, DerBK, Dr. Jack Science, ZinjanthrOpus, LordHypnos, toastsushi, HarrisonF, Tofu Mushroom （開發中的版本就玩了超過 10 次！）, CuddlyZombie, dantrolene, zyloemm, Gold, Curtis, Thoth, Tranman, lados_Kairon, zzorba, Pax Cecilia, SpiritReacher, Jam, Lew, ArtemisHarp 及其 Twitch 實況頻道, Kodab Games 及其 Twitch 實況頻道, PlayingBoardGames 及其 YouTube 頻道, MythosBusters, SCED 開發團隊, Jefferson, bigstupidgrin, TerranChef, Serendipigans, Pugtato, brandonglee 123, mnBroncos, AnJoPeC, Argus, hunterSa, socraticmethod, TheBudiez, Bires, Sycopath, Antimarkovnikov, PuertoMateo, BMac, ElseWhere （別忘了去看看 Strength in Numbers 部落格！）, LuChu 等人。（希望我沒漏掉誰。）"
+          }
+        ],
+        "text": [
+          "感謝以上每一位，無論是有意相助，或只是在討論中給了我啟發，你們的幫助都難以言喻。少了你們，就不可能有這場戰役。",
+          "感謝 MJ Newman、Nate French 和 FFG 所有參與製作《詭鎮奇談：卡牌版》的夥伴，打造出這麼出色的設計架構。"
+        ]
+      },
+      {
+        "title": "設計隨筆",
+        "spoiler": true,
+        "text": [
+          "希望大家喜歡這場戰役！創作它的過程本身就是一段精彩的旅程！起初我只打算設計3 個劇本，分別是《破衣號》、《電子惡夢》和《星隕》。不過我和幾位測試玩家很快就發現，這個世界和故事實在太有意思了，哪捨得這麼快離開。",
+          "《詭鎮奇談：卡牌版》的遊戲架構，其實就是一種講故事的媒介。我知道深空科幻恐怖這個類型與洛夫克拉夫特筆下的主題淵源深厚，遲早會有人用自製劇本來探索它。起初我並不想自己動手，因為科幻主題的戰役太容易偏離「詭鎮檔案」世界的基調。可等我終於想出一個不至於太荒唐的辦法，把調查員送到未來，又想通了怎麼把神話元素融入這個世界而不露斧鑿之痕，我就非做不可了。黃衣之王最擅長以戲劇性的手法，玩弄人心深處的恐懼與人對現實的感知，是我最喜愛的遠古者。《卡爾克薩之路》也是迄今推出的戰役中我最喜歡的一部。這麼一來，這場扭曲虛擬實境、牽涉記憶的戰役，自然而然成了《卡爾克薩之路》一部關聯較鬆散的續作。一般人提到深空，大概不會先想到哈斯塔。恰恰因為如此，祂才這麼合適。",
+          "希望這部作品能滿足大家想玩深空科幻戰役的心願。我試著把大家對「科幻」戰役會有的種種經典想像，盡可能自然地融入故事，同時保留 FFG 一貫的敘事基調和文風。我真心希望有更多人用《詭鎮奇談》的架構去探索科幻故事的可能性。也許把時代推到比我設定的還遙遠的未來，試試更接近太空歌劇的題材？甚至乾脆改編《異形》系列也好。至於我，眼下在這個陰沉的未來世界裡，就先寫到這裡了。",
+          "總之，真心希望大家玩得盡興。唉，在這黑暗的年代，也該趁有空的時候動手做下一部了。"
+        ]
+      }
+    ],
+    "notes": [
+      "本戰役為玩家自製的非官方作品，未獲 Fantasy Flight Games 以任何形式背書。所有美術作品的權利歸各自的創作者所有。"
+    ]
+  },
+  "xp": {
+    "heirToCarcosa": "卡爾克薩的繼承人"
+  },
+  "intro": {
+    "title": "在太空，沒有人能聽見你的尖叫",
+    "body": "<p class='basic'>「他提起卡爾克薩王朝的建立，提起那些將哈斯塔、畢宿五與畢星團之謎連結起來的湖泊。他談到卡西爾達和卡蜜拉，並探測德姆赫與哈利湖雲霧迷濛的深處。」</p><p class='basic right'>——Robert W. Chambers，〈名譽修復者〉</p><p>時值 2147 年，你剛在一艘看似遭人遺棄的太空船上從冷凍休眠中甦醒，隨即被捲入一場橫越太陽系的深空冒險，試圖阻止人類滅絕。取材自 Oscar Rios 的《卡爾克薩的漣漪》和 Michael C. LaBossiere 博士的《終末時刻》這兩部《克蘇魯的呼喚》補充資料，<i>《暗物質》</i>是一套包含 8 個劇本的玩家自製戰役，適用於<i>《詭鎮奇談：卡牌版》</i>，可供 1–4 人遊玩，由 Axolotl 設計。遊玩時需要<i>《卡爾克薩之路》</i>豪華擴充。為了獲得最佳體驗，強烈建議先完成<i>《卡爾克薩之路》</i>再來遊玩。</p>"
+  },
+  "specialRules": [
+    {
+      "title": "掃描",
+      "body": "@:darkMatter.additionalRulesAndClarifications.scan"
+    },
+    {
+      "title": "記憶",
+      "body": "@:darkMatter.additionalRulesAndClarifications.memories"
+    },
+    {
+      "title": "警戒",
+      "body": "@:darkMatter.additionalRulesAndClarifications.alert"
+    }
+  ],
+  "additionalRulesAndClarifications": {
+    "title": "附加規則與說明",
+    "scan": "<h3>掃描</h3><p class='basic'>本戰役中，有些遭遇卡面朝下時，牌背底部會顯示圖示。這些遭遇卡將用來組成「掃描牌堆」，這是一疊放在場外的牌，在部分劇本的設置期間建立。</p><p class='basic'>在本戰役中，帶有<b>掃描</b>行動標識的能力讓調查員得以探索周遭環境。這類能力一般用來在掃描牌堆中尋找劇情支援卡、劇情卡或地點，協助推進各個劇本。這類能力通常透過「啟動」行動發動，但也有例外。</p><p class='basic'><b>掃描</b>能力會指示你搜尋掃描牌堆，找出最上方符合特定圖示的牌。此時，查看掃描牌堆頂那張牌底部的圖示。<b>若掃描牌堆頂的牌具有與你要掃描的圖示相符的圖示，抽取該牌。</b>這視為一次「成功」的掃描。若未抽到任何牌，則此次掃描視為「失敗」。</p><p class='basic'>若最上方的牌沒有相符的圖示，將它面朝下放在掃描牌堆旁，接著查看掃描牌堆的下一張牌是否有相符的圖示。重複此步驟，直到抽到一張指定類型的牌。此行動結束後，將掃描牌堆旁的所有牌洗回掃描牌堆。</p><p class='basic'><b>掃描</b>能力通常會指定某個地點的圖示，但也有例外。地點的圖示即為卡牌左上角的連接符號。</p><p class='basic'>若你需要棄掉一張具有掃描牌背的牌，或將它洗入任何其他牌堆，改為將它洗回掃描牌堆。</p>",
+    "memories": "<h3>記憶</h3><p class='basic'>部分冒險卡、劇情結局與幕間會提及你的“記憶”。每位調查員在戰役紀錄中都有獨立的“記憶”欄位。<b>記憶只屬於對應調查員，不與其他調查員共享。</b></p><p class='basic'>若指示你在某位調查員的“記憶”旁增加或劃掉計數，便在其劇本紀錄的對應欄位添加或劃掉一條。該調查員未被劃掉的計數數量即為其“記憶”數量。</p>",
+    "alert": "<h3>警戒</h3><p class='basic'>調查員嘗試躲避帶有警戒關鍵詞的敵人時，若技能檢定失敗，在結算該檢定全部結果後，該敵人對該調查員進行一次攻擊。敵人進行警戒攻擊後不會橫置；無論該敵人是否與該調查員交戰，都會進行此攻擊。</p>"
+  },
+  "prologue": {
+    "title": "序幕",
+    "body": "<p>你翻過手裡摺好的節目單，這張紙你似乎已讀了上百遍，卻又讀了一遍。上面寫著：「米斯卡塔尼克劇團獻演《黃衣之王》。阿卡姆自己的沃德劇院，特別加演，僅此一晚。一齣令人無法抗拒的兩幕劇。奈傑爾·英格蘭姆製作、執導。」演員陣容不大，名單末尾有個沒標出演員姓名的角色：「陌生人」。</p><p>如此備受期待的戲劇遠從巴黎來到阿卡姆，縱然只演一晚，也是樁大事。開演前好幾個星期，鎮上人人都在談它。看來那麼不起眼……你手頭卻握有證據，顯示暗中有股邪惡勢力在運作。最先是劇院裡的一名舞臺工作人員失蹤。一個年僅十七歲的男孩，某晚沒來排練，此後再也沒人見過他。接著，距離演出還不到兩星期，人們又發現了一名樂師的屍體，嘴裡含著一把槍。最令人不寒而慄的，或許還是警方在獨立廣場逮到的那個瘋子。他一直狂喊著「王者歸來」。他被送進阿卡姆精神病院後，你才驚訝地發現，懷著同樣妄想的並不只他一個。</p><p>你和同伴覺得事有蹊蹺，便深入追查。雖然無法證明其中有什麼關聯，但圍繞這齣即將上演的戲發生的怪事，遠不只這幾樁。這齣戲所到之處，接連有人自殺、發瘋，你決心查明原因。</p><p>觀眾席燈光漸暗，一道聚光燈照上舞臺。接下來的演出和你預想的不太一樣。節奏緩慢，平鋪直敘，<i>《黃衣之王》</i>的第一幕乏味透頂。背景和人物雖引人入勝，故事卻拖泥帶水、不知所云，既無趣味也沒什麼啟發。你開始懷疑，圍繞著<i>《黃衣之王》</i>發生的那些可怕事件，說不定當真毫無關聯。或許只是你想像力太豐富了。如此平凡、不起眼的演出，怎可能掀起那麼大的騷亂？令你詫異的是，情節還沒起伏，也沒揭開任何祕密，第一幕就落幕了。中場休息，燈光亮起。你忍著呵欠，考慮要不要提早離席。然而，你還沒拿定主意，便感覺自己飄啊……飄啊……沉入了夢鄉。</p><p class='basic right'>前往<b>劇本 I：破衣號</b>。</p>"
+  },
+  "label": {
+    "alienAid": {
+      "readyAndMoveMiGoScientist": "重整「米·戈科學家」並將它移動到任一地點"
+    },
+    "arrivalOfTheKing": {
+      "memoriesToCrossOut": "劃掉你「記憶」旁任意數量的計數記號"
+    },
+    "biologyLab": {
+      "healDamage": "為你所在地點的每位調查員各治療 1 點傷害",
+      "healHorror": "為你所在地點的每位調查員各治療 1 點恐懼"
+    },
+    "contamination": {
+      "discardAlly": "棄掉附加此卡的盟友",
+      "placeDoom": "在附加此卡的盟友上放置 1 個毀滅標記"
+    },
+    "delights": {
+      "doNotRemoveAToken": "不移除標記",
+      "removeSkull": "從混亂袋移除一個骷髏標記",
+      "removeCultist": "從混亂袋移除一個邪教徒標記",
+      "removeTablet": "從混亂袋移除一個石板標記",
+      "removeElderThing": "從混亂袋移除一個古老者標記",
+      "removeElderSign": "從混亂袋移除一個舊印標記"
+    },
+    "desync": {
+      "traumaAndExile": "受到 1 點精神創傷，在你的「記憶」旁畫 1 道計數記號，然後放逐此卡",
+      "returnToDeck": "若你的牌組中有至少 5 張牌，將此卡洗回你的牌組。否則，棄掉此卡"
+    },
+    "evaSuit": {
+      "doNotPutIntoPlay": "不將「艙外活動服」放入場上"
+    },
+    "fromTheDark": {
+      "takeDamage": "承受 {count} 點傷害",
+      "drawAMimic": "從遭遇牌組和遭遇棄牌堆搜尋一名擬態敵人並抽取它"
+    },
+    "innocentMishap": {
+      "damageNearestBrain": "對最近的「大腦」劇情支援卡造成 1 點傷害",
+      "damageMiGoScientist": "對「米·戈科學家」造成 2 點傷害",
+      "take2DirectDamage": "承受 2 點直接傷害"
+    },
+    "internationalCollaboration": {
+      "gainResources": "改為獲得那些資源",
+      "drawCards": "改為抽取那些牌",
+      "decline": "婉拒"
+    },
+    "jv7Hyades": {
+      "trefoil": "掃描三葉草圖示",
+      "t": "掃描 T 字圖示"
+    },
+    "medicalFoam": {
+      "doNotPutIntoPlay": "不將「醫療泡沫」放入場上"
+    },
+    "micrometeoroid": {
+      "discardEachEvent": "棄掉手牌中所有事件卡"
+    },
+    "mindMachineInterface": {
+      "doNotPutIntoPlay": "不將「心智機器介面」放入場上"
+    },
+    "paleBlueDot": {
+      "takeHorror": "承受 1 點恐懼",
+      "placeDoom": "在目前的密謀卡上放置 1 個毀滅標記並棄掉此卡"
+    },
+    "paradoxicalThreat": {
+      "placeFacedown": "將遭遇牌組頂的 3 張牌面朝下放入你的威脅區",
+      "doomAndDraw": "在目前的密謀卡上放置 1 個毀滅標記，並從你的威脅區抽取 3 張面朝下的卡牌"
+    },
+    "radiationTablets": {
+      "doNotPutIntoPlay": "不將「抗輻射藥片」放入場上"
+    },
+    "scan": {
+      "atYourLocation": "在你所在地點掃描"
+    },
+    "sceneShifting": {
+      "placeDoom": "在目前的密謀卡上放置 1 個毀滅標記",
+      "moveEnemies": "將每名敵人朝你移動 1 個地點。你所在地點的每名敵人立即攻擊你"
+    },
+    "scienceExpansion": {
+      "purchase": "購買一張已研究的科學劇情支援卡",
+      "donePurchasing": "不購買任何東西"
+    },
+    "solarEclipse": {
+      "take1Horror": "承受 1 點恐懼",
+      "locationGets2Shroud": "這次調查你所在地點的隱藏值 +2"
+    },
+    "surprise": {
+      "moveBoogeyman": "將「夜魔」移動到你目前所在的地點",
+      "boogeymanAttacks": "「夜魔」立即攻擊你"
+    },
+    "virtualAccessKey": {
+      "addToDeck": "將「虛擬存取金鑰」加入你的牌組",
+      "doNotAddToDeck": "不將它加入你的牌組"
+    },
+    "whatTypeOfShipIsThis": {
+      "placeDoom": "在目前的密謀卡上放置 1 個毀滅標記，並將此卡加入勝利區",
+      "removeFromGame": "將此卡移出遊戲"
+    },
+    "withoutATrace": {
+      "assumeCommandOfTheShip": "接掌飛船指揮權",
+      "scavengeTheShipForParts": "在飛船上搜刮零件"
+    }
+  },
+  "key": {
+    "youWereTransportedToTheVirtualDreamlandsByMaja": "你被瑪雅送入虛擬幻夢境。",
+    "youEnteredTheVirtualDreamlandsByYourOwnMeans": "你自行進入了虛擬幻夢境。",
+    "hasBeenInfectedByTheCybervirus": "已感染網絡病毒。",
+    "youAreTrappedInAVirtualNightmare": "你被困在虛擬噩夢中。",
+    "youPartiallyRestoredTheSanityOfK2PS187": "你部分恢復了K2-PS187的理智。",
+    "youFullyRestoredTheSanityOfK2PS187": "你完全恢復了K2-PS187的理智。",
+    "youHaveWatchedThePerformanceOfHeirToCarcosa": "你觀看了《卡爾克薩的繼承人》演出。",
+    "theElbrusStationHasBeenLostInTheQuantumRealm": "厄爾布魯士站迷失於量子領域。",
+    "theElbrusStationHasBeenFullyStabilized": "厄爾布魯士站已完全穩定。",
+    "youHaveWitnessedThePrimordialChaos": "你目睹了原初混沌。",
+    "youHaveRescuedTheRemainingCrewOfTheNostalgiaII": "你救出了懷舊II號剩餘船員。",
+    "theNostalgiaIIHasBeenSaved": "懷舊II號獲救。",
+    "youCouldntSaveTheCrewOfTheNostalgiaII": "你未能救下懷舊II號船員。",
+    "allInvestigatorsHaveBeenCorruptedByTheEarth": "所有調查員均被地球腐化。",
+    "youAreNotInGoodStandingWithTheMiGo": "你未獲米·戈信任。",
+    "youAreAlliedWithTheMiGo": "你與米·戈結盟。",
+    "youHaveUncoveredTheCultistsInhumanMethods": "你揭露了邪教徒非人的手段。",
+    "youHaveWitnessedTheUnconsciousPandemonium": "你目睹了潛意識的狂亂。",
+    "youHaveWitnessedTheManifestedMadness": "你目睹了具現的瘋狂。",
+    "theInvestigatorsAreTrappedWithinCarcosa": "調查員被困在卡爾克薩中。",
+    "theInvestigatorsKnowOfTheAbjurationOfTheThrone": "調查員得知了王座棄絕儀式。",
+    "theSunWentSupernovaAndWipedOutMostOfTheSolarSystem": "太陽成為超新星，摧毀了大半個太陽系。",
+    "miGoSafelyReturnedToTheirHomeWorld": "米·戈安全返回故鄉。",
+    "hopeWasShieldedFromTheBlast": "希望避開了爆炸。",
+    "theUCCEscapedToAnotherGalaxy": "UCC逃往另一座星系。",
+    "livedTheRemainderOfTheirDaysWithHope": "與希望共度餘生。",
+    "livedTheRemainderOfTheirDaysOnParadise": "在天堂星度過餘生。",
+    "youHaveReturnedToThePalacesOfDimCarcosa": "你回到了卡城幽影的宮殿。",
+    "wasCaughtInTheSupernovasBlast": "被超新星爆炸吞沒。",
+    "theInvestigatorsEscapedHastursGrasp": "調查員終於逃離哈斯塔的掌控，並阻止他逃出囚牢。",
+    "theRealmOfCarcosaOvertookOurUniverse": "卡爾克薩領域吞沒了我們的宇宙，塔西爾達統治著黑星。",
+    "hasturAndTassildaAreImprisonedInCarcosaOnceMore": "哈斯塔與塔西爾達再次囚禁於卡爾克薩，宇宙戰勝了註定的結局……暫時如此。",
+    "impendingDoom": "迫近的毀滅",
+    "memories": "記憶"
+  },
+  "scienceExpansion": {
+    "title": "科學擴充",
+    "description": "加入《暗物質》科學擴充：十張可購買的「已研究」科學劇情支援卡，可在任意兩個劇本之間花費經驗值和「記憶」購買。另有五張額外的掃描卡，洗入《星隕》的掃描牌堆。不包含凱特‧溫斯羅普。",
+    "purchase": "購買科學卡牌",
+    "shuffleIn": "將科學擴充的 5 張掃描卡洗入掃描牌堆",
+    "instructions": "購買一張已研究的科學劇情支援卡，或停止購買。每張牌所需的經驗值和「記憶」都印在牌面上。",
+    "waiting": "正在等待 {investigator} 購買科學卡牌……",
+    "experienceRemaining": "經驗值：{count}",
+    "memoriesRemaining": "「記憶」：{count}",
+    "donePurchasing": "完成購買"
+  }
+}

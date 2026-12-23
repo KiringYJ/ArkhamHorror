@@ -26,7 +26,7 @@
   "newPassword": "新密碼",
   "checkCampaignLog": "請查看戰役紀錄。",
   "settingsForm": {
-    "languageHelp": "選擇介面與卡牌文字語言。繁中版沿用現有中文卡表，缺譯處保留原文。游標移到卡牌上或長按可查看卡文。卡圖上的文字維持原樣。",
+    "languageHelp": "選擇介面與卡牌文字語言。游標移到卡牌上或長按，即可查看繁中卡文。卡圖上的文字維持原樣。",
     "phaseTransitionNotifications": "階段切換通知",
     "spectators": "允許觀戰",
     "dangerZone": "危險操作",
@@ -92,8 +92,13 @@
     "designedBy": "設計者為 {name}",
     "narrative": {
       "title": "劇情版本",
-      "campaignGuide": "戰役手冊",
-      "community": "社群版本"
+      "description": "選擇這場戰役的故事版本。只有敘事文字不同，卡牌、規則、設置與戰役紀錄都相同。",
+      "campaignGuide": "官方戰役手冊",
+      "campaignGuideDescription": "依照出版的戰役手冊閱讀原版故事。這是預設選項。",
+      "community": "社群版本",
+      "beta": "測試版",
+      "betaWarning": "社群版本已開放測試，實際遊玩次數仍少於官方戰役手冊。若發現敘述有誤，請回報問題。",
+      "by": "作者：{designer}"
     }
   },
   "lobby": {

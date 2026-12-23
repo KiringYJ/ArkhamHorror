@@ -20,10 +20,12 @@ test('Taiwan card supplements preserve printing, symbols, traits and markup on e
     for (const [key, value] of Object.entries(fields)) {
       const id = code + '/' + key
       let sourceText = card[key]
-      // Repair only the three malformed delimiters in the pinned exports.
+      // Repair known source delimiters and distinguish editorial brackets from icons.
       if (id === '10503/back_text') sourceText = sourceText.replace('[[Ally] asset', '[[Ally]] asset')
       if (id === '12134/back_text') sourceText += ')</i>'
       if (id === '12173/text') sourceText = sourceText.replace('Objective/b>', 'Objective</b>')
+      if (id === '12167/flavor' || id === '12185/flavor') sourceText = sourceText.replace('</I>', '</i>')
+      if (id === '60468/flavor') sourceText = sourceText.replace('[shuddered]', '[不寒而慄]')
       assert.deepEqual(markup(value), markup(sourceText), code + '/' + key)
       assert.equal(value.split('\n').length, sourceText.split('\n').length, id)
       const expected = numbers(sourceText)
@@ -45,6 +47,7 @@ test('the Taiwan audit covers every card name and every English rules field with
   assert.equal(report.total, english.length)
   assert.equal(report.counters.names.missing ?? 0, 0)
   assert.equal(report.counters.rules.missing ?? 0, 0)
+  assert.equal(report.counters.descriptions.missing ?? 0, 0)
   const rows = new Map(report.rows.map(row => [row.code, row]))
   assert.equal(new Set(Object.values(coverage).flat()).size, 768)
   for (const [field, codes] of Object.entries(coverage)) {
@@ -66,8 +69,14 @@ test('Taiwan web cards fill untranslated fields without replacing a newer transl
   await applyTaiwanCards(shipped)
   const index = new Map(shipped.map(card => [card.code, card]))
   for (const card of read('public/cards_en.json')) {
-    for (const field of ['name', 'text', 'back_text', 'customization_text']) {
-      if (card[field]) assert.match(index.get(card.code)?.[field] ?? '', /\p{Script=Han}/u, card.code + '/' + field)
+    for (const field of ['name', 'text', 'back_text', 'customization_text', 'subname', 'traits', 'back_traits', 'back_name', 'flavor', 'back_flavor']) {
+      if (!card[field]) continue
+      const actual = index.get(card.code)?.[field] ?? ''
+      const id = card.code + '/' + field
+      if (/^[\p{P}\s]+$/u.test(card[field])) assert.match(actual, /^[\p{P}\s]+$/u, id)
+      else if (id === '70039/flavor' || /^(?:\[tdc_rune_[a-z]\]|[\s·])+$/u.test(card[field])) {
+        assert.equal(actual.replaceAll(/\s/g, ''), card[field].replaceAll(/\s/g, ''), id)
+      } else assert.match(actual, /\p{Script=Han}/u, id)
     }
   }
   const cards = [{code:'12001', name:'已有譯名'}, {code:'other', name:'Daniela Reyes'}]

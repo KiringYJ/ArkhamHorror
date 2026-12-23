@@ -6,10 +6,12 @@
     "beta": true,
     "campaigns": {
       "02": {
-        "name": "The Dunwich Legacy of Olaus Wormius"
+        "name": "The Dunwich Legacy of Olaus Wormius",
+        "localizedNames": { "zh-tw": "《敦威治遺產》奧勞斯·沃爾米烏斯版" }
       },
       "07": {
-        "name": "The Innsmouth Conspiracy of Olaus Wormius"
+        "name": "The Innsmouth Conspiracy of Olaus Wormius",
+        "localizedNames": { "zh-tw": "《印斯茅斯暗潮》奧勞斯·沃爾米烏斯版" }
       }
     }
   }

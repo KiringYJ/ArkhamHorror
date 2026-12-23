@@ -1,0 +1,22 @@
+{
+  "theTatterdemalion": {
+    "setup": {
+      "gatherSets": "收集以下遭遇組的所有卡牌：<i>破衣號</i>、<i>時代錯置</i>和<i>黑暗過往</i>。這些遭遇組以以下圖示標示：<section class='encounter-sets'><img src='{imgPath}/homebrew/dark-matter/sets/the-tatterdemalion.png' /><img src='{imgPath}/homebrew/dark-matter/sets/anachronism.png' /><img src='{imgPath}/homebrew/dark-matter/sets/dark-past.png' /></section>",
+      "setAsideArtificialIntelligence": "將<i>人工智慧</i>遭遇組放在場外一旁。此遭遇組以以下圖示標示：<section class='encounter-sets'><img src='{imgPath}/homebrew/dark-matter/sets/artificial-intelligence.png' /></section>",
+      "setAsideVirtualAccessKey": "將「虛擬存取金鑰」劇情支援卡放在場外一旁。",
+      "scanningDeck": "建立掃描牌堆。將所有背面底部有圖示的遭遇卡洗在一起，組成此牌堆。",
+      "placeLocations": "將其餘所有地點放入場上。",
+      "startAt": "每位調查員從「冷凍休眠區」開始遊戲。"
+    },
+    "resolutions": {
+      "noResolution": {
+        "title": "未達成任何結局",
+        "body": "<p><b>若未達成任何結局（每位調查員都已撤退或被擊敗）：</b>你又一次驚醒，這回喚醒你的是一個小女孩冰冷的小手。「成功了！你來了！拜託，快跟我走。」你驚訝地發現自己站在一片草地上。天色漆黑，風雲翻騰，陽光穿不透滾滾烏雲……你已不在破衣號上，卻也認不出這是什麼地方。遠處矗立著一根根金屬圓柱，紅光一明一滅，居高臨下地俯視著一座小鎮。你身後是一扇巨大的黑曜石門。</p><p>你問小女孩這裡是哪裡。「你在一場模擬的夢裡。其實，你就在<i>我的</i>夢裡。快跟我來，別讓怪物把我的朋友吃了。」</p><ul><li>在戰役紀錄中記下<i>你被瑪雅送入虛擬幻夢境</i>。</li><li>若有調查員被擊敗或撤退時手中持有「網路病毒」，該調查員必須在戰役紀錄中記下自己<i>已感染網路病毒</i>。</li><li>若勝利區中有至少 1 張「追憶」詭計卡，將 1 個 {'{'}elderThing{'}'} 標記加入混亂袋，保留至戰役結束。</li><li>每位調查員獲得的經驗值等於勝利區中各張卡牌的勝利 X 數值總和。<ul><li><i>經驗值</i>：{xp}</li></ul></li><li>前往<b>劇本 II：電子惡夢</b>。</li></ul>"
+      },
+      "resolution1": {
+        "title": "結局1",
+        "body": "<p><b>結局 1：</b>你發現自己站在一片草地上。你已不在破衣號上，卻也認不出這是什麼地方。天色漆黑，風雲翻騰，陽光穿不透滾滾烏雲。遠處矗立著一根根金屬圓柱，紅光一明一滅，居高臨下地俯視著一座小鎮。</p><p>系統裡這一小片夢中現實，和你過去的任何經歷都不一樣。色彩、觸感、聲響與氣味，無一不真實得驚人。你身後是一扇巨大的黑曜石門，一道象徵你抵達此處的虛擬門戶。</p><p>出乎意料地，一個小女孩朝你走來。「你來得正好！拜託，快跟我來，別讓怪物把我的朋友吃了。」</p><ul><li>在戰役紀錄中記下<i>你自行進入了虛擬幻夢境</i>。</li><li>若有調查員被擊敗、撤退或結束遊戲時手中持有「網路病毒」，該調查員必須在戰役紀錄中記下自己<i>已感染網路病毒</i>。</li><li>若勝利區中有至少 1 張「追憶」詭計卡，將 1 個 {'{'}elderThing{'}'} 標記加入混亂袋，保留至戰役結束。</li><li>每位調查員獲得的經驗值等於勝利區中各張卡牌的勝利 X 數值總和。<ul><li><i>經驗值</i>：{xp}</li></ul></li><li>前往<b>劇本 II：電子惡夢</b>。</li></ul>"
+      }
+    }
+  }
+}

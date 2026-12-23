@@ -115,18 +115,17 @@ See the [open remote registration issue](troubleshooting.md#open-issue-with-remo
 
 ## Traditional Chinese coverage
 
-- The first priority covers card codes beginning with 01 through 05 and play
-  from the core set through cycle four. Codes 06 and 07 come next. Cycles
-  seven through ten retain their original content. This scope excludes
-  Return to sets, standalone scenarios and the new Chapter Two edition.
-- Card names and text use the project's existing Traditional Chinese data.
-  Hover over a card or press and hold to read it. Images remain unchanged.
-  The interface and campaigns combine manual translations and local drafts
-  converted from existing Chinese text. These have not all been checked
-  against physical cards. Eight story entries in cycle five appear in
-  English because of variable or icon mismatches. Switch to English to
-  cross-check uncertain wording. Some prompts, names and flavor text may
-  still appear in the original language.
+- Hover over a card or press and hold to read its translated text. The
+  Taiwan web client includes card names, rules, subtitles, traits and
+  flavor text. Card images and deliberately encoded puzzle symbols stay
+  unchanged.
+- The client includes 13 campaign guides, 22 standalone guides, 15 community
+  projects and two optional Olaus Wormius story versions. The original
+  English remains available in Settings. The host's two coverage counters
+  still display the initial validation groups only.
+- Some prose was adapted from existing Chinese translations. Other entries
+  were translated from English. These drafts have not all been checked
+  against physical cards. See [sources and credit](dependencies.md).
 
 ## Message you can send to friends
 

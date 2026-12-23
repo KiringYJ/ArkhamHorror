@@ -1,0 +1,26 @@
+{
+  "name": "厄舍府的倒塌",
+  "about": {
+    "sections": [
+      {
+        "rows": [
+          {
+            "role": "設計",
+            "names": "The Beard"
+          }
+        ],
+        "text": [
+          "《厄舍府的倒塌》是《詭鎮奇談：卡牌版》的劇本，改編自愛倫·坡的經典恐怖故事。你可以將本劇本作為獨立劇本遊玩，或在任何戰役中將其作為支線故事遊玩。",
+          "本劇本得以問世，要歸功於 Matt Newman、Nate French 及 FFG 所有參與《詭鎮奇談：卡牌版》製作的人員所建立的出色設計架構。"
+        ]
+      }
+    ],
+    "notes": [
+      "本劇本為非官方的玩家創作，未獲 Fantasy Flight Games 以任何形式背書。所有美術作品的權利均歸各自的創作者所有。"
+    ]
+  },
+  "key": {
+    "theHouseOfUsherHasFallen": "厄舍府倒塌了。",
+    "theInvestigatorsAvengedTheHouseOfUsher": "調查員為厄舍家族報了仇。"
+  }
+}

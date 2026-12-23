@@ -23,9 +23,11 @@ The paths and commands below are relative to `frontend/`.
   The native locale catalog ignores it. The web client serves its contents
   to site users, so confirm that you have permission to view and distribute
   the material. Here, `private` refers only to exclusion from version control.
-- The locale works independently of the Windows control panel. The checked-in
-  files provide the UI and existing card data. To reproduce the story text and
-  gameplay prompts in the Windows preview, follow the `--dictionary` steps below.
+- The web client includes the [campaign guides](../../frontend/src/locales/zh-tw/guides/),
+  [optional narrative rewrites](../../frontend/src/locales/zh-tw/narratives/olausWormius/)
+  and community translations under each project's `locales/zh-tw/` directory.
+  These work without the Windows control panel or external data. The Windows
+  dictionary step supplements remaining interface prompts.
 
 ## Generate and check local translations
 
@@ -36,7 +38,7 @@ does not download files.
     node scripts/zh-tw.mjs --report translation-private/base.json
     node scripts/zh-tw.mjs --dictionary ../../opencc --check-primary --apply --report translation-private/play.json
     node scripts/zh-tw.mjs --dictionary ../../opencc --check
-    node --test tests/zhTW.test.mjs tests/localeMarkup.test.mjs
+    node --test tests/zhTW.test.mjs tests/taiwanCards.test.mjs tests/taiwanStories.test.mjs tests/localeMarkup.test.mjs
 
 Point `--dictionary` at the OpenCC `data/dictionary` directory containing
 `STCharacters.txt`, `STPhrases.txt`, `TWVariants.txt` and `TWVariantsPhrases.txt`.
@@ -60,8 +62,9 @@ establish that a translation conveys the rules correctly.
   messages from the core set through cycle four. This check excludes Return to
   sets, standalone scenarios and the new Chapter Two release. Cycles seven
   through ten use existing files.
-- `--fail-on-missing` additionally requires Chinese names and rules text across
-  the entire card list. The initial release does not require this check.
+- `--fail-on-missing` requires Chinese names, rules and descriptive fields
+  across the entire card list. Narrative coverage is checked separately by
+  `tests/taiwanStories.test.mjs`.
 
 ## Compare external data and manual reviews
 
@@ -86,6 +89,10 @@ punctuation.
 - `repo-zh-face-reviewed` uses the Chinese back field for the front of
   single-sided card `06132` only when both field hashes match.
 - `db-zh-community` marks external community data.
+- `taiwan-contributor` marks an edition-matched bundled field. For new
+  descriptive fields, see the per-field `descriptionSources` codes below.
+- `symbolic` identifies punctuation, rune sequences and the retained
+  alphabet on 70039. No translation is required for these fields.
 - `missing` means the script found no recognizable Chinese text.
 - `print-transcription-1943` applies only to the five Chapter Two investigator
   decks in [arkhamdb-json-data PR 1943](https://github.com/Kamalisk/arkhamdb-json-data/pull/1943).
@@ -157,11 +164,10 @@ back. The offline importer still recognizes that exact reviewed export.
 
 Run `npm run audit:zh-tw -- --fail-on-missing` without external inputs to check
 the shipped baseline. The web test loads the slim card file and checks every
-English name, front, back and customization rules field after applying the
-supplement. The snapshot has 5,929 names and 7,017 rules fields. This check
-detects missing Chinese text. It does not certify every translation or cover
-flavor text, subtitles, traits or campaign prose. The native card database
-continues to consume the shared Chinese export.
+English name, rules and descriptive field after applying the supplement.
+The snapshot has 5,929 names, 7,017 rules fields and 10,884 descriptive
+fields. The native card database continues to consume the shared Chinese
+export. Coverage checks cannot establish that every translation is accurate.
 
 ### Sources and credit
 
@@ -207,6 +213,91 @@ concern displayed rules only.
 | 70033, 72050 | Preserve the deliberately scrambled puzzle and icon positions. Render the source's knowledge token as intellect. |
 | 12134, 12173 | Close the incomplete italic parenthesis and repair the broken Objective tag. |
 | 71006, 72038, 72049, 90069, 90096 | Label resolution-only backs in Chinese while preserving the destination codes. |
+
+## Descriptions and stories at 3a859cfc68
+
+The audit found 2,277 unclassified descriptive fields on 1,142 printings.
+Of these, 2,262 needed Chinese wording. The other 15 contain punctuation,
+the rune inscriptions or the alphabet puzzle. Their symbols remain playable.
+Three additional corrections target the old subtitle on 06079 and English
+fragments in the flavor text of 09687 and 09703. They apply only while the
+corresponding old fragment is present. The novel versions of 98001, 98007,
+98013 and 98019 use the biography for that printing, even when another
+investigator card has the same English name.
+
+| English field | Total | Previously unclassified |
+| --- | ---: | ---: |
+| Front flavor | 2,381 | 481 |
+| Back flavor | 1,580 | 319 |
+| Subtitle | 1,183 | 291 |
+| Traits | 4,774 | 956 |
+| Back name | 966 | 230 |
+
+The web supplement records the origin of each new field in
+`descriptionSources`. These labels describe the starting point for editorial
+work. They do not assert that every word came from that source.
+
+| Code | Meaning |
+| --- | --- |
+| `adb1943` | A title or trait from TomatoSoup0126's verified file snapshot of the five transcribed decks |
+| `adb1733` | A title or trait from shkuo's Core Set 2026 community translation |
+| `english` | Translation or correction from the matching English edition |
+| `glossary` | Trait list rebuilt in English order using local terminology and ArkhamDB references |
+| `local` | Matching repository Chinese edition adapted to Traditional Chinese with OpenCC and editorial changes |
+| `title` | Matching title within the same pack, selected only when unambiguous |
+
+With the pinned ArkhamDB checkout, the 2,277-field comparison found 200
+print-transcription fields and 98 community fields. Those include 92
+flavor fields. The optional importer prefers eligible print data and uses
+community data to fill gaps. The shipped supplement uses locally adapted or
+independently translated prose. It includes neither an external database
+checkout nor a claim that ArkhamDB as a whole is official.
+
+### Campaign coverage and credit
+
+The Taiwan client includes all 13 main campaign scopes, the Return to the
+Forgotten Age alias, 22 standalone guides and 15 homebrew projects from this
+checkout. It also includes both optional Olaus Wormius narratives by
+[Zach Holbrook](https://www.thewitchgame.info/othergaming). They are selected
+per game. The original byline, links, notes, art and playtester credits stay
+with the corresponding works. The Taiwan locale adds no card artwork.
+
+[The source index](zh-tw-sources.json) identifies the starting Git revision,
+the primary source for each scope and exceptions by slash-separated key
+relative to that scope. Numeric segments are zero-based array indices.
+`english` denotes a direct translation or source-based correction,
+`zh` and `zh-cn` denote reuse of existing Chinese text with Traditional
+Chinese conversion and editing, `taiwan` preserves earlier Taiwan entries,
+and `literal` denotes symbolic text or a message link. The index covers
+15,633 guide, log, label and supporting messages and 394 narrative variant
+messages. Its SHA-256 values cover the corresponding parsed JSON trees
+serialized as UTF-8 with sorted keys, compact separators and unescaped
+Unicode. The English trees are the composed locale modules before icon
+normalization. The Taiwan trees are the checked-in guides, the merged
+homebrew files per scope and the two dedicated variant files.
+
+Thanks to the existing Chinese contributors, including Littleku1,
+HyperActros, kaixinqi, llwwbb and Jiduo Zhang, and to Matthew Mongeau and
+David Jensenius for upstream integration. See the original
+[Chinese card changes](https://github.com/halogenandtoast/ArkhamHorror/commit/16ae923eb017e2e29c7822553b2071afbb0feb03)
+and [scenario translation work](https://github.com/halogenandtoast/ArkhamHorror/commit/a42e80172dff666a28723bc96868bce4a66011af).
+The [OpenCC dictionaries and notices](../../tools/ArkhamHost/app/native/opencc/)
+are retained under their original license. The translations are AI-assisted
+drafts and have not received complete human or tabletop review.
+
+The English comparison restored abridged scene text and consequence lists,
+including Dream-Eaters progression, Drowned City resolutions and prerequisites
+in the Hemlock Vale codex. The Reality Acid lookup table keeps all 52 outcome
+rows. Its CSS lives in the web stylesheet so Vue can compile the message.
+The Dark Matter K2 choice is in the scenario's label tree because composing
+the English base and scenario files otherwise shadows that label.
+
+The web messages retain the English variables. Twenty additional Taiwan
+entries mirror existing English `unusable-variable-type` exceptions in the
+native catalog. Their backend variable types are still unresolved. See
+[the native catalog documentation](../locale-catalog.md#unsupported-entries)
+and the reviewed [gap list](../../frontend/scripts/locale-catalog/known-gaps.json).
+No backend contract or fallback language was changed.
 
 ## Verify the full project
 

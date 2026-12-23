@@ -1,0 +1,9 @@
+{
+  "name": "星座號驚魂",
+  "key": {
+    "theRitualAtSeaWasCompleted": "海上的儀式已完成。",
+    "theRitualAtSeaWasHalted": "海上的儀式已遭阻止。",
+    "theConstellationWasSaved": "星座號獲救了。",
+    "theConstellationWasLostToTheDepths": "星座號沉入了深海。"
+  }
+}

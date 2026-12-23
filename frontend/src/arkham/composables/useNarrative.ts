@@ -16,7 +16,7 @@ export type NarrativeEntry = {
   /* Gated and labelled like any other beta content: the prose and the beats a
    * variant adds have had far less play than the Campaign Guide's. */
   beta?: boolean
-  campaigns: Record<string, { name: string }>
+  campaigns: Record<string, { name: string; localizedNames?: Record<string, string> }>
 }
 
 export const narratives = narrativesJSON as NarrativeEntry[]
@@ -55,10 +55,12 @@ export function narrativeHost(url: string | undefined): string | null {
 export function narrativeTitle(
   entry: NarrativeEntry,
   campaignId: string | null | undefined,
+  locale = 'en',
 ): string | null {
   const id = baseCampaignId(campaignId)
   if (!id) return null
-  return entry.campaigns[id]?.name ?? null
+  const campaign = entry.campaigns[id]
+  return campaign?.localizedNames?.[locale] ?? campaign?.name ?? null
 }
 
 /* A variant's own one-line description of itself, out of its locale file.

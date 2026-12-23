@@ -27,10 +27,11 @@ latest tag.
   Buildx applies it, prepares the data, checks priority coverage and generates
   and validates the catalog during the build. The host panel leaves browser
   content unchanged.
-- Redistribution rights have not been verified for every item. The launcher
-  omits full card lists, story text, artwork and the ArkhamDB database. By
-  default, cards use only the project's cards_zh.json. The external comparison
-  used the following database revision and pull request.
+- Redistribution rights have not been verified for every item. The client
+  patch contains the Taiwan card supplement, campaign guides, community
+  scenarios and optional narrative variants. The base card file comes from
+  the pinned game. External ArkhamDB checkouts, private supplements and artwork
+  are excluded. The external comparison used the following revision and PR.
   [ArkhamDB revision](https://github.com/Kamalisk/arkhamdb-json-data/tree/390728810c91b27aa3b550c8de420bb1bc14f96b) and
   [pull request #1943](https://github.com/Kamalisk/arkhamdb-json-data/pull/1943).
   The pull request covers only the five Chapter Two investigator decks. Do

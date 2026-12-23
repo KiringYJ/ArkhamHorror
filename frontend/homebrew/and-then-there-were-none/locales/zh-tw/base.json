@@ -1,0 +1,26 @@
+{
+  "name": "無人生還",
+  "about": {
+    "sections": [
+      {
+        "rows": [
+          {
+            "role": "設計",
+            "names": "The Beard"
+          }
+        ],
+        "text": [
+          "《無人生還》是改編自阿嘉莎·克莉絲蒂經典小說的《詭鎮奇談：卡牌版》劇本。你可以採用單場劇本模式遊玩，也可以在任何戰役中將它當作支線故事。",
+          "若非 Matt Newman、Nate French 和 FFG 所有參與《詭鎮奇談：卡牌版》製作的夥伴打造出如此出色的設計架構，本劇本也不可能問世。"
+        ]
+      }
+    ],
+    "notes": [
+      "本劇本為玩家自行創作的非官方作品，未獲 Fantasy Flight Games 任何形式的背書。所有插畫的權利均歸各該藝術家所有。"
+    ]
+  },
+  "key": {
+    "soldierIslandWasAbandoned": "士兵島遭到廢棄。",
+    "theSoldierIslandMurdersWereSolved": "士兵島命案已偵破。"
+  }
+}

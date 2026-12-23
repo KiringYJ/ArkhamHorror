@@ -1,0 +1,27 @@
+{
+  "title": "卡牌選項",
+  "configure": "卡牌選項",
+  "filterPlaceholder": "篩選帶有選項的卡牌…",
+  "clear": "清除",
+  "c11582": {
+    "abilities": {
+      "1": "{'{'}fast{'}'} 橫置駭人“面具”：與每個敵人脫離。直到你的下個回合開始前，你不能移動，也不能對敵人造成傷害或與之交戰。"
+    },
+    "onlyWhenEngaged": {
+      "label": "僅在交戰時提供"
+    }
+  },
+  "c11756a": {
+    "abilities": {
+      "1": "{'{'}reaction{'}'} 當你獲得1點或更多資源時：將其中1點資源放置在好錢上。"
+    },
+    "stopAtFiveResources": {
+      "label": "放置資源達到5點時停止提供"
+    }
+  },
+  "c11764": {
+    "treatAsPartiallyFlooded": {
+      "label": "將完全被淹沒視為部分被淹沒"
+    }
+  }
+}

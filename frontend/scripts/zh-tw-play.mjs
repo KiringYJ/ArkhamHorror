@@ -78,6 +78,12 @@ export function fillPlayText(root, directory, campaigns, chinese, additions) {
     return JSON.parse(raw)
   }
   const committed = {...data('zh-tw','base'), ...data('zh-tw','campaigns')}
+  for (const file of readdirSync(join(root, 'src/locales/zh-tw/guides')).sort()) {
+    if (file.endsWith('.json')) {
+      const scope = file.slice(0, -5)
+      committed[scope] = data('zh-tw', 'guides/' + scope)
+    }
+  }
   const see = (obj,key) => obj && Object.hasOwn(obj,key) ? obj[key] : undefined
   function missing(path, obj, older, simplified, dest, native, area) {
     const stats = counts[area] ??= {source:0, ready:0, draft:0, missing:0}

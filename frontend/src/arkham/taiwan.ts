@@ -21,13 +21,20 @@ export async function applyTaiwanCards(cards: ArkhamDBCard[]) {
   const [{ default: contributions }, supplement] = await Promise.all([
     import('@/locales/taiwan-cards.json'), load?.(),
   ])
-  const gaps = new Map<string, Row>(contributions.map(({code, fields}) => [code, fields]))
+  const gaps = new Map<string, { fields: Row, replaceIfContains?: string }>(
+    contributions.map(entry => [entry.code, entry])
+  )
   for (const card of cards) {
     const row = supplement?.cards[card.code]
     const fallback = gaps.get(card.code)
     if (!row && !fallback) continue
     for (const key of fields) {
-      const value = row?.[key] ?? (fallback && !/\p{Script=Han}/u.test(card[key] ?? '') ? fallback[key] : undefined)
+      const current = card[key] ?? ''
+      // Limit corrections to known fragments in the shared Chinese data.
+      // A later correction that removes the fragment takes precedence.
+      const incomplete = !/\p{Script=Han}/u.test(current) ||
+        (fallback?.replaceIfContains && current.includes(fallback.replaceIfContains))
+      const value = row?.[key] ?? (incomplete ? fallback?.fields[key] : undefined)
       if (typeof value === 'string' && value.trim()) card[key] = value
     }
   }

@@ -1,0 +1,24 @@
+{
+  "chaosBag": "混亂袋",
+  "viewHistory": "查看歷史",
+  "hideHistory": "隱藏曆史",
+  "remembered": "備忘錄",
+  "specialRules": "特殊規則",
+  "campaignRules": "戰役規則",
+  "backToTop": "返回頂部",
+  "noRules": "當前劇本或戰役沒有特殊規則。",
+  "tabs": {
+    "log": "戰役紀錄",
+    "investigators": "調查員",
+    "rules": "規則",
+    "about": "關於"
+  },
+  "about": {
+    "title": "關於",
+    "credits": "致謝",
+    "beta": "測試版",
+    "spoiler": "可能劇透故事——點擊閱讀",
+    "unofficial": "《詭鎮奇談：卡牌版》的粉絲製作內容。非官方出品，與 Fantasy Flight Games 無關，也未獲其認可。"
+  },
+  "campaignNotes": "劇本筆記"
+}

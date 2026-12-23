@@ -11,12 +11,21 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const fields = ['name', 'text', 'back_text', 'customization_text', 'subname',
   'traits', 'back_traits', 'back_name', 'flavor', 'back_flavor', 'pack_name']
 const main = new Set(['text', 'back_text', 'customization_text'])
+const descriptions = new Set(['flavor', 'back_flavor', 'subname', 'traits', 'back_traits', 'back_name'])
 const identity = ['pack_code', 'position', 'duplicate_of_code', 'alternate_of_code', 'type_code']
 const dig = bytes => createHash('sha256').update(bytes).digest('hex')
 const read = file => JSON.parse(readFileSync(file, 'utf8'))
 const clean = s => s.replaceAll('\r\n', '\n')
 const equal = (a, b) => (a ?? null) === (b ?? null)
 const hasHan = s => typeof s === 'string' && /\p{Script=Han}/u.test(s)
+function isSymbolic(code, field, source, value) {
+  if (!source || !value) return false
+  if (/^[\p{P}\s]+$/u.test(source) && /^[\p{P}\s]+$/u.test(value)) return true
+  if (field !== 'flavor') return false
+  // The alphabet on Eixodolon's Note and the rune inscriptions are puzzles.
+  return (code === '70039' || /^(?:\[tdc_rune_[a-z]\]|[\s·])+$/u.test(source)) &&
+    source.replaceAll(/\s/g, '') === value.replaceAll(/\s/g, '')
+}
 const safeId = s => typeof s === 'string' && /^[0-9A-Za-z_:-]+$/.test(s)
   && !['constructor','prototype','__proto__'].includes(s)
 // Byte-identical to the five files merged in PR 1943 after LF normalization.
@@ -109,7 +118,7 @@ function selectSource(card, db, warnings) {
 // vocabulary. Block attributes, URLs in tags and executable markup.
 function safeText(text) {
   return typeof text === 'string' && text.trim() && text.length < 64000 &&
-    !/[<>]/.test(text.replace(/<\/?(?:b|i|u|cite|blockquote|strong|em|p|hr|br|h[1-6])\s*\/?>/gi, ''))
+    !/[<>]/.test(text.replace(/<span class='tsk-glyphs'>|<\/span>|<\/?(?:b|i|u|cite|blockquote|strong|em|p|hr|br|h[1-6])\s*\/?>/gi, ''))
 }
 const placeholders = text => JSON.stringify((text.match(/\{[\w$]+\}/g) ?? []).sort())
 function reviewed(x) {
@@ -154,7 +163,7 @@ export function analyze(english, chinese, db, reviews = [], bundled = []) {
   const edits = reviewIndex(reviews, raw)
   const defaults = reviewIndex(bundled, raw)
   const cards = {}, rows = [], warnings = []
-  const counters = {names:{}, rules:{}, byPack:{}, pr1943:0, changes:0}
+  const counters = {names:{}, rules:{}, descriptions:{}, byPack:{}, pr1943:0, changes:0}
   const count = (where,k) => { where[k] = (where[k] ?? 0) + 1 }
   for (const [code,c] of raw) {
     const z = old.get(code)
@@ -172,12 +181,14 @@ export function analyze(english, chinese, db, reviews = [], bundled = []) {
       const prior = z[f], value = row?.[f], manual = review?.fields?.[f]
       if (f !== 'name' && !c[f] && !prior && !value && !manual) continue
       let text = prior, kind = hasHan(prior) ? 'repo-zh-unverified' : 'missing'
+      if (descriptions.has(f) && isSymbolic(code, f, c[f], prior)) kind = 'symbolic'
+      if (fallback?.replaceIfContains && prior?.includes(fallback.replaceIfContains)) kind = 'missing'
       // Reject only the reviewed, stale wording. A corrected edition can
       // become the preferred translation without removing a code-wide ban.
       if (f === 'text' && fallback?.excludedTextSha256 && hasHan(value) &&
           dig(value) === fallback.excludedTextSha256) {
         record.excludedTextSha256 = fallback.excludedTextSha256
-      } else if (hasHan(value)) {
+      } else if (hasHan(value) && !(fallback?.replaceIfContains && value.includes(fallback.replaceIfContains))) {
         const print = attested && (f !== 'pack_name' || db.hashes['translations/zh/packs.json'] === packsHash)
         if (hasHan(prior) && prior !== value) record.differs.push(f)
         if (print || kind === 'missing') {
@@ -209,6 +220,9 @@ export function analyze(english, chinese, db, reviews = [], bundled = []) {
         text = fallback.fields[f]
         kind = 'taiwan-contributor'
         record.bundledReference = fallback.reference
+        if (fallback.descriptionSources?.[f]) {
+          (record.descriptionSources ??= {})[f] = fallback.descriptionSources[f]
+        }
       }
       if (text !== prior && kind !== 'taiwan-contributor') {
         if (!cards[code]) cards[code] = {}
@@ -222,6 +236,7 @@ export function analyze(english, chinese, db, reviews = [], bundled = []) {
         count(p,kind)
       }
       if (main.has(f) && c[f]) count(counters.rules,kind)
+      if (descriptions.has(f) && c[f]) count(counters.descriptions,kind)
     }
     rows.push(record)
   }
@@ -318,10 +333,10 @@ function cli() {
         [output,...[v.review,v['compare-zh']].filter(Boolean).map(p => resolve(p))].includes(filename)) throw Error('Unsafe report path')
     atomic(filename,JSON.stringify(report,null,2)+'\n')
   }
-  const {names,rules,changes,pr1943} = report.counters
-  console.log(JSON.stringify({total:report.total,names,rules,pr1943,changes,
+  const {names,rules,descriptions:details,changes,pr1943} = report.counters
+  console.log(JSON.stringify({total:report.total,names,rules,descriptions:details,pr1943,changes,
     warnings:report.warnings.length,extra:report.extraExternalCodes.length,guides:report.guides.length}))
-  if (v['fail-on-missing'] && (names.missing || rules.missing)) throw Error('Untranslated cards remain')
+  if (v['fail-on-missing'] && (names.missing || rules.missing || details.missing)) throw Error('Untranslated cards remain')
   if (v['check-primary']) checkPrimary(report)
   if (v.apply) {
     if (!v.dictionary && !v.review && !v.data) throw Error('No data or review input. Nothing was overwritten.')

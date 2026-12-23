@@ -1,0 +1,94 @@
+{
+  "difficulty": {
+    "Easy": "愉快的夜晚",
+    "Standard": "夜遊城中",
+    "Hard": "難忘之夜",
+    "Expert": "但願忘卻的一夜"
+  },
+  "campaign": {
+    "title": "晚禱之夜"
+  },
+  "name": "晚禱之夜",
+  "about": {
+    "sections": [
+      {
+        "rows": [
+          {
+            "role": "設計",
+            "names": "Alex // Exhaled Innards (aughhhh)"
+          },
+          {
+            "role": "戰役指南封面美術",
+            "names": "Vanessa Lemen"
+          },
+          {
+            "role": "匯出橫幅美術",
+            "names": "Betty Jiang"
+          }
+        ],
+        "text": [
+          "靈感來自 Thomas De Quincey 的《深淵嘆息》（Suspiria de Profundis）、Dario Argento 的《三母》（Three Mothers）三部曲，以及 Kevin Ross 的《悲愁聖母》（Our Ladies of Sorrow）。",
+          "開發中版本：戰役故事及進度流程已實作。劇本版圖、遭遇卡及結局仍在開發中。"
+        ]
+      }
+    ]
+  },
+  "additionalRules": {
+    "title": "附加規則與釋疑",
+    "jinx": {
+      "title": "新關鍵字：厄咒與中咒",
+      "body": "<ul><li>在「晚禱之夜」戰役中，調查員將透過<b>厄咒</b>和<b>中咒</b>這兩個關鍵字，體會古老巫術無所不在、難以預料的影響。</li><li>_當調查員所在地點有具備中咒關鍵字的卡牌時，若該調查員戰鬥、躲避或調查檢定失敗，該地點的玩家必須查看當前場景或密謀，結算與粗體字<b>厄咒</b>相關的強制效果。_<ul><li>*_範例：_神話階段中，_賽巴斯汀·貝尼特斯_抽到一張具有中咒關鍵字的詭計卡，該卡在他所在地點入場。緊接著的調查階段中，他在該地點執行調查行動，結果失敗。當前密謀上寫著「_厄咒_－你所在地點的隱藏值提高 1，直到本輪結束。」由於賽巴斯汀調查檢定失敗時，那張具有中咒關鍵字的詭計卡正位於他所在地點，因此該地點的隱藏值提高 1，直到本輪結束。*</li></ul></li><li>若一張具有中咒關鍵字的卡牌入場，但當前場景和密謀均未定義其效果，則_戰鬥_、_躲避_或_調查檢定失敗時均不會觸發中咒關鍵字_。<ul><li>*_範例：_一名具有中咒關鍵字的敵人進入_艾爾西·馬龍_所在地點，並與她交戰。當前場景和密謀都沒有為中咒關鍵字訂定具體規則。因此，即使艾爾西對此敵人進行戰鬥或躲避檢定失敗，也不會觸發任何額外效果。*</li></ul></li><li>_除非另有指示，場上同一地點有多張中咒卡牌時，效果不累計。_<ul><li>*_範例：席夢娜·杜桑_同時與 2 名具有中咒關鍵字的敵人交戰。當前場景上寫著_厄咒－此卡所在地點的所有檢定難度提高 1，直到本輪結束。_若席夢娜對其中一名敵人戰鬥檢定失敗，在她所在地點進行的所有檢定難度提高_1，直到本輪結束，並非提高 2。_*</li></ul></li></ul>"
+    }
+  },
+  "intro": {
+    "title": "人類初次入夢時，她們就在那裡，令他不得安寧。當世上最後一人死去，她們也將在那裡，為他哀悼。",
+    "body": "<p>「驅走希望的軟弱，叫愛的憐憫枯萎，焚乾淚水的泉源，降下唯有妳能降下的詛咒，詛咒他。如此，他必在熔爐中淬鍊而成，如此，他必得見不應得見之物，可憎的景象，以及無法言說的祕密。」</p><p class='right'>——Thomas De Quincy，〈列瓦娜與悲愁聖母〉</p>"
+  },
+  "prologue": {
+    "title": "引導故事",
+    "body": "<p>你在每天堆滿雜物的地方發現了一封信，就放在最上頭，位置挑得恰到好處。顯然有人存心要讓你發現它。只要照常過日子，你就不可能看漏它，更不可能對這麼異常的東西視而不見。</p><p>你把這小小的信封拿在手裡翻來覆去，感受著它壓在指間的分量。究竟是誰把信留給你的，你還猜不出來。紙上柴煙和薰衣草交織而成的淡淡香氣，倒是十足勾起了你的好奇心。你帶著一絲興奮，拆開信封上毫不起眼的火漆封印，讀起裡頭那封寫給你的親筆信。</p><p class='font-pristina center'>請來帕爾凱餐館，與我共享一頓美好的義式晚餐。<br>地點在四季飯店。<br>晚間 8:00，九月 10 日。<br>別問問題。別遲到。請盛裝赴約。<br>你會覺得不虛此行的。</p><p>信裡沒有留下任何能讓你猜出寄件人身分的線索，反而使這件事愈發神祕。自從瓦雷利家族的宅邸去年改建成四季飯店，便迅速躋身麻薩諸塞州最值得專程造訪的頂級飯店之列，成為其中一顆明珠。神祕的東道主既然挑了這麼華麗的飯店與你見面，你敢肯定，這一夜一定精采非凡。</p><p>今天是九月 9 日。你還來得及找一身赴宴的衣裳。</p><p class='basic right'>前往_劇本 1：四季終焉_。</p>"
+  },
+  "headings": {
+    "prologue": "引導故事",
+    "interlude1": "兩則訊息",
+    "interlude2": "托斯卡尼的玫瑰",
+    "interlude3": "三母",
+    "interlude4": "悲愁聖母",
+    "travel": "三母 — 選擇下一個目的地",
+    "epilogue": "尾聲故事"
+  },
+  "key": {
+    "finlayODoyleIsAssistingTheInvestigation": "芬利·歐道爾正在協助調查。",
+    "gigiGiulianoIsAssistingTheInvestigation": "吉吉·朱利亞諾正在協助調查。",
+    "knowsTheNameOfTheRose": "知曉玫瑰之名。",
+    "youLearnedAboutTheTenebrarumMurders": "你得知了黑暗會所連環命案。",
+    "drArmitageTaughtYouAboutTheThreeMothers": "阿米蒂奇博士向你講述了三母的事。",
+    "youHadAPropheticDream": "你做了一個預知夢。",
+    "youLearnedWhereToFindHelenaNussbaum": "你得知了海倫娜·紐斯鮑姆的下落。",
+    "youDiscoveredAnaGiulianosConnectionToAmaliaVerdi": "你發現了阿娜·朱利亞諾和阿瑪莉亞·威爾第之間的關聯。",
+    "youWereInvitedToJoinTheTenebrarumLodge": "你受邀加入黑暗會所。",
+    "youReadSgtMandelsFile": "你讀過曼德爾中士的檔案。",
+    "annaKaslowDirectedYouTowardAnOldColleague": "安娜·卡斯洛指引你去找一位老同僚。",
+    "maddalenaGuidesYourPath": "麥達蕾娜為你指路。",
+    "youVisitedSanFrancisco": "你造訪過舊金山。",
+    "youVisitedFreiburgImBreisgau": "你造訪過布萊斯高地區佛萊堡。",
+    "youVisitedTheGulfOfNaples": "你造訪過那不勒斯灣。",
+    "youDecidedToBeginTheSearchInTheCityOfFreiburg": "你決定從佛萊堡市開始搜索。",
+    "youDecidedToBeginTheSearchInTheSchauinsland": "你決定從紹因斯蘭山開始搜索。",
+    "youDecidedToBeginTheSearchInTheBlackForest": "你決定從黑森林開始搜索。",
+    "theInvestigatorsDefeatedTheThreeMothersAndEscapedThePalaceOfSorrows": "調查員擊敗三母，逃出了悲愁宮。",
+    "theInvestigatorsDefeatedANewbornGoddessAndEscapedThePalaceOfSorrows": "調查員擊敗一位新生女神，逃出了悲愁宮。",
+    "theInvestigatorsUnboundAFracturedGoddess": "調查員解放了一位支離破碎的女神。",
+    "finlaySurvived": "芬利活了下來。",
+    "gigiSurvived": "吉吉活了下來。",
+    "naomiOBannionIsAssistingTheInvestigation": "娜奧米·歐巴尼恩正在協助調查。",
+    "aBargainWasMade": "雙方達成了交易。",
+    "stolasIsUnbound": "斯托拉斯已掙脫束縛。"
+  },
+  "interludes": {
+    "1": "兩封電報",
+    "2": "托斯卡尼的玫瑰",
+    "3": "三母",
+    "4": "悲愁聖母"
+  }
+}

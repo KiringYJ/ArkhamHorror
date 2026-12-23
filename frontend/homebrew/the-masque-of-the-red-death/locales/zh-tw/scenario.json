@@ -1,0 +1,124 @@
+{
+  "scenario": {
+    "label": "紅死魔的假面舞會",
+    "fullLabel": "紅死魔的假面舞會",
+    "intro": {
+      "title": "瘟疫",
+      "body": "<p>紅死病來到了阿卡姆。人們對 1910 年代末那場流感大流行記憶猶新，如今又有新疾病出現，恐懼頓時籠罩全城。聖瑪麗醫院擠滿了紅死病患者，這種病因感染者身上留下的紅斑而得名。面對這未知的威脅，醫生們束手無策，無力拯救民眾。</p><p>然而，紅死病絕非尋常疾病。聽說了輕浮浪蕩的花花公子普羅斯佩羅·普林斯的事蹟後，你對此深信不疑。此人出了名地愛擺弄祕術，涉獵之深，連銀暮秘社都要退避三舍。他還揚言自己絲毫不怕紅死病，聲稱這種病只會淘汰不配活下去的人。倘若普羅斯佩羅與這場瘟疫有關，你就得潛入他位於法國山的莊園，找出證據，最好還能找到治療的方法。無巧不巧，普羅斯佩羅今晚正要為一大群遠道而來的朋友舉辦假面舞會……</p><p class='basic right'>前往_遊戲設置_。</p>"
+    },
+    "setup": {
+      "gatherSets": "收集*紅死魔的假面舞會*遭遇組的所有卡牌。此遭遇組的圖示如下：<section class='encounter-sets'><img src='{imgPath}/homebrew/the-masque-of-the-red-death/sets/the-masque-of-the-red-death.png' /></section>",
+      "placeLocations": "依照建議的配置，將所有地點放入場上。每位調查員從大舞廳開始遊戲。",
+      "prosperoPrince": "將普羅斯佩羅·普林斯放入場上，置於大舞廳。",
+      "dealGuests": "隨機將 2 張_賓客_支援卡移出遊戲。將剩餘的_賓客_支援卡混洗，在大舞廳與黑色房間以外的每個_莊園_地點各放入一張，使其入場。",
+      "setAside": "將紅死病和瘟疫水螅放在一旁，置於場外。"
+    },
+    "resolutions": {
+      "resolution1": {
+        "title": "結局1",
+        "body": "<p>_結局 1_：遺憾的是，你在普羅斯佩羅莊園裡的調查以失敗告終。紅死病的祕密隨著每一位與會者一同葬送在那場假面舞會裡。普羅斯佩羅錯把忠誠獻給了那位詭異的庇護者，連他也沒能逃過這場致命的瘟疫。人們會記得紅死病，但記得的只會是一場悲劇，一樁懸案。</p><ul><li>在戰役紀錄中記下*紅死病肆虐阿卡姆*。</li><li>每位調查員均_死亡_。</li><li>調查員輸掉這場戰役。</li></ul>"
+      },
+      "resolution2": {
+        "title": "結局2",
+        "body": "<p>_結局 2_：你逃出來得正是時候，保住了自己的性命，也救了整個阿卡姆。你將普羅斯佩羅的材料交給醫院的醫護人員，他們很快就研製出對抗這場致命瘟疫的解藥。多虧你的努力，除了莊園裡的賓客，死於這場瘟疫的人數總算得到了控制。</p><p>那趟令人膽戰心驚的莊園之行，還給你留下一件駭人的紀念品——普羅斯佩羅早期的一件實驗產物。這東西雖然陰森可怖，說不定卻能助你一臂之力。</p><ul><li>在戰役紀錄中記下*紅死病已被終結*。</li><li>一位調查員可以選擇將瘟疫水螅加入自己的牌組。此卡不計入該調查員的牌組張數。</li><li>每位調查員獲得等同於勝利區中所有卡牌的勝利 X 數值總和的經驗值。<ul><li>_經驗值_：{xp}</li></ul></li></ul>"
+      }
+    },
+    "guest": {
+      "label": {
+        "cannotLeave": "直到本輪結束，你都不能離開 {name} 所在的地點"
+      }
+    },
+    "aNestOfVipers": {
+      "label": {
+        "placeClues": "團隊共同將你們的 {count} 個線索放在你所在地點",
+        "revealTokens": "依玩家順序，每位調查員從混亂袋中揭示一個標記"
+      }
+    },
+    "underTheSkin": {
+      "label": {
+        "placeClues": "團隊共同將你們的 {count} 個線索放在你所在地點",
+        "revealTokens": "依玩家順序，每位調查員從混亂袋中揭示一個標記"
+      }
+    },
+    "prosperoPrinceGregariousHost": {
+      "label": {
+        "endYourTurn": "立即結束你的回合"
+      }
+    },
+    "theFoxLookingForRelease": {
+      "label": {
+        "discardEvent": "棄掉手牌中的一張事件卡"
+      }
+    },
+    "theMothBurnedByTheFlame": {
+      "label": {
+        "placeDoomOnAnotherCard": "在任意一張其他卡牌上放置 1 個毀滅標記"
+      }
+    },
+    "thePeacockCenterOfAffliction": {
+      "label": {
+        "discardAsset": "棄掉手牌中的一張支援卡"
+      }
+    },
+    "theRavenNotEasilyDisposed": {
+      "label": {
+        "discardSkill": "棄掉手牌中的一張技能卡"
+      }
+    },
+    "tokens": {
+      "easyStandard": {
+        "skull": "-0。將你所在地點的所有 {skull} 效果加到此標記上。",
+        "cultist": "-1。若你未能以 2 點或以上的差值成功，選擇並棄掉一張手牌。",
+        "tablet": "-1。若你未能以 2 點或以上的差值成功，失去一個資源。",
+        "elderThing": "-2。若你未能以 2 點或以上的差值成功，承受 1 點傷害或 1 點恐懼。"
+      },
+      "hardExpert": {
+        "skull": "-2。將你所在地點的所有 {skull} 效果加到此標記上。",
+        "cultist": "-2。若你未能以 3 點或以上的差值成功，選擇並棄掉一張手牌。",
+        "tablet": "-2。若你未能以 3 點或以上的差值成功，失去一個資源。",
+        "elderThing": "-3。若你未能以 3 點或以上的差值成功，承受 1 點傷害或 1 點恐懼。"
+      }
+    },
+    "tooltips": {
+      "grandBallroom": {
+        "skull": "場上每有 2 個已揭示的_莊園_地點，就 -1。"
+      },
+      "blueChamber": {
+        "skull": "投入此次檢定的每張卡牌各失去 1 個相符的圖示。"
+      },
+      "purpleChamber": {
+        "skull": "再揭示一個標記。若你在此次檢定中揭示 2 個或更多非 {elderSign} 的符號標記，此次檢定自動成功。"
+      },
+      "greenChamber": {
+        "skull": "-1。若你本輪已發現 1 個或更多線索，改為 -3。"
+      },
+      "whiteChamber": {
+        "skull": "0。若此次檢定印在你控制的一張支援卡上，改為 -2。"
+      },
+      "violetChamber": {
+        "skull": "-2。若此次檢定印在一張事件卡上，改為 -0。"
+      },
+      "blackChamber": {
+        "skull": "若你失敗且差值為 2 或以上，選擇一張你控制的非劇情支援卡，將其收回手牌。"
+      },
+      "infectedGuest": {
+        "skull": "對受感染的賓客造成 1 點傷害。"
+      },
+      "pestilenceCarrier": {
+        "skull": "將瘟疫帶原者朝你移動一次。"
+      },
+      "redSpectre": {
+        "skull": "若此次檢定失敗且紅色幽靈處於準備狀態，它立即對你發動一次攻擊。"
+      },
+      "shadowOfDeath": {
+        "skull": "若你失敗，隨機棄掉一張手牌。"
+      },
+      "violentCrowd": {
+        "skull": "若你失敗，承受 1 點傷害。"
+      },
+      "morbidVisions": {
+        "skull": "若你失敗，承受 1 點恐懼。"
+      }
+    }
+  }
+}

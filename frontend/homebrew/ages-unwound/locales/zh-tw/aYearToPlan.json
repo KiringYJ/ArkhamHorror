@@ -1,0 +1,61 @@
+{
+  "aYearToPlan": {
+    "heading": "冒險V",
+    "name": "一年之計",
+    "intro": {
+      "title": "劇本 V：一年之計",
+      "body": "<p>活在過去，得花點時間適應。這裡有另一個你&mdash;你親眼見過，當然也小心沒讓對方看見你。這意味著，除非你打算干涉自己的過去，否則你既無家可歸，也沒有家人可依靠。</p><p>好在安頓下來後，你總算能著手調查。在米斯卡塔尼克大學圖書館埋首幾天，你挖出了一些耐人尋味的線索，打算繼續追查。萬象會似乎在這個時代就已有所行動&mdash;何不從中作梗，打亂他們的計畫呢？</p>"
+    },
+    "setup": {
+      "gatherSets": "收集以下遭遇組的所有卡牌：*一年之計*、*任務*、*萬象會*、*現實變幻*、*歲月瓦解*、*黑暗教團*和*午夜假面*。這些遭遇組的圖示如下：<section class='encounter-sets'><img src='{imgPath}/homebrew/ages-unwound/sets/a-year-to-plan.png' /><img src='{imgPath}/homebrew/ages-unwound/sets/missions.png' /><img src='{imgPath}/homebrew/ages-unwound/sets/myriad.png' /><img src='{imgPath}/homebrew/ages-unwound/sets/shifting-reality.png' /><img src='{imgPath}/homebrew/ages-unwound/sets/unravelling-years.png' /><img src='{setImgPath}/dark-cult.png' /><img src='{setImgPath}/midnight-masks.png' /></section>",
+      "midnightMasks": "收集午夜假面遭遇組時，只收集其中的 5 張詭計卡*（2 張錯誤指示和 3 張追獵鬼影）*。不要收集該組的地點卡、場景卡、密謀卡或劇本參考卡。",
+      "placeLocations": "將所有城市和荒野地點放入場上。",
+      "startAt": "每位調查員從麻薩諸塞州阿卡姆開始遊戲。",
+      "helpingYourself": "將「自助」詭計卡放入場上，置於場景牌組旁，並在其上放置 X 個資源。X 為戰役紀錄中「奇異的援助」下方的記號數量。",
+      "taskDeck": "將下列詭計卡混洗，組成任務牌組：敵人的敵人、重見天日的寶藏、熟悉的惡魔、更高的權力、祈求諸神，以及暗中謀劃。將此牌組放在劇本參考卡附近。",
+      "setAside": "將任務遭遇組剩下的卡牌連同所有「千冬之咒」放在一旁，置於場外。"
+    },
+    "resolutions": {
+      "noResolution": {
+        "title": "未達成任何結局",
+        "body": "<p class='basic'>_若未達成任何結局（每位調查員都已撤退或被擊敗）：_閱讀_結局 1_。</p>"
+      },
+      "resolution1": {
+        "title": "結局1",
+        "body": "<p>_結局 1_：這一年好漫長。你覺得自己彷彿從亙古以來就在戰鬥，一刻不停，從未能鬆口氣。就剩一晚了，你一邊準備出門，一邊告訴自己。今夜過後，無論發生什麼事，你的戰鬥都將結束。</p>",
+        "ritualIsNigh": "在戰役紀錄中記下*儀式即將開始*。",
+        "returnedToArkhamLate": "每位未撤退的調查員都要在戰役紀錄中記下*[investigator name]遲了一步才回到阿卡姆*。",
+        "helpingYourselfIncomplete": "若「自助」_尚未_完成：*你正準備突襲萬象會的典禮，忽然感覺周遭的時間扭曲變形。有那麼一瞬間，你驚慌失措，以為儀式提早開始了。接著你想起來，過去的你曾得到一位神祕恩人的幫助。那正是你沒能給出的幫助。*",
+        "violatedCausality": "在戰役紀錄中記下*調查員違反了因果律*。",
+        "keeperOfKnowledgeIncomplete": "若「知識守護者」_尚未_完成，且遠古獅身人面像在場：*獅身人面像後來就從埃及消失了。你不認為牠會屈尊飛到阿卡姆，只為了幫助阿弗戈蒙的信徒。可誰也說不準，他們究竟從牠口中套出了什麼黑暗的祕密。*",
+        "solvedTheRiddle": "在戰役紀錄中記下*萬象會解開了獅身人面像的謎題。*",
+        "strangePortalIncomplete": "若「奇異傳送門」_尚未_完成：*巴黎大致上風平浪靜，但只要追查得夠深入，就會翻出一樁又一樁無法解釋的失蹤事件。消失的有財物、有人，偶爾甚至是整棟建築。*",
+        "harnessedAnotherRealm": "在戰役紀錄中記下*萬象會駕馭了另一個世界的力量*。",
+        "theTunguskaEventIncomplete": "若「通古斯事件」_尚未_完成：*你至今仍不知道通古斯究竟發生了什麼事，可你最近遇見的幾位萬象紳士似乎有些……不一樣。他們變了。*",
+        "tookAColour": "在戰役紀錄中記下*萬象會控制了一團星之彩。*",
+        "multitudeOfPlots": "勝利牌區中每有一張「陰謀重重」，就代表你未能阻止萬象會實行一項計畫。每有一張，便從以下敘述中任選一項記入戰役紀錄：",
+        "raisedAPowerfulWarding": "*萬象會設下了強大的結界。*",
+        "recruitedACruelSorcerer": "*萬象會招攬了一名殘酷的巫師。*",
+        "weavedADreadCurse": "*萬象會編織了一道可怕的詛咒。*",
+        "taskRewards": "下列每項已完成的_任務_，均可由任一位調查員選擇將對應的玩家卡加入自己的牌組。這些卡牌均不計入持有者的牌組張數。",
+        "enemyOfMyEnemy": "若已完成「敵人的敵人」，一位玩家可以將修道院訓練加入自己的牌組。",
+        "aTreasureUnearthed": "若已完成「重見天日的寶藏」，一位玩家可以將時間圖集加入自己的牌組。",
+        "theDevilYouKnow": "若已完成「熟悉的惡魔」，一位玩家可以將愛奧尼亞墜飾加入自己的牌組。",
+        "higherPowers": "若已完成「更高的權力」，一位玩家可以將探員突擊隊加入自己的牌組。",
+        "entreatingTheGods": "若已完成「祈求諸神」，一位玩家可以將達馬凱隆之翼加入自己的牌組。",
+        "upToSomething": "若已完成「暗中謀劃」，一位玩家可以將搶在命運之前加入自己的牌組。",
+        "chaosTokens": "從混亂袋中移除所有 {cultist}、{tablet} 和 {elderThing} 標記。然後，將 1 個 {cultist} 標記和 1 個 {tablet} 標記加入混亂袋。",
+        "actResourceTokens": "目前的場景卡上每有一個資源，就將 1 個 {cultist} 標記加入混亂袋。",
+        "sphinxTokens": "*若萬象會解開了獅身人面像的謎題*，將 2 個 {tablet} 標記加入混亂袋。",
+        "causalityTokens": "*若調查員違反了因果律*，將 2 個 {elderThing} 標記加入混亂袋。",
+        "dreadCurse": "*若萬象會編織了一道可怕的詛咒*，每位調查員必須將 1 張千冬之咒加入自己的牌組。此卡不計入牌組張數。",
+        "victoryXp": "每位調查員獲得等同於勝利牌區中所有卡牌的勝利 X 數值總和的經驗值。",
+        "label": {
+          "raisedAPowerfulWarding": "萬象會設下了強大的結界",
+          "recruitedACruelSorcerer": "萬象會招攬了一名殘酷的巫師",
+          "weavedADreadCurse": "萬象會編織了一道可怕的詛咒"
+        }
+      }
+    }
+  }
+}

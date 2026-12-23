@@ -1,0 +1,181 @@
+{
+  "name": "重返印斯茅斯暗潮",
+  "about": {
+    "sections": [
+      {
+        "rows": [
+          {
+            "role": "設計與開發",
+            "names": "DerBK"
+          },
+          {
+            "role": "美術設計",
+            "names": "Hauke"
+          },
+          {
+            "role": "分隔卡範本",
+            "names": "fabula_rasa"
+          },
+          {
+            "role": "收納盒製作說明",
+            "names": "Peyo"
+          },
+          {
+            "role": "盒面設計範本",
+            "names": "RebelSpy"
+          },
+          {
+            "role": "列印自玩版製作協助",
+            "names": "coldtoes"
+          },
+          {
+            "role": "原版擴充設計與開發",
+            "names": "MJ Newman、Jeremy Zwirn 與協力開發者 Josiah “Duke” Harrist"
+          }
+        ]
+      },
+      {
+        "title": "致謝",
+        "text": [
+          "感謝至今參與遊戲測試或提供意見的每一位朋友。這套擴充能愈做愈好，你們功不可沒。也要感謝所有在 Discord、聊天室、Reddit 等地方留言的朋友。最後，特別感謝社群裡開發 Strange Eons、Zoop 等工具的夥伴。沒有這些工具，就不可能做出這套自製擴充。"
+        ]
+      }
+    ],
+    "notes": [
+      "《詭鎮奇談：卡牌版》的一切內容，包括卡牌插畫，著作權均屬 Fantasy Flight Games 所有。本計畫與 Fantasy Flight Games 並無任何隸屬關係，也未獲其任何形式的支持。"
+    ]
+  },
+  "designer": "DerBK",
+  "occultation": {
+    "label": {
+      "placeDoom": "在當前密謀卡上放置 1 個毀滅標記"
+    }
+  },
+  "struggleForAir": {
+    "label": {
+      "doNotDiscard": "結束棄置支援卡"
+    }
+  },
+  "returnToThePitOfDespair": {
+    "setup": {
+      "gatherSets": "收集以下遭遇組的所有卡牌：<span class='return-to-swap'>*重返絕望深坑*</span>、*絕望深坑*、*深海生物*、*淹沒的洞穴*、<span class='return-to-swap'>*重返淹沒的洞穴*</span>、<span class='return-to-swap'>*洶湧潮汐*</span>、*破碎的記憶*、<span class='return-to-swap'>*克蘇魯的追獵者*</span>和*鼠群*。這些遭遇組以下列圖示標示：<section class='encounter-sets'><img class='return-to-swap' src='{imgPath}/homebrew/return-to-the-innsmouth-conspiracy/sets/018.png' /><img src='{setImgPath}/grotto-of-despair.png' /><img src='{setImgPath}/undersea-creatures.png' /><img src='{setImgPath}/flooded-caves.png' /><img class='return-to-swap' src='{imgPath}/homebrew/return-to-the-innsmouth-conspiracy/sets/return-to-flooded-caverns.png' /><img class='return-to-swap' src='{imgPath}/homebrew/return-to-the-innsmouth-conspiracy/sets/rolling-tide.png' /><img src='{setImgPath}/shattered-memories.png' /><img class='return-to-swap' src='{imgPath}/homebrew/return-to-the-innsmouth-conspiracy/sets/stalkers-of-cthulhu.png' /><img src='{setImgPath}/rats.png' /></section>Note: The encounter set icon for each Tidal Tunnel location appears only on the location’s revealed side.",
+      "replacedSets": "以*克蘇魯的追獵者*取代*克蘇魯的爪牙*，並以*洶湧潮汐*取代*漲潮*。將被取代的遭遇組移出遊戲。",
+      "replacedCards": "使用*重返絕望深坑*中的*深坑*作為場景 1a，取代原版卡牌。",
+      "tidalTunnels": "從*淹沒的洞穴*中各拿出一張潮池、地下暗河與水下洞窟，用*重返淹沒的洞穴*裡的對應卡牌替換，使剩下的六張潮汐隧道各不相同。",
+      "setAsideTroublingMemories": "另將兩張*惱人的回憶*詭計卡放在一旁，置於場外。"
+    },
+    "name": "重返絕望深坑"
+  },
+  "troublingMemories": {
+    "label": {
+      "takeHorror": "承受 1 點恐懼",
+      "takeDamage": "承受 1 點傷害",
+      "discardCard": "棄掉一張手牌",
+      "gainSurge": "惱人的回憶獲得湧動"
+    }
+  },
+  "returnToTheVanishingOfElinaHarper": {
+    "setup": {
+      "gatherSets": "收集以下遭遇組的所有卡牌：<span class='return-to-swap'>*重返艾蓮娜·哈珀失蹤案*</span>、*艾蓮娜·哈珀失蹤案*、*達貢的爪牙*、<span class='return-to-swap'>*印斯茅斯陰霾*</span>、*當地人*、*寒冷刺骨*、<span class='return-to-swap'>*封死的門*</span>、*夜魘*和*午夜假面*。這些遭遇組以下列圖示標示：<section class='encounter-sets'><img class='return-to-swap' src='{imgPath}/homebrew/return-to-the-innsmouth-conspiracy/sets/022.png' /><img src='{setImgPath}/disappearance-of-elina-harper.png' /><img src='{setImgPath}/agents-of-dagon.png' /><img class='return-to-swap' src='{imgPath}/homebrew/return-to-the-innsmouth-conspiracy/sets/innsmouth-haze.png' /><img src='{setImgPath}/locals.png' /><img src='{setImgPath}/chilling-cold.png' /><img class='return-to-swap' src='{imgPath}/homebrew/return-to-the-innsmouth-conspiracy/sets/barricaded-doors.png' /><img src='{setImgPath}/nightgaunts.png' /><img src='{setImgPath}/midnight-masks.png' /></section>When gathering The Midnight Masks encounter set, only gather the five treachery cards (2x False Lead and 3x Hunting Shadow). Do not gather any of the other cards from that encounter set.",
+      "replacedSets": "以*印斯茅斯陰霾*取代*印斯茅斯之霧*，並以*封死的門*取代*上鎖的門*。將被取代的遭遇組移出遊戲。",
+      "replacedCards": "使用*重返艾蓮娜·哈珀失蹤案*中的*尋找哈珀特工*作為場景 1a，取代原版卡牌。",
+      "hybridLeads": "將*「小」潔瑪*、*朗·史塔威克*和*羅德里克*劇情支援卡也洗入線索牌組。",
+      "setAsideCards": "將下列卡牌放在一旁，置於場外：托馬斯·道森和艾蓮娜·哈珀劇情支援卡、兩張狩獵中的夜魘敵人卡，以及<span class='return-to-swap'>*無形者*</span>敵人卡（以*印斯茅斯陰霾*中的此卡取代長翼者）。"
+    },
+    "name": "重返艾蓮娜·哈珀失蹤案",
+    "extraResolution": "結算結局 1 至 7 中的任一結局時，一併結算以下內容：",
+    "townspeopleInsight": "與鎮民打交道的經歷，讓你們看出了這裡的端倪。勝利牌區每有一名嫌疑人敵人，每位調查員就額外獲得 1 點經驗值。"
+  },
+  "growingSuspicion": {
+    "label": {
+      "placeClue": "將你的一個線索放在最近的一名嫌疑人敵人上",
+      "suspectAttacks": "最近的一名嫌疑人敵人攻擊你",
+      "removeHybrid": "將你控制的一張混種劇情支援卡移出遊戲"
+    }
+  },
+  "returnToInTooDeep": {
+    "setup": {
+      "gatherSets": "收集以下遭遇組的所有卡牌：<span class='return-to-swap'>*重返深陷危局*</span>、*深陷危局*、*深海生物*、<span class='return-to-swap'>*洶湧潮汐*</span>、<span class='return-to-swap'>*掩星*</span>、*當地人*和<span class='return-to-swap'>*克蘇魯的追獵者*</span>。這些遭遇組以下列圖示標示：<section class='encounter-sets'><img class='return-to-swap' src='{imgPath}/homebrew/return-to-the-innsmouth-conspiracy/sets/028.png' /><img src='{setImgPath}/in-too-deep.png' /><img src='{setImgPath}/undersea-creatures.png' /><img class='return-to-swap' src='{imgPath}/homebrew/return-to-the-innsmouth-conspiracy/sets/rolling-tide.png' /><img class='return-to-swap' src='{imgPath}/homebrew/return-to-the-innsmouth-conspiracy/sets/occultation.png' /><img src='{setImgPath}/locals.png' /><img class='return-to-swap' src='{imgPath}/homebrew/return-to-the-innsmouth-conspiracy/sets/stalkers-of-cthulhu.png' /></section>",
+      "replacedSets": "以*克蘇魯的追獵者*取代*克蘇魯的爪牙*，以*洶湧潮汐*取代*漲潮*，並以*掩星*取代*朔望*。將被取代的遭遇組移出遊戲。",
+      "replacedCards": "使用*重返深陷危局*中的*穿越迷宮*作為場景 1a，取代原版卡牌。",
+      "setAsideCards": "將下列卡牌放在一旁，置於場外：2 張深海劫掠者敵人卡、2 張<span class='return-to-swap'>*深潛者伏擊者*</span>敵人卡（以*克蘇魯的追獵者*中的此卡取代年幼的深潛者）、喬·薩金特劇情支援卡、密教教義劇情支援卡，以及印斯茅斯修格斯敵人卡。",
+      "setAsideInnsmouthInfluence": "另將四張*印斯茅斯的影響*全數放在一旁，置於場外。"
+    },
+    "name": "重返深陷危局"
+  },
+  "returnToDevilReef": {
+    "name": "重返魔鬼礁石",
+    "setup": {
+      "gatherSets": "收集以下遭遇組的所有卡牌：<span class='return-to-swap'>*重返魔鬼礁石*</span>、*魔鬼礁石*、*海德拉的爪牙*、*深海生物*、*淹沒的洞穴*、<span class='return-to-swap'>*重返淹沒的洞穴*</span>、*機械故障*和<span class='return-to-swap'>*洶湧潮汐*</span>。這些遭遇組以下列圖示標示：<section class='encounter-sets'><img class='return-to-swap' src='{imgPath}/homebrew/return-to-the-innsmouth-conspiracy/sets/031.png' /><img src='{setImgPath}/devil-reef.png' /><img src='{setImgPath}/agents-of-hydra.png' /><img src='{setImgPath}/undersea-creatures.png' /><img src='{setImgPath}/flooded-caves.png' /><img class='return-to-swap' src='{imgPath}/homebrew/return-to-the-innsmouth-conspiracy/sets/return-to-flooded-caverns.png' /><img src='{setImgPath}/malfunction.png' /><img class='return-to-swap' src='{imgPath}/homebrew/return-to-the-innsmouth-conspiracy/sets/rolling-tide.png' /></section>",
+      "replacedSets": "以*洶湧潮汐*取代*漲潮*。將被取代的遭遇組移出遊戲。",
+      "replacedCards": "使用*重返魔鬼礁石*中的*漁船*劇情支援卡，取代原版卡牌。",
+      "tidalTunnels": "將*淹沒的洞穴*與*重返淹沒的洞穴*合併，以後者的對應卡牌各替換一張潮池、地下暗河與水下洞窟，使剩下的六張潮汐隧道各不相同。",
+      "devilReefLocations": "將*洞口*與 5 張魔鬼礁石地點卡洗混，將這 6 張卡全數以未揭示面朝上放入場上。不要移除任何一張。不要將它們放在與急渦水域相鄰的位置。這些地點是否相連取決於連接符號，與位置是否相鄰無關。"
+    },
+    "aBargain": {
+      "title": "劇本幕間劇：一筆交易",
+      "intro": "_一筆交易 1：_你站在一座巨大的石雕前，雕的是一個身軀臃腫、面貌似魚的身影。一路指引你來到此處的聲音如今只剩低語，你卻感到有股力量正從雕像裡散發出來，也明白自己正是為此而來。呼喚你的就是這股力量。它告訴你，你可以坐擁夢寐以求的一切財富，還能享有漫長的壽命，好盡情享用這些財富。",
+      "body": "你一步步走近雕像，漸漸明白自己得付出什麼代價。你開始權衡眼前的選擇。",
+      "chooseOne": "選擇一項：",
+      "payThePrice": "你付出了代價。從收藏中找出一張「印斯茅斯的影響」（出自*重返深陷危局*遭遇組），加入你的牌組。發現海德拉祭壇上的所有線索，並獲得 5 個資源。",
+      "backOut": "你回過神來，打了退堂鼓。那些聲音沉寂下來。",
+      "label": {
+        "payThePrice": "你付出了代價。",
+        "backOut": "你回過神來，打了退堂鼓。那些聲音沉寂下來。"
+      }
+    }
+  },
+  "returnToHorrorInHighGear": {
+    "name": "重返全速恐懼",
+    "setup": {
+      "gatherSets": "收集以下遭遇組的所有卡牌：<span class='return-to-swap'>*重返全速恐懼*</span>、*全速恐懼*、<span class='return-to-swap'>*印斯茅斯陰霾*</span>、*機械故障*、*破碎的記憶*和*遠古邪惡*。這些遭遇組以下列圖示標示：<section class='encounter-sets'><img class='return-to-swap' src='{imgPath}/homebrew/return-to-the-innsmouth-conspiracy/sets/035.png' /><img src='{setImgPath}/horror-in-high-gear.png' /><img class='return-to-swap' src='{imgPath}/homebrew/return-to-the-innsmouth-conspiracy/sets/innsmouth-haze.png' /><img src='{setImgPath}/malfunction.png' /><img src='{setImgPath}/shattered-memories.png' /><img src='{setImgPath}/ancient-evils.png' /></section>",
+      "replacedSets": "以*印斯茅斯陰霾*取代*印斯茅斯之霧*。將被取代的遭遇組移出遊戲。",
+      "roadDeck": "組成道路牌組之前，先將*泥濘小徑*和*筆直路段*與其他道路地點（不含蜿蜒長路）洗混，再隨機將其中兩張移出遊戲，不要查看牌面。",
+      "endOfRound": "本劇本全程適用以下能力：_強制_ – 每輪結束時，棄掉所有附加在地點上的非_陷阱_卡。"
+    }
+  },
+  "returnToALightInTheFog": {
+    "name": "重返霧中之光",
+    "setup": {
+      "gatherSets": "收集以下遭遇組的所有卡牌：<span class='return-to-swap'>*重返霧中之光*</span>、*霧中之光*、*深海生物*、*淹沒的洞穴*、<span class='return-to-swap'>*重返淹沒的洞穴*</span>、<span class='return-to-swap'>*洶湧潮汐*</span>、<span class='return-to-swap'>*掩星*</span>和*恐懼打擊*。這些遭遇組以下列圖示標示：<section class='encounter-sets'><img class='return-to-swap' src='{imgPath}/homebrew/return-to-the-innsmouth-conspiracy/sets/039.png' /><img src='{setImgPath}/a-light-in-the-fog.png' /><img src='{setImgPath}/undersea-creatures.png' /><img src='{setImgPath}/flooded-caves.png' /><img class='return-to-swap' src='{imgPath}/homebrew/return-to-the-innsmouth-conspiracy/sets/return-to-flooded-caverns.png' /><img class='return-to-swap' src='{imgPath}/homebrew/return-to-the-innsmouth-conspiracy/sets/rolling-tide.png' /><img class='return-to-swap' src='{imgPath}/homebrew/return-to-the-innsmouth-conspiracy/sets/occultation.png' /><img src='{setImgPath}/striking-fear.png' /></section>",
+      "replacedSets": "以*掩星*取代*朔望*，並以*洶湧潮汐*取代*漲潮*。將被取代的遭遇組移出遊戲。",
+      "replacedCards": "使用*重返霧中之光*中的*獵鷹岬的恐怖*作為密謀 4a，取代原版卡牌。",
+      "tidalTunnels": "將*淹沒的洞穴*與*重返淹沒的洞穴*合併，以後者的對應卡牌各替換一張潮池、地下暗河與水下洞窟，使剩下的六張潮汐隧道各不相同。",
+      "setAsideGrapplers": "另將三張*深潛者擒拿手*敵人卡全數放在一旁，置於場外，並將兩張*為繁衍而生*洗入遭遇牌組。"
+    },
+    "changing": {
+      "title": "霧中之光",
+      "instructions": "結算結局 1、2 或 4 時，每位深潛者調查員都必須閱讀以下內容：",
+      "body": "<p>你猛然從睡夢中驚醒。夢中的景象還在眼前揮之不去。你在深海裡游著，有什麼牽引著你，愈潛愈深。你看見底下還有別的身影與你同行，模樣和近來你一再遇見的那些魚形怪物一樣扭曲。奇怪的是，你竟覺得牠們好熟悉，彷彿是多年的好友。又或是家人。</p><p>你挺身坐起，正想揉去眼裡的睡意，一看見自己的雙手，卻嚇得往後一縮。兩根手指之間長出的蹼，證實了你心底的恐懼……那不是你的錯覺，你真的在變。你得離開這座鎮子，愈快愈好。</p>",
+      "trauma": "你的心智竭力適應身體正在經歷的變化。你受到 1 點精神創傷。"
+    }
+  },
+  "returnToTheLairOfDagon": {
+    "name": "重返達貢巢穴",
+    "setup": {
+      "gatherSets": "收集以下遭遇組的所有卡牌：<span class='return-to-swap'>*重返達貢巢穴*</span>、*達貢巢穴*、*達貢的爪牙*、*淹沒的洞穴*、<span class='return-to-swap'>*重返淹沒的洞穴*</span>、<span class='return-to-swap'>*掩星*</span>、*黑暗教團*和<span class='return-to-swap'>*封死的門*</span>。這些遭遇組以下列圖示標示：<section class='encounter-sets'><img class='return-to-swap' src='{imgPath}/homebrew/return-to-the-innsmouth-conspiracy/sets/043.png' /><img src='{setImgPath}/lair-of-dagon.png' /><img src='{setImgPath}/agents-of-dagon.png' /><img src='{setImgPath}/flooded-caves.png' /><img class='return-to-swap' src='{imgPath}/homebrew/return-to-the-innsmouth-conspiracy/sets/return-to-flooded-caverns.png' /><img class='return-to-swap' src='{imgPath}/homebrew/return-to-the-innsmouth-conspiracy/sets/occultation.png' /><img src='{setImgPath}/dark-cult.png' /><img class='return-to-swap' src='{imgPath}/homebrew/return-to-the-innsmouth-conspiracy/sets/barricaded-doors.png' /></section>",
+      "replacedSets": "以*掩星*取代*朔望*，並以*封死的門*取代*上鎖的門*。將被取代的遭遇組移出遊戲。",
+      "replacedCards": "使用*重返達貢巢穴*中的*第二誓約*作為場景 2a，取代原版卡牌。",
+      "tidalTunnels": "將*淹沒的洞穴*與*重返淹沒的洞穴*合併，以後者的對應卡牌各替換一張潮池、地下暗河與水下洞窟，使剩下的六張潮汐隧道各不相同。",
+      "doorway": "將三個版本的*深淵門扉*洗混，不查看牌面，隨機將其中兩張移出遊戲。剩下的一張也不要查看，放在一旁。",
+      "setAsideStirring": "另將那一張*祂在沉睡中蠢動*放在一旁，置於場外。"
+    }
+  },
+  "returnToIntoTheMaelstrom": {
+    "name": "重返暗潮之下",
+    "setup": {
+      "gatherSets": "收集以下遭遇組的所有卡牌：<span class='return-to-swap'>*重返暗潮之下*</span>、*暗潮之下*、*海德拉的爪牙*、*深海生物*、*淹沒的洞穴*、<span class='return-to-swap'>*重返淹沒的洞穴*</span>、*破碎的記憶*、<span class='return-to-swap'>*掩星*</span>和*遠古邪惡*。這些遭遇組以下列圖示標示：<section class='encounter-sets'><img class='return-to-swap' src='{imgPath}/homebrew/return-to-the-innsmouth-conspiracy/sets/048.png' /><img src='{setImgPath}/into-the-maelstrom.png' /><img src='{setImgPath}/agents-of-hydra.png' /><img src='{setImgPath}/undersea-creatures.png' /><img src='{setImgPath}/flooded-caves.png' /><img class='return-to-swap' src='{imgPath}/homebrew/return-to-the-innsmouth-conspiracy/sets/return-to-flooded-caverns.png' /><img src='{setImgPath}/shattered-memories.png' /><img class='return-to-swap' src='{imgPath}/homebrew/return-to-the-innsmouth-conspiracy/sets/occultation.png' /><img src='{setImgPath}/ancient-evils.png' /></section>",
+      "replacedSets": "以*掩星*取代*朔望*。將被取代的遭遇組移出遊戲。",
+      "replacedCards": "使用*重返暗潮之下*中的*海面之下*和*星潮合相*密謀卡，以及*回到深海*場景卡，取代原版卡牌。",
+      "tidalTunnels": "將*淹沒的洞穴*與*重返淹沒的洞穴*合併，以後者的對應卡牌各替換一張潮池、地下暗河與水下洞窟，使剩下的六張潮汐隧道各不相同。",
+      "setAsideCards": "另將兩張*祂們在沉睡中蠢動*、一張*父神降臨*和一張*母神降臨*放在一旁，置於場外。"
+    }
+  },
+  "flashbackXVI": {
+    "title": "回憶 XVI",
+    "body": "<div class='blue'><h1>回憶 XVI</h1><p>你或許已經把印斯茅斯鎮拋在身後，可是坐在車裡，你才意識到，自己也把那地方的一部分帶走了。永遠帶在身上。沒錯，你的身體已經顯露出舊日支配者的影響。先前你就留意到兩指之間長出了蹼。皮膚上冒出一塊塊發癢的斑點，尤其有一邊手肘的皮膚，你敢發誓，摸起來一天比一天更像皮革。</p><p>這一切都讓你深感不安，可是跟腦子裡發生的事一比，便顯得微不足道。你心懷愧疚。愧疚自己背叛了恩人。愧疚自己拋下了新家人，逃離了海底那個屬於你的地方。</p><p>然而最古怪的，還是偶爾洶湧而來的記憶。那些地方你從未去過，那些事發生時你也不在場，記憶卻照樣浮現在腦海中。它們大多在睡夢中找上你，如今你清醒時也開始看得見了。你記得從未聽聞的存在叫什麼名字，記得從未踏足的地方叫什麼名字。</p><p>在這些靈光乍現的片刻裡，有個名字一再浮現。拉萊耶。哪怕就在此刻，你心裡一想，雙唇便無聲地念出那個字。拉萊耶。你不知道它的意思，可這名字偏偏又能撫慰你的心。拉萊耶。你本想離印斯茅斯遠遠的，可這件事更重要。拉萊耶。那裡需要你。</p><hr /><p class='basic'>在戰役紀錄的「找回的記憶」下記錄*你想起自己必須去哪裡了。*</p><p class='basic'>在尾聲中判斷你能否閱讀回憶 XV 時，這段記憶可以代替另一段記憶（包括這段回憶在內，你仍須解鎖至少 14 段回憶）。因此，深潛者調查員讀到的尾聲，可能與非深潛者調查員不同。</p><p class='basic'>前往_尾聲 1_。</p></div>"
+  },
+  "xp": {
+    "townspeopleInsight": "看出這裡的端倪"
+  }
+}

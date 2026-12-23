@@ -1,0 +1,98 @@
+{
+  "name": "對抗溫迪戈",
+  "about": {
+    "blurb": "在這部《詭鎮奇談：卡牌版》非官方劇本中，你將深入加拿大西北部人煙罕至的漢尼納谷，尋找隨納德曼博士出發考察後失蹤的學生。",
+    "sections": [
+      {
+        "rows": [
+          {
+            "role": "指南插畫",
+            "names": "〈Wendigo〉（第 1 頁），Frank Victoria 繪，frankvictoria-lepicte.blogspot.com。〈Sunset〉（第 7 頁），Kim Taglia 繪，facebook.com/KATFantasyArts。〈Wendigo〉（第 9 頁），Thomas Moor 繪。"
+          },
+          {
+            "role": "卡牌插畫",
+            "names": "#8、#9 由 Lino Drieghe 繪製，linodriegheart.com。#12、#18、#19、#25 由 MCrassus Art 繪製，mcrassus.com、facebook.com/mcrassusart。#56 由 Dehn Sora 繪製，取自 Blut Aus Nord 的專輯《Memoria Vetusta III (Saturnian Poetry)》封面。"
+          },
+          {
+            "role": "法文原版劇本與卡牌設計",
+            "names": "Vinn Quest"
+          },
+          {
+            "role": "修訂與改良",
+            "names": "spiriT"
+          },
+          {
+            "role": "校對",
+            "names": "spiriT, Hypotypoz, Metalm23, plaf"
+          },
+          {
+            "role": "遊戲測試",
+            "names": "spiriT, Bboo, Pilunte, illisae, hopebreaker"
+          },
+          {
+            "role": "英文翻譯",
+            "names": "Vinn Quest"
+          },
+          {
+            "role": "校對",
+            "names": "Matthew “sonofyogsothoth” Adams 與 Stephen ‘St. Cretin’ Wohlert"
+          }
+        ]
+      },
+      {
+        "title": "致謝",
+        "text": [
+          "首先，衷心感謝 Kim Taglia 專為本劇本繪製了兩幅插畫。",
+          "感謝所有同意讓我使用作品作為本劇本插畫的藝術家與權利人。",
+          "感謝 Bewise 和 Pilunte 創作法文同人劇本，也感謝他們為 Strange Eons 及其法文外掛程式所付出的心力。",
+          "感謝 Berith 製作客製化內襯。",
+          "感謝 Metalm23 製作劇本封面卡。",
+          "感謝所有校對者和測試玩家投入大量時間，幫助我改進這部劇本。",
+          "感謝 FFG、Chaosium 和 Éditions Sans-Détour 為我們帶來如此出色的洛夫克拉夫特神話題材遊戲。",
+          "尤其要感謝 SpiriT 提供的精彩點子與建議，以及他為修正、改進和測試劇本投入的大量時間。謝謝你和 Bboo 的熱情與慷慨。沒有你們，就不會有這部劇本。",
+          "最後要特別謝謝為我校對的 Matthew 和 Stephen。沒有你們兩位，這部劇本就不會有英文版。"
+        ]
+      }
+    ],
+    "notes": [
+      "《Alone against the Wendigo》是《克蘇魯的呼喚》角色扮演遊戲的冒險劇本，權利歸 Chaosium（美國）和 Éditions Sans-Détour（法文版）所有。"
+    ]
+  },
+  "key": {
+    "theSarceeAreHuntingYouDown": "薩西族人正在追殺你。",
+    "youSavedCharlie": "你救了查理。",
+    "youSavedTheGoldProspector": "你救了淘金客。",
+    "youHaveFoundHanninahsGold": "你找到了漢尼納的黃金。",
+    "youAreTheCustodianOfIthaquasKnowledge": "你是伊塔庫亞知識的保管者。",
+    "youHaveDiscoveredBernardsFate": "你已查明伯納德的下落。",
+    "youHaveDiscoveredNormansFate": "你已查明諾曼的下落。",
+    "youHaveDiscoveredSylviasFate": "你已查明席薇亞的下落。",
+    "youHaveDiscoveredTheFateOfDrNadelmannsStudents": "你已查明納德曼博士所有學生的下落。",
+    "normanIsAlive": "諾曼還活著。",
+    "youLetNormanDie": "你任由諾曼死去。",
+    "youDefeatedTheWendigo": "你擊敗了溫迪戈。",
+    "youHaveEnoughEvidenceToClearDrNadelmann": "你有足夠的證據為納德曼博士洗刷冤屈。",
+    "theWendigoStillRoamsTheNorthHanninahValley": "你知道溫迪戈仍在北漢尼納谷遊蕩。"
+  },
+  "actions": {
+    "Navigate": "航行",
+    "WalkAlongTheRiver": "沿河步行"
+  },
+  "sarceeTerritory": {
+    "spendResources": "花費最多 5 個資源，將難度降低相同的點數"
+  },
+  "label": {
+    "northHanninah": {
+      "investigate": "取得考察筆記的控制權"
+    }
+  },
+  "tooltips": {
+    "northHanninah": {
+      "investigate": "{action}：_調查_。若你成功，取得考察筆記的控制權。"
+    },
+    "sarceeTerritory": {
+      "persuade": "{action}：_談判_。進行 {intellect} 檢定（6）。你可以花費最多 5 個資源，使此次檢定的難度降低相同的點數。你試著說服伊瑪拉，你只希望她和她丈夫平安無事。",
+      "intimidate": "{action}：_談判_。進行 {combat} 檢定（3）。你試圖威嚇伊瑪拉，逼她供出丈夫的藏身之處。記錄薩西族人正在追殺你。"
+    }
+  }
+}
