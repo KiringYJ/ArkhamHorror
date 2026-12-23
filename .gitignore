@@ -94,12 +94,23 @@ kubeconfig*
 
 .pi/
 .claude/
+!/.claude/
+/.claude/*
+!/.claude/agents/
+!/.claude/rules/
+!/.claude/skills/
 CLAUDE.md
 .mcp.json
 AGENTS.md
+!/AGENTS.md
 tmp/
 .buildx-cache/
 .agents/
+!/.agents/
+/.agents/*
+!/.agents/prompts/
+!/.agents/rules/
+!/.agents/skills/
 .windsurf/
 skills-lock.json
 
