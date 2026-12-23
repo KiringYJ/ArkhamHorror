@@ -194,7 +194,7 @@ function ownershipTagger(root) {
     enforce: 'post',
     transform(code, id) {
       const [path] = id.split('?')
-      if (!path.endsWith('.json') || !path.startsWith(root)) return null
+      if (!path.endsWith('.json') || !toPosix(path).startsWith(toPosix(root) + '/')) return null
 
       // Vite's JSON plugin may emit named exports alongside the default, so
       // the original module is kept intact and only its default is wrapped.
