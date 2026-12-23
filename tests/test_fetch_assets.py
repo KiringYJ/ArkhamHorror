@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 
-SCRIPT = Path(__file__).with_name("fetch-assets.sh")
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "fetch-assets.sh"
 ENGLISH = "img/arkham/cards/english.avif"
 FRENCH = "img/arkham/fr/cards/french.avif"
 SPANISH = "img/arkham/es/cards/Spanish with spaces.avif"
