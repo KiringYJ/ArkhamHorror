@@ -130,6 +130,23 @@ Access alone does not grant redistribution rights for full card text, stories
 or artwork. Exclude material from pull requests unless you have permission
 to redistribute it.
 
+## Compare community coverage
+
+The web client fills remaining Taiwan gaps from `src/locales/taiwan-cards.json`.
+Each contributor entry identifies its printing and source. The native card
+catalog continues to use the shared Chinese file.
+
+To compare a local copy of the [Matlin99 snapshot](../matlin99.md), run this
+from `frontend/` with the path to its original `frontend/public/cards_zh.json`.
+
+    npm run audit:zh-tw -- --compare-zh ../reference/cards_zh.json --report translation-private/comparison.json
+
+The snapshot SHA-256 is `9637a27f03a734658c499c831c2f3a450586f7be97a90161ee4013297ccd6488`.
+Inspect `comparison.mismatches` separately. The `comparison.gaps` list includes
+only matching editions with a missing field and Han characters in the reference.
+This identifies review candidates without importing the reference text. Follow
+the review process above for any independently translated or authorized additions.
+
 ## Verify the full project
 
     npm ci --ignore-scripts

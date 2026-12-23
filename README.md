@@ -323,6 +323,12 @@ Want to build your own campaign, scenario, or custom content? See
 cards, campaigns, traits, actions, tokens, and more without touching the base
 game.
 
+## Community credits
+
+Thanks to [Matlin99](https://github.com/Matlin99/ArkhamHorror) for identifying
+skill-test, investigator replacement, Chinese localization and deployment issues.
+See the [source commits and integration notes](docs/matlin99.md).
+
 ## Copyright Disclaimer
 
 The information presented in this app about [Arkham Horror: The Card Game™][arkham], both textual and graphical, is © Fantasy Flight Games 2024. This app is a fan project and is not produced, endorsed, or supported by, or affiliated with Fantasy Flight Games.

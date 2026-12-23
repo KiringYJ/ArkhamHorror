@@ -1,5 +1,6 @@
 import type { ArkhamDBCard } from '@/stores/dbCards'
 import { loadLocaleMessages, normalizeIconPlaceholders } from '@/locales/messages'
+import contributions from '@/locales/taiwan-cards.json'
 
 // A local web build may explicitly include reviewed data. Nothing fetches a
 // third-party database at runtime. The reproducible native catalog only sees
@@ -15,15 +16,16 @@ type Supplement = {
 }
 const additions = import.meta.glob<Supplement>('/translation-private/zh-tw.generated.json', { import: 'default' })
 const load = Object.values(additions)[0]
+const gaps = new Map<string, Row>(contributions.map(({code, fields}) => [code, fields]))
 
 export async function applyTaiwanCards(cards: ArkhamDBCard[]) {
-  if (!load) return
-  const extra = (await load()).cards
+  const extra = load ? (await load()).cards : undefined
   for (const card of cards) {
-    const row = extra[card.code]
-    if (!row) continue
+    const row = extra?.[card.code]
+    const fallback = gaps.get(card.code)
+    if (!row && !fallback) continue
     for (const key of fields) {
-      const value = row[key]
+      const value = row?.[key] ?? (fallback && !/\p{Script=Han}/u.test(card[key] ?? '') ? fallback[key] : undefined)
       if (typeof value === 'string' && value.trim()) card[key] = value
     }
   }

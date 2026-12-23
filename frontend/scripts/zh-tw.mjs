@@ -129,10 +129,30 @@ function reviewIndex(list, raw) {
   return m
 }
 
-export function analyze(english, chinese, db, reviews = []) {
+// Compare coverage only. External prose never enters the build or the report.
+export function compareCoverage(english, rows, comparison) {
+  const candidates = unique(comparison, 'comparison')
+  const mismatches = [], gaps = []
+  for (const [i, card] of english.entries()) {
+    const other = candidates.get(card.code)
+    if (!other) continue
+    if (other.real_name !== card.name ||
+        [...identity, 'xp', 'double_sided'].some(k => !equal(card[k], other[k]))) {
+      mismatches.push(card.code)
+      continue
+    }
+    const missing = ['name', 'text', 'back_text', 'customization_text'].filter(f =>
+      card[f] && rows[i].fields[f] === 'missing' && hasHan(other[f]))
+    if (missing.length) gaps.push({ code: card.code, fields: missing })
+  }
+  return { mismatches, gaps }
+}
+
+export function analyze(english, chinese, db, reviews = [], bundled = []) {
   const raw = unique(english, 'cards_en'), old = unique(chinese, 'cards_zh')
   if (raw.size !== old.size || raw.size === 0) throw Error('English/zh card sets differ')
   const edits = reviewIndex(reviews, raw)
+  const defaults = reviewIndex(bundled, raw)
   const cards = {}, rows = [], warnings = []
   const counters = {names:{}, rules:{}, byPack:{}, pr1943:0, changes:0}
   const count = (where,k) => { where[k] = (where[k] ?? 0) + 1 }
@@ -179,7 +199,13 @@ export function analyze(english, chinese, db, reviews = []) {
           kind = review.kind
         }
       }
-      if (text !== prior) {
+      const fallback = defaults.get(code)
+      if (kind === 'missing' && fallback?.fields[f]) {
+        text = fallback.fields[f]
+        kind = 'taiwan-contributor'
+        record.bundledReference = fallback.reference
+      }
+      if (text !== prior && kind !== 'taiwan-contributor') {
         if (!cards[code]) cards[code] = {}
         cards[code][f] = text
         counters.changes++
@@ -255,7 +281,7 @@ function cli() {
   const {values:v} = parseArgs({options:{
     dictionary:{type:'string'}, data:{type:'string'}, review:{type:'string'}, report:{type:'string'},
     apply:{type:'boolean'}, check:{type:'boolean'}, 'fail-on-missing':{type:'boolean'},
-    'check-primary':{type:'boolean'},
+    'check-primary':{type:'boolean'}, 'compare-zh':{type:'string'},
   }})
   if (v.check && v.apply) throw Error('Select either --apply or --check')
   const local = join(root,'translation-private')
@@ -264,19 +290,27 @@ function cli() {
   const db = v.data ? readDatabase(v.data) : null
   const files = ['cards_en.json','cards_zh.json'].map(p=>join(root,'public',p))
   const chinese = read(files[1])
-  const {cards,report} = analyze(read(files[0]),chinese,db,review.cards)
+  const english = read(files[0])
+  const bundled = join(root,'src/locales/taiwan-cards.json')
+  const {cards,report} = analyze(english,chinese,db,review.cards,read(bundled))
   const story = guides(review.guides ?? [])
   if (v.dictionary) report.play = fillPlayText(root,v.dictionary,story.campaigns,chinese,cards)
   report.guides = story.report
-  report.sources = {english:dig(readFileSync(files[0])), zh:dig(readFileSync(files[1])),
+  report.sources = {english:dig(readFileSync(files[0])), zh:dig(readFileSync(files[1])), bundled:dig(readFileSync(bundled)),
     external:db?.hashes, matched1943:db?.attested, review:v.review ? dig(readFileSync(v.review)) : undefined}
   const body = JSON.stringify({cards, campaigns:story.campaigns, audit:dig(JSON.stringify(report))}) + '\n'
+  if (v['compare-zh']) {
+    const bytes = readFileSync(v['compare-zh'])
+    report.comparison = {sha256:dig(bytes), ...compareCoverage(english,report.rows,JSON.parse(bytes.toString('utf8')))}
+    console.log(JSON.stringify({comparison:report.comparison.sha256, gaps:report.comparison.gaps.length,
+      mismatches:report.comparison.mismatches.length}))
+  }
   if (v.report) {
     const filename = resolve(v.report)
     const protectedDirs = ['public','src','scripts',...(v.data ? [resolve(v.data)] : []),
       ...(v.dictionary ? [resolve(v.dictionary)] : [])].map(p=>resolve(root,p))
     if (protectedDirs.some(p => filename.startsWith(join(p,'/'))) ||
-        [output,...(v.review ? [resolve(v.review)] : [])].includes(filename)) throw Error('Unsafe report path')
+        [output,...[v.review,v['compare-zh']].filter(Boolean).map(p => resolve(p))].includes(filename)) throw Error('Unsafe report path')
     atomic(filename,JSON.stringify(report,null,2)+'\n')
   }
   const {names,rules,changes,pr1943} = report.counters

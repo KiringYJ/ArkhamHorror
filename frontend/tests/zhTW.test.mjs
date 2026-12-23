@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
-import { analyze, checkPrimary, editionHash, guides } from '../scripts/zh-tw.mjs'
+import { analyze, checkPrimary, compareCoverage, editionHash, guides } from '../scripts/zh-tw.mjs'
 import { scopes, taiwanDraft } from '../scripts/zh-tw-play.mjs'
 
 const card = { code: '01044', pack_code: 'test', name: 'Sample', position: 44, xp: 0, text: 'Sample text' }
@@ -25,6 +25,29 @@ function temporary(t) {
   t.after(() => rmSync(root, { recursive: true, force: true }))
   return root
 }
+
+test('comparison lists only missing fields on matching printings and never imports prose', () => {
+  const { report, cards } = analyze([card], [zh])
+  const other = { ...zh, text: '外部翻譯' }
+  assert.deepEqual(compareCoverage([card], report.rows, [other]),
+    { mismatches: [], gaps: [{ code: card.code, fields: ['text'] }] })
+  for (const change of [{ xp: 2 }, { real_name: 'Another' }, { double_sided: true }]) {
+    assert.deepEqual(compareCoverage([card], report.rows, [{ ...other, ...change }]),
+      { mismatches: [card.code], gaps: [] })
+  }
+  assert.throws(() => compareCoverage([card], report.rows, [other, other]), /duplicate/)
+  assert.deepEqual(cards, {})
+})
+
+test('bundled text counts toward coverage without overriding private or community translations', () => {
+  const result = analyze([card], [zh], null, [], [review])
+  assert.deepEqual(result.cards, {})
+  assert.equal(result.report.rows[0].fields.text, 'taiwan-contributor')
+  assert.equal(result.report.rows[0].bundledReference, review.reference)
+  assert.equal(analyze([card], [zh], db(), [], [review]).cards[card.code].text, '社群測試')
+  const privateReview = { ...review, fields: { text: '人工校訂' } }
+  assert.equal(analyze([card], [zh], null, [privateReview], [review]).cards[card.code].text, '人工校訂')
+})
 
 test('exact community match fills holes without mutating either source', () => {
   const { cards, report } = analyze([card], [zh], db())

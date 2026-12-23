@@ -38,7 +38,7 @@ index 94ed7ce1233c074b7ff9044305b524603e49a5e4..1e60124f652444c3bbd3ae7dee405645
    return `public/cards_${file}.json`
  }
 diff --git a/frontend/scripts/locale-catalog/generator-module-digests.json b/frontend/scripts/locale-catalog/generator-module-digests.json
-index 6c08e9c17a369b3ebd1577261e6d2a4830a90900..71f3726f1686057784e96c2025d280d62d217a1a 100644
+index 6c08e9c17a369b3ebd1577261e6d2a4830a90900..09dc1563eedd1f776e2c144b3c3ae6660dc14b12 100644
 --- a/frontend/scripts/locale-catalog/generator-module-digests.json
 +++ b/frontend/scripts/locale-catalog/generator-module-digests.json
 @@ -1,11 +1,11 @@
@@ -52,11 +52,11 @@ index 6c08e9c17a369b3ebd1577261e6d2a4830a90900..71f3726f1686057784e96c2025d280d6
    "normalize.mjs": "e4c238d2d91ff48d79b62723eb28c4d69e233e9f590e61bc569380d140e25bbc",
    "owned-build-dir.mjs": "291651caa27f72f851960f6262ad4d03e7d6480043c3e6e1fdf312d279ca2c58",
 -  "sources.mjs": "4920c5428515785baa0fce47137628cabfc8b7566d1e7f2760a2c149b5660b30",
-+  "sources.mjs": "0330e60ccf5728e71e23c64cac2361f40456c774d871cd785e45d2bb61732c3d",
++  "sources.mjs": "c55c06b12c7b9cb4d6b674f5a5ea6c4effd529957c6d4a04cd5666efa95f88e8",
    "verify-dist.mjs": "0d0c76de46d58936b5e868531cd08ddceab6fe7131d32243c91ace1e20b52a89"
  }
 diff --git a/frontend/scripts/locale-catalog/sources.mjs b/frontend/scripts/locale-catalog/sources.mjs
-index 0747931fb6b40cb2a538125a7e514ebdfec909e7..ef88f70204d6289d5513a95471ab3ebd1dd91478 100644
+index 0747931fb6b40cb2a538125a7e514ebdfec909e7..16c3b5ad7dd0d60ef8788f5df8190ff6b57a14e5 100644
 --- a/frontend/scripts/locale-catalog/sources.mjs
 +++ b/frontend/scripts/locale-catalog/sources.mjs
 @@ -80,7 +80,7 @@ export function collectSourceFiles(frontendDir, cardLocales = []) {
@@ -68,6 +68,15 @@ index 0747931fb6b40cb2a538125a7e514ebdfec909e7..ef88f70204d6289d5513a95471ab3ebd
  
    return files
      .map((file) => {
+@@ -194,7 +194,7 @@ function ownershipTagger(root) {
+     enforce: 'post',
+     transform(code, id) {
+       const [path] = id.split('?')
+-      if (!path.endsWith('.json') || !path.startsWith(root)) return null
++      if (!path.endsWith('.json') || !toPosix(path).startsWith(toPosix(root) + '/')) return null
+ 
+       // Vite's JSON plugin may emit named exports alongside the default, so
+       // the original module is kept intact and only its default is wrapped.
 diff --git a/frontend/scripts/zh-tw-play.mjs b/frontend/scripts/zh-tw-play.mjs
 new file mode 100644
 index 0000000000000000000000000000000000000000..69719948f1707d77e70d2081d55f8d4576937014
@@ -250,10 +259,10 @@ index 0000000000000000000000000000000000000000..69719948f1707d77e70d2081d55f8d45
 +}
 diff --git a/frontend/scripts/zh-tw.mjs b/frontend/scripts/zh-tw.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..c5442d2dd02ff2f988fc6fe5be47161bbed808a0
+index 0000000000000000000000000000000000000000..ff9e69d2aaf837ce0d14d10198031e60c8f1bb13
 --- /dev/null
 +++ b/frontend/scripts/zh-tw.mjs
-@@ -0,0 +1,293 @@
+@@ -0,0 +1,327 @@
 +// Offline by design. This command never fetches text or changes existing cards.
 +// Point --data at a separate checkout of Kamalisk/arkhamdb-json-data.
 +import { createHash } from 'node:crypto'
@@ -385,10 +394,30 @@ index 0000000000000000000000000000000000000000..c5442d2dd02ff2f988fc6fe5be47161b
 +  return m
 +}
 +
-+export function analyze(english, chinese, db, reviews = []) {
++// Compare coverage only. External prose never enters the build or the report.
++export function compareCoverage(english, rows, comparison) {
++  const candidates = unique(comparison, 'comparison')
++  const mismatches = [], gaps = []
++  for (const [i, card] of english.entries()) {
++    const other = candidates.get(card.code)
++    if (!other) continue
++    if (other.real_name !== card.name ||
++        [...identity, 'xp', 'double_sided'].some(k => !equal(card[k], other[k]))) {
++      mismatches.push(card.code)
++      continue
++    }
++    const missing = ['name', 'text', 'back_text', 'customization_text'].filter(f =>
++      card[f] && rows[i].fields[f] === 'missing' && hasHan(other[f]))
++    if (missing.length) gaps.push({ code: card.code, fields: missing })
++  }
++  return { mismatches, gaps }
++}
++
++export function analyze(english, chinese, db, reviews = [], bundled = []) {
 +  const raw = unique(english, 'cards_en'), old = unique(chinese, 'cards_zh')
 +  if (raw.size !== old.size || raw.size === 0) throw Error('English/zh card sets differ')
 +  const edits = reviewIndex(reviews, raw)
++  const defaults = reviewIndex(bundled, raw)
 +  const cards = {}, rows = [], warnings = []
 +  const counters = {names:{}, rules:{}, byPack:{}, pr1943:0, changes:0}
 +  const count = (where,k) => { where[k] = (where[k] ?? 0) + 1 }
@@ -435,7 +464,13 @@ index 0000000000000000000000000000000000000000..c5442d2dd02ff2f988fc6fe5be47161b
 +          kind = review.kind
 +        }
 +      }
-+      if (text !== prior) {
++      const fallback = defaults.get(code)
++      if (kind === 'missing' && fallback?.fields[f]) {
++        text = fallback.fields[f]
++        kind = 'taiwan-contributor'
++        record.bundledReference = fallback.reference
++      }
++      if (text !== prior && kind !== 'taiwan-contributor') {
 +        if (!cards[code]) cards[code] = {}
 +        cards[code][f] = text
 +        counters.changes++
@@ -511,7 +546,7 @@ index 0000000000000000000000000000000000000000..c5442d2dd02ff2f988fc6fe5be47161b
 +  const {values:v} = parseArgs({options:{
 +    dictionary:{type:'string'}, data:{type:'string'}, review:{type:'string'}, report:{type:'string'},
 +    apply:{type:'boolean'}, check:{type:'boolean'}, 'fail-on-missing':{type:'boolean'},
-+    'check-primary':{type:'boolean'},
++    'check-primary':{type:'boolean'}, 'compare-zh':{type:'string'},
 +  }})
 +  if (v.check && v.apply) throw Error('Select either --apply or --check')
 +  const local = join(root,'translation-private')
@@ -520,19 +555,27 @@ index 0000000000000000000000000000000000000000..c5442d2dd02ff2f988fc6fe5be47161b
 +  const db = v.data ? readDatabase(v.data) : null
 +  const files = ['cards_en.json','cards_zh.json'].map(p=>join(root,'public',p))
 +  const chinese = read(files[1])
-+  const {cards,report} = analyze(read(files[0]),chinese,db,review.cards)
++  const english = read(files[0])
++  const bundled = join(root,'src/locales/taiwan-cards.json')
++  const {cards,report} = analyze(english,chinese,db,review.cards,read(bundled))
 +  const story = guides(review.guides ?? [])
 +  if (v.dictionary) report.play = fillPlayText(root,v.dictionary,story.campaigns,chinese,cards)
 +  report.guides = story.report
-+  report.sources = {english:dig(readFileSync(files[0])), zh:dig(readFileSync(files[1])),
++  report.sources = {english:dig(readFileSync(files[0])), zh:dig(readFileSync(files[1])), bundled:dig(readFileSync(bundled)),
 +    external:db?.hashes, matched1943:db?.attested, review:v.review ? dig(readFileSync(v.review)) : undefined}
 +  const body = JSON.stringify({cards, campaigns:story.campaigns, audit:dig(JSON.stringify(report))}) + '\n'
++  if (v['compare-zh']) {
++    const bytes = readFileSync(v['compare-zh'])
++    report.comparison = {sha256:dig(bytes), ...compareCoverage(english,report.rows,JSON.parse(bytes.toString('utf8')))}
++    console.log(JSON.stringify({comparison:report.comparison.sha256, gaps:report.comparison.gaps.length,
++      mismatches:report.comparison.mismatches.length}))
++  }
 +  if (v.report) {
 +    const filename = resolve(v.report)
 +    const protectedDirs = ['public','src','scripts',...(v.data ? [resolve(v.data)] : []),
 +      ...(v.dictionary ? [resolve(v.dictionary)] : [])].map(p=>resolve(root,p))
 +    if (protectedDirs.some(p => filename.startsWith(join(p,'/'))) ||
-+        [output,...(v.review ? [resolve(v.review)] : [])].includes(filename)) throw Error('Unsafe report path')
++        [output,...[v.review,v['compare-zh']].filter(Boolean).map(p => resolve(p))].includes(filename)) throw Error('Unsafe report path')
 +    atomic(filename,JSON.stringify(report,null,2)+'\n')
 +  }
 +  const {names,rules,changes,pr1943} = report.counters
@@ -547,6 +590,113 @@ index 0000000000000000000000000000000000000000..c5442d2dd02ff2f988fc6fe5be47161b
 +  if (v.check && (!existsSync(output) || clean(readFileSync(output,'utf8')) !== body)) throw Error('Outdated local translations')
 +}
 +if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) cli()
+diff --git a/frontend/src/arkham/components/ExchangeTokens.vue b/frontend/src/arkham/components/ExchangeTokens.vue
+index 629b0eb605528ab972ed7da3ca36083a20ea4d39..905522448c1b30f3d9660ca49a98548296c56afc 100644
+--- a/frontend/src/arkham/components/ExchangeTokens.vue
++++ b/frontend/src/arkham/components/ExchangeTokens.vue
+@@ -3,7 +3,7 @@ import { ref, computed } from 'vue'
+ import { Token } from '@/arkham/types/Token'
+ import { Source } from '@/arkham/types/Source'
+ import type { Game } from '@/arkham/types/Game';
+-import { portraitImage } from '@/arkham/cardImages';
++import { investigatorPortrait } from '@/arkham/cardImages';
+ import PoolItem from '@/arkham/components/PoolItem.vue';
+ import { useI18n } from 'vue-i18n';
+ import { exchangeTokens } from '@/arkham/api';
+@@ -24,14 +24,6 @@ const amount = ref(0)
+ const amount1 = computed(() => props.investigator1Amount - amount.value)
+ const amount2 = computed(() => props.investigator2Amount + amount.value)
+ 
+-const portraitLabelImage = (investigatorId: string) => {
+-  const player = props.game.investigators[investigatorId]
+-  const code = (player.form.tag === "YithianForm" || player.form.tag === "HomunculusForm" || player.form.tag === "ShatteredForm")
+-    ? investigatorId
+-    : player.cardCode
+-  return portraitImage(code)
+-}
+-
+ async function submit() {
+   disabled.value = true
+   await exchangeTokens(props.game.id, props.source, props.investigator1, props.investigator2, props.token, amount.value)
+@@ -52,7 +44,7 @@ async function adjustAmount(delta: number) {
+   <div class="exchange-tokens">
+     <section class='main'>
+       <div class="investigator">
+-        <img class="portrait" :src="portraitLabelImage(investigator1)"/>
++        <img class="portrait" :src="investigatorPortrait(game, investigator1)"/>
+         <span class="amount">{{amount1}}</span>
+       </div>
+       <div class='controls'>
+@@ -63,7 +55,7 @@ async function adjustAmount(delta: number) {
+         <button id="btn__forward" @click="adjustAmount(1)">&rarr;</button>
+       </div>
+       <div class="investigator">
+-        <img class="portrait" :src="portraitLabelImage(investigator2)"/>
++        <img class="portrait" :src="investigatorPortrait(game, investigator2)"/>
+         <span class="amount">{{amount2}}</span>
+       </div>
+     </section>
+diff --git a/frontend/src/arkham/components/UpgradeDeck.vue b/frontend/src/arkham/components/UpgradeDeck.vue
+index 70342c4129ba5ac369d498d36aebf90225cd5d90..633f60e5061bee5db6e991bee23c64f7cf28e546 100644
+--- a/frontend/src/arkham/components/UpgradeDeck.vue
++++ b/frontend/src/arkham/components/UpgradeDeck.vue
+@@ -41,11 +41,9 @@ const emit = defineEmits<{ choose: [value: number]; update: [game: Game] }>()
+ const choose = (idx: number) => emit('choose', idx)
+ const waiting = ref(false)
+ 
+-function hasUpgradeQuestions(game: Game): boolean {
+-  return Object.values(game.question).some((question) =>
+-    question.tag === 'ChooseUpgradeDeck'
+-      || (question.tag === 'QuestionLabel' && question.question.tag === 'ChooseUpgradeDeck')
+-  )
++function isUpgradeQuestion(question: Game['question'][string]): boolean {
++  return question.tag === 'ChooseUpgradeDeck'
++    || (question.tag === 'QuestionLabel' && question.question.tag === 'ChooseUpgradeDeck')
+ }
+ 
+ // Probing the step first keeps this off the expensive game endpoint for every
+@@ -55,7 +53,7 @@ const waitingPoll = useStepPoller({
+   onChange: async () => {
+     const { game } = await fetchGame(props.game.id)
+     emit('update', game)
+-    if (!hasUpgradeQuestions(game)) waiting.value = false
++    if (!Object.values(game.question).some(isUpgradeQuestion)) waiting.value = false
+   },
+   shouldContinue: () => waiting.value,
+ })
+@@ -88,9 +86,14 @@ const killedInvestigators = computed(() => {
+   if (!campaign) { return [] }
+   const {recordedSets} = campaign.log
+   const toInvestigators = (k: string) => {
+-    return (recordedSets[baseKey(k)] ?? []).flatMap((r) =>
+-      typeof r === 'object' && r !== null && 'contents' in r && typeof r.contents === 'string' ? [r.contents] : []
+-    )
++    // Match recordedCardCodes on the server. Crossed-out entries no longer
++    // require a replacement or prevent another player from choosing that deck.
++    return (recordedSets[baseKey(k)] ?? []).flatMap((r) => {
++      if (typeof r !== 'object' || r === null || !('contents' in r) || typeof r.contents !== 'string') return []
++      if ('tag' in r && r.tag !== 'Recorded') return []
++      if ('recordType' in r && r.recordType !== 'RecordableCardCode') return []
++      return [r.contents]
++    })
+   }
+   return [...toInvestigators('KilledInvestigators'), ...toInvestigators('DrivenInsaneInvestigators')]
+ })
+@@ -506,12 +509,12 @@ const tabooList = function (investigator: Investigator) {
+ <template>
+   <div id="upgrade-deck">
+     <h2 class="title">{{ $t('upgrade.title', {xp: xp}) }}</h2>
++    <h3 v-if="!waiting && questionLabel" class="question-label">{{ questionLabel }}</h3>
+ 
+     <div v-if="!waiting" class="panel">
+-      <template v-if="question && investigator && question.tag !== 'ChooseUpgradeDeck'">
++      <template v-if="question && investigator && !isUpgradeQuestion(question)">
+         <img v-if="investigatorId" class="portrait" :src="portraitImage(investigatorId)" />
+         <div v-if="question && playerId == investigator.playerId" class="content question-pane">
+-          <h3 v-if="questionLabel" class="question-label">{{ questionLabel }}</h3>
+           <Question :game="game" :playerId="playerId" @choose="choose" />
+         </div>
+         <div v-else class="content">
 diff --git a/frontend/src/arkham/helpers.ts b/frontend/src/arkham/helpers.ts
 index aa23e3bb5eea06685ec751cb19fe31063b9a566d..4b3c58d587501a0099aac117950d6ce88e6f1d11 100644
 --- a/frontend/src/arkham/helpers.ts
@@ -569,12 +719,13 @@ index aa23e3bb5eea06685ec751cb19fe31063b9a566d..4b3c58d587501a0099aac117950d6ce8
  
 diff --git a/frontend/src/arkham/taiwan.ts b/frontend/src/arkham/taiwan.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..a169ee38b95e8c18fbab466cc4aaad6d3e49275e
+index 0000000000000000000000000000000000000000..76dbf2c6c8a73befaecfbf427c014ada7b9aab33
 --- /dev/null
 +++ b/frontend/src/arkham/taiwan.ts
-@@ -0,0 +1,48 @@
+@@ -0,0 +1,50 @@
 +import type { ArkhamDBCard } from '@/stores/dbCards'
 +import { loadLocaleMessages, normalizeIconPlaceholders } from '@/locales/messages'
++import contributions from '@/locales/taiwan-cards.json'
 +
 +// A local web build may explicitly include reviewed data. Nothing fetches a
 +// third-party database at runtime. The reproducible native catalog only sees
@@ -590,15 +741,16 @@ index 0000000000000000000000000000000000000000..a169ee38b95e8c18fbab466cc4aaad6d
 +}
 +const additions = import.meta.glob<Supplement>('/translation-private/zh-tw.generated.json', { import: 'default' })
 +const load = Object.values(additions)[0]
++const gaps = new Map<string, Row>(contributions.map(({code, fields}) => [code, fields]))
 +
 +export async function applyTaiwanCards(cards: ArkhamDBCard[]) {
-+  if (!load) return
-+  const extra = (await load()).cards
++  const extra = load ? (await load()).cards : undefined
 +  for (const card of cards) {
-+    const row = extra[card.code]
-+    if (!row) continue
++    const row = extra?.[card.code]
++    const fallback = gaps.get(card.code)
++    if (!row && !fallback) continue
 +    for (const key of fields) {
-+      const value = row[key]
++      const value = row?.[key] ?? (fallback && !/\p{Script=Han}/u.test(card[key] ?? '') ? fallback[key] : undefined)
 +      if (typeof value === 'string' && value.trim()) card[key] = value
 +    }
 +  }
@@ -683,24 +835,768 @@ index 672163d24bc5c1b0fabd130d3f8b87c3451d7757..818fe9361eb05eba5cdcca949487f4f9
    if (typeof value === 'string') return escapeIconPlaceholders(value) as T
    if (Array.isArray(value)) return value.map(normalizeIconPlaceholders) as T
    if (value && typeof value === 'object') {
+diff --git a/frontend/src/locales/taiwan-cards.json b/frontend/src/locales/taiwan-cards.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..8a7c07176ab8534d2b2a85805d222c6fdcbbd679
+--- /dev/null
++++ b/frontend/src/locales/taiwan-cards.json
+@@ -0,0 +1,721 @@
++[
++  {
++    "code": "10501",
++    "edition": "3e8439e7abd8a9b76f09636d9c0ea2948f3ad15dd89f288ac3fac0ae5c507c9c",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 10501 (fhvc)",
++    "fields": {
++      "name": "石上刻痕"
++    }
++  },
++  {
++    "code": "10502",
++    "edition": "6305964ff0c5628784a113195ed3a1c26efde58e49dfae263765b2f4ffd3f919",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 10502 (fhvc)",
++    "fields": {
++      "name": "石上刻痕"
++    }
++  },
++  {
++    "code": "10523",
++    "edition": "a5d5a4f8750a14c3e398381840a114dd770347c219cac1085ef0cd4c15c6e928",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 10523 (fhvc)",
++    "fields": {
++      "name": "鐵杉宅邸"
++    }
++  },
++  {
++    "code": "10549",
++    "edition": "fa0e69115d95e942cdedbb9cdbaafeded5f6b9372147e333cd0e6afe679dd8f5",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 10549 (fhvc)",
++    "fields": {
++      "name": "寂靜荒原"
++    }
++  },
++  {
++    "code": "10569",
++    "edition": "f818f27c2a9fd66c74d4c065f0f630c37de16a88a34386a83dd43246fb13efa7",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 10569 (fhvc)",
++    "fields": {
++      "name": "失蹤的姊妹"
++    }
++  },
++  {
++    "code": "10588",
++    "edition": "d26128ac06f906fcfa42106f5808b6fa59a244336c4fbee6b7ce048dcf6d5c40",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 10588 (fhvc)",
++    "fields": {
++      "name": "深處之物"
++    }
++  },
++  {
++    "code": "10605",
++    "edition": "d8569090f8894b1024acd3669290c8166f92fb879efcfd06e1ad558d6bdc5825",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 10605 (fhvc)",
++    "fields": {
++      "name": "扭曲幽谷"
++    }
++  },
++  {
++    "code": "10626",
++    "edition": "aeca89a9845a85b0dd2a336b2b10959af131cb24cc628b32729982cbe3b949fc",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 10626 (fhvc)",
++    "fields": {
++      "name": "最漫長的一夜"
++    }
++  },
++  {
++    "code": "10651",
++    "edition": "e54b4addf8a71cd2954575eb9574c59e5be9242fdb06a869615c3f5967b985ba",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 10651 (fhvc)",
++    "fields": {
++      "name": "山谷的命運"
++    }
++  },
++  {
++    "code": "10661",
++    "edition": "20b68a4819afa3cc0eb3d79b7d72b5131d2efb35b3566f959087d159c293fb10",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 10661 (fhvc)",
++    "fields": {
++      "name": "破碎的自我",
++      "subname": "你是誰？"
++    }
++  },
++  {
++    "code": "10704",
++    "edition": "469ae687f84e1fcec1ed4d5cc24a2525b0fbbb8fdac031a69b392ff5d2a98daf",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 10704 (fhvc)",
++    "fields": {
++      "name": "鐵杉谷"
++    }
++  },
++  {
++    "code": "11501",
++    "edition": "86d598b8d2a5a4a59e202f4e2f375996df57a5f40b8ab23f0273df445a4a7ce3",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 11501 (tdcc)",
++    "fields": {
++      "name": "最後一票"
++    }
++  },
++  {
++    "code": "11517",
++    "edition": "ddd213d2dcdd19350ddef04cbe905844989a1536c98afc757502af9ba498c9c2",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 11517 (tdcc)",
++    "fields": {
++      "name": "西牆"
++    }
++  },
++  {
++    "code": "11536",
++    "edition": "ca0f30b3af114b38e49cb83d84390913cbfc108f30c40dedf528b1375f92fab1",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 11536 (tdcc)",
++    "fields": {
++      "name": "沉沒街區"
++    }
++  },
++  {
++    "code": "11553",
++    "edition": "8ca180bde4e5bb421dad0b5f593018872a955df98cb6b6f09899c336c46b110b",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 11553 (tdcc)",
++    "fields": {
++      "name": "蜂場"
++    }
++  },
++  {
++    "code": "11587",
++    "edition": "d8b8d4e59e4a0f0e27457a8158b361552a49b588be0fccd0d6395267367072cd",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 11587 (tdcc)",
++    "fields": {
++      "name": "大寶庫"
++    }
++  },
++  {
++    "code": "11612",
++    "edition": "60a205996d7c118b39bafa6f5226060163507406fd26077f33e988ab18b04057",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 11612 (tdcc)",
++    "fields": {
++      "name": "古老者的宮廷"
++    }
++  },
++  {
++    "code": "11639",
++    "edition": "318c0fb9c8e46af939eca0114ab6e0f13ffa60ea7019995a48f4db65073f6e93",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 11639 (tdcc)",
++    "fields": {
++      "name": "黑曜石峽谷"
++    }
++  },
++  {
++    "code": "11673",
++    "edition": "8790850f8f1d105068451740dc29055fc527a6177d6d0331e99f82aeb1c58974",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 11673 (tdcc)",
++    "fields": {
++      "name": "沉眠者之墓"
++    }
++  },
++  {
++    "code": "11682",
++    "edition": "95848ff2b56745d542942fa1f7e0d4d845cdd7af058329ab35b86f9abdec9911",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 11682 (tdcc)",
++    "fields": {
++      "name": "阿卡姆的末日（上）"
++    }
++  },
++  {
++    "code": "11688a",
++    "edition": "f59455bd92ba21a7d5fa07a5ac3077d790c32a0b8d540ce339f0f87d0240f199",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 11688a (tdcc)",
++    "fields": {
++      "name": "阿卡姆的末日（下）"
++    }
++  },
++  {
++    "code": "12001",
++    "edition": "982f07f4b37821f189523830669c1815a38bd9cc1cfde366f734e583e9a1b40f",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 12001 (core_2026) with investigator name from cards_zh.json 08001",
++    "fields": {
++      "name": "丹妮拉·雷耶絲",
++      "subname": "機修工",
++      "traits": "監守. 工人.",
++      "text": "[reaction] 一名位於你所在地點的調查員受到敵人攻擊後：攻擊該敵人<i>（使用基本戰鬥行動或卡牌上的</i><b>戰鬥</b><i>能力）</i>。（每輪限一次。）\n[elder_sign] 效果：+1。對你所在地點的一名敵人造成 1 點傷害。",
++      "back_text": "<b>牌組張數</b>：30。\n<b>牌組構築選項</b>：守衛者（[guardian]）等級 0–5、求生者（[survivor]）等級 0–2、中立卡牌等級 0–5。\n<b>牌組構築需求</b>（不計入牌組張數）：丹妮拉的扳手、身陷險境、1 張隨機基礎弱點。"
++    }
++  },
++  {
++    "code": "12002",
++    "edition": "74f2b493cb60b765e90d28eda837f9d3441461573f122a475a83df8b4f5d054c",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 12002 (core_2026)",
++    "fields": {
++      "name": "丹妮拉的扳手",
++      "subname": "全新改良版",
++      "traits": "物品. 工具. 武器. 近戰.",
++      "text": "僅限丹妮拉·雷耶絲的牌組。\n[fast] 消耗丹妮拉的扳手：選擇你所在地點的一名敵人。該敵人與你交戰並立即攻擊你。\n[action]：<b>戰鬥</b>（[combat]）。這次攻擊你的 [combat] +2。若該敵人本輪曾攻擊你，這次攻擊造成 +1 點傷害。"
++    }
++  },
++  {
++    "code": "12003",
++    "edition": "2fc5230925615a39aa85c34d036ac806bf4a42feb3fea729646994840fcc3a6a",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 12003 (core_2026)",
++    "fields": {
++      "name": "身陷險境",
++      "traits": "缺陷.",
++      "text": "<b>揭示</b>－將身陷險境放入你的威脅區。\n<b>強制</b>－你對一名敵人造成傷害後：承受 1 點傷害，並在身陷險境上放置 1 點傷害。若此卡上有至少 3 點傷害，棄掉此卡。\n<b>強制</b>－遊戲結束時：受到 1 點肉體創傷。"
++    }
++  },
++  {
++    "code": "12004",
++    "edition": "16d2bacc40e956192367b7958b0c4a53e4d056093fe8bf3b1599ab65dbf74544",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 12004 (core_2026) with investigator name from cards_zh.json 05002",
++    "fields": {
++      "name": "喬·戴蒙德",
++      "subname": "私家偵探",
++      "traits": "偵探.",
++      "text": "[reaction] 你調查成功後：抽 1 張牌。（每輪限一次。）\n[elder_sign] 效果：+1。若你成功，抽 1 張牌並獲得 1 個資源。",
++      "back_text": "<b>牌組張數</b>：30。\n<b>牌組構築選項</b>：探求者（[seeker]）等級 0–5、守衛者（[guardian]）等級 0–2、中立卡牌等級 0–5。\n<b>牌組構築需求</b>（不計入牌組張數）：偵探的直覺、死胡同、1 張隨機基礎弱點。"
++    }
++  },
++  {
++    "code": "12005",
++    "edition": "a6647041be501cd03e371dd58829f50595d9bb4c5aff814e0e91f1c14a151dcf",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 12005 (core_2026)",
++    "fields": {
++      "name": "偵探的直覺",
++      "traits": "洞察.",
++      "text": "僅限喬·戴蒙德的牌組。\n獲得 2 個資源，並治療 1 點傷害或 1 點恐懼。\n[reaction] 你在自己的回合中抽到偵探的直覺後：展示此卡並額外抽 2 張牌。"
++    }
++  },
++  {
++    "code": "12006",
++    "edition": "34ebf66e4a1d77394e7539576e9628643d648cb067cabd884acb8975ffd419ff",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 12006 (core_2026)",
++    "fields": {
++      "name": "死胡同",
++      "traits": "失誤.",
++      "text": "<b>強制</b>－當你搜尋自己的牌組，且搜尋範圍內有死胡同時：抽取此卡，取消搜尋的效果，並將牌組洗牌。\n<b>強制</b>－遊戲結束或你被淘汰時，若此卡在你的手牌中：你少獲得 2 點經驗值。"
++    }
++  },
++  {
++    "code": "12007",
++    "edition": "b36fa55d2d3d7d1cff5f3690d7c25d072810c57432a68bfc266169107c42dd62",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 12007 (core_2026) with investigator name from cards_zh.json 07003",
++    "fields": {
++      "name": "特里希‧斯卡波羅",
++      "subname": "前間諜",
++      "traits": "機構. 罪犯.",
++      "text": "你的回合中，你可以額外執行 1 次行動，僅限用來躲避。\n[elder_sign] 效果：+0。這次檢定結算後，你可以與所有敵人解除交戰，並移動到一個相連地點。",
++      "back_text": "<b>牌組張數</b>：30。\n<b>牌組構築選項</b>：流浪者（[rogue]）等級 0–5、探求者（[seeker]）等級 0–2、中立卡牌等級 0–5。\n<b>牌組構築需求</b>（不計入牌組張數）：祕密行動、黑室特務、1 張隨機基礎弱點。"
++    }
++  },
++  {
++    "code": "12008",
++    "edition": "9e24a17d55a7edd16bf7861067b79dcbb3a5b2b64f488618a773176e5b358544",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 12008 (core_2026)",
++    "fields": {
++      "name": "祕密行動",
++      "subname": "暗中行動",
++      "traits": "天賦. 非法.",
++      "text": "僅限特里希‧斯卡波羅的牌組。\n[reaction] 你躲避一名敵人後，消耗祕密行動：抽 1 張牌或移動到一個相連地點。"
++    }
++  },
++  {
++    "code": "12009",
++    "edition": "85c1c95a3e8316bcbaf73f3cae3eaac7d15ee93598c43e93dd08a687971a24eb",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 12009 (core_2026)",
++    "fields": {
++      "name": "黑室特務",
++      "traits": "人形. 結社.",
++      "text": "獵人。獵物（僅限特里希‧斯卡波羅）。\n<b>強制</b>－你躲避黑室特務後：將你的 1 個線索放在你所在地點。若你無法這麼做，該敵人重整、與你交戰並立即攻擊你。"
++    }
++  },
++  {
++    "code": "12010",
++    "edition": "8262f1e2f1ef21e93e535308b5383635484becbe1f59e7e19e4008c937c8e22a",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 12010 (core_2026) with investigator name from cards_zh.json 07004",
++    "fields": {
++      "name": "戴克斯特‧德雷克",
++      "subname": "魔術師",
++      "traits": "表演者. 巫師.",
++      "text": "[reaction] 你打出一張支援卡後：將你控制的另一張非劇情支援卡收回手牌，或從手牌打出一張不同的支援卡<i>（支付其費用）</i>。（每輪限一次。）\n[elder_sign] 效果：+1。你可以將你所在地點的一張非劇情支援卡移回持有者手中。",
++      "back_text": "<b>牌組張數</b>：30。\n<b>牌組構築選項</b>：潛修者（[mystic]）等級 0–5、流浪者（[rogue]）等級 0–2、中立卡牌等級 0–5。\n<b>牌組構築需求</b>（不計入牌組張數）：「接下來的戲法……」、死靈之書<i>（德雷克譯本）</i>、1 張隨機基礎弱點。"
++    }
++  },
++  {
++    "code": "12011",
++    "edition": "d8ad0987535acef6bc5c96afb2c262973da3d8401e00722bc06b2994227ee23c",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 12011 (core_2026)",
++    "fields": {
++      "name": "「接下來的戲法……」",
++      "traits": "法術. 詭計.",
++      "text": "僅限戴克斯特‧德雷克的牌組。\n從你的牌組搜尋一張[[法術]]或[[物品]]支援卡並打出，費用減少 2<i>（將牌組洗牌）</i>。此行動不會引發藉機攻擊。"
++    }
++  },
++  {
++    "code": "12012",
++    "edition": "0127e96e1ebc3d6fb89e9eead7ea552b9e23ad4dcf6190bdef5436eaa874cf0d",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 12012 (core_2026)",
++    "fields": {
++      "name": "死靈之書",
++      "subname": "德雷克譯本",
++      "traits": "物品. 書籍. 受詛咒.",
++      "text": "<b>揭示</b>－將死靈之書放入你的威脅區。只有下方的 [action] 能力能使它離場。\n你不能打出支援卡，也不能觸發你控制的其他支援卡上的能力。\n[action]：進行 [willpower] 檢定（5）。若成功，棄掉死靈之書。若失敗，將它洗入你的牌組並承受 1 點恐懼。"
++    }
++  },
++  {
++    "code": "12013",
++    "edition": "524e6c7b7de4f590794fac311358970ed9dadf19a35999cc170c37527c60a042",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 12013 (core_2026)",
++    "fields": {
++      "name": "伊莎貝爾·巴恩斯",
++      "subname": "歸來者",
++      "traits": "天選. 獵人.",
++      "text": "[fast] 在你進行技能檢定時，承受 1 點直接恐懼：從你的棄牌堆將一張符合條件的技能卡投入這次檢定。檢定結算後，將該卡洗入你的牌組。（每輪限一次。）\n[elder_sign] 效果：+1。若你成功，治療 1 點恐懼。",
++      "back_text": "<b>牌組張數</b>：30。\n<b>牌組構築選項</b>：求生者（[survivor]）等級 0–5、潛修者（[mystic]）等級 0–2、中立卡牌等級 0–5。\n<b>牌組構築需求</b>（不計入牌組張數）：伊莎貝爾的雙槍 .45、崩潰邊緣、1 張隨機基礎弱點。"
++    }
++  },
++  {
++    "code": "12014",
++    "edition": "ba0dc628e476d9fa852b58779f726f1d64e021bdb8add75f9bf007446e5b2bda",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 12014 (core_2026)",
++    "fields": {
++      "name": "伊莎貝爾的雙槍 .45",
++      "subname": "滿載復仇怒火",
++      "traits": "物品. 武器. 槍械.",
++      "text": "僅限伊莎貝爾·巴恩斯的牌組。使用次數（6 顆子彈）。\n[action] 花費 1 顆子彈：<b>戰鬥</b>（[combat]）。這次攻擊你的 [combat] +1，且造成 +1 點傷害。\n[reaction] 結算上述能力後，花費 1 顆子彈並消耗伊莎貝爾的雙槍 .45：<b>戰鬥</b>（[agility]）。這次攻擊你的 [agility] +1，且造成 +1 點傷害。"
++    }
++  },
++  {
++    "code": "12015",
++    "edition": "ed8e9836acab223a3cae4002f9d611a37a64f49ac0b44c2305451aea8678f1fb",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 12015 (core_2026)",
++    "fields": {
++      "name": "崩潰邊緣",
++      "traits": "困境.",
++      "text": "<b>揭示</b>－承受 1 點直接傷害。然後，若你剩餘的理智值為 6 或更低，承受 1 點直接傷害。然後，若你剩餘的理智值為 3 或更低，承受 1 點直接傷害。"
++    }
++  },
++  {
++    "code": "12105",
++    "edition": "48ab9d31a1c5d0431b17c95472e78dd97ecec92defbca2fdb1efda70c10737c8",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 12105 (core_2026)",
++    "fields": {
++      "name": "蔓延的火焰"
++    }
++  },
++  {
++    "code": "12133",
++    "edition": "672a220e9cd32ab97b0a0abf525728c0d2ddf9829a099aeae15dfb54337a300c",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 12133 (core_2026)",
++    "fields": {
++      "name": "障眼法"
++    }
++  },
++  {
++    "code": "12168",
++    "edition": "61338390327204723909f1ec72d66346fd4132f6b67dc4716bd86c6ca577dd03",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 12168 (core_2026)",
++    "fields": {
++      "name": "灰燼女王"
++    }
++  },
++  {
++    "code": "60151",
++    "edition": "517d868af4ee731ab4345db343b7d3471d33ab3c956878788b9bde87e291a377",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 60151 (tom) with investigator name from cards_zh.json 06001",
++    "fields": {
++      "name": "托米·馬爾登",
++      "subname": "警官",
++      "traits": "警察.",
++      "text": "[action] 花費 1 個資源，或從場上棄掉你控制的一張[[槍械]]支援卡：從手牌打出一張[[槍械]]支援卡，支付其費用。該卡入場時額外放置 2 顆子彈。\n[elder_sign] 效果：+1。在你控制的一張具有使用次數（子彈）的支援卡上放置 1 顆子彈。",
++      "back_text": "<b>牌組張數</b>：30。\n<b>牌組構築選項</b>：守衛者（[guardian]）等級 0–5、中立卡牌等級 0–5。\n<b>牌組構築需求</b>（不計入牌組張數）：貝姬、失控、1 張隨機基礎弱點。"
++    }
++  },
++  {
++    "code": "60152",
++    "edition": "2448001dd9eb053ce936de1da6b11bafce48a862a96fc36752ca7aaf174daba9",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 60152 (tom)",
++    "fields": {
++      "name": "貝姬",
++      "subname": "特製馬林 1894 型",
++      "traits": "物品. 武器. 槍械.",
++      "text": "僅限托米·馬爾登的牌組。使用次數（2 顆子彈）。\n[action] 花費 1 顆子彈：<b>戰鬥</b>（[combat]）。這次攻擊你的 [combat] +2，且造成 +1 點傷害。\n[reaction] 你觸發上述 [action] 能力時，消耗貝姬：這次攻擊忽略冷漠和反擊關鍵字。"
++    }
++  },
++  {
++    "code": "60153",
++    "edition": "3c11b46c0deb4aa957387f61e9ede47560705fdcd0484fedc551f22bbdd0ffb7",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 60153 (tom)",
++    "fields": {
++      "name": "失控",
++      "traits": "缺陷.",
++      "text": "<b>揭示</b>－你必須棄掉你控制的所有[[槍械]]支援卡，或失去 5 個資源。"
++    }
++  },
++  {
++    "code": "60251",
++    "edition": "fbc82f2922f56e5f9a9ed90ea3d5de207d71d5fd1f686d3a18635e55a624f502",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 60251 (car) with investigator name from cards_zh.json 05001",
++    "fields": {
++      "name": "卡洛琳·弗恩",
++      "subname": "心理學家",
++      "traits": "醫護. 學者.",
++      "text": "[reaction] 你為一名調查員或一張[[盟友]]支援卡治療至少 1 點恐懼後：在你所在地點發現 1 個線索。（每輪限一次。）\n[elder_sign] 效果：+1。為你所在地點的一名調查員治療 1 點恐懼。",
++      "back_text": "<b>牌組張數</b>：30。\n<b>牌組構築選項</b>：探求者（[seeker]）等級 0–5、中立卡牌等級 0–5。\n<b>牌組構築需求</b>（不計入牌組張數）：實驗心理學、不破之網、1 張隨機基礎弱點。"
++    }
++  },
++  {
++    "code": "60252",
++    "edition": "d0499be95080ec3a7c6457860c9dbc8a74ab0b964908f3d51254b35c2ab754c6",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 60252 (car)",
++    "fields": {
++      "name": "實驗心理學",
++      "traits": "物品. 書籍. 科學.",
++      "text": "僅限卡洛琳·弗恩的牌組。\n[action]：進行 [intellect] 檢定（2）。若成功，為你所在地點的一名調查員或一張[[盟友]]支援卡治療 1 點恐懼。\n[reaction] 你為一名調查員治療恐懼後，消耗實驗心理學：該調查員本輪的下一次技能檢定獲得 +2 技能值。"
++    }
++  },
++  {
++    "code": "60253",
++    "edition": "3828e8e1493f9a4b4dfcc32a6a1faf09fdde35cae5329c27b90df65de83c43f1",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 60253 (car)",
++    "fields": {
++      "name": "不破之網",
++      "traits": "恐怖. 幻夢境.",
++      "text": "<b>揭示</b>－將此卡放入你的威脅區。\n[reaction] 當你將要發現任意數量的線索時：改為在不破之網上放置等量的恐懼。然後，若此卡上有至少 4 點恐懼，棄掉此卡。\n<b>強制</b>－遊戲結束或你被淘汰時：你少獲得 2 點經驗值。"
++    }
++  },
++  {
++    "code": "60351",
++    "edition": "e6bfa79aeac83d006f09c432edf7d949be082e17133fd64944063e299a0843ef",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 60351 (and)",
++    "fields": {
++      "name": "安德烈·帕特爾",
++      "subname": "電影明星",
++      "traits": "表演者.",
++      "text": "[reaction] 在你的回合中，你以至少 2 點的差值通過技能檢定後：本回合你可以額外執行 1 次行動。（每輪限一次。）\n[elder_sign] 效果：+2。獲得 1 個資源。",
++      "back_text": "<b>牌組張數</b>：30。\n<b>牌組構築選項</b>：流浪者（[rogue]）等級 0–5、中立卡牌等級 0–5。\n<b>牌組構築需求</b>（不計入牌組張數）：熟記出口、熟記臺詞、熟記場景、重擔在肩、1 張隨機基礎弱點。"
++    }
++  },
++  {
++    "code": "60352",
++    "edition": "5f116aff7234ce66900b8c01db196c50eb1761944f747db78696d43978ad3c07",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 60352 (and)",
++    "fields": {
++      "name": "熟記出口",
++      "traits": "熟練.",
++      "text": "僅限安德烈·帕特爾的牌組。\n此卡投入攻擊或躲避時，獲得 [wild] [wild]。"
++    }
++  },
++  {
++    "code": "60353",
++    "edition": "e2da059750192bc50b79523daee078554ce309a20018427ac0e620dfe82f135d",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 60353 (and)",
++    "fields": {
++      "name": "熟記臺詞",
++      "traits": "熟練.",
++      "text": "僅限安德烈·帕特爾的牌組。\n此卡投入劇本卡上的技能檢定時，獲得 [wild] [wild]。"
++    }
++  },
++  {
++    "code": "60354",
++    "edition": "34ddbe2cf1a39906c4d7783a1d7dc58a284cd3f008c3ee23e13c3877b3163807",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 60354 (and)",
++    "fields": {
++      "name": "熟記場景",
++      "traits": "熟練.",
++      "text": "僅限安德烈·帕特爾的牌組。\n此卡投入調查或談判時，獲得 [wild] [wild]。"
++    }
++  },
++  {
++    "code": "60355",
++    "edition": "e011e225df11e6e9da3fd319b0096c531158ec1da5e1cab7d94953480f59ee91",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 60355 (and)",
++    "fields": {
++      "name": "重擔在肩",
++      "traits": "恐怖.",
++      "text": "<b>揭示</b>－將重擔在肩放入你的威脅區。\n<b>強制</b>－重擔在肩在場時，若你技能檢定失敗，承受 1 點恐懼並將此卡洗回你的牌組。"
++    }
++  },
++  {
++    "code": "60451",
++    "edition": "92de10da439c2fc232307b921575f9817e81cae0505c3db0e7f0a5184c553106",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 60451 (mar) with investigator name from cards_zh.json 05006",
++    "fields": {
++      "name": "瑪麗·朗博",
++      "subname": "演藝人士",
++      "traits": "表演者. 女巫.",
++      "text": "[reaction] 瑪麗·朗博被放置傷害後：抽 2 張牌並棄掉其中 1 張。（每階段限一次。）\n[elder_sign] 效果：+0。若你成功，治療 1 點傷害。",
++      "back_text": "<b>牌組張數</b>：30。\n<b>牌組構築選項</b>：潛修者（[mystic]）等級 0–5、中立卡牌等級 0–5。\n<b>牌組構築需求</b>（不計入牌組張數）：祖母的護身符、幾內亞的召喚、1 張隨機基礎弱點。"
++    }
++  },
++  {
++    "code": "60452",
++    "edition": "bcf6ba047ddf890a854e971a4adcc1414a2ce604276762d8a51255215b032da8",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 60452 (mar)",
++    "fields": {
++      "name": "祖母的護身符",
++      "traits": "物品. 護符. 神祕. 受祝福.",
++      "text": "僅限瑪麗·朗博的牌組。\n[fast] 承受 1 點直接傷害並消耗祖母的護身符：為你所在地點的一張支援卡補充 1 點充能。"
++    }
++  },
++  {
++    "code": "60453",
++    "edition": "5f2e6cc1c0e8244cfff942891068fc351389636177e33fbc6e405b19821c2392",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 60453 (mar)",
++    "fields": {
++      "name": "幾內亞的召喚",
++      "traits": "詛咒. 契約.",
++      "text": "<b>揭示</b>－將幾內亞的召喚放入你的威脅區。\n你不能治療傷害。\n[action] 從你的手牌中選擇並棄掉 3 張牌：棄掉幾內亞的召喚。"
++    }
++  },
++  {
++    "code": "60551",
++    "edition": "bf749933e5c2327855d755d537e4a1c6f43756cc4dbdc273d85825bffc797b73",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 60551 (mig)",
++    "fields": {
++      "name": "米格爾·德拉克魯茲",
++      "subname": "牧場主人",
++      "traits": "獵人. 監守.",
++      "text": "你的回合中，你可以額外執行 1 次行動，僅限用來打出事件卡。\n[elder_sign] 效果：+1。你可以將棄牌堆中的一張[[詭計]]或[[陷阱]]卡加入手牌。",
++      "back_text": "<b>牌組張數</b>：30。\n<b>牌組構築選項</b>：求生者（[survivor]）等級 0–5、中立卡牌等級 0–5。\n<b>牌組構築需求</b>（不計入牌組張數）：米格爾的背包、貓科混種、1 張隨機基礎弱點。"
++    }
++  },
++  {
++    "code": "60552",
++    "edition": "2d8f7c04000952bf0e51a16b92ad33abae5d35957aeecb5684ef5dca56dbae8b",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 60552 (mig)",
++    "fields": {
++      "name": "米格爾的背包",
++      "traits": "物品.",
++      "text": "僅限米格爾·德拉克魯茲的牌組。\n[reaction] 當你打出一張事件卡時，消耗米格爾的背包：選擇一個相連地點，視同你在該地點打出該事件卡，或抽 1 張牌。"
++    }
++  },
++  {
++    "code": "60553",
++    "edition": "38e6e5a0f5ba57d493161aa417779b469b37a598eeb03bed1211f4367e25df86",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 60553 (mig)",
++    "fields": {
++      "name": "貓科混種",
++      "traits": "生物. 變異.",
++      "text": "難以捉摸。獵人。獵物（僅限米格爾·德拉克魯茲）。\n貓科混種免疫玩家卡牌的效果。"
++    }
++  },
++  {
++    "code": "70001",
++    "edition": "702beda2936c9a58a87fbac8185b7dfaad981a88351b9c89373c8abec892611d",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 70001 (lol)",
++    "fields": {
++      "name": "瘋狂迷宮"
++    }
++  },
++  {
++    "code": "71001",
++    "edition": "1805b187ed41e9560baa569c79117692d98d61ced23aa5e3e4a670ac6acc26f5",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 71001 (tmg)",
++    "fields": {
++      "name": "仲冬盛會"
++    }
++  },
++  {
++    "code": "72001",
++    "edition": "1b06b1560bc7f605cef2b6cc43b7df47d5ae5764141ad748e49a392eb4b909ae",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 72001 (film_fatale)",
++    "fields": {
++      "name": "致命電影"
++    }
++  },
++  {
++    "code": "90062",
++    "edition": "733e6c88fb97877372afcfea3fc774444ca17092eb8f98547c7f8bac03d0bed4",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 90062 (rop) with investigator name from cards_zh.json 08007",
++    "fields": {
++      "name": "蒙特雷·傑克",
++      "subname": "考古學家"
++    }
++  },
++  {
++    "code": "90065",
++    "edition": "08156c3367bf47f15789747c550a785a91bfa7f0e539a71c8082cf929c13a487",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 90065 (rop)",
++    "fields": {
++      "name": "往昔遺物"
++    }
++  },
++  {
++    "code": "90081",
++    "edition": "c9cb55745ecc30caed9e933363973379c366c1cf0df707f37566947ebc1b45c2",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 90081 (aof) with investigator name from cards_zh.json 04004",
++    "fields": {
++      "name": "馬泰奧神父",
++      "subname": "牧師"
++    }
++  },
++  {
++    "code": "90084",
++    "edition": "73c39489654dbc119d44d0518da25813618393236d19cf387f01eea79bfe7c2e",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 90084 (pap) with investigator name from cards_zh.json 02003",
++    "fields": {
++      "name": "珍妮·巴恩斯",
++      "subname": "普通人"
++    }
++  },
++  {
++    "code": "90087",
++    "edition": "00419964ffa09c5d31c309e1972e7703821d3715fe52e7e4100879c09c27aed1",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 90087 (enc) with investigator name from cards_zh.json 03006",
++    "fields": {
++      "name": "蘿拉·海耶斯",
++      "subname": "演員"
++    }
++  },
++  {
++    "code": "90094",
++    "edition": "1ce1fdaa4437246151c411dfdfcda617189ec0e9c364455a8995469618a37ce0",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 90094 (enc)",
++    "fields": {
++      "name": "迷魂安可曲"
++    }
++  },
++  {
++    "code": "98001",
++    "edition": "90243940013bbc2b3afddd6b0763e3f46192571733dd9e4046a2788a9adf0840",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 98001 (hoth) with investigator name from cards_zh.json 02003",
++    "fields": {
++      "name": "珍妮·巴恩斯",
++      "subname": "普通人"
++    }
++  },
++  {
++    "code": "98007",
++    "edition": "284eb0601557609bf84c7fbd22553b2758108896e2ce37018623bd8c2cd8a8ff",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 98007 (iotv) with investigator name from cards_zh.json 08004",
++    "fields": {
++      "name": "諾曼·威瑟斯",
++      "subname": "天文學家"
++    }
++  },
++  {
++    "code": "98013",
++    "edition": "a1c70aacbdbbc9b4df86b640ba2b277647bfbc1e77d080319643651af093fc31",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 98013 (tdg) with investigator name from cards_zh.json 07005",
++    "fields": {
++      "name": "賽拉斯‧馬什",
++      "subname": "水手"
++    }
++  },
++  {
++    "code": "98019",
++    "edition": "1687c1265d66f85d93c093fc40c7e01b1712eedef266ba86a7e1adee713d0c4b",
++    "kind": "contributor",
++    "reference": "Taiwan translation of cards_en.json 98019 (dre) with investigator name from cards_zh.json 11014",
++    "fields": {
++      "name": "歌莉婭‧戈德堡",
++      "subname": "作家"
++    }
++  }
++]
 diff --git a/frontend/src/locales/zh-tw.ts b/frontend/src/locales/zh-tw.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..db01b191109e5caae885fc7ca2d7bb86e30be4ce
+index 0000000000000000000000000000000000000000..f8d68efa5a62458fa44d9c68b36da7cc97c7f4a4
 --- /dev/null
 +++ b/frontend/src/locales/zh-tw.ts
-@@ -0,0 +1,6 @@
+@@ -0,0 +1,23 @@
 +import base from '@/locales/zh-tw/base.json'
 +import campaigns from '@/locales/zh-tw/campaigns.json'
 +import { homebrewMessages } from '@/locales/homebrew'
 +
-+// Only reviewed Taiwan messages. Never fall through to a Simplified guide.
-+export default { ...base, ...campaigns, ...homebrewMessages('zh-tw') }
++// The lobby and catalog use different keys for the same titles. The first
++// five campaigns also have Return To editions.
++function catalogTitles(titles: Record<string, string>) {
++  return Object.fromEntries(Object.entries(titles).map(([code, name]) => [
++    code,
++    /^0[1-5]/.test(code) ? { name, returnTo: { name: '重返' + name.replace(/，第[一二]章$/, '') } } : { name },
++  ]))
++}
++
++export default {
++  ...base,
++  ...campaigns,
++  catalogNames: {
++    ...campaigns.catalogNames,
++    campaigns: catalogTitles(campaigns.campaignNames),
++    scenarios: catalogTitles(campaigns.scenarioNames),
++  },
++  ...homebrewMessages('zh-tw'),
++}
 diff --git a/frontend/src/locales/zh-tw/base.json b/frontend/src/locales/zh-tw/base.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..69adb5e8d1933954534f5d17866cf8467ce7bc0d
+index 0000000000000000000000000000000000000000..8514b0904b88d2cd6b1e14b26787b60efc7c6cd1
 --- /dev/null
 +++ b/frontend/src/locales/zh-tw/base.json
-@@ -0,0 +1,470 @@
+@@ -0,0 +1,789 @@
 +{
 +  "newGame": "新遊戲",
 +  "investigators": {
@@ -1092,7 +1988,8 @@ index 0000000000000000000000000000000000000000..69adb5e8d1933954534f5d17866cf846
 +    "skipTriggers": "略過觸發時機",
 +    "skipAllTriggers": "略過所有調查員的觸發時機",
 +    "underneathCards": "置於下方（{count}）",
-+    "devouredCards": "已吞噬（{count}）"
++    "devouredCards": "已吞噬（{count}）",
++    "freeAbilitiesUnavailable": "<strong>無法使用自由能力</strong><br>執行立即行動時，無法使用快速能力或自由能力。"
 +  },
 +  "scenario": {
 +    "hollowed": "已掏空",
@@ -1113,14 +2010,57 @@ index 0000000000000000000000000000000000000000..69adb5e8d1933954534f5d17866cf846
 +    "determineSuccessOrFailureOfSkillTestStep": "判定檢定成功或失敗。",
 +    "applySkillTestResultsStep": "套用檢定結果。",
 +    "skillTestEndsStep": "技能檢定結束。",
-+    "skipTriggersAdjust": "調整"
++    "skipTriggersAdjust": "調整",
++    "fastPlayerWindow": "{'{'}fast{'}'} 玩家時機",
++    "skipTriggersActiveNotice": "已開啟「略過觸發時機」，與這次檢定無關的快速觸發時機已隱藏。"
 +  },
 +  "historyPanel": {
 +    "title": "遊戲歷程",
 +    "round": "輪次",
 +    "phase": "階段",
 +    "turn": "回合",
-+    "empty": "尚無紀錄。"
++    "empty": "尚無紀錄。",
++    "section": {
++      "counts": "次數統計",
++      "playedCards": "打出的卡牌",
++      "treacheriesDrawn": "抽到的詭計",
++      "enemiesDrawn": "抽到的敵人",
++      "enemiesDefeated": "擊敗的敵人",
++      "enemiesAttackedBy": "攻擊你的敵人",
++      "dealtDamageTo": "造成傷害的對象",
++      "locationsInvestigated": "調查過的地點",
++      "cluesDiscovered": "發現的線索",
++      "skillTests": "技能檢定"
++    },
++    "field": {
++      "actionsCompleted": "完成的行動",
++      "actionsSpent": "花費的行動",
++      "moved": "移動",
++      "cardsDrawn": "抽取的卡牌",
++      "resourcesGained": "獲得的資源",
++      "attacksOfOpportunity": "藉機攻擊",
++      "successfulAttacks": "攻擊成功",
++      "successfulEvasions": "躲避成功",
++      "successfulInvestigations": "調查成功",
++      "successfulExplore": "探索成功"
++    },
++    "playedCard": {
++      "at": "位於{location}",
++      "target": "目標：{target}",
++      "paid": "支付了 {n} 個資源"
++    },
++    "skillResult": {
++      "unrun": "未進行",
++      "succeededBy": "成功，差值為 {n}",
++      "failedBy": "失敗，差值為 {n}"
++    },
++    "enemy": {
++      "health": "生命值：{n}",
++      "defeated": "已擊敗"
++    },
++    "clues": {
++      "count": "線索：{n}"
++    }
 +  },
 +  "upgrade": {
 +    "newInvestigator": "新調查員",
@@ -1132,7 +2072,26 @@ index 0000000000000000000000000000000000000000..69adb5e8d1933954534f5d17866cf846
 +    "title": "升級牌組（共 {xp} 點經驗值）",
 +    "fetching": "正在從 {deckSource} 取得牌組…",
 +    "openDeck": "前往 {deckSource} 開啟牌組",
-+    "pullUpdate": "從 {deckSource} 取得已升級的牌組"
++    "pullUpdate": "從 {deckSource} 取得已升級的牌組",
++    "killed": "你的調查員已死亡或陷入瘋狂。請選擇新的調查員。",
++    "directlyUpdateContent": "請先在 {deckSource} 升級牌組，再回到這裡同步。",
++    "deckUrlPlaceholder": "ArkhamDB 或 arkham.build 牌組網址",
++    "fetchFailed": "無法從 {deckSource} 取得牌組。請確認牌組已公開，再試一次。",
++    "fetchRejected": "{deckSource} 拒絕了這項要求：{message}",
++    "fetchUnusable": "從 {deckSource} 取得的牌組缺少調查員或卡牌，無法使用。",
++    "arkhamBuildShareNotFound": "這個連結找不到已分享的牌組。請在 arkham.build 開啟牌組，使用「分享」取得連結。自己牌組頁面上的網址無法用來匯入。",
++    "unrecognizedUrl": "這似乎不是 ArkhamDB 或 arkham.build 的牌組網址。",
++    "uploadInvalidJson": "檔案格式不是有效的 JSON。請上傳從 ArkhamDB 或 arkham.build 匯出的牌組檔。",
++    "uploadNotADecklist": "這份檔案缺少調查員或卡牌，無法當作牌組匯入。",
++    "noChangesPrompt": "這個牌組沒有新增卡牌，你還有 {xp} 點經驗值可用。arkham.build 和 ArkhamDB 會在你花費經驗值前就建立升級版本。請先在該網站完成變更，再重新取得牌組。仍要在沒有變更的情況下升級嗎？",
++    "upgradeFailed": "無法升級牌組。牌組尚未變更，可以再試一次。",
++    "skippingPrompt": "確定要略過這個牌組的升級嗎？",
++    "unspendableXp": "無法使用的經驗值",
++    "xp": "{total} 點經驗值",
++    "victoryDisplay": "勝利區",
++    "tally": {
++      "vengeance": "復仇"
++    }
 +  },
 +  "card": {
 +    "front": "正面",
@@ -1169,14 +2128,270 @@ index 0000000000000000000000000000000000000000..69adb5e8d1933954534f5d17866cf846
 +    "Whistle": "哨子",
 +    "Ticket": "票券",
 +    "Target": "目標"
++  },
++  "outcomeNote": {
++    "neverSeenInTheWakingWorld": "……從此在清醒世界裡再也沒有人見過他們，也沒有人聽過他們的消息。",
++    "neverSeenOrHeardFromAgain": "……但從此再也沒有人見過他們，也沒有人聽過他們的消息。"
++  },
++  "outOfSyncHint": "遊戲狀態不同步，正在嘗試重新連線…",
++  "errorContent": "這很可能是程式錯誤，請回報問題。",
++  "skillTestActions": {
++    "passSkillTest": "通過技能檢定",
++    "failSkillTest": "技能檢定失敗"
++  },
++  "cardDetails": {
++    "close": "關閉",
++    "back": "返回",
++    "code": "編號",
++    "notImplemented": "尚未實作",
++    "previous": "上一張卡牌",
++    "next": "下一張卡牌",
++    "openInArkhamDB": "ArkhamDB",
++    "openInArkhamBuild": "arkham.build"
++  },
++  "cardsList": {
++    "name": "名稱",
++    "class": "職階",
++    "cost": "費用",
++    "type": "類型",
++    "icons": "圖示",
++    "traits": "特性",
++    "set": "系列"
++  },
++  "ultimatumsAndBoons": {
++    "title": "恩惠與最後通牒",
++    "boons": "恩惠",
++    "ultimatums": "最後通牒",
++    "refractions": "折射",
++    "selectedCount": "已選擇 {count} 項",
++    "noneSelected": "尚未選擇",
++    "settingsToggleTitle": "啟用最後通牒與恩惠",
++    "settingsToggleDescription": "為這場遊戲啟用或停用所選的最後通牒與恩惠。這項設定會影響所有玩家。選擇牌組時就會套用牌組構築規則（如高地人或入門的最後通牒），不受此開關影響。",
++    "currentlyDisabled": "（目前已停用）",
++    "deckbuildingBadge": "牌組構築規則，不受遊戲內的開關影響",
++    "rolledThisGame": "本場隨機抽中的項目",
++    "deckErrors": {
++      "highlander": "高地人的最後通牒：牌組中只能有 1 張「{name}」。",
++      "induction": "入門的最後通牒：牌組只能包含等級 0 的卡牌（{name}）。",
++      "exile": "放逐的最後通牒：具有「放逐」的卡牌僅限戰役模式使用（{name}）。",
++      "orthodoxy": "正統的最後通牒：此牌組必須使用禁忌表。"
++    },
++    "entries": {
++      "BoonOfTheAncients": {
++        "name": "古老者的恩惠",
++        "text": "僅限戰役模式。戰役開始時，每名調查員額外獲得 5 點經驗值。"
++      },
++      "BoonOfAthena": {
++        "name": "雅典娜的恩惠",
++        "text": "每場遊戲中，你第一次抽到自動失敗標記時，可以取消該標記，將它放回混亂袋，並重新抽取 1 個標記來替代它。"
++      },
++      "BoonOfDestiny": {
++        "name": "命運的恩惠",
++        "text": "抽起始手牌前，你可以從牌組中搜尋 1 張卡牌並加入手牌（起始手牌的張數不變）。"
++      },
++      "BoonOfHades": {
++        "name": "黑帝斯的恩惠",
++        "text": "遊戲開始時，每名調查員的資源池中額外放置 2 個資源。"
++      },
++      "BoonOfHermes": {
++        "name": "赫密士的恩惠",
++        "text": "每名調查員在自己的回合中可以額外執行 1 次行動，僅限用來移動。"
++      },
++      "BoonOfThoth": {
++        "name": "托特的恩惠",
++        "text": "遊戲開始時，每名調查員的起始手牌多 1 張。"
++      },
++      "BoonOfOsiris": {
++        "name": "歐西里斯的恩惠",
++        "text": "每名調查員在一個劇本中第一次將被擊敗時，在其受到創傷後，治療該調查員的所有傷害和恐懼。直到該調查員的下一個回合開始前，該調查員都不會受到傷害。"
++      },
++      "BoonOfTheMorrigan": {
++        "name": "摩莉甘的恩惠",
++        "text": "構築牌組時，若玩家要將 1 張隨機基礎弱點加入牌組，改為隨機抽取 3 張基礎弱點，自選 1 張放回收藏，再從餘下的 2 張中隨機選取 1 張加入牌組。"
++      },
++      "BoonOfPersephone": {
++        "name": "珀耳塞福涅的恩惠",
++        "text": "僅限戰役模式。若一名調查員被擊敗，該調查員額外獲得 3 點經驗值。"
++      },
++      "BoonOfTheExplorer": {
++        "name": "探險家的恩惠",
++        "text": "每名調查員在自己的回合中可以額外執行 1 次行動，僅限用來探索。"
++      },
++      "BoonOfTheChild": {
++        "name": "孩童的恩惠",
++        "text": "每輪一次，一名調查員可以將自己棄牌堆中最上方的事件卡視為手牌打出。若如此做，該事件結算後，該調查員必須將它放到自己牌組的底部。"
++      },
++      "UltimatumOfAgony": {
++        "name": "苦痛的最後通牒",
++        "text": "分配傷害或恐懼時，調查員必須先將盡可能多的傷害或恐懼分配給同一張卡牌，才能將剩餘的部分分配給其他卡牌。"
++      },
++      "UltimatumOfBrokenPromises": {
++        "name": "毀約的最後通牒",
++        "text": "設置戰役或單場劇本時，從混亂袋中移除舊印標記。"
++      },
++      "UltimatumOfTheBrokenVeil": {
++        "name": "破碎帷幕的最後通牒",
++        "text": "每當從一名調查員的牌組頂棄掉至少 1 張弱點卡時，將這些弱點卡洗回該調查員的牌組。"
++      },
++      "UltimatumOfChaos": {
++        "name": "混亂的最後通牒",
++        "text": "每名調查員的起始牌組中，除了專屬卡和弱點卡，其餘卡牌都必須從該玩家收藏中所有符合條件的卡牌裡隨機選出。（由玩家自行遵守，系統不會檢查。）"
++      },
++      "UltimatumOfDisaster": {
++        "name": "災厄的最後通牒",
++        "text": "每名調查員的牌組構築需求增加「額外 1 張隨機基礎弱點」。"
++      },
++      "UltimatumOfDread": {
++        "name": "畏懼的最後通牒",
++        "text": "每場遊戲的第一輪都不略過神話階段。"
++      },
++      "UltimatumOfFailure": {
++        "name": "失敗的最後通牒",
++        "text": "設置戰役或單場劇本時，額外將 1 個自動失敗標記放入混亂袋。"
++      },
++      "UltimatumOfFinality": {
++        "name": "終局的最後通牒",
++        "text": "僅限戰役模式。因傷害而被擊敗的調查員死亡，因恐懼而被擊敗的調查員陷入瘋狂。"
++      },
++      "UltimatumOfForbiddenKnowledge": {
++        "name": "禁忌知識的最後通牒",
++        "text": "遊戲開始時，每名調查員的起始手牌少 1 張。"
++      },
++      "UltimatumOfHardship": {
++        "name": "困境的最後通牒",
++        "text": "遊戲開始時，每名調查員的資源池中少 2 個資源。"
++      },
++      "UltimatumOfTheHighlander": {
++        "name": "高地人的最後通牒",
++        "text": "每名調查員的牌組中，同名的非弱點卡只能放入 1 張，除非該調查員的牌組構築需求指定必須放入多張該卡。"
++      },
++      "UltimatumOfInduction": {
++        "name": "入門的最後通牒",
++        "text": "僅限戰役模式。調查員的牌組只能包含等級 0 的卡牌。調查員不能獲得或花費經驗值。"
++      },
++      "UltimatumOfOrthodoxy": {
++        "name": "正統的最後通牒",
++        "text": "遊戲時使用禁忌表。"
++      },
++      "UltimatumOfTheScream": {
++        "name": "尖叫的最後通牒",
++        "text": "僅限戰役模式。當你控制的獨特盟友支援卡被擊敗時，若該卡既非劇情卡也非弱點卡，將它移出遊戲。本戰役餘下的時間裡，你不能再打出該卡。劇本結束後，從每名玩家的牌組中移除該盟友及所有同名卡。"
++      },
++      "UltimatumOfSurvival": {
++        "name": "生存的最後通牒",
++        "text": "僅限戰役模式。若一名調查員死亡或陷入瘋狂，該玩家便從戰役中被淘汰，不能改用新的調查員繼續遊戲。"
++      },
++      "UltimatumOfUltimatums": {
++        "name": "最後通牒的最後通牒",
++        "text": "僅限戰役模式。戰役中的每場遊戲開始前，隨機選擇 1 項最後通牒或恩惠，並在遊戲開始時啟用該項目。（影響牌組構築或混亂袋組成的最後通牒和恩惠不在抽選範圍內。）"
++      },
++      "UltimatumOfExile": {
++        "name": "放逐的最後通牒",
++        "text": "文字欄中含有「放逐」的每張卡牌都視為另有「僅限戰役模式」的文字。"
++      },
++      "UltimatumOfTheSpiral": {
++        "name": "螺旋的最後通牒",
++        "text": "僅限戰役模式。一名調查員被擊敗後，將 1 張隨機基礎弱點加入其牌組。"
++      },
++      "UltimatumOfMalevolence": {
++        "name": "惡意的最後通牒",
++        "text": "僅限簡單或普通難度。遊戲時使用劇本參考卡的「困難／專家」面。"
++      },
++      "UltimatumOfVenom": {
++        "name": "毒液的最後通牒",
++        "text": "《失落的時代》。每張「中毒」都獲得「強制－遊戲結束時，若你未被淘汰：受到 1 點肉體創傷。」"
++      },
++      "UltimatumOfAmbuscade": {
++        "name": "埋伏的最後通牒",
++        "text": "《失落的時代》。每次探索成功後，進行探索的調查員揭示遭遇牌組頂的 1 張牌。若揭示的是敵人，抽取該卡。否則，棄掉該卡。"
++      },
++      "UltimatumOfAnnoyance": {
++        "name": "滋擾的最後通牒",
++        "text": "《闇與地球之界》。戰役開始時，為每名調查員從「Tekeli-li」遭遇組中隨機抽取 3 張牌，洗入該調查員的牌組。"
++      },
++      "BoonOfAtonement": {
++        "name": "贖罪的恩惠",
++        "text": "《緋紅密鑰》「苦難形影」。每張密謀卡的毀滅閾值 +1。"
++      },
++      "BoonOfBliss": {
++        "name": "極樂的恩惠",
++        "text": "《鐵杉谷盛宴》「山谷的命運」。每張密謀卡的毀滅閾值 +2。"
++      },
++      "UltimatumOfTheUnspeakableName": {
++        "name": "不可言說之名的最後通牒",
++        "text": "《卡爾克薩之路》。若戰役紀錄中記有「你聽從了丹尼爾的警告」，在設置或進行劇本時，每當你說出「哈斯塔」的名字，除了承受 1 點恐懼外，還要受到 1 點精神創傷。"
++      },
++      "UltimatumOfTheBrassCrown": {
++        "name": "黃銅王冠的最後通牒",
++        "text": "《卡爾克薩之路》。若戰役紀錄中記有「你聽從了丹尼爾的警告」，每個劇本開始時，計算你從上個劇本結束後說出、寫下或打出「哈斯塔」名字的次數。每次承受 1 點恐懼。"
++      },
++      "UltimatumOfTheFaultyCarburetor": {
++        "name": "化油器故障的最後通牒",
++        "text": "《印斯茅斯暗潮》「全速恐懼」。設置劇本時，若正好有 2 名調查員，兩人必須選擇搭乘同一輛載具。"
++      },
++      "UltimatumOfTheSleeper": {
++        "name": "沉眠者的最後通牒",
++        "text": "《沉沒之城》「阿卡姆的末日（下）」。每名克蘇魯敵人的「狂怒」面上，生命值改為「每名調查員 X 點」。"
++      },
++      "UltimatumOfInvisibility": {
++        "name": "隱形的最後通牒",
++        "text": "《敦威治遺產》「無人知曉」。每張「猶格·索托斯之子」都獲得精英特性，並免疫「深奧的咒文」以外的所有玩家卡牌效果。"
++      },
++      "UltimatumOfTheMan": {
++        "name": "男子的最後通牒",
++        "text": "《卡爾克薩之路》「蒼白面具」。結算「屍體寄居者」的生成能力時，「蒼白面具下的男子」不視為人形敵人。在場景 2 期間，「蒼白面具下的男子」不能離開「暗影墳墓」。"
++      },
++      "UltimatumOfSpoilage": {
++        "name": "損壞的最後通牒",
++        "text": "《沉沒之城》。調查員不能觸發神器支援卡上的能力，也不能將傷害分配給它們。若「遠征隊」遭遇組中的物品支援卡被擊敗或棄掉，本戰役餘下的劇本設置中都不能再選擇該卡。"
++      },
++      "UltimatumOfDeath": {
++        "name": "死亡的最後通牒",
++        "text": "《卡爾克薩之路》「蒼白面具」。設置完成後，立即將密謀 1a 推進到「死亡鬼靈」，並將它以消耗狀態生成在你的起始地點。密謀 2a 的毀滅閾值 +6。「死亡鬼靈」獲得「強制－當死亡鬼靈被擊敗時：不將它加入勝利區，改為治療它的所有傷害並消耗它。它在下一個補給階段不會重整。」"
++      },
++      "BoonOfTheDreamer": {
++        "name": "夢行者的恩惠",
++        "text": "《食夢者》「神居之所」。推進到場景 5 後，將密謀推進到 3a，並移除該密謀卡上所有的毀滅標記。該密謀卡的毀滅閾值 +2。"
++      },
++      "UltimatumOfMultiplication": {
++        "name": "增殖的最後通牒",
++        "text": "《敦威治遺產》「無人知曉」。取代通常的設置方式，遊戲開始時將全部 5 張「猶格·索托斯之子」放入場上，在「敦威治村」以外的 5 個地點各放 1 張。本劇本中，每當有效果將使你生成一張放在一旁的「猶格·索托斯之子」時，你必須改為在目前的密謀卡上放置 1 個毀滅標記。"
++      },
++      "UltimatumOfTheDrowned": {
++        "name": "溺亡者的最後通牒",
++        "text": "《印斯茅斯暗潮》「暗潮之下」。每張密謀卡的毀滅閾值 −1。「達貢」和「海德拉」在「甦醒」面與「狂怒」面上的強制效果改為「強制－它被躲避或受到傷害後：對場上 1 張它的子嗣也執行相同的效果。重整它。」"
++      },
++      "BoonOfTheMiners": {
++        "name": "礦工的恩惠",
++        "text": "《鐵杉谷盛宴》「山谷的命運」。「山谷的命運」（版本 III）的第一個能力改為「{'{'}action{'}'} 花費 X 個線索：在你所在地點放置 X 個資源作為引火物……」，第二個能力改為「{'{'}fast{'}'} 若你所在地點有 1 {'{'}perPlayer{'}'} 個引火物，移除該地點所有引火物：抽取 1 張放在一旁的『失火了！』詭計卡。（團隊限制，每個地點限一次。）」"
++      },
++      "BoonOfTheDance": {
++        "name": "舞會的恩惠",
++        "text": "《鐵杉谷盛宴》。在「序幕：第二晚」選擇要共舞的居民時，玩家可以先查看典籍條目要求的關係等級，再結算該條目。"
++      }
++    },
++    "morrigan": {
++      "instructions": "請從這 3 張隨機基礎弱點中選擇 1 張放回收藏。系統會從剩下的 2 張中隨機選擇 1 張加入你的牌組。",
++      "returnAction": "放回收藏",
++      "waiting": "正在等待{investigator}選擇要放回的弱點……"
++    },
++    "deckRequirements": {
++      "chaos": "混亂的最後通牒：除了專屬卡和弱點卡，牌組中的卡牌都必須從你的收藏中隨機選出（由玩家自行遵守，系統不會檢查）。",
++      "disaster": "災厄的最後通牒：系統會自動將額外 1 張隨機基礎弱點加入你的牌組。",
++      "highlander": "高地人的最後通牒：同名的非弱點卡只能放入 1 張，除非你的調查員需要更多張。",
++      "induction": "入門的最後通牒：只能使用等級 0 的卡牌，也不能獲得或花費經驗值。",
++      "orthodoxy": "正統的最後通牒：你的牌組必須使用禁忌表。",
++      "exile": "放逐的最後通牒：單場劇本模式不能使用具有「放逐」的卡牌。"
++    },
++    "betaBadge": "測試版"
 +  }
 +}
 diff --git a/frontend/src/locales/zh-tw/campaigns.json b/frontend/src/locales/zh-tw/campaigns.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..d67874c6686ddbe168b4f46a3fd50c1b2ac08d22
+index 0000000000000000000000000000000000000000..d0a528cba4052b5bebbfb79f50736edb4205d71e
 --- /dev/null
 +++ b/frontend/src/locales/zh-tw/campaigns.json
-@@ -0,0 +1,54 @@
+@@ -0,0 +1,226 @@
 +{
 +  "campaignNames": {
 +    "01": "狂熱之夜",
@@ -1188,12 +2403,112 @@ index 0000000000000000000000000000000000000000..d67874c6686ddbe168b4f46a3fd50c1b
 +    "07": "印斯茅斯暗潮",
 +    "08": "闇與地球之界",
 +    "09": "緋紅密鑰",
-+    "10": "鐵杉谷盛宴"
++    "10": "鐵杉谷盛宴",
++    "11": "沉沒之城",
++    "12": "灰燼兄弟會",
++    "13": "血裔"
 +  },
 +  "scenarioNames": {
 +    "01104": "聚集於此",
 +    "01120": "午夜假面",
-+    "01142": "地底噬魔"
++    "01142": "地底噬魔",
++    "02041": "課外活動",
++    "02062": "百賭百勝",
++    "02118": "博物館之夜",
++    "02159": "瘋狂列車",
++    "02195": "血色祭壇",
++    "02236": "無人知曉",
++    "02274": "毀滅之地",
++    "02311": "迷失時空",
++    "03043": "謝幕",
++    "03061": "最後的王者",
++    "03120": "往事回聲",
++    "03159": "邪穢誓約",
++    "03200": "真相幻影",
++    "03240": "蒼白面具",
++    "03274": "黑星升起",
++    "03316": "卡城幽影",
++    "04043": "荒莽密林",
++    "04054": "埃茲特里的覆滅",
++    "04113": "命運之線",
++    "04161": "界限彼端",
++    "04205a": "久遠腹地，第一章",
++    "04205b": "久遠腹地，第二章",
++    "04237": "天機之城",
++    "04277": "幽嘶深淵",
++    "04314": "破碎永世",
++    "04344": "時間倒流",
++    "05043": "暮色莊園失蹤事件",
++    "05050": "巫異時刻",
++    "05065": "死亡門前",
++    "05120": "隱秘之名",
++    "05161": "惡罪報應",
++    "05197": "崇高利益",
++    "05238": "聚合幻滅",
++    "05284": "混沌魔掌",
++    "05325": "黑色王座",
++    "06039": "夢境門外",
++    "06063": "清醒惡夢",
++    "06119": "尋覓卡達斯",
++    "06168": "萬千駭形",
++    "06206": "月之暗面",
++    "06247": "無歸之地",
++    "06286": "神居之所",
++    "06333": "編織宇宙",
++    "07041": "絕望深坑",
++    "07056": "艾蓮娜·哈珀失蹤案",
++    "07123": "深陷危局",
++    "07163": "魔鬼礁石",
++    "07198": "全速恐懼",
++    "07231": "霧中之光",
++    "07274": "達貢巢穴",
++    "07311": "暗潮之下",
++    "08501a": "亡命冰原，第一章",
++    "08501b": "亡命冰原，第二章",
++    "08501c": "亡命冰原，第三章",
++    "08549": "致命幻景",
++    "08596": "失落之峰",
++    "08621": "古老者之城",
++    "08648a": "瘋狂之心，第一章",
++    "08648b": "瘋狂之心，第二章",
++    "09501": "雨霧中的謎團",
++    "09520": "致命酷熱",
++    "09545": "訕笑陰影",
++    "09566": "暗盤交易",
++    "09591": "癲狂起舞",
++    "09609": "如履薄冰",
++    "09635": "戰爭之犬",
++    "09660": "苦難形影",
++    "09681": "無痕異域",
++    "09694": "密鑰峰會",
++    "10704": "序幕：歡迎來到鐵杉谷",
++    "10501": "石上刻痕",
++    "10523": "鐵杉宅邸",
++    "10549": "寂靜荒原",
++    "10569": "失蹤的姊妹",
++    "10588": "深處之物",
++    "10605": "扭曲幽谷",
++    "10677a": "序幕：第二天黎明",
++    "10626": "最漫長的一夜",
++    "10679a": "序幕：最後一天的黎明",
++    "10679b": "序幕：最後的傍晚",
++    "10651": "山谷的命運",
++    "11501": "最後一票",
++    "11517": "西牆",
++    "11536": "沉沒街區",
++    "11553": "蜂場",
++    "11587": "大寶庫",
++    "11612": "古老者的宮廷",
++    "11639": "黑曜石峽谷",
++    "11673": "沉眠者之墓",
++    "11682": "阿卡姆的末日（上）",
++    "11688a": "阿卡姆的末日（下）",
++    "12105": "蔓延的火焰",
++    "12133": "障眼法",
++    "12168": "灰燼女王",
++    "13001": "血河",
++    "13031": "新的地平線",
++    "13068": "血錢"
 +  },
 +  "theDunwichLegacy": {
 +    "undimensionedAndUnseen": {
@@ -1227,6 +2542,78 @@ index 0000000000000000000000000000000000000000..d67874c6686ddbe168b4f46a3fd50c1b
 +      "label": {
 +        "lightBrazier": "點燃火盆",
 +        "unlightBrazier": "熄滅火盆"
++      }
++    }
++  },
++  "catalogNames": {
++    "sideStories": {
++      "81001": {
++        "name": "狼人詛咒"
++      },
++      "82001": {
++        "name": "恐怖狂歡節"
++      },
++      "70001": {
++        "name": "瘋狂迷宮"
++      },
++      "83001": {
++        "name": "深淵守護者",
++        "parts": {
++          "83001": {
++            "name": "永恆沉睡"
++          },
++          "83016": {
++            "name": "夜之亂臣"
++          }
++        }
++      },
++      "84001": {
++        "name": "艾肖希爾酒店謀殺案"
++      },
++      "85001": {
++        "name": "吞噬萬物"
++      },
++      "86001": {
++        "name": "外神之戰"
++      },
++      "87001": {
++        "name": "時間騙局"
++      },
++      "88001": {
++        "name": "時運與愚行"
++      },
++      "71001": {
++        "name": "仲冬盛會"
++      },
++      "72001": {
++        "name": "致命電影"
++      },
++      "73001": {
++        "name": "無跡可尋"
++      },
++      "90004": {
++        "name": "死亡閱讀"
++      },
++      "90011": {
++        "name": "孤注一擲"
++      },
++      "90020": {
++        "name": "血業輪迴"
++      },
++      "90032": {
++        "name": "照章行事"
++      },
++      "90041": {
++        "name": "赤潮升湧"
++      },
++      "90054": {
++        "name": "安魂鎮息"
++      },
++      "90065": {
++        "name": "往昔遺物"
++      },
++      "90094": {
++        "name": "迷魂安可曲"
 +      }
 +    }
 +  }
@@ -1266,7 +2653,7 @@ index 4cb661da8add5249285da09690ac2cf4eb4ef01a..ac388b58b6a61baa930517afb5c18696
      warnHtmlMessage: false,
      messages: loadedMessages
 diff --git a/frontend/src/stores/dbCards.ts b/frontend/src/stores/dbCards.ts
-index 1b6de0b82ff7f67e386ba72e6585129fa2cf92d4..f8ddc517c2550b9444da364b15db2da6c2d02217 100644
+index 1b6de0b82ff7f67e386ba72e6585129fa2cf92d4..6ca8c571f922721cd7b9354da4cd3240d0e12659 100644
 --- a/frontend/src/stores/dbCards.ts
 +++ b/frontend/src/stores/dbCards.ts
 @@ -1,3 +1,4 @@
@@ -1274,19 +2661,23 @@ index 1b6de0b82ff7f67e386ba72e6585129fa2cf92d4..f8ddc517c2550b9444da364b15db2da6
  import { defineStore } from 'pinia'
  
  export interface ArkhamDBCard {
-@@ -126,7 +127,10 @@ export const useDbCardStore = defineStore("dbCards", {
+@@ -126,8 +127,13 @@ export const useDbCardStore = defineStore("dbCards", {
        // Document-relative on purpose: routing is hash-based, so this resolves
        // against the app's own directory and keeps working when the offline
        // package serves it from a subdirectory.
 -      const path = `/cards/cards_${lang}.json`.replace(/^\//, '')
+-      const response = await fetch(path)
 +      // Both locales use the same committed text. Only Taiwan can load
 +      // reviewed, local additions. No change to image language selection.
 +      const sourceLocale = lang === 'zh-tw' ? 'zh' : lang
 +      const path = `/cards/cards_${sourceLocale}.json`.replace(/^\//, '')
-       const response = await fetch(path)
++      // The URL stays the same across releases. Revalidate on first load
++      // and keep using the indexed data for subsequent lookups.
++      const response = await fetch(path, { cache: 'no-cache' })
  
        if (!response.ok) {
-@@ -142,6 +146,7 @@ export const useDbCardStore = defineStore("dbCards", {
+         throw new Error(`${path}: ${response.status} ${response.statusText}`)
+@@ -142,6 +148,7 @@ export const useDbCardStore = defineStore("dbCards", {
        }
  
        const data = await response.json() as ArkhamDBCard[]
@@ -1294,6 +2685,121 @@ index 1b6de0b82ff7f67e386ba72e6585129fa2cf92d4..f8ddc517c2550b9444da364b15db2da6
  
        if (this.lang !== lang) return
  
+diff --git a/frontend/tests/dbCards.test.mjs b/frontend/tests/dbCards.test.mjs
+index 9642c5996aafca56d0bd22d8e202d7b389c1c13d..cba7bc08b868228272e88e4eb0dafa573db98dab 100644
+--- a/frontend/tests/dbCards.test.mjs
++++ b/frontend/tests/dbCards.test.mjs
+@@ -42,6 +42,27 @@ const withStore = async (t, cards) => {
+   return store
+ }
+ 
++test('a new Taiwan session revalidates the shared Chinese file once', async (t) => {
++  const store = await withStore(t, [])
++  const requests = []
++  const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
++  t.after(() => {
++    if (previous === undefined) delete globalThis.localStorage
++    else Object.defineProperty(globalThis, 'localStorage', previous)
++  })
++  Object.defineProperty(globalThis, 'localStorage', {
++    configurable: true, value: { getItem: () => 'zh-tw' },
++  })
++  globalThis.fetch = (path, options) => {
++    requests.push([path, options?.cache])
++    return respondWith([{ code: 'sample', name: '測試' }])()
++  }
++  await store.initDbCards()
++  await store.initDbCards()
++  assert.deepEqual(requests, [['cards/cards_zh.json', 'no-cache']])
++  assert.equal(store.getDbCard('sample').name, '測試')
++})
++
+ test('unsuffixed runtime codes resolve split-card front translations', async (t) => {
+   const dagonFront = { code: '07330a', name: '达贡', real_name: 'Dagon' }
+   const dagonBack = { code: '07330b', name: '达贡', real_name: 'Dagon' }
+diff --git a/frontend/tests/investigatorReplacement.test.mjs b/frontend/tests/investigatorReplacement.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..5b77bb64545132bdc42ea7cda747c9245e5e7ba2
+--- /dev/null
++++ b/frontend/tests/investigatorReplacement.test.mjs
+@@ -0,0 +1,77 @@
++import assert from 'node:assert/strict'
++import { after, before, test } from 'node:test'
++import { createPinia } from 'pinia'
++import { createServer } from 'vite'
++import { createSSRApp } from 'vue'
++import { renderToString } from 'vue/server-renderer'
++import { createI18n } from 'vue-i18n'
++
++let server
++before(async () => {
++  server = await createServer({
++    appType: 'custom',
++    logLevel: 'silent',
++    server: { middlewareMode: true, hmr: false },
++  })
++  globalThis.localStorage = { getItem: () => null }
++})
++after(async () => {
++  await server.close()
++  delete globalThis.localStorage
++})
++
++async function render(component, props) {
++  const { default: view } = await server.ssrLoadModule(`/src/arkham/components/${component}.vue`)
++  const app = createSSRApp(view, props)
++  app.use(createPinia())
++  app.use(createI18n({ legacy: false, missingWarn: false, fallbackWarn: false }))
++  app.directive('tooltip', {})
++  globalThis.document = new EventTarget()
++  try {
++    return await renderToString(app)
++  } finally {
++    delete globalThis.document
++  }
++}
++
++test('token exchange keeps both portraits if an investigator has left play', async () => {
++  const html = await render('ExchangeTokens', {
++    game: { investigators: { c01001: { cardCode: '90001', form: { tag: 'RegularForm' } } } },
++    investigator1: 'c01001', investigator1Amount: 2,
++    investigator2: 'c01002', investigator2Amount: 1,
++    token: 'Clue', source: {},
++  })
++  assert.match(html, /portraits\/90001\.jpg/)
++  assert.match(html, /portraits\/01002\.jpg/)
++})
++
++function upgradePrompt(tag, question) {
++  const playerId = 'p1'
++  const game = {
++    question: { [playerId]: question },
++    investigators: { c01001: { id: 'c01001', playerId, xp: 1, spentXp: 0 } },
++    killedInvestigators: { c01002: { id: 'c01002', playerId: null } },
++    campaign: {
++      log: { recordedSets: {
++        'base.key.drivenInsaneInvestigators': [{ recordType: 'RecordableCardCode', tag, contents: 'c01001' }],
++      } },
++      xpBreakdown: [],
++    },
++  }
++  return render('UpgradeDeck', { game, playerId })
++}
++
++test('a labelled upgrade question still offers the eliminated seat a replacement', async () => {
++  const html = await upgradePrompt('Recorded', {
++    tag: 'QuestionLabel', label: 'Choose a deck', question: { tag: 'ChooseUpgradeDeck' },
++  })
++  assert.match(html, /class="killed-prompt"/)
++  assert.match(html, /portraits\/01001\.jpg/)
++  assert.doesNotMatch(html, /class="skip"/)
++})
++
++test('a crossed-out insanity entry permits normal deck upgrades', async () => {
++  const html = await upgradePrompt('CrossedOut', { tag: 'ChooseUpgradeDeck' })
++  assert.doesNotMatch(html, /class="killed-prompt"/)
++  assert.match(html, /class="skip"/)
++})
 diff --git a/frontend/tests/language.test.mjs b/frontend/tests/language.test.mjs
 index f1109fe00a9be5b0adadea248bf1ac578f82a53f..ded8e1665fd8209c5752e31a18ebf274b89c577c 100644
 --- a/frontend/tests/language.test.mjs
@@ -1362,19 +2868,90 @@ index 6c97571a26337ca662d5cf31b28909bea67cd0e3..991c137c800a7bca2a9b6d46f858c7d0
   * resolves the outer message, so `fallbackLocale` never fires -- the link
   * resolves to '' and the modal renders empty, with nothing in the console. */
  test('locale message links keep ASCII key paths', () => {
+diff --git a/frontend/tests/scenarioLocalization.test.mjs b/frontend/tests/scenarioLocalization.test.mjs
+index 3925db48ea5754508c3ec81459b0cfe562c4446c..868ff3a731a6ebd85157eec9adde48a203983d56 100644
+--- a/frontend/tests/scenarioLocalization.test.mjs
++++ b/frontend/tests/scenarioLocalization.test.mjs
+@@ -85,7 +85,8 @@ test('scenario text uses locale keys instead of hardcoded English', () => {
+     const source = fs.readFileSync(file, 'utf8')
+     for (const pattern of patterns) {
+       for (const match of source.matchAll(pattern)) {
+-        hardcoded.push(`${path.relative(library, file)}:${lineNumber(source, match.index)}`)
++        const relative = path.relative(library, file).split(path.sep).join('/')
++        hardcoded.push(`${relative}:${lineNumber(source, match.index)}`)
+       }
+     }
+   }
+diff --git a/frontend/tests/taiwanCards.test.mjs b/frontend/tests/taiwanCards.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..86d698dbce20e4bd33d2fff90f7b2f369612f46a
+--- /dev/null
++++ b/frontend/tests/taiwanCards.test.mjs
+@@ -0,0 +1,51 @@
++import assert from 'node:assert/strict'
++import { readFileSync } from 'node:fs'
++import test from 'node:test'
++import { fileURLToPath } from 'node:url'
++import { createServer } from 'vite'
++import { editionHash } from '../scripts/zh-tw.mjs'
++
++const read = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url), 'utf8'))
++const contributions = read('src/locales/taiwan-cards.json')
++const markup = s => (s.match(/<[^>]+>|(?<!\[)\[[a-z_]+\](?!\])|\[\[|\]\]|\{\w+\}|\{'\{'\}\w+\{'\}'\}/g) ?? []).sort()
++
++test('Taiwan card supplements preserve printing, symbols, traits and markup on each face', () => {
++  const source = new Map(read('public/cards_en.json').map(card => [card.code, card]))
++  for (const {code, edition, fields} of contributions) {
++    const card = source.get(code)
++    assert.equal(edition, editionHash(card), code)
++    for (const [key, value] of Object.entries(fields)) {
++      assert.deepEqual(markup(value), markup(card[key]), code + '/' + key)
++    }
++  }
++})
++
++test('Taiwan web cards fill untranslated fields without replacing a newer translation or another printing', async t => {
++  const server = await createServer({
++    root: fileURLToPath(new URL('..', import.meta.url)), appType: 'custom', logLevel: 'silent',
++    server: {middlewareMode: true, hmr: false},
++  })
++  t.after(() => server.close())
++  const {applyTaiwanCards, loadWebLocaleMessages} = await server.ssrLoadModule('/src/arkham/taiwan.ts')
++  const cards = [{code:'12001', name:'已有譯名'}, {code:'other', name:'Daniela Reyes'}]
++  await applyTaiwanCards(cards)
++  assert.equal(cards[0].name, '已有譯名')
++  assert.match(cards[0].text, /\[reaction\]/)
++  assert.match(cards[0].back_text, /\[guardian\]/)
++  assert.deepEqual(cards[1], {code:'other', name:'Daniela Reyes'})
++
++  const {messages} = await loadWebLocaleMessages('zh-tw')
++  const board = file => read('src/locales/en/gameBoard/' + file + '.json')
++  function checkKeys(english, localized, path) {
++    if (typeof english === 'string') {
++      assert.equal(typeof localized, 'string', path)
++      assert.deepEqual(markup(localized), markup(english), path)
++    } else {
++      for (const [key, value] of Object.entries(english)) checkKeys(value, localized?.[key], path + '.' + key)
++    }
++  }
++  for (const [key, file] of Object.entries({
++    catalogNames: 'catalogNames', upgrade: 'upgrade', historyPanel: 'history_panel', skillTest: 'skill_test',
++    ultimatumsAndBoons: 'ultimatumsAndBoons',
++  })) checkKeys(board(file), messages[key], key)
++})
 diff --git a/frontend/tests/zhTW.test.mjs b/frontend/tests/zhTW.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..935e2c2cdae5f1879bf8d11065b34e363fe55b2b
+index 0000000000000000000000000000000000000000..300db9b8b24927844ca2887b8b6e8db6cb15f208
 --- /dev/null
 +++ b/frontend/tests/zhTW.test.mjs
-@@ -0,0 +1,113 @@
+@@ -0,0 +1,136 @@
 +import assert from 'node:assert/strict'
 +import { createHash } from 'node:crypto'
 +import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 +import { tmpdir } from 'node:os'
 +import { join } from 'node:path'
 +import test from 'node:test'
-+import { analyze, checkPrimary, editionHash, guides } from '../scripts/zh-tw.mjs'
++import { analyze, checkPrimary, compareCoverage, editionHash, guides } from '../scripts/zh-tw.mjs'
 +import { scopes, taiwanDraft } from '../scripts/zh-tw-play.mjs'
 +
 +const card = { code: '01044', pack_code: 'test', name: 'Sample', position: 44, xp: 0, text: 'Sample text' }
@@ -1395,6 +2972,29 @@ index 0000000000000000000000000000000000000000..935e2c2cdae5f1879bf8d11065b34e36
 +  t.after(() => rmSync(root, { recursive: true, force: true }))
 +  return root
 +}
++
++test('comparison lists only missing fields on matching printings and never imports prose', () => {
++  const { report, cards } = analyze([card], [zh])
++  const other = { ...zh, text: '外部翻譯' }
++  assert.deepEqual(compareCoverage([card], report.rows, [other]),
++    { mismatches: [], gaps: [{ code: card.code, fields: ['text'] }] })
++  for (const change of [{ xp: 2 }, { real_name: 'Another' }, { double_sided: true }]) {
++    assert.deepEqual(compareCoverage([card], report.rows, [{ ...other, ...change }]),
++      { mismatches: [card.code], gaps: [] })
++  }
++  assert.throws(() => compareCoverage([card], report.rows, [other, other]), /duplicate/)
++  assert.deepEqual(cards, {})
++})
++
++test('bundled text counts toward coverage without overriding private or community translations', () => {
++  const result = analyze([card], [zh], null, [], [review])
++  assert.deepEqual(result.cards, {})
++  assert.equal(result.report.rows[0].fields.text, 'taiwan-contributor')
++  assert.equal(result.report.rows[0].bundledReference, review.reference)
++  assert.equal(analyze([card], [zh], db(), [], [review]).cards[card.code].text, '社群測試')
++  const privateReview = { ...review, fields: { text: '人工校訂' } }
++  assert.equal(analyze([card], [zh], null, [privateReview], [review]).cards[card.code].text, '人工校訂')
++})
 +
 +test('exact community match fills holes without mutating either source', () => {
 +  const { cards, report } = analyze([card], [zh], db())

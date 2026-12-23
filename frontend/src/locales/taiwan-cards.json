@@ -1,0 +1,721 @@
+[
+  {
+    "code": "10501",
+    "edition": "3e8439e7abd8a9b76f09636d9c0ea2948f3ad15dd89f288ac3fac0ae5c507c9c",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 10501 (fhvc)",
+    "fields": {
+      "name": "石上刻痕"
+    }
+  },
+  {
+    "code": "10502",
+    "edition": "6305964ff0c5628784a113195ed3a1c26efde58e49dfae263765b2f4ffd3f919",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 10502 (fhvc)",
+    "fields": {
+      "name": "石上刻痕"
+    }
+  },
+  {
+    "code": "10523",
+    "edition": "a5d5a4f8750a14c3e398381840a114dd770347c219cac1085ef0cd4c15c6e928",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 10523 (fhvc)",
+    "fields": {
+      "name": "鐵杉宅邸"
+    }
+  },
+  {
+    "code": "10549",
+    "edition": "fa0e69115d95e942cdedbb9cdbaafeded5f6b9372147e333cd0e6afe679dd8f5",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 10549 (fhvc)",
+    "fields": {
+      "name": "寂靜荒原"
+    }
+  },
+  {
+    "code": "10569",
+    "edition": "f818f27c2a9fd66c74d4c065f0f630c37de16a88a34386a83dd43246fb13efa7",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 10569 (fhvc)",
+    "fields": {
+      "name": "失蹤的姊妹"
+    }
+  },
+  {
+    "code": "10588",
+    "edition": "d26128ac06f906fcfa42106f5808b6fa59a244336c4fbee6b7ce048dcf6d5c40",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 10588 (fhvc)",
+    "fields": {
+      "name": "深處之物"
+    }
+  },
+  {
+    "code": "10605",
+    "edition": "d8569090f8894b1024acd3669290c8166f92fb879efcfd06e1ad558d6bdc5825",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 10605 (fhvc)",
+    "fields": {
+      "name": "扭曲幽谷"
+    }
+  },
+  {
+    "code": "10626",
+    "edition": "aeca89a9845a85b0dd2a336b2b10959af131cb24cc628b32729982cbe3b949fc",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 10626 (fhvc)",
+    "fields": {
+      "name": "最漫長的一夜"
+    }
+  },
+  {
+    "code": "10651",
+    "edition": "e54b4addf8a71cd2954575eb9574c59e5be9242fdb06a869615c3f5967b985ba",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 10651 (fhvc)",
+    "fields": {
+      "name": "山谷的命運"
+    }
+  },
+  {
+    "code": "10661",
+    "edition": "20b68a4819afa3cc0eb3d79b7d72b5131d2efb35b3566f959087d159c293fb10",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 10661 (fhvc)",
+    "fields": {
+      "name": "破碎的自我",
+      "subname": "你是誰？"
+    }
+  },
+  {
+    "code": "10704",
+    "edition": "469ae687f84e1fcec1ed4d5cc24a2525b0fbbb8fdac031a69b392ff5d2a98daf",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 10704 (fhvc)",
+    "fields": {
+      "name": "鐵杉谷"
+    }
+  },
+  {
+    "code": "11501",
+    "edition": "86d598b8d2a5a4a59e202f4e2f375996df57a5f40b8ab23f0273df445a4a7ce3",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 11501 (tdcc)",
+    "fields": {
+      "name": "最後一票"
+    }
+  },
+  {
+    "code": "11517",
+    "edition": "ddd213d2dcdd19350ddef04cbe905844989a1536c98afc757502af9ba498c9c2",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 11517 (tdcc)",
+    "fields": {
+      "name": "西牆"
+    }
+  },
+  {
+    "code": "11536",
+    "edition": "ca0f30b3af114b38e49cb83d84390913cbfc108f30c40dedf528b1375f92fab1",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 11536 (tdcc)",
+    "fields": {
+      "name": "沉沒街區"
+    }
+  },
+  {
+    "code": "11553",
+    "edition": "8ca180bde4e5bb421dad0b5f593018872a955df98cb6b6f09899c336c46b110b",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 11553 (tdcc)",
+    "fields": {
+      "name": "蜂場"
+    }
+  },
+  {
+    "code": "11587",
+    "edition": "d8b8d4e59e4a0f0e27457a8158b361552a49b588be0fccd0d6395267367072cd",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 11587 (tdcc)",
+    "fields": {
+      "name": "大寶庫"
+    }
+  },
+  {
+    "code": "11612",
+    "edition": "60a205996d7c118b39bafa6f5226060163507406fd26077f33e988ab18b04057",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 11612 (tdcc)",
+    "fields": {
+      "name": "古老者的宮廷"
+    }
+  },
+  {
+    "code": "11639",
+    "edition": "318c0fb9c8e46af939eca0114ab6e0f13ffa60ea7019995a48f4db65073f6e93",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 11639 (tdcc)",
+    "fields": {
+      "name": "黑曜石峽谷"
+    }
+  },
+  {
+    "code": "11673",
+    "edition": "8790850f8f1d105068451740dc29055fc527a6177d6d0331e99f82aeb1c58974",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 11673 (tdcc)",
+    "fields": {
+      "name": "沉眠者之墓"
+    }
+  },
+  {
+    "code": "11682",
+    "edition": "95848ff2b56745d542942fa1f7e0d4d845cdd7af058329ab35b86f9abdec9911",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 11682 (tdcc)",
+    "fields": {
+      "name": "阿卡姆的末日（上）"
+    }
+  },
+  {
+    "code": "11688a",
+    "edition": "f59455bd92ba21a7d5fa07a5ac3077d790c32a0b8d540ce339f0f87d0240f199",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 11688a (tdcc)",
+    "fields": {
+      "name": "阿卡姆的末日（下）"
+    }
+  },
+  {
+    "code": "12001",
+    "edition": "982f07f4b37821f189523830669c1815a38bd9cc1cfde366f734e583e9a1b40f",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 12001 (core_2026) with investigator name from cards_zh.json 08001",
+    "fields": {
+      "name": "丹妮拉·雷耶絲",
+      "subname": "機修工",
+      "traits": "監守. 工人.",
+      "text": "[reaction] 一名位於你所在地點的調查員受到敵人攻擊後：攻擊該敵人<i>（使用基本戰鬥行動或卡牌上的</i><b>戰鬥</b><i>能力）</i>。（每輪限一次。）\n[elder_sign] 效果：+1。對你所在地點的一名敵人造成 1 點傷害。",
+      "back_text": "<b>牌組張數</b>：30。\n<b>牌組構築選項</b>：守衛者（[guardian]）等級 0–5、求生者（[survivor]）等級 0–2、中立卡牌等級 0–5。\n<b>牌組構築需求</b>（不計入牌組張數）：丹妮拉的扳手、身陷險境、1 張隨機基礎弱點。"
+    }
+  },
+  {
+    "code": "12002",
+    "edition": "74f2b493cb60b765e90d28eda837f9d3441461573f122a475a83df8b4f5d054c",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 12002 (core_2026)",
+    "fields": {
+      "name": "丹妮拉的扳手",
+      "subname": "全新改良版",
+      "traits": "物品. 工具. 武器. 近戰.",
+      "text": "僅限丹妮拉·雷耶絲的牌組。\n[fast] 消耗丹妮拉的扳手：選擇你所在地點的一名敵人。該敵人與你交戰並立即攻擊你。\n[action]：<b>戰鬥</b>（[combat]）。這次攻擊你的 [combat] +2。若該敵人本輪曾攻擊你，這次攻擊造成 +1 點傷害。"
+    }
+  },
+  {
+    "code": "12003",
+    "edition": "2fc5230925615a39aa85c34d036ac806bf4a42feb3fea729646994840fcc3a6a",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 12003 (core_2026)",
+    "fields": {
+      "name": "身陷險境",
+      "traits": "缺陷.",
+      "text": "<b>揭示</b>－將身陷險境放入你的威脅區。\n<b>強制</b>－你對一名敵人造成傷害後：承受 1 點傷害，並在身陷險境上放置 1 點傷害。若此卡上有至少 3 點傷害，棄掉此卡。\n<b>強制</b>－遊戲結束時：受到 1 點肉體創傷。"
+    }
+  },
+  {
+    "code": "12004",
+    "edition": "16d2bacc40e956192367b7958b0c4a53e4d056093fe8bf3b1599ab65dbf74544",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 12004 (core_2026) with investigator name from cards_zh.json 05002",
+    "fields": {
+      "name": "喬·戴蒙德",
+      "subname": "私家偵探",
+      "traits": "偵探.",
+      "text": "[reaction] 你調查成功後：抽 1 張牌。（每輪限一次。）\n[elder_sign] 效果：+1。若你成功，抽 1 張牌並獲得 1 個資源。",
+      "back_text": "<b>牌組張數</b>：30。\n<b>牌組構築選項</b>：探求者（[seeker]）等級 0–5、守衛者（[guardian]）等級 0–2、中立卡牌等級 0–5。\n<b>牌組構築需求</b>（不計入牌組張數）：偵探的直覺、死胡同、1 張隨機基礎弱點。"
+    }
+  },
+  {
+    "code": "12005",
+    "edition": "a6647041be501cd03e371dd58829f50595d9bb4c5aff814e0e91f1c14a151dcf",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 12005 (core_2026)",
+    "fields": {
+      "name": "偵探的直覺",
+      "traits": "洞察.",
+      "text": "僅限喬·戴蒙德的牌組。\n獲得 2 個資源，並治療 1 點傷害或 1 點恐懼。\n[reaction] 你在自己的回合中抽到偵探的直覺後：展示此卡並額外抽 2 張牌。"
+    }
+  },
+  {
+    "code": "12006",
+    "edition": "34ebf66e4a1d77394e7539576e9628643d648cb067cabd884acb8975ffd419ff",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 12006 (core_2026)",
+    "fields": {
+      "name": "死胡同",
+      "traits": "失誤.",
+      "text": "<b>強制</b>－當你搜尋自己的牌組，且搜尋範圍內有死胡同時：抽取此卡，取消搜尋的效果，並將牌組洗牌。\n<b>強制</b>－遊戲結束或你被淘汰時，若此卡在你的手牌中：你少獲得 2 點經驗值。"
+    }
+  },
+  {
+    "code": "12007",
+    "edition": "b36fa55d2d3d7d1cff5f3690d7c25d072810c57432a68bfc266169107c42dd62",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 12007 (core_2026) with investigator name from cards_zh.json 07003",
+    "fields": {
+      "name": "特里希‧斯卡波羅",
+      "subname": "前間諜",
+      "traits": "機構. 罪犯.",
+      "text": "你的回合中，你可以額外執行 1 次行動，僅限用來躲避。\n[elder_sign] 效果：+0。這次檢定結算後，你可以與所有敵人解除交戰，並移動到一個相連地點。",
+      "back_text": "<b>牌組張數</b>：30。\n<b>牌組構築選項</b>：流浪者（[rogue]）等級 0–5、探求者（[seeker]）等級 0–2、中立卡牌等級 0–5。\n<b>牌組構築需求</b>（不計入牌組張數）：祕密行動、黑室特務、1 張隨機基礎弱點。"
+    }
+  },
+  {
+    "code": "12008",
+    "edition": "9e24a17d55a7edd16bf7861067b79dcbb3a5b2b64f488618a773176e5b358544",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 12008 (core_2026)",
+    "fields": {
+      "name": "祕密行動",
+      "subname": "暗中行動",
+      "traits": "天賦. 非法.",
+      "text": "僅限特里希‧斯卡波羅的牌組。\n[reaction] 你躲避一名敵人後，消耗祕密行動：抽 1 張牌或移動到一個相連地點。"
+    }
+  },
+  {
+    "code": "12009",
+    "edition": "85c1c95a3e8316bcbaf73f3cae3eaac7d15ee93598c43e93dd08a687971a24eb",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 12009 (core_2026)",
+    "fields": {
+      "name": "黑室特務",
+      "traits": "人形. 結社.",
+      "text": "獵人。獵物（僅限特里希‧斯卡波羅）。\n<b>強制</b>－你躲避黑室特務後：將你的 1 個線索放在你所在地點。若你無法這麼做，該敵人重整、與你交戰並立即攻擊你。"
+    }
+  },
+  {
+    "code": "12010",
+    "edition": "8262f1e2f1ef21e93e535308b5383635484becbe1f59e7e19e4008c937c8e22a",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 12010 (core_2026) with investigator name from cards_zh.json 07004",
+    "fields": {
+      "name": "戴克斯特‧德雷克",
+      "subname": "魔術師",
+      "traits": "表演者. 巫師.",
+      "text": "[reaction] 你打出一張支援卡後：將你控制的另一張非劇情支援卡收回手牌，或從手牌打出一張不同的支援卡<i>（支付其費用）</i>。（每輪限一次。）\n[elder_sign] 效果：+1。你可以將你所在地點的一張非劇情支援卡移回持有者手中。",
+      "back_text": "<b>牌組張數</b>：30。\n<b>牌組構築選項</b>：潛修者（[mystic]）等級 0–5、流浪者（[rogue]）等級 0–2、中立卡牌等級 0–5。\n<b>牌組構築需求</b>（不計入牌組張數）：「接下來的戲法……」、死靈之書<i>（德雷克譯本）</i>、1 張隨機基礎弱點。"
+    }
+  },
+  {
+    "code": "12011",
+    "edition": "d8ad0987535acef6bc5c96afb2c262973da3d8401e00722bc06b2994227ee23c",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 12011 (core_2026)",
+    "fields": {
+      "name": "「接下來的戲法……」",
+      "traits": "法術. 詭計.",
+      "text": "僅限戴克斯特‧德雷克的牌組。\n從你的牌組搜尋一張[[法術]]或[[物品]]支援卡並打出，費用減少 2<i>（將牌組洗牌）</i>。此行動不會引發藉機攻擊。"
+    }
+  },
+  {
+    "code": "12012",
+    "edition": "0127e96e1ebc3d6fb89e9eead7ea552b9e23ad4dcf6190bdef5436eaa874cf0d",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 12012 (core_2026)",
+    "fields": {
+      "name": "死靈之書",
+      "subname": "德雷克譯本",
+      "traits": "物品. 書籍. 受詛咒.",
+      "text": "<b>揭示</b>－將死靈之書放入你的威脅區。只有下方的 [action] 能力能使它離場。\n你不能打出支援卡，也不能觸發你控制的其他支援卡上的能力。\n[action]：進行 [willpower] 檢定（5）。若成功，棄掉死靈之書。若失敗，將它洗入你的牌組並承受 1 點恐懼。"
+    }
+  },
+  {
+    "code": "12013",
+    "edition": "524e6c7b7de4f590794fac311358970ed9dadf19a35999cc170c37527c60a042",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 12013 (core_2026)",
+    "fields": {
+      "name": "伊莎貝爾·巴恩斯",
+      "subname": "歸來者",
+      "traits": "天選. 獵人.",
+      "text": "[fast] 在你進行技能檢定時，承受 1 點直接恐懼：從你的棄牌堆將一張符合條件的技能卡投入這次檢定。檢定結算後，將該卡洗入你的牌組。（每輪限一次。）\n[elder_sign] 效果：+1。若你成功，治療 1 點恐懼。",
+      "back_text": "<b>牌組張數</b>：30。\n<b>牌組構築選項</b>：求生者（[survivor]）等級 0–5、潛修者（[mystic]）等級 0–2、中立卡牌等級 0–5。\n<b>牌組構築需求</b>（不計入牌組張數）：伊莎貝爾的雙槍 .45、崩潰邊緣、1 張隨機基礎弱點。"
+    }
+  },
+  {
+    "code": "12014",
+    "edition": "ba0dc628e476d9fa852b58779f726f1d64e021bdb8add75f9bf007446e5b2bda",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 12014 (core_2026)",
+    "fields": {
+      "name": "伊莎貝爾的雙槍 .45",
+      "subname": "滿載復仇怒火",
+      "traits": "物品. 武器. 槍械.",
+      "text": "僅限伊莎貝爾·巴恩斯的牌組。使用次數（6 顆子彈）。\n[action] 花費 1 顆子彈：<b>戰鬥</b>（[combat]）。這次攻擊你的 [combat] +1，且造成 +1 點傷害。\n[reaction] 結算上述能力後，花費 1 顆子彈並消耗伊莎貝爾的雙槍 .45：<b>戰鬥</b>（[agility]）。這次攻擊你的 [agility] +1，且造成 +1 點傷害。"
+    }
+  },
+  {
+    "code": "12015",
+    "edition": "ed8e9836acab223a3cae4002f9d611a37a64f49ac0b44c2305451aea8678f1fb",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 12015 (core_2026)",
+    "fields": {
+      "name": "崩潰邊緣",
+      "traits": "困境.",
+      "text": "<b>揭示</b>－承受 1 點直接傷害。然後，若你剩餘的理智值為 6 或更低，承受 1 點直接傷害。然後，若你剩餘的理智值為 3 或更低，承受 1 點直接傷害。"
+    }
+  },
+  {
+    "code": "12105",
+    "edition": "48ab9d31a1c5d0431b17c95472e78dd97ecec92defbca2fdb1efda70c10737c8",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 12105 (core_2026)",
+    "fields": {
+      "name": "蔓延的火焰"
+    }
+  },
+  {
+    "code": "12133",
+    "edition": "672a220e9cd32ab97b0a0abf525728c0d2ddf9829a099aeae15dfb54337a300c",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 12133 (core_2026)",
+    "fields": {
+      "name": "障眼法"
+    }
+  },
+  {
+    "code": "12168",
+    "edition": "61338390327204723909f1ec72d66346fd4132f6b67dc4716bd86c6ca577dd03",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 12168 (core_2026)",
+    "fields": {
+      "name": "灰燼女王"
+    }
+  },
+  {
+    "code": "60151",
+    "edition": "517d868af4ee731ab4345db343b7d3471d33ab3c956878788b9bde87e291a377",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 60151 (tom) with investigator name from cards_zh.json 06001",
+    "fields": {
+      "name": "托米·馬爾登",
+      "subname": "警官",
+      "traits": "警察.",
+      "text": "[action] 花費 1 個資源，或從場上棄掉你控制的一張[[槍械]]支援卡：從手牌打出一張[[槍械]]支援卡，支付其費用。該卡入場時額外放置 2 顆子彈。\n[elder_sign] 效果：+1。在你控制的一張具有使用次數（子彈）的支援卡上放置 1 顆子彈。",
+      "back_text": "<b>牌組張數</b>：30。\n<b>牌組構築選項</b>：守衛者（[guardian]）等級 0–5、中立卡牌等級 0–5。\n<b>牌組構築需求</b>（不計入牌組張數）：貝姬、失控、1 張隨機基礎弱點。"
+    }
+  },
+  {
+    "code": "60152",
+    "edition": "2448001dd9eb053ce936de1da6b11bafce48a862a96fc36752ca7aaf174daba9",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 60152 (tom)",
+    "fields": {
+      "name": "貝姬",
+      "subname": "特製馬林 1894 型",
+      "traits": "物品. 武器. 槍械.",
+      "text": "僅限托米·馬爾登的牌組。使用次數（2 顆子彈）。\n[action] 花費 1 顆子彈：<b>戰鬥</b>（[combat]）。這次攻擊你的 [combat] +2，且造成 +1 點傷害。\n[reaction] 你觸發上述 [action] 能力時，消耗貝姬：這次攻擊忽略冷漠和反擊關鍵字。"
+    }
+  },
+  {
+    "code": "60153",
+    "edition": "3c11b46c0deb4aa957387f61e9ede47560705fdcd0484fedc551f22bbdd0ffb7",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 60153 (tom)",
+    "fields": {
+      "name": "失控",
+      "traits": "缺陷.",
+      "text": "<b>揭示</b>－你必須棄掉你控制的所有[[槍械]]支援卡，或失去 5 個資源。"
+    }
+  },
+  {
+    "code": "60251",
+    "edition": "fbc82f2922f56e5f9a9ed90ea3d5de207d71d5fd1f686d3a18635e55a624f502",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 60251 (car) with investigator name from cards_zh.json 05001",
+    "fields": {
+      "name": "卡洛琳·弗恩",
+      "subname": "心理學家",
+      "traits": "醫護. 學者.",
+      "text": "[reaction] 你為一名調查員或一張[[盟友]]支援卡治療至少 1 點恐懼後：在你所在地點發現 1 個線索。（每輪限一次。）\n[elder_sign] 效果：+1。為你所在地點的一名調查員治療 1 點恐懼。",
+      "back_text": "<b>牌組張數</b>：30。\n<b>牌組構築選項</b>：探求者（[seeker]）等級 0–5、中立卡牌等級 0–5。\n<b>牌組構築需求</b>（不計入牌組張數）：實驗心理學、不破之網、1 張隨機基礎弱點。"
+    }
+  },
+  {
+    "code": "60252",
+    "edition": "d0499be95080ec3a7c6457860c9dbc8a74ab0b964908f3d51254b35c2ab754c6",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 60252 (car)",
+    "fields": {
+      "name": "實驗心理學",
+      "traits": "物品. 書籍. 科學.",
+      "text": "僅限卡洛琳·弗恩的牌組。\n[action]：進行 [intellect] 檢定（2）。若成功，為你所在地點的一名調查員或一張[[盟友]]支援卡治療 1 點恐懼。\n[reaction] 你為一名調查員治療恐懼後，消耗實驗心理學：該調查員本輪的下一次技能檢定獲得 +2 技能值。"
+    }
+  },
+  {
+    "code": "60253",
+    "edition": "3828e8e1493f9a4b4dfcc32a6a1faf09fdde35cae5329c27b90df65de83c43f1",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 60253 (car)",
+    "fields": {
+      "name": "不破之網",
+      "traits": "恐怖. 幻夢境.",
+      "text": "<b>揭示</b>－將此卡放入你的威脅區。\n[reaction] 當你將要發現任意數量的線索時：改為在不破之網上放置等量的恐懼。然後，若此卡上有至少 4 點恐懼，棄掉此卡。\n<b>強制</b>－遊戲結束或你被淘汰時：你少獲得 2 點經驗值。"
+    }
+  },
+  {
+    "code": "60351",
+    "edition": "e6bfa79aeac83d006f09c432edf7d949be082e17133fd64944063e299a0843ef",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 60351 (and)",
+    "fields": {
+      "name": "安德烈·帕特爾",
+      "subname": "電影明星",
+      "traits": "表演者.",
+      "text": "[reaction] 在你的回合中，你以至少 2 點的差值通過技能檢定後：本回合你可以額外執行 1 次行動。（每輪限一次。）\n[elder_sign] 效果：+2。獲得 1 個資源。",
+      "back_text": "<b>牌組張數</b>：30。\n<b>牌組構築選項</b>：流浪者（[rogue]）等級 0–5、中立卡牌等級 0–5。\n<b>牌組構築需求</b>（不計入牌組張數）：熟記出口、熟記臺詞、熟記場景、重擔在肩、1 張隨機基礎弱點。"
+    }
+  },
+  {
+    "code": "60352",
+    "edition": "5f116aff7234ce66900b8c01db196c50eb1761944f747db78696d43978ad3c07",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 60352 (and)",
+    "fields": {
+      "name": "熟記出口",
+      "traits": "熟練.",
+      "text": "僅限安德烈·帕特爾的牌組。\n此卡投入攻擊或躲避時，獲得 [wild] [wild]。"
+    }
+  },
+  {
+    "code": "60353",
+    "edition": "e2da059750192bc50b79523daee078554ce309a20018427ac0e620dfe82f135d",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 60353 (and)",
+    "fields": {
+      "name": "熟記臺詞",
+      "traits": "熟練.",
+      "text": "僅限安德烈·帕特爾的牌組。\n此卡投入劇本卡上的技能檢定時，獲得 [wild] [wild]。"
+    }
+  },
+  {
+    "code": "60354",
+    "edition": "34ddbe2cf1a39906c4d7783a1d7dc58a284cd3f008c3ee23e13c3877b3163807",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 60354 (and)",
+    "fields": {
+      "name": "熟記場景",
+      "traits": "熟練.",
+      "text": "僅限安德烈·帕特爾的牌組。\n此卡投入調查或談判時，獲得 [wild] [wild]。"
+    }
+  },
+  {
+    "code": "60355",
+    "edition": "e011e225df11e6e9da3fd319b0096c531158ec1da5e1cab7d94953480f59ee91",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 60355 (and)",
+    "fields": {
+      "name": "重擔在肩",
+      "traits": "恐怖.",
+      "text": "<b>揭示</b>－將重擔在肩放入你的威脅區。\n<b>強制</b>－重擔在肩在場時，若你技能檢定失敗，承受 1 點恐懼並將此卡洗回你的牌組。"
+    }
+  },
+  {
+    "code": "60451",
+    "edition": "92de10da439c2fc232307b921575f9817e81cae0505c3db0e7f0a5184c553106",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 60451 (mar) with investigator name from cards_zh.json 05006",
+    "fields": {
+      "name": "瑪麗·朗博",
+      "subname": "演藝人士",
+      "traits": "表演者. 女巫.",
+      "text": "[reaction] 瑪麗·朗博被放置傷害後：抽 2 張牌並棄掉其中 1 張。（每階段限一次。）\n[elder_sign] 效果：+0。若你成功，治療 1 點傷害。",
+      "back_text": "<b>牌組張數</b>：30。\n<b>牌組構築選項</b>：潛修者（[mystic]）等級 0–5、中立卡牌等級 0–5。\n<b>牌組構築需求</b>（不計入牌組張數）：祖母的護身符、幾內亞的召喚、1 張隨機基礎弱點。"
+    }
+  },
+  {
+    "code": "60452",
+    "edition": "bcf6ba047ddf890a854e971a4adcc1414a2ce604276762d8a51255215b032da8",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 60452 (mar)",
+    "fields": {
+      "name": "祖母的護身符",
+      "traits": "物品. 護符. 神祕. 受祝福.",
+      "text": "僅限瑪麗·朗博的牌組。\n[fast] 承受 1 點直接傷害並消耗祖母的護身符：為你所在地點的一張支援卡補充 1 點充能。"
+    }
+  },
+  {
+    "code": "60453",
+    "edition": "5f2e6cc1c0e8244cfff942891068fc351389636177e33fbc6e405b19821c2392",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 60453 (mar)",
+    "fields": {
+      "name": "幾內亞的召喚",
+      "traits": "詛咒. 契約.",
+      "text": "<b>揭示</b>－將幾內亞的召喚放入你的威脅區。\n你不能治療傷害。\n[action] 從你的手牌中選擇並棄掉 3 張牌：棄掉幾內亞的召喚。"
+    }
+  },
+  {
+    "code": "60551",
+    "edition": "bf749933e5c2327855d755d537e4a1c6f43756cc4dbdc273d85825bffc797b73",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 60551 (mig)",
+    "fields": {
+      "name": "米格爾·德拉克魯茲",
+      "subname": "牧場主人",
+      "traits": "獵人. 監守.",
+      "text": "你的回合中，你可以額外執行 1 次行動，僅限用來打出事件卡。\n[elder_sign] 效果：+1。你可以將棄牌堆中的一張[[詭計]]或[[陷阱]]卡加入手牌。",
+      "back_text": "<b>牌組張數</b>：30。\n<b>牌組構築選項</b>：求生者（[survivor]）等級 0–5、中立卡牌等級 0–5。\n<b>牌組構築需求</b>（不計入牌組張數）：米格爾的背包、貓科混種、1 張隨機基礎弱點。"
+    }
+  },
+  {
+    "code": "60552",
+    "edition": "2d8f7c04000952bf0e51a16b92ad33abae5d35957aeecb5684ef5dca56dbae8b",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 60552 (mig)",
+    "fields": {
+      "name": "米格爾的背包",
+      "traits": "物品.",
+      "text": "僅限米格爾·德拉克魯茲的牌組。\n[reaction] 當你打出一張事件卡時，消耗米格爾的背包：選擇一個相連地點，視同你在該地點打出該事件卡，或抽 1 張牌。"
+    }
+  },
+  {
+    "code": "60553",
+    "edition": "38e6e5a0f5ba57d493161aa417779b469b37a598eeb03bed1211f4367e25df86",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 60553 (mig)",
+    "fields": {
+      "name": "貓科混種",
+      "traits": "生物. 變異.",
+      "text": "難以捉摸。獵人。獵物（僅限米格爾·德拉克魯茲）。\n貓科混種免疫玩家卡牌的效果。"
+    }
+  },
+  {
+    "code": "70001",
+    "edition": "702beda2936c9a58a87fbac8185b7dfaad981a88351b9c89373c8abec892611d",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 70001 (lol)",
+    "fields": {
+      "name": "瘋狂迷宮"
+    }
+  },
+  {
+    "code": "71001",
+    "edition": "1805b187ed41e9560baa569c79117692d98d61ced23aa5e3e4a670ac6acc26f5",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 71001 (tmg)",
+    "fields": {
+      "name": "仲冬盛會"
+    }
+  },
+  {
+    "code": "72001",
+    "edition": "1b06b1560bc7f605cef2b6cc43b7df47d5ae5764141ad748e49a392eb4b909ae",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 72001 (film_fatale)",
+    "fields": {
+      "name": "致命電影"
+    }
+  },
+  {
+    "code": "90062",
+    "edition": "733e6c88fb97877372afcfea3fc774444ca17092eb8f98547c7f8bac03d0bed4",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 90062 (rop) with investigator name from cards_zh.json 08007",
+    "fields": {
+      "name": "蒙特雷·傑克",
+      "subname": "考古學家"
+    }
+  },
+  {
+    "code": "90065",
+    "edition": "08156c3367bf47f15789747c550a785a91bfa7f0e539a71c8082cf929c13a487",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 90065 (rop)",
+    "fields": {
+      "name": "往昔遺物"
+    }
+  },
+  {
+    "code": "90081",
+    "edition": "c9cb55745ecc30caed9e933363973379c366c1cf0df707f37566947ebc1b45c2",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 90081 (aof) with investigator name from cards_zh.json 04004",
+    "fields": {
+      "name": "馬泰奧神父",
+      "subname": "牧師"
+    }
+  },
+  {
+    "code": "90084",
+    "edition": "73c39489654dbc119d44d0518da25813618393236d19cf387f01eea79bfe7c2e",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 90084 (pap) with investigator name from cards_zh.json 02003",
+    "fields": {
+      "name": "珍妮·巴恩斯",
+      "subname": "普通人"
+    }
+  },
+  {
+    "code": "90087",
+    "edition": "00419964ffa09c5d31c309e1972e7703821d3715fe52e7e4100879c09c27aed1",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 90087 (enc) with investigator name from cards_zh.json 03006",
+    "fields": {
+      "name": "蘿拉·海耶斯",
+      "subname": "演員"
+    }
+  },
+  {
+    "code": "90094",
+    "edition": "1ce1fdaa4437246151c411dfdfcda617189ec0e9c364455a8995469618a37ce0",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 90094 (enc)",
+    "fields": {
+      "name": "迷魂安可曲"
+    }
+  },
+  {
+    "code": "98001",
+    "edition": "90243940013bbc2b3afddd6b0763e3f46192571733dd9e4046a2788a9adf0840",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 98001 (hoth) with investigator name from cards_zh.json 02003",
+    "fields": {
+      "name": "珍妮·巴恩斯",
+      "subname": "普通人"
+    }
+  },
+  {
+    "code": "98007",
+    "edition": "284eb0601557609bf84c7fbd22553b2758108896e2ce37018623bd8c2cd8a8ff",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 98007 (iotv) with investigator name from cards_zh.json 08004",
+    "fields": {
+      "name": "諾曼·威瑟斯",
+      "subname": "天文學家"
+    }
+  },
+  {
+    "code": "98013",
+    "edition": "a1c70aacbdbbc9b4df86b640ba2b277647bfbc1e77d080319643651af093fc31",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 98013 (tdg) with investigator name from cards_zh.json 07005",
+    "fields": {
+      "name": "賽拉斯‧馬什",
+      "subname": "水手"
+    }
+  },
+  {
+    "code": "98019",
+    "edition": "1687c1265d66f85d93c093fc40c7e01b1712eedef266ba86a7e1adee713d0c4b",
+    "kind": "contributor",
+    "reference": "Taiwan translation of cards_en.json 98019 (dre) with investigator name from cards_zh.json 11014",
+    "fields": {
+      "name": "歌莉婭‧戈德堡",
+      "subname": "作家"
+    }
+  }
+]

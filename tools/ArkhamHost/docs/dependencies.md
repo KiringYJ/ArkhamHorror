@@ -65,6 +65,15 @@ latest tag.
   the current session. The launcher does not automatically email invitations,
   make payments, register domains or change router settings.
 
+## Community contributions
+
+Thanks to [Matlin99](https://github.com/Matlin99/ArkhamHorror/tree/bd619a1dff836834a42219990982dc169f550c07)
+for the Windows hosting notes, the Chinese coverage comparison and the reports
+on stale card text, investigator replacement and skill-test timing. The web
+client uses independently written fixes and Taiwan translations. See the
+[integration notes](../../../docs/matlin99.md) in the source repository for
+specific commits and translation provenance.
+
 ## Windows runtime
 
 - [Python 3.14.11 Windows embeddable package (64-bit)](https://www.python.org/downloads/release/python-31411/)
