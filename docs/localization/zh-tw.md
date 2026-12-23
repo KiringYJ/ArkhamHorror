@@ -147,6 +147,67 @@ only matching editions with a missing field and Han characters in the reference.
 This identifies review candidates without importing the reference text. Follow
 the review process above for any independently translated or authorized additions.
 
+## Completing the web card catalog
+
+The audit at `be037c50b1` identified 455 distinct printings with 444 missing
+names, 399 missing front texts and 129 missing back texts. The Taiwan web
+supplement now covers them. It also supplies a front for 06132 without a
+private build. The original single-sided export put the translation on the
+back. The offline importer still recognizes that exact reviewed export.
+
+Run `npm run audit:zh-tw -- --fail-on-missing` without external inputs to check
+the shipped baseline. The web test loads the slim card file and checks every
+English name, front, back and customization rules field after applying the
+supplement. The snapshot has 5,929 names and 7,017 rules fields. This check
+detects missing Chinese text. It does not certify every translation or cover
+flavor text, subtitles, traits or campaign prose. The native card database
+continues to consume the shared Chinese export.
+
+### Sources and credit
+
+Each entry in [taiwan-cards.json](../../frontend/src/locales/taiwan-cards.json)
+records the English printing, edition digest and translation reference.
+The contributors used AI-assisted independent translation from the local
+English card data, with existing Taiwan terminology and the following
+references. These drafts have not received a complete human review.
+
+* [ArkhamDB contributors](https://github.com/Kamalisk/arkhamdb-json-data/tree/390728810c91b27aa3b550c8de420bb1bc14f96b/translations/zh/pack)
+  provided 46 matching names for this batch. Of these, 30 were from
+  [TomatoSoup0126's print transcriptions](https://github.com/Kamalisk/arkhamdb-json-data/pull/1943)
+  and 16 from [shkuo's community translation](https://github.com/Kamalisk/arkhamdb-json-data/pull/1733).
+  The print transcription also informed the independently worded rules for
+  60169 and 60459. Only PR 1943 explicitly reports checking printed Traditional
+  Chinese cards. With the pinned local database, the importer selected 32 print
+  fields, 16 community fields and 924 bundled fields among the 972 gaps.
+  It rejected mismatched external editions for 12193, 87038b and 98013.
+* The existing Chinese catalog supplied names and terminology for the paired
+  86038a, 86044a and 86049a faces and the nine 870xx story backs. The latter
+  use the corresponding front records' Chinese announcements for consistency
+  across eras. Compare by code and face, since several versions share a name.
+  The local Film Fatale scenario dictionary informed names in the film set.
+* [Matlin99 and earlier credits](../matlin99.md) document the previous
+  comparison. This final batch came from the English catalog audit, without
+  importing Matlin99 text. All original rights and credits remain with the
+  game creators, translators and other contributors.
+
+### Rules and transcription decisions
+
+Checked the [FFG Legacy FAQ 2.5, page 6](https://cdn.svc.asmodee.net/production-fantasyflightgames/uploads/2026/08/ahc_faq_v25_february_2026-web.pdf#page=6)
+and [Arkham Grimoire 1.1, page 41](https://cdn.svc.asmodee.net/production-fantasyflightgames/uploads/2026/07/Arkham-Grimoire-v1.1_web-1.pdf#page=41)
+against local card data and engine definitions. The following decisions
+concern displayed rules only.
+
+| Codes | Decision |
+| --- | --- |
+| 11519, 11520 | Advancing is optional when the objective is met. |
+| 11595, 11605 | The unrevealed Core of the Vault blocks entry and flooding. Slitherer in Darkness moves directly to the specified flooded location. |
+| 11674, 11691b | Retain doom on immediate advancement. The Final Seal checks defeat from reaching the doom threshold before resolving the alternative. |
+| 11689, 11709, 11711 | Match the engine's damage or horror choices and limit Demolition's casualties to the affected rooftop. |
+| 72006, 72036, 72045 | Follow the local handlers for the Elite damage condition, symbol-dependent flip and choice of a card to discard. |
+| 70033, 72050 | Preserve the deliberately scrambled puzzle and icon positions. Render the source's knowledge token as intellect. |
+| 12134, 12173 | Close the incomplete italic parenthesis and repair the broken Objective tag. |
+| 71006, 72038, 72049, 90069, 90096 | Label resolution-only backs in Chinese while preserving the destination codes. |
+
 ## Verify the full project
 
     npm ci --ignore-scripts

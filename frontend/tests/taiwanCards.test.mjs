@@ -18,32 +18,39 @@ test('Taiwan card supplements preserve printing, symbols, traits and markup on e
     const card = source.get(code)
     assert.equal(edition, editionHash(card), code)
     for (const [key, value] of Object.entries(fields)) {
-      const sourceText = code === '10503' && key === 'back_text'
-        ? card[key].replace('[[Ally] asset', '[[Ally]] asset') : card[key]
+      const id = code + '/' + key
+      let sourceText = card[key]
+      // Repair only the three malformed delimiters in the pinned exports.
+      if (id === '10503/back_text') sourceText = sourceText.replace('[[Ally] asset', '[[Ally]] asset')
+      if (id === '12134/back_text') sourceText += ')</i>'
+      if (id === '12173/text') sourceText = sourceText.replace('Objective/b>', 'Objective</b>')
       assert.deepEqual(markup(value), markup(sourceText), code + '/' + key)
+      assert.equal(value.split('\n').length, sourceText.split('\n').length, id)
+      const expected = numbers(sourceText)
+      // These investigators spell out the extra action as a numeral in Chinese.
+      if (['12007/text', '60351/text', '60551/text'].includes(id)) {
+        assert.match(sourceText, /an additional action/)
+        expected.push('1')
+        expected.sort()
+      }
+      if (id === '12082/text') expected.unshift('0') // Scrape By erratum
+      assert.deepEqual(numbers(value), expected, id)
     }
   }
 })
 
-test('Taiwan coverage includes every matched field with its own signed values and line breaks', () => {
+test('the Taiwan audit covers every card name and every English rules field without private inputs', () => {
   const english = read('public/cards_en.json')
-  const source = new Map(english.map(card => [card.code, card]))
-  const bundled = new Map(contributions.map(row => [row.code, row.fields]))
   const {report} = analyze(english, read('public/cards_zh.json'), null, [], contributions)
+  assert.equal(report.total, english.length)
+  assert.equal(report.counters.names.missing ?? 0, 0)
+  assert.equal(report.counters.rules.missing ?? 0, 0)
   const rows = new Map(report.rows.map(row => [row.code, row]))
   assert.equal(new Set(Object.values(coverage).flat()).size, 768)
   for (const [field, codes] of Object.entries(coverage)) {
     for (const code of codes) {
       const id = code + '/' + field
-      assert.notEqual(rows.get(code).fields[field], 'missing', id)
-      const translated = bundled.get(code)[field]
-      const original = source.get(code)[field]
-      assert.match(translated, /\p{Script=Han}/u, id)
-      assert.equal(translated.split('\n').length, original.split('\n').length, id)
-      const expected = numbers(original)
-      // The engine's Scrape By erratum defines the success margin.
-      if (id === '12082/text') expected.unshift('0')
-      assert.deepEqual(numbers(translated), expected, id)
+      assert.ok(rows.get(code)?.fields[field] && rows.get(code).fields[field] !== 'missing', id)
     }
   }
 })
@@ -58,8 +65,10 @@ test('Taiwan web cards fill untranslated fields without replacing a newer transl
   const shipped = read('public/cards/cards_zh.json')
   await applyTaiwanCards(shipped)
   const index = new Map(shipped.map(card => [card.code, card]))
-  for (const [field, codes] of Object.entries(coverage)) {
-    for (const code of codes) assert.match(index.get(code)[field], /\p{Script=Han}/u, code + '/' + field)
+  for (const card of read('public/cards_en.json')) {
+    for (const field of ['name', 'text', 'back_text', 'customization_text']) {
+      if (card[field]) assert.match(index.get(card.code)?.[field] ?? '', /\p{Script=Han}/u, card.code + '/' + field)
+    }
   }
   const cards = [{code:'12001', name:'已有譯名'}, {code:'other', name:'Daniela Reyes'}]
   await applyTaiwanCards(cards)

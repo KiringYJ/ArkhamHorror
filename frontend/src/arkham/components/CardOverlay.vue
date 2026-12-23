@@ -4,13 +4,15 @@ import {
   reactive,
   ref,
   computed,
+  h,
   watch,
   watchEffect,
   onMounted,
   onUnmounted,
   type VNodeRef,
 } from 'vue'
-import { cardImg, formatContent, imgsrc, isLocalized, toCamelCase } from '@/arkham/helpers'
+import { cardImg, formatContent, imgsrc, isLocalized, splitRunes, toCamelCase } from '@/arkham/helpers'
+import { runeTokenPlaceholder } from '@/arkham/icons'
 import { useUnwatermarked, warmCards } from '@/arkham/unwatermark'
 import { homebrewTokenMap } from '@/arkham/homebrewAssets'
 import { originalArt } from '@/arkham/artVariants'
@@ -1058,6 +1060,10 @@ const skillItems = computed<SkillRender[]>(() => {
  * ========================================================================== */
 
 const dbCardName = ref<string>('')
+// Card names remain escaped text. Only an identified rune becomes a span.
+const OverlayTitle = () => h('b', splitRunes(dbCardName.value).map(segment =>
+  segment.rune ? h('span', { class: `rune-${segment.rune}` }) : segment.text
+))
 const dbCardTypeName = ref<string>('')
 const dbCardFactionName = ref<string>('')
 const dbCardFactionCode = ref<string>('')
@@ -1077,6 +1083,7 @@ const TOKEN_MAP: Record<string, string> = {
   '[reaction]': '<span class="reaction-icon"></span>',
   '[willpower]': '<span class="willpower-icon"></span>',
   '[intellect]': '<span class="intellect-icon"></span>',
+  '[knowledge]': '<span class="intellect-icon"></span>',
   '[combat]': '<span class="combat-icon"></span>',
   '[agility]': '<span class="agility-icon"></span>',
   '[wild]': '<span class="wild-icon"></span>',
@@ -1116,6 +1123,7 @@ const replaceText = (text: string): string => !text ? '' :
     .replaceAll('<i>', '<span style="font-style: italic;">')
     .replaceAll('</i>', '</span>')
     .replace(tokenRE, (m) => TOKEN_MAP[m] ?? m)
+    .replace(runeTokenPlaceholder, (_, letter: string) => `<span class="rune-${letter.toUpperCase()}"></span>`)
 
 const getCardName = (dbCard: ArkhamDBCard, needBack: boolean): string | null => {
   if (!card.value || isLocalized(card.value)) return null
@@ -1215,16 +1223,16 @@ watchEffect(() => {
   dbCardName.value = dbCardTypeName.value = dbCardFactionName.value = dbCardFactionCode.value = dbCardTraits.value = dbCardText.value = dbCardCustomizationText.value = dbCardFlavor.value = ''
   const src = card.value
   if (!src) return
-  const m = src.match(/(\d+b?)(_.*)?\.avif$/)
+  const m = src.match(/(\d+[ab]?)(_.*)?\.avif$/)
   if (!m) return
   const code = originalArt(m[1])
   const tabooSuffix = m[2]
   const language = localStorage.getItem('language') || 'en'
   if (imgsrc(`cards/${m[0]}`).includes(language)) return
 
-  const dbCard = store.getDbCard(code)
-  if (!dbCard) return
-  const needBack = dbCard.code !== code
+  const face = store.getDbCardFace(code)
+  if (!face) return
+  const { card: dbCard, needBack } = face
   if (needBack && !dbCard.double_sided) return void resolveHiddenFace(src, code, dbCard, tabooSuffix)
 
   applyDbCard(dbCard, needBack, tabooSuffix)
@@ -1411,7 +1419,7 @@ watchEffect(() => {
       :class="{ reversed, Reversed: upsideDown, [`faction-${dbCardFactionCode || 'neutral'}`]: true }"
     >
       <div class="card-data-header">
-        <p v-if="dbCardName"><b>{{ dbCardName }}</b></p>
+        <p v-if="dbCardName"><OverlayTitle /></p>
       </div>
       <div class="card-data-body">
         <div class="card-info">
@@ -1450,7 +1458,7 @@ watchEffect(() => {
       :class="{ [`faction-${dbCardFactionCode || 'neutral'}`]: true }"
     >
       <div class="card-data-header">
-        <p v-if="dbCardName"><b>{{ dbCardName }}</b></p>
+        <p v-if="dbCardName"><OverlayTitle /></p>
       </div>
       <div class="card-data-body">
         <p v-html="dbCardCustomizationText"></p>

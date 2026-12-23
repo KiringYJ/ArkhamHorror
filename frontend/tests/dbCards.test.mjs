@@ -75,6 +75,9 @@ test('unsuffixed runtime codes resolve split-card front translations', async (t)
   assert.equal(store.getDbCard('07330b')?.code, dagonBack.code)
   assert.equal(store.getDbCard('07331')?.code, hydraFront.code)
   assert.equal(store.getDbCard('07331b')?.code, hydraBack.code)
+  assert.equal(store.getDbCardFace('07330').needBack, false)
+  assert.equal(store.getDbCardFace('07330a').needBack, false)
+  assert.equal(store.getDbCardFace('07330b').needBack, false)
 })
 
 test('a record filed under a "b" code wins its own key whatever the file order', async (t) => {
@@ -95,6 +98,7 @@ test('the alias still describes a double-sided card\'s back', async (t) => {
   const store = await withStore(t, [scenario])
 
   assert.equal(store.getDbCard('51020b')?.code, '51020')
+  assert.equal(store.getDbCardFace('51020b').needBack, true)
 })
 
 test('a Masked Carnevale-Goer never resolves to the enemy it hides', async (t) => {

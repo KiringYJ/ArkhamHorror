@@ -87,6 +87,14 @@ export const useDbCardStore = defineStore("dbCards", {
   } as DbCardsState),
 
   actions: {
+    getDbCardFace(code: string) {
+      const card = this.getDbCard(code)
+      if (!card) return null
+      // Only a borrowed b alias refers to the back fields. An unsuffixed
+      // code can also resolve to a separately printed a front.
+      return { card, needBack: code.endsWith('b') && card.code !== code }
+    },
+
     getDbCard(code: string): ArkhamDBCard | null {
       if (this.dbCards.length < 1) {
         void this.initDbCards()
