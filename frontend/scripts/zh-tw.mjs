@@ -163,6 +163,7 @@ export function analyze(english, chinese, db, reviews = [], bundled = []) {
     }
     const {row, path, attested} = selectSource(c,db,warnings)
     const review = edits.get(code)
+    const fallback = defaults.get(code)
     const record = {code, pack:c.pack_code, position:c.position, edition:editionHash(c),
       reprintOf:c.duplicate_of_code ?? null, alternateOf:c.alternate_of_code ?? null,
       path, reference:review?.reference, fields:{}, differs:[]}
@@ -171,7 +172,12 @@ export function analyze(english, chinese, db, reviews = [], bundled = []) {
       const prior = z[f], value = row?.[f], manual = review?.fields?.[f]
       if (f !== 'name' && !c[f] && !prior && !value && !manual) continue
       let text = prior, kind = hasHan(prior) ? 'repo-zh-unverified' : 'missing'
-      if (hasHan(value)) {
+      // Reject only the reviewed, stale wording. A corrected edition can
+      // become the preferred translation without removing a code-wide ban.
+      if (f === 'text' && fallback?.excludedTextSha256 && hasHan(value) &&
+          dig(value) === fallback.excludedTextSha256) {
+        record.excludedTextSha256 = fallback.excludedTextSha256
+      } else if (hasHan(value)) {
         const print = attested && (f !== 'pack_name' || db.hashes['translations/zh/packs.json'] === packsHash)
         if (hasHan(prior) && prior !== value) record.differs.push(f)
         if (print || kind === 'missing') {
@@ -199,7 +205,6 @@ export function analyze(english, chinese, db, reviews = [], bundled = []) {
           kind = review.kind
         }
       }
-      const fallback = defaults.get(code)
       if (kind === 'missing' && fallback?.fields[f]) {
         text = fallback.fields[f]
         kind = 'taiwan-contributor'

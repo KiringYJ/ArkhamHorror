@@ -49,6 +49,19 @@ test('bundled text counts toward coverage without overriding private or communit
   assert.equal(analyze([card], [zh], null, [privateReview], [review]).cards[card.code].text, '人工校訂')
 })
 
+test('known translation errors fall back by exact field digest and accept later corrections', () => {
+  const source = db()
+  const entry = source.translations.get(card.code)[0].c
+  const excludedTextSha256 = createHash('sha256').update(entry.text).digest('hex')
+  const bundled = [{ ...review, excludedTextSha256 }]
+  const first = analyze([card], [zh], source, [], bundled)
+  assert.equal(first.report.rows[0].excludedTextSha256, excludedTextSha256)
+  assert.equal(first.report.rows[0].fields.text, 'taiwan-contributor')
+  assert.deepEqual(first.cards, {})
+  entry.text = '修訂譯文'
+  assert.equal(analyze([card], [zh], source, [], bundled).cards[card.code].text, entry.text)
+})
+
 test('exact community match fills holes without mutating either source', () => {
   const { cards, report } = analyze([card], [zh], db())
   assert.deepEqual(cards[card.code], { text: '社群測試' })
