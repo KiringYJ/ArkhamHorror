@@ -47,7 +47,7 @@ concealedLocationFor iid c = case c.placement of
   _ -> pure Nothing
 
 moveExposedEnemyToConcealedLocation
-  :: (HasGame m, ReverseQueue m) => InvestigatorId -> ConcealedCard -> EnemyId -> m ()
+  :: ReverseQueue m => InvestigatorId -> ConcealedCard -> EnemyId -> m ()
 moveExposedEnemyToConcealedLocation iid c enemy = do
   mlocation <- concealedLocationFor iid c
   case mlocation of

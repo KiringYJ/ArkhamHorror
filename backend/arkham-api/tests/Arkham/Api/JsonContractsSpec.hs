@@ -2242,7 +2242,7 @@ spec = describe "Native client contract fixtures" do
         case QuestionPresentation.questionPresentation 41 question of
           QuestionPresentation.QuestionPresentation _ _ _ choices ->
             any
-              ( \(QuestionPresentation.ChoicePresentation _ kind _ _ _ _ _) ->
+              ( \(QuestionPresentation.ChoicePresentationWithMetadata _ kind _ _ _ _ _ _) ->
                   kind == QuestionPresentation.DrawEncounterCard
               )
               choices
@@ -3275,13 +3275,9 @@ spec = describe "Native client contract fixtures" do
                 (Just actorId)
                 (Just (QuestionPresentation.LocationEntity _))
                 Nothing
-                (Just ability)
+                (Just (QuestionPresentation.AbilityPresentation _ 1 "forced" [] True))
                 (Just QuestionPresentation.FreePresentationCost)
-              ] -> do
-                actorId `shouldBe` InvestigatorId "01001"
-                ability
-                  `shouldSatisfy` \(QuestionPresentation.AbilityPresentation _ 1 "forced" [] True) ->
-                    True
+              ] -> actorId `shouldBe` InvestigatorId "01001"
           other ->
             expectationFailure
               $ "Expected one native Gathering forced-ability descriptor, got "
@@ -4157,7 +4153,7 @@ spec = describe "Native client contract fixtures" do
                           <> ", got "
                           <> show other
                     find
-                      ( \(QuestionPresentation.ChoicePresentation sourceIndex _ _ _ _ _ _) ->
+                      ( \(QuestionPresentation.ChoicePresentationWithMetadata sourceIndex _ _ _ _ _ _ _) ->
                           sourceIndex == movementSourceIndex
                       )
                       presentationChoices
@@ -4314,7 +4310,7 @@ spec = describe "Native client contract fixtures" do
                     presentationChoices `shouldSatisfy` (not . null)
                     choiceCount `shouldBe` length rawChoices
                     find
-                      ( \(QuestionPresentation.ChoicePresentation sourceIndex _ _ _ _ _ _) ->
+                      ( \(QuestionPresentation.ChoicePresentationWithMetadata sourceIndex _ _ _ _ _ _ _) ->
                           sourceIndex == q39SourceIndex
                       )
                       presentationChoices

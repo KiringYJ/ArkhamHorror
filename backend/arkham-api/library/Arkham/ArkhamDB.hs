@@ -215,10 +215,12 @@ keyBytes key = do
 
 encryptToken :: MonadIO m => Text -> Text -> m TokenCiphertext
 encryptToken key plaintext = liftIO do
+  cipher <- either (const $ fail "Invalid ArkhamDB token key") pure (initAES key)
   nonce <- getRandomBytes 12
-  let Right cipher = initAES key
-      CryptoPassed aead = aeadInit AEAD_GCM cipher nonce
-      (tag, ciphertext) = aeadSimpleEncrypt aead (mempty :: ByteString) (encodeUtf8 plaintext) 16
+  aead <- case aeadInit AEAD_GCM cipher nonce of
+    CryptoPassed value -> pure value
+    CryptoFailed _ -> fail "Could not initialize ArkhamDB token encryption"
+  let (tag, ciphertext) = aeadSimpleEncrypt aead (mempty :: ByteString) (encodeUtf8 plaintext) 16
       render = decodeUtf8 . B64Url.encodeUnpadded
   pure $ TokenCiphertext $ T.intercalate ":" ["v1", render nonce, render (BA.convert tag), render ciphertext]
 
