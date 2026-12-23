@@ -2,9 +2,9 @@ name: Haskell CI
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "main", "zh-tw-windows-v1.2.1" ]
   pull_request:
-    branches: [ "main" ]
+    branches: [ "main", "zh-tw-windows-v1.2.1" ]
 
 permissions:
   contents: read

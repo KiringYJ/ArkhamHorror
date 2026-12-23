@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - zh-tw-windows-v1.2.1
   workflow_dispatch:
     inputs:
       base_sha:
