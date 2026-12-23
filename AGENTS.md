@@ -16,6 +16,19 @@ translation dictionaries and test fixtures that exercise localization.
 Write explanations of those strings in English. Preserve third-party names,
 licenses and attribution.
 
+## Language and locale names
+
+Use language and script names in UI labels, documentation, comments, test
+descriptions, diagnostics, attribution notes and commit messages. Write
+`Traditional Chinese` and `Simplified Chinese`. Never use a country or
+region name as shorthand for a language, script, translation or locale.
+Add a regional qualifier only when distinguishing regional usage, such as
+`Traditional Chinese (Taiwan)`.
+
+Keep technical locale identifiers such as `zh-tw`, `zh-cn` and `zh-Hant-TW`
+intact. Use locale codes for locale-specific metadata. Preserve names,
+geographic references, original credits and externally defined identifiers.
+
 ## Architecture
 
 The Haskell API and game engine live in `backend/arkham-api/`. The Vue 3

@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Replaced build-time OpenCC conversion with 333 tracked Taiwan UI translations.
+- Replaced build-time OpenCC conversion with 333 tracked Traditional Chinese UI translations.
   The host checks coverage without shipping dictionaries.
 
 - Expanded the Traditional Chinese help in the host panel with setup, deck

@@ -21,14 +21,14 @@ If the images are unavailable, Docker can build the same commit from the
 KiringYJ fork. The launcher uses neither the original installer nor a rolling
 latest tag.
 
-## Native Traditional Chinese (Taiwan) localization
+## Native Traditional Chinese localization
 
 - [app/native/zh-tw.patch](../app/native/zh-tw.patch) applies independently to the commit above. Docker
   Buildx applies it, prepares the data, checks priority coverage and generates
   and validates the catalog during the build. The host panel leaves browser
   content unchanged.
 - Redistribution rights have not been verified for every item. The client
-  patch contains the Taiwan card supplement, campaign guides, community
+  patch contains the Traditional Chinese card supplement, campaign guides, community
   scenarios and optional narrative variants. The base card file comes from
   the pinned game. External ArkhamDB checkouts, private supplements and artwork
   are excluded. The external comparison used the following revision and PR.
@@ -36,7 +36,7 @@ latest tag.
   [pull request #1943](https://github.com/Kamalisk/arkhamdb-json-data/pull/1943).
   The pull request covers only the five Chapter Two investigator decks. Do
   not describe community data as a complete official Traditional Chinese set.
-- The interface uses tracked Taiwan messages. Priority checks run offline without a conversion dictionary.
+- The interface uses tracked Traditional Chinese messages. Priority checks run offline without a conversion dictionary.
 - You may place a review.json file and an arkhamdb folder in [app/native/local](../app/native/local)
   if you have permission to use their contents. Stop the game before updating
   them. The next launch rebuilds the site. Players receive the text, so keep
@@ -69,7 +69,7 @@ latest tag.
 Thanks to [Matlin99](https://github.com/Matlin99/ArkhamHorror/tree/bd619a1dff836834a42219990982dc169f550c07)
 for the Windows hosting notes, the Chinese coverage comparison and the reports
 on stale card text, investigator replacement and skill-test timing. The web
-client uses independently written fixes and Taiwan translations. See the
+client uses independently written fixes and Traditional Chinese translations. See the
 [integration notes](../../../docs/matlin99.md) in the source repository for
 specific commits and translation provenance.
 

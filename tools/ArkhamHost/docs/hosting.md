@@ -63,7 +63,7 @@ See the [open remote registration issue](troubleshooting.md#open-issue-with-remo
 
 1. Each player needs a separate game account on the host computer. Choose
    a unique password and keep it safe. This setup has no password reset
-   email service. The default language is Traditional Chinese (Taiwan).
+   email service. The default language is Traditional Chinese.
    Returning browsers keep their previous language. To change it, go to
    Settings > Language.
 
@@ -116,7 +116,7 @@ See the [open remote registration issue](troubleshooting.md#open-issue-with-remo
 ## Traditional Chinese coverage
 
 - Hover over a card or press and hold to read its translated text. The
-  Taiwan web client includes card names, rules, subtitles, traits and
+  Traditional Chinese web client includes card names, rules, subtitles, traits and
   flavor text. Card images and deliberately encoded puzzle symbols stay
   unchanged.
 - The client includes 13 campaign guides, 22 standalone guides, 15 community

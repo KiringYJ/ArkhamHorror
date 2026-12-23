@@ -1,8 +1,8 @@
-# Traditional Chinese (Taiwan)
+# Traditional Chinese
 
-Choose **Traditional Chinese (Taiwan)** in Settings. On first launch, the app
+Choose **Traditional Chinese** in Settings. On first launch, the app
 recognizes both `zh-TW` and `zh-Hant-TW`. The existing `zh`, `zh-cn` and other
-language options remain available. To make Taiwanese Traditional Chinese the
+language options remain available. To make Traditional Chinese the
 default for a self-hosted deployment, set `VITE_DEFAULT_LANGUAGE=zh-tw` before
 building. A language saved in the browser takes precedence.
 
@@ -28,7 +28,7 @@ The paths and commands below are relative to `frontend/`.
   and community translations under each project's `locales/zh-tw/` directory.
   These work without the Windows control panel or external data.
 
-## Taiwan terminology
+## Traditional Chinese terminology
 
 Translate new prompts from the English message and check the control or rule
 that uses it. Keep player-facing text in the tracked locale. Use the printed
@@ -36,7 +36,7 @@ card name for a named card and preserve icons, trait markup, placeholders and
 plural branches. For example, the English `and` message says “or”, but
 `AbilityButton.vue` uses it to join both skills in `AndAbilitySkills`.
 
-| English | Taiwan UI | Usage |
+| English | Traditional Chinese UI | Usage |
 | --- | --- | --- |
 | investigator / lead investigator | 調查員 / 調查員隊長 | Player characters |
 | campaign / scenario | 戰役 / 劇本 | Game structure |
@@ -102,7 +102,7 @@ punctuation.
 - `repo-zh-face-reviewed` uses the Chinese back field for the front of
   single-sided card `06132` only when both field hashes match.
 - `db-zh-community` marks external community data.
-- `taiwan-contributor` marks an edition-matched bundled field. For new
+- `zh-tw-contributor` marks an edition-matched bundled field. For new
   descriptive fields, see the per-field `descriptionSources` codes below.
 - `symbolic` identifies punctuation, rune sequences and the retained
   alphabet on 70039. No translation is required for these fields.
@@ -280,13 +280,13 @@ the primary source for each scope and exceptions by slash-separated key
 relative to that scope. Numeric segments are zero-based array indices.
 `english` denotes a direct translation or source-based correction,
 `zh` and `zh-cn` denote reuse of existing Chinese text with Traditional
-Chinese conversion and editing, `taiwan` preserves earlier zh-tw entries,
+Chinese conversion and editing, `zh-tw` preserves earlier zh-tw entries,
 and `literal` denotes symbolic text or a message link. The index covers
 15,807 guide, log, label and supporting messages and 394 narrative variant
 messages. Its SHA-256 values cover the corresponding parsed JSON trees
 serialized as UTF-8 with sorted keys, compact separators and unescaped
 Unicode. The English trees are the composed locale modules before icon
-normalization. The zh-tw trees are the checked-in guides, the merged
+normalization. The `zhTwSha256` hashes cover the checked-in guides, the merged
 homebrew files per scope, the `core2` and `tooltips` subtrees of the zh-tw
 base file, the customization dictionary and the two dedicated variant files.
 

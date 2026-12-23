@@ -42,7 +42,7 @@ test('comparison lists only missing fields on matching printings and never impor
 test('bundled text counts toward coverage without overriding private or community translations', () => {
   const result = analyze([card], [zh], null, [], [review])
   assert.deepEqual(result.cards, {})
-  assert.equal(result.report.rows[0].fields.text, 'taiwan-contributor')
+  assert.equal(result.report.rows[0].fields.text, 'zh-tw-contributor')
   assert.equal(result.report.rows[0].bundledReference, review.reference)
   assert.equal(analyze([card], [zh], db(), [], [review]).cards[card.code].text, '社群測試')
   const privateReview = { ...review, fields: { text: '人工校訂' } }
@@ -56,7 +56,7 @@ test('known translation errors fall back by exact field digest and accept later 
   const bundled = [{ ...review, excludedTextSha256 }]
   const first = analyze([card], [zh], source, [], bundled)
   assert.equal(first.report.rows[0].excludedTextSha256, excludedTextSha256)
-  assert.equal(first.report.rows[0].fields.text, 'taiwan-contributor')
+  assert.equal(first.report.rows[0].fields.text, 'zh-tw-contributor')
   assert.deepEqual(first.cards, {})
   entry.text = '修訂譯文'
   assert.equal(analyze([card], [zh], source, [], bundled).cards[card.code].text, entry.text)

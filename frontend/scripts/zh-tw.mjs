@@ -218,13 +218,13 @@ export function analyze(english, chinese, db, reviews = [], bundled = []) {
       }
       if (kind === 'missing' && fallback?.fields[f]) {
         text = fallback.fields[f]
-        kind = 'taiwan-contributor'
+        kind = 'zh-tw-contributor'
         record.bundledReference = fallback.reference
         if (fallback.descriptionSources?.[f]) {
           (record.descriptionSources ??= {})[f] = fallback.descriptionSources[f]
         }
       }
-      if (text !== prior && kind !== 'taiwan-contributor') {
+      if (text !== prior && kind !== 'zh-tw-contributor') {
         if (!cards[code]) cards[code] = {}
         cards[code][f] = text
         counters.changes++
