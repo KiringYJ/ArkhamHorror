@@ -24,6 +24,6 @@ pause
 exit /b 1
 :fail
 echo.
-echo 控制台未能啟動。請保留上方訊息並參閱 USER_GUIDE.txt。
+echo 控制台未能啟動。請保留上方訊息並參閱 docs\troubleshooting.md。
 pause
 exit /b 1

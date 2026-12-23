@@ -1,6 +1,4 @@
 # Keep the Windows distribution byte-identical, including in source archives.
 Start.cmd -text whitespace=cr-at-eol
-VERSION.txt -text whitespace=cr-at-eol
-USER_GUIDE.txt -text whitespace=cr-at-eol
 # Diff context lines can contain a single space.
 app/native/zh-tw.patch -whitespace

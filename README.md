@@ -86,6 +86,12 @@ this step, the app loads images from the CDN automatically — no extra setup ne
 
 ### Windows Users
 
+For the Windows x64 Traditional Chinese preview, follow the [Arkham Host
+quick start](tools/ArkhamHost/README.md). To work on the translations, see
+[Traditional Chinese localization](docs/localization/zh-tw.md).
+
+For the upstream installation through WSL, follow these steps.
+
 - Install Docker, specifically the version of Docker known as [Docker Desktop](https://docs.docker.com/desktop/).
 - Install a "terminal only" version of Ubuntu that can be run inside of Windows, for which the easiest available method is to [install from the Microsoft Store](https://documentation.ubuntu.com/wsl/latest/howto/install-ubuntu-wsl2/#method-3-install-from-the-microsoft-store). You may choose any Linux distro other than Ubuntu if you know what you are doing.
 - In Docker Desktop, go to `Settings > Resources > WSL Integration` and enable integration with Ubuntu Linux distro that you installed in the previous step. This allows us to access Docker from inside Ubuntu.

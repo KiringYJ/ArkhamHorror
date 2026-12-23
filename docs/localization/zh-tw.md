@@ -6,10 +6,13 @@ language options remain available. To make Taiwanese Traditional Chinese the
 default for a self-hosted deployment, set `VITE_DEFAULT_LANGUAGE=zh-tw` before
 building. A language saved in the browser takes precedence.
 
+For setup and invitations, see the [Windows host guide](../../tools/ArkhamHost/docs/hosting.md).
+The paths and commands below are relative to `frontend/`.
+
 ## Where translations live
 
-- Maintain reviewed UI text and corrections in [the Vue I18n locale](src/locales/zh-tw.ts),
-  [base.json](src/locales/zh-tw/base.json) and [campaigns.json](src/locales/zh-tw/campaigns.json).
+- Maintain reviewed UI text and corrections in [the Vue I18n locale](../../frontend/src/locales/zh-tw.ts),
+  [base.json](../../frontend/src/locales/zh-tw/base.json) and [campaigns.json](../../frontend/src/locales/zh-tw/campaigns.json).
   Missing messages fall back to English.
 - The web client and native locale catalog share `public/cards_zh.json`.
   Leave the source file, images and the `zh` and `zh-cn` locales unchanged.

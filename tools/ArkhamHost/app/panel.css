@@ -64,6 +64,10 @@ dialog::backdrop{background:#041012c9;backdrop-filter:blur(3px)}dialog h2{margin
 dialog form{float:right}dialog .link[aria-label]{font-size:24px}
 dialog ol{color:var(--text);padding-inline-start:22px;font-size:15px}dialog li{padding-left:5px;margin-bottom:10px}dialog li::marker{color:var(--gold)}
 dialog .line{justify-content:flex-end;margin-top:24px}
+#guide details:first-of-type{margin-top:18px}
+#guide summary::after{content:"+";margin-left:auto;color:var(--gold)}
+#guide details[open] summary::after{content:"−"}
+#guide .body p+p{margin-top:10px}
 [hidden]{display:none!important}
 @media(max-width:780px){main{width:min(100% - 32px,560px);padding-top:18px}.grid{grid-template-columns:1fr;gap:15px}.card{padding:22px}.dial{opacity:.22;right:-160px}.intro{padding:27px 0 23px}.bar span{display:none}.title{gap:12px}.brand strong{font-size:16px}.brand small{font-size:9px;letter-spacing:3.3px}.brand{gap:8px}.brand img{width:35px;height:35px}.intro p{font-size:14px}.meta{font-size:12px}summary{gap:8px}.button,button{padding-inline:14px}.status{padding-inline:9px}.line.tools{flex-wrap:wrap}}
 @media(max-width:390px){.title h1{font-size:27px}summary svg:first-child{display:none}.card{padding:19px}.brand strong{font-size:14px}.meta{font-size:11px}.brand img{width:30px}}
