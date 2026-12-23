@@ -169,9 +169,12 @@ variable "app_memory_target_utilization" {
 }
 
 variable "domain" {
-  description = "Public hostname. Leave empty to skip cert-manager/ingress hostname routing."
+  description = "Public hostname controlled by this deployment."
   type        = string
-  default     = "arkhamhorror.app"
+  validation {
+    condition     = length(trimspace(var.domain)) > 0
+    error_message = "Set the public hostname for this deployment."
+  }
 }
 
 variable "acme_email" {

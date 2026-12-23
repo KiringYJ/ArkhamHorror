@@ -94,7 +94,7 @@ http {
 
   server {
     listen 3000;
-    server_name .arkhamhorror.app;
+    server_name _;
     client_max_body_size 5M;
 
     root /opt/arkham/src/frontend/dist;
@@ -265,33 +265,12 @@ http {
       try_files $uri @cdn_assets;
     }
 
-    # An /assets/ file this pod's image does not contain.
-    #
-    # Bundle names are content-hashed, so they differ between builds, and every
-    # pod serves /assets/ out of its own image. Two routine situations therefore
-    # ask a pod for a name it has never heard of: during a rolling update the
-    # load balancer's backend pool holds the old build and the new one at once,
-    # and a tab left open across a deploy goes on importing route chunks from the
-    # build it was loaded with. Without this, the first is a 404 on the entry
-    # chunk -- a blank page, with no JS left running to recover from it.
-    #
-    # Every deploy uploads its bundles to the CDN bucket and never deletes what
-    # is already there (scripts/publish-frontend-assets.sh), so the CDN holds the
-    # union of every build that has shipped and can answer for any pod.
-    #
-    # proxy_pass carries no URI part on purpose: that forwards the request URI
-    # unchanged, and keeps the host literal. A variable in proxy_pass would
-    # switch nginx to runtime resolution and need a `resolver`, which is one more
-    # thing to be wrong at 3am.
-    #
-    # Cache-Control is deliberately NOT overridden here. The uploads set
-    # `immutable` on the objects themselves, and letting the CDN's own headers
-    # through means a 404 from it stays short-lived instead of being cached for a
-    # year by a browser that asked a few seconds too early.
+    # Only an explicitly configured deployment CDN may supply missing bundles.
+    # start.sh replaces the return directive when ARKHAM_BUNDLE_HOST is set.
     location @cdn_assets {
-      proxy_pass https://assets.arkhamhorror.app;
-      proxy_set_header Host assets.arkhamhorror.app;
-      # CloudFront requires SNI, and nginx does not send it unless told to.
+      return 404;
+      proxy_ssl_verify on;
+      proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;
       proxy_ssl_server_name on;
       proxy_http_version 1.1;
       proxy_set_header Connection "";

@@ -247,14 +247,15 @@ CARD_EXCLUDES = --exclude "img/arkham/cards/*" --include "img/arkham/cards/back_
 IMAGE_CACHE_CONTROL = public, max-age=604800
 
 sync-images: watermark-cards
-	cd frontend/public && aws s3 sync . s3://arkham-horror-assets --exclude "*.DS_Store" --exclude "img/custom/*" --cache-control "$(IMAGE_CACHE_CONTROL)" $(CARD_EXCLUDES)
-	aws s3 sync frontend/.watermarked/img/arkham s3://arkham-horror-assets/img/arkham --exclude "*.DS_Store" --exclude ".build-settings" --cache-control "$(IMAGE_CACHE_CONTROL)"
-	cd frontend/public && aws s3 sync . s3://arkham-horror-originals --exclude "*" \
+	@test -n "$(V2_ASSET_BUCKET)" && test -n "$(V2_ORIGINALS_BUCKET)" && test "$(V2_ASSET_BUCKET)" != "$(V2_ORIGINALS_BUCKET)" || { echo "Set distinct V2_ASSET_BUCKET and V2_ORIGINALS_BUCKET destinations." >&2; exit 1; }
+	cd frontend/public && aws s3 sync . s3://$(V2_ASSET_BUCKET) --exclude "*.DS_Store" --exclude "img/custom/*" --cache-control "$(IMAGE_CACHE_CONTROL)" $(CARD_EXCLUDES)
+	aws s3 sync frontend/.watermarked/img/arkham s3://$(V2_ASSET_BUCKET)/img/arkham --exclude "*.DS_Store" --exclude ".build-settings" --cache-control "$(IMAGE_CACHE_CONTROL)"
+	cd frontend/public && aws s3 sync . s3://$(V2_ORIGINALS_BUCKET) --exclude "*" \
 		--include "img/arkham/cards/*" --include "img/arkham/es/cards/*" \
 		--include "img/arkham/fr/cards/*" --include "img/arkham/ita/cards/*" \
 		--include "img/arkham/ko/cards/*" --include "img/arkham/rus/cards/*" \
 		--include "img/arkham/zh/cards/*" --exclude "*.DS_Store"
-	./scripts/sync-homebrew-images.sh
+	ASSET_BUCKET="$(V2_ASSET_BUCKET)" ./scripts/sync-homebrew-images.sh
 .PHONY: sync-images
 
 ## Build the watermarked, resolution-capped card renditions (incremental)
@@ -264,7 +265,7 @@ watermark-cards:
 
 ## Backfill Cache-Control on images already in the bucket (see --canary first)
 set-cache-control:
-	./scripts/set-cache-control.sh
+	BUCKET="$(V2_ASSET_BUCKET)" ./scripts/set-cache-control.sh
 .PHONY: set-cache-control
 
 ## Fetch all images via CloudFront (requires aws + curl)

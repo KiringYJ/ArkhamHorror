@@ -21,7 +21,7 @@
 #
 set -euo pipefail
 
-BUCKET="${BUCKET:-arkham-horror-assets}"
+BUCKET="${BUCKET:?Set the target artwork bucket.}"
 PREFIX="${PREFIX:-img}"
 CACHE_CONTROL="${CACHE_CONTROL:-public, max-age=604800}"
 CANARY_KEY="${CANARY_KEY:-img/arkham/cards/01000.avif}"
@@ -68,7 +68,7 @@ if [ "$MODE" = "canary" ]; then
   echo
   echo "Now confirm the CDN still serves it, on a cache-busted URL so the answer"
   echo "comes from the origin rather than an edge:"
-  echo "  curl -sI 'https://assets.arkhamhorror.app/$CANARY_KEY?x=\$RANDOM' | grep -i 'HTTP/\\|content-type\\|cache-control'"
+  echo "  curl -sI 'https://YOUR-CDN-HOST/$CANARY_KEY?x=\$RANDOM' | grep -i 'HTTP/\\|content-type\\|cache-control'"
   exit 0
 fi
 

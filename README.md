@@ -147,10 +147,14 @@ remains the branch head. Manual builds publish SHA tags only. Compose defaults
 to `zh-tw-windows-v1.2.1`. The migration image includes the baseline SQL and
 migration plan. Anonymous installs require public access to both packages.
 
-For Kubernetes, Terraform defaults to the same branch tag. Custom Make
+For Kubernetes, set `domain` to a hostname you control. Terraform defaults to the same branch tag. Custom Make
 deployments publish separate `deploy-…` tags. Set Terraform's `app_image`
 to the deployed reference to retain it across applies. Provide your own
 `V2_ASSET_BUCKET` or set `ARKHAM_SKIP_ASSET_SYNC=1` to skip asset uploads.
+Set `ARKHAM_BUNDLE_HOST` on the web container to your own HTTPS CDN hostname
+if old browser tabs need bundles from earlier releases. Missing bundles
+otherwise return 404. Artwork uploads with `make sync-images` require distinct
+`V2_ASSET_BUCKET` (public) and `V2_ORIGINALS_BUCKET` (private) destinations.
 
 To fetch images locally, use the `fetch-images` Docker service.
 Once fetched, restart with `docker compose restart web` and the app will switch to local images.
