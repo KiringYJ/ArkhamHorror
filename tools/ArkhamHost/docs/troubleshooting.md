@@ -27,20 +27,17 @@ npm and Alpine repositories, then select Start game.
 ## Image downloads fail
 
 If a GitHub image download fails, check your network, free disk space and
-access to GitHub Container Registry. After a failed download, you can
+the account used by `docker login ghcr.io`. Both images require package read access. After a failed download, you can
 build from KiringYJ's source using the Dockerfile at the pinned commit.
 This requires Docker Buildx and may take tens of gigabytes and several
 hours. If the PostgreSQL download fails, restore Docker Hub access first.
 
 ## Card images are missing
 
-If the game opens without images, check the original project's CDN, the
-default image source. This archive contains no card artwork. If you have
-permission to use a complete set matching the original paths, close the
-game and place it under `%LOCALAPPDATA%\ArkhamHost\img\arkham\`, preserving
-the cards, portraits and other subfolders. The `arkham\cards` folder enables
-local images. Leave it absent if your collection is incomplete. Check the
-activity log after restarting to see which image source is active.
+The host looks for local files and cached images before contacting the
+CDN. Check the image mode in the host panel. Follow the
+[artwork guide](asset-cache.md) to prepare a room for offline play or to
+diagnose missing images.
 
 ## Friends cannot connect
 

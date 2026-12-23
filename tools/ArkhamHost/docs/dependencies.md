@@ -2,35 +2,24 @@
 
 ## Game and migration images
 
-[Pinned game revision](https://github.com/KiringYJ/ArkhamHorror/tree/0a42eb823c174c6189c035f82673fb1f80b369c3)
-
-The fork and upstream djensenius/ArkhamHorror pointed to the same commit when
-checked. The expected schemaRevision is 0.1.65 with 52 planned migrations.
-
-[Upstream build, startup checks and image publication](https://github.com/djensenius/ArkhamHorror/actions/runs/42798296099) · [Job log](https://github.com/djensenius/ArkhamHorror/actions/runs/42798296099/job/129788527254)
-
-By default, the launcher pins both images from that release by digest and
-checks the commit and schema labels.
-
-```text
-ghcr.io/djensenius/arkham-horror@sha256:c9ebdb5fcd5d45676dfbff64448403d581f2eb022fdf78de29be86024187120d
-ghcr.io/djensenius/arkham-horror-migrate@sha256:310e2b97ee6de94bbbfe4e0422a8c49be68b4d72ed0fe2fa31e7b27b81b4c2a4
-```
-
-If the images are unavailable, Docker can build the same commit from the
-KiringYJ fork. The launcher uses neither the original installer nor a rolling
-latest tag.
+The [launcher configuration](../app/stack.py) selects the game and
+migration images from the private `ghcr.io/kiringyj/arkham-horror` package
+by digest. The [release run](https://github.com/KiringYJ/ArkhamHorror/actions/runs/51457997388)
+published both for [commit 2dac677676](https://github.com/KiringYJ/ArkhamHorror/commit/2dac6776766981d36a9a51d6f8276726aee227fc). The launcher verifies the Git revision
+and schema labels on both images. The [publication workflow](../../../.github/workflows/publish-image.yml)
+tests the pair before pushing it. If GHCR is unavailable, the standalone
+launcher can build from the pinned KiringYJ/ArkhamHorror revision. A
+[local checkout](development.md#build-from-a-checkout) can supply all three
+builds directly.
 
 ## Native Traditional Chinese localization
 
-- [app/native/zh-tw.patch](../app/native/zh-tw.patch) applies independently to the commit above. Docker
-  Buildx applies it, prepares the data, checks priority coverage and generates
-  and validates the catalog during the build. The host panel leaves browser
-  content unchanged.
+- Docker Buildx reads the frontend from the selected game source, prepares
+  the data, checks priority coverage and validates the catalog.
 - Redistribution rights have not been verified for every item. The client
-  patch contains the Traditional Chinese card supplement, campaign guides, community
+  contains the Traditional Chinese card supplement, campaign guides, community
   scenarios and optional narrative variants. The base card file comes from
-  the pinned game. External ArkhamDB checkouts, private supplements and artwork
+  the selected game source. External ArkhamDB checkouts, private supplements and artwork
   are excluded. The external comparison used the following revision and PR.
   [ArkhamDB revision](https://github.com/Kamalisk/arkhamdb-json-data/tree/390728810c91b27aa3b550c8de420bb1bc14f96b) and
   [pull request #1943](https://github.com/Kamalisk/arkhamdb-json-data/pull/1943).
@@ -57,8 +46,7 @@ latest tag.
 - The image entrypoint stays intact. Inside the container, app/web.sh reads
   the pinned nginx configuration, disables MCP, serves the locally built web
   client, preserves WebSocket upgrades, extends the API idle timeout and
-  disables nginx access logs. Card images come from the original project's
-  CDN or a host-supplied directory.
+  disables nginx access logs. See [image caching and offline play](asset-cache.md) for artwork storage.
 - Each installation generates its own database password and JWT key. Remote
   access starts only at the host's request. The email list applies only to
   the current session. The launcher does not automatically email invitations,

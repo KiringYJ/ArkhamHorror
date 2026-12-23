@@ -55,6 +55,8 @@ function render(data) {
   el('notice').className = 'notice'+(data.error?' error':data.busy?' working':'');
   show('trouble',data.error.includes('Docker Desktop'));
   show('compile',data.build && !data.up && !data.busy);
+  show('releaseChoice',data.release && !data.up && !data.busy);
+  label('build', data.localSource ? '從本機原始碼建置' : '從發佈版本的原始碼建置');
   show('off', !data.up);
   show('on',data.up);
   label('gameNote', data.translation
@@ -73,7 +75,7 @@ function render(data) {
     if(enabled) el(id).href=data.local+(id==='open'?'/':id==='starter'?'/try-decks/':'/#/new-game');
     else el(id).removeAttribute('href');
   }
-  for (const id of ['start','build','private','files','stop','emails','invite']) disabled(id,busy);
+  for (const id of ['start','build','release','private','files','stop','emails','invite']) disabled(id,busy);
   disabled('share',busy || !data.up || !el('emails').value.trim());
   disabled('test',busy || published);
   el('test').title=published?'請先停止分享':'使用獨立資料庫，測完即關閉';
@@ -90,7 +92,7 @@ function render(data) {
     el('dumps').replaceChildren(...data.latest.map(name=>new Option(timeName(name),name)));
   }
   label('revision', '版本 '+data.version);
-  label('project', 'Docker 專案 '+data.project+'　·　資料格式 '+data.schema+'　·　圖檔來源 '+(data.art?'本機資料夾':'原專案 CDN'));
+  label('project', 'Docker 專案 '+data.project+'　·　資料格式 '+data.schema+'　·　圖檔 '+(data.art?'離線模式':'本機快取，可向 CDN 下載'));
   if (JSON.stringify(old?.log)!==JSON.stringify(data.log)) {
     const records = data.log.map(record=>{
       const div=document.createElement('div'), t=document.createElement('time');
@@ -163,7 +165,12 @@ for (const id of ['start','backup','files','exit']) el(id).onclick=()=>run(id);
 el('share').onclick=()=>run('share',el('emails').value);
 el('private').onclick=()=>confirmAction('停止分享？','所有遠端玩家會中斷連線。重新開放時會取得新網址。','private');
 el('test').onclick=()=>confirmAction('測試三人房間？','另開一組臨時服務，建立三個測試帳號並檢查座位、連線與備份還原。測試會多用一些記憶體，只檢查本機。','test');
-el('build').onclick=()=>confirmAction('從原始碼建置？','僅在現成映像無法取得時使用。Docker 會從 KiringYJ 的固定提交編譯，可能需要數十 GB 磁碟、數小時與大量記憶體。請保持啟動視窗開啟。','build');
+el('build').onclick=()=>{
+  const source = current.localSource ? 'Docker 會使用這個 Git 專案目前的原始碼，包含尚未提交的修改。'
+    : 'Docker 會使用 KiringYJ 已發佈版本的原始碼。';
+  confirmAction('從原始碼建置？',source+'首次建置可能需要數十 GB 磁碟、數小時與大量記憶體。請保持啟動視窗開啟。','build');
+};
+el('release').onclick=()=>confirmAction('改用已發佈版本？','啟動前會先檢查已套用的資料庫更新。','release');
 el('stop').onclick=()=>confirmAction('備份並關房？','請先等所有玩家停止操作。會先中斷外部連線，暫停遊戲，完成備份後停止資料庫。','stop');
 el('restore').onclick=()=>{
   const file=el('dumps').value;

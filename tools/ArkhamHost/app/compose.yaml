@@ -40,7 +40,8 @@ services:
       PGHOST: db
       PGDATABASE: "${AH_DATABASE:?missing database}"
       JWT_SECRET: "${AH_JWT:?missing key}"
-      ASSET_HOST: "${AH_ASSETS-https://assets.arkhamhorror.app}"
+      ASSET_HOST: ""
+      AH_ASSET_MODE: "${AH_ASSET_MODE:-online}"
       CUSTOM_CARD_ART_DIR: /opt/arkham/src/frontend/dist/img/custom
     secrets: [postgres_password]
     ports:
@@ -49,6 +50,14 @@ services:
       - type: bind
         source: ./web.sh
         target: /opt/room-web.sh
+        read_only: true
+      - type: bind
+        source: ./assets-http.conf
+        target: /opt/room-assets-http.conf
+        read_only: true
+      - type: bind
+        source: ./assets-server.conf
+        target: /opt/room-assets-server.conf
         read_only: true
     command: ["/bin/sh", "/opt/room-web.sh"]
     init: true

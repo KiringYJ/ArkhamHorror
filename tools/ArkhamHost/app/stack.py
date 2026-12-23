@@ -1,7 +1,8 @@
-"""Local Docker Desktop support for one pinned revision. No daemon socket in the app."""
+"""Local Docker Desktop support for released and working-tree builds."""
 from __future__ import annotations
 
 import datetime as dt
+from dataclasses import asdict, dataclass
 import hashlib
 import http.client
 import json
@@ -19,18 +20,26 @@ import time
 APP = Path(__file__).resolve().parent
 ROOT = (Path(os.environ["LOCALAPPDATA"]) / "ArkhamHost" if os.name == "nt"
         else Path.home() / ".local" / "share" / "arkham-host")
-REV = "0a42eb823c174c6189c035f82673fb1f80b369c3"
+REV = "2dac6776766981d36a9a51d6f8276726aee227fc"
 SOURCE = f"https://github.com/KiringYJ/ArkhamHorror.git#{REV}"
-SCHEMA = "0.1.65"
+SCHEMA = "0.1.66"
 USER = "arkham_pg_user"
 BASE = "arkham-horror-backend"
-CDN = "https://assets.arkhamhorror.app"
 PG = "postgres@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93"
 IMAGES = {
-    "web": "ghcr.io/djensenius/arkham-horror@sha256:c9ebdb5fcd5d45676dfbff64448403d581f2eb022fdf78de29be86024187120d",
-    "migrate": "ghcr.io/djensenius/arkham-horror-migrate@sha256:310e2b97ee6de94bbbfe4e0422a8c49be68b4d72ed0fe2fa31e7b27b81b4c2a4",
+    "web": "ghcr.io/kiringyj/arkham-horror@sha256:98b8433b8593c0e2b618fc5847f8cd752623e6b0fb9ee55a7dced969a194e704",
+    "migrate": "ghcr.io/kiringyj/arkham-horror@sha256:9de6447148d1df52d3ec35b5ee0565fbcfdb0e207cc5bc3039f53842a9e0b5f3",
 }
-LOCAL = {role:f"arkham-room-{role}:sha-{REV}" for role in IMAGES}
+CHECKOUT = APP.parent.parent.parent
+BUILD_INPUTS = (
+    ".dockerignore", "Dockerfile", "backend", "contracts", "frontend", "mcp",
+    "infra/migrate.Dockerfile", "migrations", "migrate.sh", "prod.nginxconf",
+    "setup.sql", "start.sh", "web-entrypoint.sh",
+)
+SCHEMA_SOURCE = "backend/arkham-api/library/Base/Api/Types/Capabilities.hs"
+# Earlier Windows releases recorded this migration before the LCG branch
+# dropped Third Edition support. Keep its data and tracking record intact.
+RETIRED_MIGRATIONS = {"arkham_third_edition_tables"}
 DB_RE = re.compile(r"(?:arkham-horror-backend|restore_[0-9a-f]{16})")
 DUMP_RE = re.compile(r"arkham_[0-9]{8}_[0-9]{6}_[0-9a-f]{6}\.dump")
 
@@ -58,6 +67,63 @@ def atomic(path: Path, content: str):
 def sha256(path):
     with path.open("rb") as f:
         return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+@dataclass(frozen=True)
+class Build:
+    revision: str
+    schema: str
+    source_key: str = ""
+
+    def __post_init__(self):
+        if (not re.fullmatch(r"[0-9a-f]{40}", self.revision)
+                or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", self.schema)
+                or not re.fullmatch(r"(?:[0-9a-f]{64})?", self.source_key)):
+            raise ValueError("Invalid image metadata")
+
+    def images(self):
+        tag = "worktree-" + self.source_key if self.source_key else "sha-" + self.revision
+        return {role:f"arkham-room-{role}:{tag}" for role in IMAGES}
+
+
+def release_build():
+    return Build(REV, SCHEMA)
+
+
+def checkout_available(folder):
+    return (folder/".git").exists() and all(
+        (folder/name).is_file() for name in ("Dockerfile", SCHEMA_SOURCE))
+
+
+def snapshot(folder, destination):
+    """Stage the actual source bytes once for all three Docker builds."""
+    try:
+        def git(*args):
+            return subprocess.run(["git","-C",str(folder),*args], capture_output=True,
+                                  check=True, timeout=60).stdout
+
+        revision = git("rev-parse","HEAD").decode("ascii").strip()
+        names = git("ls-files","-z","--cached","--others","--exclude-standard","--",*BUILD_INPUTS)
+        digest = hashlib.sha256(revision.encode("ascii"))
+        for filename in sorted(set(names.split(b"\0")) - {b""}):
+            path = Path(os.fsdecode(filename))
+            source = folder/path
+            if source.is_symlink() or not source.resolve().is_relative_to(folder):
+                raise Problem("本機建置的原始碼不可連到其他檔案或資料夾。")
+            if not source.is_file():
+                continue
+            target = destination/path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, target)
+            digest.update(filename + b"\0")
+            digest.update((target.stat().st_mode & 0o111).to_bytes(1))
+            digest.update(bytes.fromhex(sha256(target)))
+        schema = re.search(r'schemaRevision = "([0-9.]+)"', (destination/SCHEMA_SOURCE).read_text("utf-8"))
+        if schema is None:
+            raise ValueError("Missing schemaRevision")
+        return Build(revision, schema[1], digest.hexdigest())
+    except (OSError, ValueError, subprocess.SubprocessError) as e:
+        raise Problem("無法讀取本機遊戲原始碼。請確認已安裝 Git，並保留完整的專案。") from e
 
 
 def available(port=0):
@@ -90,27 +156,33 @@ def rpc(port, path, method="GET", body=None, token=None, timeout=12):
         conn.close()
 
 
-def ready(port):
+def ready(port, schema=None):
     try:
         rpc(port, "/health", timeout=2)
         data = rpc(port, "/api/v1/capabilities", timeout=3)
-        return isinstance(data, dict) and data.get("schemaRevision") == SCHEMA
+        actual = data.get("schemaRevision") if isinstance(data, dict) else None
+        if schema is None:
+            return isinstance(actual, str) and bool(actual)
+        return actual == schema
     except Problem:
         return False
 
 
 def language_report(port):
     report = rpc(port, "/zh-tw-status.json", timeout=6)
-    if (not isinstance(report, dict) or report.get("edition") != "native-zh-tw-1"
-            or report.get("total") != 5929 or not isinstance(report.get("primary"),dict)
-            or report["primary"].get("cards") != 1754 or report["primary"].get("names") != 1754):
+    primary = report.get("primary") if isinstance(report, dict) else None
+    if (not isinstance(primary, dict) or report.get("edition") != "native-zh-tw-1"
+            or type(primary.get("cards")) is not int or type(report.get("total")) is not int
+            or not 0 < primary["cards"] <= report["total"]
+            or primary.get("names") != primary["cards"] or primary.get("absent") != 0):
         raise Problem("遊戲仍是舊版，或繁中資料不符。請先關房，再由新版啟動。")
     return report
 
 
-def frontend_identity(base):
+def frontend_identity(base, build=None):
     context = APP / "native"
-    digest = hashlib.sha256((REV + "\n" + base).encode())
+    build = build or release_build()
+    digest = hashlib.sha256((build.revision + "\n" + build.source_key + "\n" + base).encode())
     for item in sorted(context.rglob("*")):
         if item.is_symlink():
             raise Problem("請勿在繁中建置資料夾放入符號連結。")
@@ -206,10 +278,26 @@ class Stack:
                 self.password.chmod(0o644)
             self.save()
         self.docker = None
+        self.build = release_build()
         self.images = dict(IMAGES)
         self.built = self.cdir / ("built-" + REV)
+        self.worktree_build = self.cdir / "worktree-build.json"
         if self.built.exists():
-            self.images = dict(LOCAL)
+            self.images = self.build.images()
+        worktree = self.saved_worktree()
+        if worktree:
+            self.build, self.images = worktree, worktree.images()
+
+    def saved_worktree(self):
+        try:
+            build = Build(**json.loads(self.worktree_build.read_text("utf-8")))
+            if not build.source_key:
+                raise ValueError("Missing worktree identity")
+            return build
+        except FileNotFoundError:
+            return None
+        except (OSError, TypeError, ValueError) as e:
+            raise Problem("本機原始碼建置的設定無法讀取。") from e
 
     def save(self):
         atomic(self.cfg, json.dumps(dict(project=self.project, port=self.port, jwt=self.jwt, db=self.db)))
@@ -222,9 +310,14 @@ class Stack:
     def local_art(self):
         return not self.test and (self.img / "arkham" / "cards").is_dir()
 
+    @property
+    def assets_offline(self):
+        return not self.test and (self.local_art or (self.cdir / "offline-assets").is_file())
+
     def env(self):
         return dict(clean_env(), AH_PORT=str(self.port), AH_DB_FILE=self.password.resolve().as_posix(),
-                    AH_IMAGES=self.img.resolve().as_posix(), AH_ASSETS="" if self.local_art else CDN,
+                    AH_IMAGES=self.img.resolve().as_posix(),
+                    AH_ASSET_MODE="offline" if self.assets_offline else "online",
                     AH_WEB=self.images["web"], AH_MIGRATE=self.images["migrate"], AH_JWT=self.jwt,
                     AH_DATABASE=self.db, COMPOSE_ANSI="never", COMPOSE_MENU="false")
 
@@ -271,8 +364,12 @@ class Stack:
 
     def verify(self, image):
         fields = '{{index .Config.Labels "org.opencontainers.image.revision"}}|{{index .Config.Labels "io.arkhamhorror.schemaRevision"}}'
+        expected = f"{self.build.revision}|{self.build.schema}"
+        if self.build.source_key:
+            fields += '|{{index .Config.Labels "io.arkhamhost.source"}}'
+            expected += "|" + self.build.source_key
         data = self.run("image","inspect","--format",fields,image,what="核對版本").stdout.decode().strip()
-        if data != f"{REV}|{SCHEMA}":
+        if data != expected:
             raise Problem("映像版本與指定的 Git 提交或資料格式不符，沒有啟動。")
 
     def pull(self, image, title):
@@ -280,29 +377,40 @@ class Stack:
             self.note("正在下載" + title + "，下載進度可看啟動視窗。")
             self.run("pull","--platform","linux/amd64",image,what="下載"+title,timeout=2700,stdout=sys.stdout)
 
-    def prepare(self, build=False):
+    def prepare(self, build=False, *, release=False):
         self.note("正在檢查 Docker Desktop 和版本設定。")
-        self.images = dict(LOCAL if self.built.exists() else IMAGES)
         self.engine()
         self.pull(PG,"資料庫")
+        worktree = None if release else self.saved_worktree()
+        if worktree and not build:
+            self.build, self.images = worktree, worktree.images()
+            translated = self.frontend_image()[0]
+            if all(self.present(image) for image in (*self.images.values(), translated)):
+                for image in self.images.values():
+                    self.verify(image)
+                self.build_frontend(None)
+                return
+        if checkout_available(CHECKOUT) and (build or worktree):
+            self.note("正在讀取本機工作樹。")
+            with tempfile.TemporaryDirectory(prefix="arkham-source-") as folder:
+                source = Path(folder)
+                self.build = snapshot(CHECKOUT, source)
+                self.build_images(str(source))
+                self.build_frontend(str(source))
+            atomic(self.worktree_build, json.dumps(asdict(self.build)))
+            return
+        self.build = release_build()
+        self.images = self.build.images() if self.built.exists() else dict(IMAGES)
         if build:
-            for role, file in [("migrate","infra/migrate.Dockerfile"),("web","Dockerfile")]:
-                if not self.present(LOCAL[role]):
-                    self.note("正在從 KiringYJ 的指定版本建置" + ("遊戲" if role=="web" else "資料庫工具") + "，進度可看啟動視窗。")
-                    self.run("buildx","build","--platform","linux/amd64","--load","--progress","plain",
-                             "--file",file,"--label",f"org.opencontainers.image.revision={REV}",
-                             "--label",f"io.arkhamhorror.schemaRevision={SCHEMA}",
-                             "--tag",LOCAL[role],SOURCE,show=True,timeout=8*3600,what="從原始碼建置")
-                self.verify(LOCAL[role])
-            self.images = dict(LOCAL)
+            self.build_images(SOURCE)
             atomic(self.built,REV)
         else:
             for role, title in [("migrate","資料庫工具"),("web","遊戲映像")]:
                 image = self.images[role]
-                if image == LOCAL[role] and not self.present(image):
+                if image == self.build.images()[role] and not self.present(image):
                     self.images = dict(IMAGES)
                     self.built.unlink(missing_ok=True)
-                    return self.prepare()
+                    return self.prepare(release=release)
                 try:
                     self.pull(image,title)
                 except Problem as e:
@@ -311,18 +419,41 @@ class Stack:
         self.note("兩個映像的版本與資料格式均已核對。")
         self.build_frontend()
 
-    def build_frontend(self):
+    def image_labels(self):
+        labels = ["--label", "org.opencontainers.image.revision="+self.build.revision,
+                  "--label", "io.arkhamhorror.schemaRevision="+self.build.schema]
+        if self.build.source_key:
+            labels.extend(["--label", "io.arkhamhost.source="+self.build.source_key])
+        return labels
+
+    def build_images(self, source):
+        images = self.build.images()
+        for role, file in [("migrate","infra/migrate.Dockerfile"),("web","Dockerfile")]:
+            if not self.present(images[role]):
+                self.note("正在從原始碼建置" + ("遊戲" if role=="web" else "資料庫工具") + "，進度可看啟動視窗。")
+                dockerfile = str(Path(source)/file) if self.build.source_key else file
+                self.run("buildx","build","--platform","linux/amd64","--load","--progress","plain",
+                         "--file",dockerfile,*self.image_labels(),
+                         "--tag",images[role],source,show=True,timeout=8*3600,what="從原始碼建置")
+            self.verify(images[role])
+        self.images = images
+
+    def frontend_image(self):
+        key = frontend_identity(self.images["web"], self.build)
+        return "arkham-room-tw:" + key[:24], key
+
+    def build_frontend(self, source=SOURCE):
         base = self.images["web"]
-        key = frontend_identity(base)
-        localized = "arkham-room-tw:" + key[:24]
+        localized, key = self.frontend_image()
         if not self.present(localized):
+            if source is None:
+                raise NeedBuild("本機繁中網頁映像已移除，請重新建置。")
             self.note("第一次要編譯繁中遊戲網頁，可能需要幾分鐘。進度顯示在啟動視窗。")
             self.run("buildx","build","--platform","linux/amd64","--progress","plain","--load",
-                     "--build-context","upstream="+SOURCE,
+                     "--build-context","game-source="+source,
                      "--build-arg","GAME="+base,
                      "--label","io.arkhamhost.translation="+key,
-                     "--label","org.opencontainers.image.revision="+REV,
-                     "--label","io.arkhamhorror.schemaRevision="+SCHEMA,
+                     *self.image_labels(),
                      "--tag",localized,str(APP/"native"),show=True,timeout=5400,
                      what="編譯繁中網頁，請確認 Docker Desktop、GitHub 與 npm 可用")
         self.verify(localized)
@@ -350,19 +481,44 @@ class Stack:
     def dbexec(self,*args,**opts):
         return self.compose("exec","-T","db",*args,**opts)
 
+    def migration_plan(self):
+        result = self.run("run","--rm","--network","none","--pull","never","--entrypoint","cat",
+                          self.images["migrate"],"/migrations/sqitch.plan",what="讀取資料庫更新清單")
+        lines = (line.strip() for line in result.stdout.decode("utf-8").splitlines())
+        names = [line.split()[0] for line in lines if line and not line.startswith(("%","#"))]
+        if not names or len(set(names)) != len(names):
+            raise Problem("映像中的資料庫更新清單有誤。")
+        return set(names)
+
+    def applied_migrations(self):
+        def query(sql):
+            return self.dbexec("psql","-v","ON_ERROR_STOP=1","-U",USER,"-d",self.db,"-Atqc",sql,
+                               what="確認資料表更新").stdout.strip()
+        tracked = query("SELECT to_regclass('public.arkham_schema_migrations') IS NOT NULL")
+        if tracked == b"f":
+            return set()
+        if tracked != b"t":
+            raise Problem("無法辨識資料庫更新紀錄。")
+        return set(query("SELECT name FROM public.arkham_schema_migrations").decode("utf-8").splitlines())
+
     def start(self):
         self.translation = None
         self.note("正在啟動資料庫與繁中遊戲服務。")
+        expected = self.migration_plan()
+        retired = RETIRED_MIGRATIONS - expected
+        self.compose("up","-d","--pull","never","--wait","db",timeout=300,what="啟動資料庫")
+        if self.applied_migrations() - retired - expected:
+            raise Problem("存檔含有這個遊戲版本無法使用的資料庫更新。請選用相符或更新的原始碼。")
         # If nginx outlived an unhealthy back end, restart only the web
         # container. Never recreate the database as part of this recovery.
         running = self.compose("ps","--status","running","-q","web",what="檢查現有遊戲服務")
-        if running.stdout.strip() and not ready(self.port):
+        if running.stdout.strip() and not self.ready():
             self.compose("stop","web",what="停止未回應的網頁服務")
         self.compose("up","-d","--pull","never","web",timeout=300,what="啟動遊戲與資料庫")
         self.note("正在檢查網頁、繁中卡表、遊戲 API 與資料庫。")
         for _ in range(80):
             try:
-                if ready(self.port):
+                if self.ready():
                     home = rpc(self.port, "/", timeout=6)
                     if b"<html" in home.lower():
                         break
@@ -371,13 +527,12 @@ class Stack:
             time.sleep(1.5)
         else:
             raise Problem("網頁或規則引擎未能就緒。請在 Docker Desktop 裡查看 web 和 migrate 記錄。")
+        if self.applied_migrations() - retired != expected:
+            raise Problem("資料庫更新與映像的清單不符，請查看 migrate 記錄。")
         self.translation = language_report(self.port)
-        self.note("已核對繁中遊戲版本和核心至第四循環的 1,754 個卡號。")
-        query = ("SELECT count(*) FROM arkham_schema_migrations WHERE EXISTS "
-                 "(SELECT 1 FROM arkham_schema_migrations WHERE name='arkham_players_game_index');")
-        n = self.dbexec("psql","-U",USER,"-d",self.db,"-Atqc",query,what="確認資料表更新").stdout.strip()
-        if n != b"52":
-            raise Problem("資料庫更新筆數不符合指定版本，請查看 migrate 記錄。")
+        if not self.build.source_key:
+            self.worktree_build.unlink(missing_ok=True)
+        self.note("已核對繁中遊戲版本和核心至第四循環的卡號。")
 
     def stop(self):
         if self.test:
@@ -387,8 +542,12 @@ class Stack:
         else:
             self.compose("stop","--timeout","45",what="停止本機遊戲服務",timeout=140)
 
-    def online(self):
-        return ready(self.port) and bool(self.compose("ps","--status","running","-q","web",timeout=15).stdout.strip())
+    def ready(self, *, any_schema=False):
+        return ready(self.port, None if any_schema else self.build.schema)
+
+    def online(self, *, any_schema=False):
+        return self.ready(any_schema=any_schema) and bool(
+            self.compose("ps","--status","running","-q","web",timeout=15).stdout.strip())
 
     def list_dumps(self):
         return [p.name for p in sorted(self.dumps.glob("*.dump"), reverse=True)
@@ -450,6 +609,7 @@ def rehearsal(live, check):
     with tempfile.TemporaryDirectory(prefix="trial-",dir=live.root) as folder:
         tmp = Stack(folder,live.note,test=True)
         tmp.docker = live.docker
+        tmp.build = live.build
         tmp.images = live.images.copy()
         tmp.engine()
         try:

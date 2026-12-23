@@ -16,7 +16,11 @@ your Docker volumes, original settings and backups.
 2. Extract the new release into a fresh folder. Under the same Windows account,
    double-click the new `Start.cmd`. Check that the panel footer shows 1.2.1.
    If it still shows 1.2, shut down the old panel first.
-3. Select Start game. When ready, run the three-player self-test. The update
+3. The game and migration images are private. Sign in with
+   `docker login ghcr.io` using an account with package read access. If you
+   have no access, [build from a checkout](development.md#build-from-a-checkout)
+   or use the source build option after a download fails.
+4. Select Start game. When ready, run the three-player self-test. The update
    keeps your games, decks, accounts and progress. It reuses existing images
    when available. A routine upgrade does not require a restore. You can run
    the test without an account or friends' email addresses. Afterward, open
@@ -36,13 +40,19 @@ your Docker volumes, original settings and backups.
    window open. Never send friends the admin URL or terminal screenshots.
    If you close the panel tab by mistake, double-click `Start.cmd` again.
 
-3. Select Start game. The first launch downloads pinned software and
-   dependencies from Docker Hub, GitHub, GitHub Container Registry, Alpine
+3. The game and migration images are private. Sign in with
+   `docker login ghcr.io` using an account with package read access. If you
+   have no access, [build from a checkout](development.md#build-from-a-checkout)
+   or use the source build option after a download fails.
+4. Select Start game. The first launch downloads pinned software and
+   dependencies from Docker Hub, GitHub, GitHub Container Registry
    and npm. Docker Buildx builds the Traditional Chinese site automatically.
    Allow time and disk space for this step. Later launches reuse the build.
    Watch progress in the launcher window. When the game is running locally,
    select Open game. You do not need to install Git, Python or Cloudflare
    separately or set up port forwarding on your router.
+
+See [image caching and offline play](asset-cache.md) to prepare artwork before disconnecting.
 
 ## Run the three-player self-test before inviting friends
 

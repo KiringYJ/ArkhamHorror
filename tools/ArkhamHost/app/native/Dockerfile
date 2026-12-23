@@ -1,18 +1,15 @@
 # syntax=docker/dockerfile:1
-ARG GAME=ghcr.io/djensenius/arkham-horror@sha256:c9ebdb5fcd5d45676dfbff64448403d581f2eb022fdf78de29be86024187120d
+# The launcher supplies the game image. The interface target can build alone.
+ARG GAME=scratch
 FROM node:26.7.0-alpine@sha256:aadf416b2cdce311a8811ba3f0608a61b77dbf997500e2eafe781b51f6a0b019 AS interface
 ENV LC_ALL=C.UTF-8 VITE_ASSET_HOST="" VITE_AUTH_COOKIE_DOMAIN="" VITE_DEFAULT_LANGUAGE="zh-tw"
 WORKDIR /opt/arkham/src/frontend
-RUN apk add --no-cache git
-COPY --from=upstream /frontend/package.json /frontend/tsconfig.json /frontend/vite.config.js /frontend/eslint.config.js /frontend/package-lock.json ./
+COPY --from=game-source /frontend/package.json /frontend/tsconfig.json /frontend/vite.config.js /frontend/eslint.config.js /frontend/package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci --ignore-scripts --prefer-offline
 WORKDIR /opt/arkham/src
-COPY --from=upstream /frontend ./frontend
-COPY --from=upstream /contracts ./contracts
-COPY --from=upstream /backend/arkham-api/i18n-emitted-keys.json ./backend/arkham-api/
-COPY --from=upstream /scripts/validate-locale-catalog.py ./scripts/
-COPY zh-tw.patch /tmp/zh-tw.patch
-RUN git apply --check /tmp/zh-tw.patch && git apply /tmp/zh-tw.patch
+COPY --from=game-source /frontend ./frontend
+COPY --from=game-source /contracts ./contracts
+COPY --from=game-source /backend/arkham-api/i18n-emitted-keys.json ./backend/arkham-api/
 WORKDIR /opt/arkham/src/frontend
 COPY local /opt/tw-input
 RUN set -eu; set --; \

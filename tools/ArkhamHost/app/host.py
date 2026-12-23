@@ -14,11 +14,11 @@ import webbrowser
 
 # The Windows embeddable interpreter ignores PYTHONPATH and the script directory.
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-from stack import APP, ROOT, REV, SCHEMA, Stack, Problem, NeedBuild, ready, rehearsal, atomic
+from stack import APP, ROOT, CHECKOUT, Stack, Problem, NeedBuild, checkout_available, rehearsal, atomic
 from verify import exercise
 from tunnel import Tunnel, recipients
 
-ACTIONS = {"start","build","test","share","private","backup","stop","restore","files","exit"}
+ACTIONS = {"start","build","release","test","share","private","backup","stop","restore","files","exit"}
 STATIC = {"/":("index.html","text/html"),"/panel.css":("panel.css","text/css"),
           "/panel.js":("panel.js","text/javascript"),"/mark.svg":("mark.svg","image/svg+xml")}
 
@@ -51,11 +51,17 @@ class Room:
             if public is None:
                 self.error = "對外連線已中斷，請重新開放邀請，再分享新網址。"
             s = self.stack
+            local_source = checkout_available(CHECKOUT)
+            version = s.build.revision[:10]
+            if s.build.source_key:
+                version += "（本機 " + s.build.source_key[:8] + "）"
             return dict(local=s.url, up=self.up, public=public or "", count=self.tunnel.count,
                         busy=self.busy, status=self.status, error=self.error, tested=self.tested,
-                        build=self.needs_build, latest=s.list_dumps()[:100],
-                        version=REV[:10], schema=SCHEMA, log=self.events[:],
-                        project=s.project, art=s.local_art, translation=s.translation, exiting=self.exiting)
+                        build=self.needs_build or local_source, localSource=local_source,
+                        release=s.worktree_build.exists(),
+                        latest=s.list_dumps()[:100],
+                        version=version, schema=s.build.schema, log=self.events[:],
+                        project=s.project, art=s.assets_offline, translation=s.translation, exiting=self.exiting)
 
     def submit(self, action, value):
         with self.lock:
@@ -67,11 +73,11 @@ class Room:
                 raise Problem("請先啟動遊戲。")
             if self.up and action in {"test","restore"} and not self.stack.translation:
                 raise Problem("請先備份並關房，再用這個版本啟動遊戲。")
-            if action in {"start","build","exit"} and self.up:
+            if action in {"start","build","release","exit"} and self.up:
                 raise Problem("請先按「備份並關房」。")
-            if action in {"start","build","test","share","restore","exit"} and self.tunnel.current():
+            if action in {"start","build","release","test","share","restore","exit"} and self.tunnel.current():
                 raise Problem("請先停止分享。")
-            if action == "build" and not self.needs_build:
+            if action == "build" and not (self.needs_build or checkout_available(CHECKOUT)):
                 raise Problem("請先嘗試下載已發佈的版本。")
             if action == "share":
                 value = recipients(value)
@@ -84,9 +90,9 @@ class Room:
     def work(self,action,value):
         s = self.stack
         try:
-            if action in ("start","build"):
+            if action in ("start","build","release"):
                 self.tested = ""
-                s.prepare(build=(action=="build"))
+                s.prepare(build=(action=="build"), release=(action=="release"))
                 self.needs_build = False
                 s.start()
                 self.missed = 0
@@ -116,7 +122,7 @@ class Room:
                 try:
                     s.backup()
                 except Exception:
-                    s.start()
+                    s.compose("start","web",what="重新啟動原有的遊戲")
                     raise
                 s.stop()
                 self.up = False
@@ -135,9 +141,9 @@ class Room:
             if isinstance(exc, NeedBuild):
                 self.needs_build = True
             msg = str(exc) if isinstance(exc,Problem) else f"操作中斷（{type(exc).__name__}）。請檢查 Docker Desktop 與網路。"
-            if action in ("start","build","stop","restore"):
+            if action in ("start","build","release","stop","restore"):
                 try:
-                    self.up = s.online()
+                    self.up = s.online(any_schema=True)
                 except Exception:
                     self.up = False
             with self.lock:
@@ -152,7 +158,7 @@ class Room:
             time.sleep(8)
             if self.busy or not self.up:
                 continue
-            ok = ready(self.stack.port)
+            ok = self.stack.ready(any_schema=self.stack.translation is None)
             with self.lock:
                 if self.busy or not self.up:
                     continue
@@ -295,7 +301,7 @@ def main():
             print("下方是私人管理網址，請勿傳給朋友。瀏覽器未開啟時可自己貼上。")
             print(controller.entry,flush=True)
             try:
-                if room.stack.online():
+                if room.stack.online(any_schema=True):
                     room.up = True
                     try:
                         room.stack.reconnect_frontend()

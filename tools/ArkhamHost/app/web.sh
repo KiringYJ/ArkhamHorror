@@ -4,14 +4,27 @@
 set -eu
 source_file=/opt/arkham/src/backend/prod.nginxconf
 test -f "$source_file"
+case "${AH_ASSET_MODE:-online}" in
+  online)
+    # Variable-based resolution lets the game start while DNS is unavailable.
+    printf '%s\n' 'set $room_asset_origin https://assets.arkhamhorror.app;' ;;
+  offline)
+    printf '%s\n' 'set $room_asset_origin http://unix:/tmp/arkham-assets-offline.sock:;' ;;
+  *)
+    echo 'Invalid Arkham Host asset mode' >&2
+    exit 1 ;;
+esac > /tmp/room-asset-origin.conf
 sed -e '/^http {/a\
-  access_log off;
+  access_log off;\
+  include /opt/room-assets-http.conf;
 ' -e '/^    location @cdn_assets {/,/^    }/c\
     location @cdn_assets { return 404; }
 ' -e '/^    location \^~ \/mcp {/,/^    }/c\
     location ^~ /mcp { return 404; }
 ' -e '/^    location \^~ \/api {/a\
         proxy_read_timeout 3600s;
+' -e '/^    location \/ {/i\
+    include /opt/room-assets-server.conf;
 ' "$source_file" > /tmp/room-nginx.conf
 nginx -t -c /tmp/room-nginx.conf
 PORT=3002 /opt/arkham/bin/arkham-api &

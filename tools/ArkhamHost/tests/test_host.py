@@ -84,8 +84,9 @@ class Setup(unittest.TestCase):
                 with self.assertRaises(Problem):s.engine()
         self.assertFalse(any("pull" in cmd for cmd in calls))
         self.assertIn("live.yaml"," ".join(" ".join(a) for a in calls))
-        for value in stack.IMAGES.values():
-            self.assertRegex(value,r"@sha256:[0-9a-f]{64}$")
+        self.assertNotEqual(stack.IMAGES["web"], stack.IMAGES["migrate"])
+        for image in stack.IMAGES.values():
+            self.assertRegex(image,r"^ghcr\.io/kiringyj/arkham-horror@sha256:[0-9a-f]{64}$")
         self.assertIn("KiringYJ/ArkhamHorror.git#"+stack.REV,stack.SOURCE)
         self.assertNotIn(s.jwt,str(calls))
         self.assertNotIn(s.password.read_text(),str(calls))
@@ -112,11 +113,11 @@ class Setup(unittest.TestCase):
              patch.object(s,"run",return_value=Mock(stdout=key.encode())) as docker:
             s.build_frontend()
             cmd=docker.call_args_list[0].args
-            self.assertIn("upstream="+stack.SOURCE,cmd)
+            self.assertIn("game-source="+stack.SOURCE,cmd)
             self.assertIn("GAME="+base,cmd)
             self.assertEqual(cmd[-1],str(stack.APP/"native"))
             self.assertEqual(s.images["web"],"arkham-room-tw:"+key[:24])
-            self.assertTrue((stack.APP/"native"/"zh-tw.patch").is_file())
+            self.assertNotIn("git apply",(stack.APP/"native"/"Dockerfile").read_text())
 
     def test_missing_and_mismatch(self):
         s=self.s

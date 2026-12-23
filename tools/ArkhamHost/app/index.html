@@ -35,7 +35,8 @@
 <div class="notice" id="notice" role="status">
   <i></i><div><span id="message">正在讀取本機狀態…</span>
     <div id="trouble" hidden><a href="https://docs.docker.com/desktop/setup/install/windows-install/" target="_blank" rel="noreferrer">Docker Desktop 安裝頁 ↗</a></div>
-    <div id="compile" hidden><button id="build" class="subtle">從 KiringYJ 的原始碼建置</button></div>
+    <div id="compile" hidden><button id="build" class="subtle">從原始碼建置</button></div>
+    <div id="releaseChoice" hidden><button id="release" class="subtle">改用已發佈版本</button></div>
   </div>
 </div>
 <div class="grid" id="controls">
@@ -43,7 +44,7 @@
     <div class="kicker">01 <i></i> HOST</div>
     <h2>本機遊戲</h2>
     <div id="off">
-      <p>首次啟動會下載遊戲、資料庫並編譯繁中網頁。先在本機試玩，再邀請朋友。</p>
+      <p>首次下載私人映像前，請先在終端機執行 <code>docker login ghcr.io</code>，使用有讀取權限的帳號登入。也可從原始碼建置。首次啟動會編譯繁中網頁。</p>
       <button class="primary full" id="start"><svg><use href="#power"/></svg>啟動遊戲</button>
       <p class="fine">只需房主安裝 <a href="https://docs.docker.com/desktop/setup/install/windows-install/" target="_blank" rel="noreferrer">Docker Desktop ↗</a>。請保持啟動視窗開啟，避免電腦進入睡眠。</p>
     </div>
