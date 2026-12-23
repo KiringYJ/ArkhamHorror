@@ -54,19 +54,14 @@ env:
 jobs:
   build:
     name: Build and smoke test
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 360
     permissions:
       contents: read
-    outputs:
-      git-sha: ${{ steps.meta.outputs.git-sha }}
-      schema-revision: ${{ steps.meta.outputs.schema-revision }}
-      web-sha: ${{ steps.meta.outputs.web-sha }}
-      web-branch: ${{ steps.meta.outputs.web-branch }}
-      migrate-sha: ${{ steps.meta.outputs.migrate-sha }}
-      migrate-branch: ${{ steps.meta.outputs.migrate-branch }}
-      publish-branch: ${{ steps.meta.outputs.publish-branch }}
-    steps:
+    # Keep PR tokens read-only. Publish directly on the trusted build runner
+    # so private images never pass through downloadable workflow artifacts.
+    steps: &image_steps
       # Building the web image has run the hosted runner out of disk inside
       # the Docker build (`ghcup install ghc ... No space left on device`).
       # Drop preinstalled SDKs this job never uses. Docker, curl, python3,
@@ -365,66 +360,22 @@ jobs:
           )
           PY
 
-      - name: Save images for publish job
-        if: github.event_name != 'pull_request'
-        env:
-          WEB_SHA: ${{ steps.meta.outputs.web-sha }}
-          WEB_BRANCH: ${{ steps.meta.outputs.web-branch }}
-          MIGRATE_SHA: ${{ steps.meta.outputs.migrate-sha }}
-          MIGRATE_BRANCH: ${{ steps.meta.outputs.migrate-branch }}
-        run: |
-          set -euo pipefail
-          artifact_dir="${RUNNER_TEMP}/arkham-images"
-          rm -rf "${artifact_dir}"
-          mkdir -p "${artifact_dir}"
-          docker save "${WEB_SHA}" "${WEB_BRANCH}" | zstd -T0 -3 -o "${artifact_dir}/web-image.tar.zst"
-          docker save "${MIGRATE_SHA}" "${MIGRATE_BRANCH}" | zstd -T0 -3 -o "${artifact_dir}/migrate-image.tar.zst"
-
-      - name: Upload images for publish job
-        if: github.event_name != 'pull_request'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: arkham-images-${{ steps.meta.outputs.git-sha }}
-          path: ${{ runner.temp }}/arkham-images/*.tar.zst
-          if-no-files-found: error
-          retention-days: 1
-
-  publish:
-    name: Publish images
-    needs: build
-    if: github.event_name != 'pull_request' && github.repository == 'KiringYJ/ArkhamHorror'
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    permissions:
-      contents: read
-      packages: write
-    steps:
-      - name: Download built images
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          name: arkham-images-${{ needs.build.outputs.git-sha }}
-          path: ${{ runner.temp }}/arkham-images
-
-      - name: Load images
-        run: |
-          set -euo pipefail
-          zstd -dc "${RUNNER_TEMP}/arkham-images/web-image.tar.zst" | docker load
-          zstd -dc "${RUNNER_TEMP}/arkham-images/migrate-image.tar.zst" | docker load
-
       - name: Log in to GHCR
+        if: github.event_name != 'pull_request'
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: echo "${GHCR_TOKEN}" | docker login ghcr.io -u "${GITHUB_ACTOR}" --password-stdin
 
       - name: Push images
+        if: github.event_name != 'pull_request'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GIT_SHA: ${{ needs.build.outputs.git-sha }}
-          WEB_SHA: ${{ needs.build.outputs.web-sha }}
-          WEB_BRANCH: ${{ needs.build.outputs.web-branch }}
-          MIGRATE_SHA: ${{ needs.build.outputs.migrate-sha }}
-          MIGRATE_BRANCH: ${{ needs.build.outputs.migrate-branch }}
-          PUBLISH_BRANCH: ${{ needs.build.outputs.publish-branch }}
+          GIT_SHA: ${{ steps.meta.outputs.git-sha }}
+          WEB_SHA: ${{ steps.meta.outputs.web-sha }}
+          WEB_BRANCH: ${{ steps.meta.outputs.web-branch }}
+          MIGRATE_SHA: ${{ steps.meta.outputs.migrate-sha }}
+          MIGRATE_BRANCH: ${{ steps.meta.outputs.migrate-branch }}
+          PUBLISH_BRANCH: ${{ steps.meta.outputs.publish-branch }}
         run: |
           set -euo pipefail
 
@@ -457,8 +408,13 @@ jobs:
               exit 1
             fi
             if [[ "${GIT_SHA}" != "${current_head}" ]]; then
-              echo "Skipping moving branch tags because ${GIT_SHA} is no longer the branch head (${current_head})."
-              exit 0
+              # Launcher and documentation pushes do not start replacement builds.
+              git fetch --no-tags --depth=1 origin "${current_head}"
+              if ! git diff --quiet "${GIT_SHA}" "${current_head}" -- . \
+                ':(exclude,glob)tools/ArkhamHost/**' ':(exclude,glob)**/*.md'; then
+                echo "Skipping branch tags because build inputs changed at ${current_head}."
+                exit 0
+              fi
             fi
             if [[ "${web_sha_already_published}" == "true" ]]; then
               docker buildx imagetools create -t "${WEB_BRANCH}" "${WEB_SHA}"
@@ -473,3 +429,13 @@ jobs:
           else
             echo "Skipping moving branch tags; workflow_dispatch publishes sha tags only."
           fi
+
+  publish:
+    name: Build, smoke test and publish private images
+    if: github.event_name != 'pull_request' && github.repository == 'KiringYJ/ArkhamHorror'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    permissions:
+      contents: read
+      packages: write
+    steps: *image_steps

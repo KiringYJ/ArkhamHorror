@@ -78,13 +78,15 @@ grep -Fx 'download https://raw.githubusercontent.com/KiringYJ/ArkhamHorror/abc12
 grep -F 'ghcr.io/kiringyj/arkham-horror-migrate:sha-abc123' "$COMMAND_LOG"
 [ "$(cksum < "$secret")" = "$original_secret" ]
 
-for mismatch in revision schema; do
+for mismatch in revision schema source tag; do
   : > "$COMMAND_LOG"
   if (
     cd "$scratch/standalone"
     case "$mismatch" in
       revision) export MIGRATE_REVISION=9999999999999999999999999999999999999999 ;;
       schema) export MIGRATE_SCHEMA=0.1.66 ;;
+      source) export ARKHAM_SOURCE_REF=9999999999999999999999999999999999999999 ;;
+      tag) export ARKHAM_IMAGE_TAG=sha-9999999999999999999999999999999999999999 ;;
     esac
     bash ./upgrade.sh
   ); then

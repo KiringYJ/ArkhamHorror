@@ -139,6 +139,9 @@ ensure_password_file() {
     warn "$f existed as a directory (Docker created it for the missing secret) — removed."
   fi
   [ -s "$f" ] && return 0
+  # Compose bind-mounts the file for two different container users. Protect
+  # the parent on the host and allow both services to read the mount.
+  chmod 700 config
   info "Generating Postgres password ($f)..."
   # hex, not base64: +/= break DATABASE_URL
   if command -v openssl >/dev/null 2>&1; then
@@ -147,6 +150,7 @@ ensure_password_file() {
     head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' > "$f"
     echo "" >> "$f"
   fi
+  chmod 644 "$f"
   if [ "${ARKHAM_INSTALL_BOOTSTRAP:-0}" != "1" ]; then
     warn "If the database is already initialized, restore its original password before upgrading."
   fi
@@ -181,6 +185,13 @@ verify_release_images() {
   migrate_labels="$(docker image inspect --format "$labels" "$migrate")"
   if ! [[ "$web_labels" =~ ^[[:xdigit:]]{40}\|[0-9]+\.[0-9]+\.[0-9]+$ ]] || [ "$web_labels" != "$migrate_labels" ]; then
     die "The game and migration images must carry the same Git revision and schema version. Retry after publication completes."
+  fi
+  local revision="${web_labels%%|*}"
+  if [[ "${ARKHAM_SOURCE_REF:-}" =~ ^[0-9a-f]{40}$ && "$ARKHAM_SOURCE_REF" != "$revision" ]]; then
+    die "The downloaded images do not match the pinned source commit."
+  fi
+  if [[ "$web" =~ :sha-([0-9a-f]{40})$ && "${BASH_REMATCH[1]}" != "$revision" ]]; then
+    die "The image tag does not match the embedded commit."
   fi
 }
 

@@ -72,7 +72,12 @@ please [file a bug](https://github.com/KiringYJ/ArkhamHorror/issues/new/choose).
 
 ### Linux Users
 
-Install [Docker][docker], then run:
+Install [Docker][docker]. The two GHCR packages are private. Sign in with
+`docker login ghcr.io` using an account with package read access before
+running the installer. Without package access, build from a checkout using
+the [manual setup](#manual-setup-alternative).
+
+Run the installer with:
 
 ```
 curl -fsSL https://raw.githubusercontent.com/KiringYJ/ArkhamHorror/zh-tw-windows-v1.2.1/install.sh | bash
@@ -117,13 +122,18 @@ Possible problems:
 ### Manual setup (alternative)
 
 For a fresh checkout, create the database password once. Keep the existing
-password when upgrading. Sign in to GHCR first if the packages are private.
+password when upgrading. Use the same Docker login for both private packages.
 
 ```sh
 mkdir -p config frontend/public/img
-(umask 077 && set -C && openssl rand -base64 32 > config/postgres_password.txt) &&
-  docker compose pull web migrate &&
-  docker compose up -d --no-build
+chmod 700 config
+(set -C && openssl rand -hex 32 > config/postgres_password.txt && chmod 644 config/postgres_password.txt)
+```
+
+With package access, start the published release.
+
+```sh
+docker compose pull db web migrate && docker compose up -d --no-build
 ```
 
 Use `./upgrade.sh` for updates. It checks the image pair before migration.
@@ -142,10 +152,14 @@ variables to an empty value, for example `ARKHAM_LOCALE_CATALOG_MANIFEST_URL=`.
 The [publish workflow](.github/workflows/publish-image.yml) smoke-tests
 `ghcr.io/kiringyj/arkham-horror` and `ghcr.io/kiringyj/arkham-horror-migrate`
 before publishing matching `sha-<full commit>` tags. A push to `main` or
-`zh-tw-windows-v1.2.1` can update its own branch tag only while that commit
-remains the branch head. Manual builds publish SHA tags only. Compose defaults
+`zh-tw-windows-v1.2.1` updates its own branch tag only if the branch head
+still has the same inputs, ignoring launcher and Markdown changes.
+Manual builds publish SHA tags only. Compose defaults
 to `zh-tw-windows-v1.2.1`. The migration image includes the baseline SQL and
-migration plan. Anonymous installs require public access to both packages.
+migration plan. Use the same tag for both private packages.
+During a build the branch may contain newer control files than the published
+images. To install an exact release, set both `ARKHAM_SOURCE_REF` and
+`ARKHAM_IMAGE_TAG` on every invocation using the same full commit SHA.
 
 For Kubernetes, set `domain` to a hostname you control. Terraform defaults to the same branch tag. Custom Make
 deployments publish separate `deploy-…` tags. Set Terraform's `app_image`
