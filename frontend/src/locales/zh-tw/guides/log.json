@@ -2,9 +2,11 @@
   "actAdvances": "{act}推進",
   "action": {
     "activate": "使用",
+    "circle": "執行陣法行動，地點為",
     "draw": "抽取",
     "engage": "交戰",
     "evade": "躲避",
+    "explore": "探索",
     "fight": "攻擊",
     "investigate": "調查",
     "move": "移動到",

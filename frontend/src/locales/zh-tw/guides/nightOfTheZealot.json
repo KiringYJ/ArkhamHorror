@@ -23,6 +23,11 @@
     }
   },
   "theGathering": {
+    "tooltips": {
+      "parlor": {
+        "resign": "@:nightOfTheZealot.theGathering.label.parlor.resign"
+      }
+    },
     "heading": "第一部分",
     "setup": {
       "gatherSets": "找出以下遭遇組中的所有遭遇卡：*聚集於此*、*老鼠*、*食屍鬼*、*恐懼打擊*、*遠古惡魔*和*寒冷刺骨*。這些遭遇組以如下圖標表示：<section class='encounter-sets'><img src='{setImgPath}/the-gathering.png' /><img src='{setImgPath}/rats.png' /><img src='{setImgPath}/ghouls.png' /><img src='{setImgPath}/striking-fear.png' /><img src='{setImgPath}/ancient-evils.png' /><img src='{setImgPath}/chilling-cold.png' /></section>",

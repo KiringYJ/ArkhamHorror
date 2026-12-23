@@ -400,6 +400,7 @@
         "room212": "{'{'}action{'}'}如果儀式古書位於本地點：進行一次{'{'}willpower{'}'}(5)或{'{'}intellect{'}'}(5)檢定。如果你成功，將儀式古書上的至多1{'{'}perPlayer{'}'}個線索移到採集的大腦上。"
       },
       "bloodstainedDagger": {
+        "fightWithDamage": "@:standalone.murderAtTheExcelsiorHotel.bloodstainedDagger.tooltips.fightWithDamage",
         "fight": "{'{'}action{'}'}：_攻擊。_本次攻擊中你獲得+2{'{'}combat{'}'}。",
         "fightExhaust": "{'{'}action{'}'}：橫置血跡斑斑的匕首並承受1點恐懼：_攻擊。_本次攻擊中你獲得+2{'{'}combat{'}'}，並造成+1點傷害。若本次攻擊擊敗一名敵人，抽1張卡牌。"
       },
@@ -1055,6 +1056,9 @@
       }
     },
     "tooltips": {
+      "clockTower": {
+        "haunted": "從手牌中選擇並棄置1張帶有至少1個{'{'}agility{'}'}技能圖示的牌。若無法如此做，受到2點傷害。"
+      },
       "rocketShip": {
         "move": "發射！"
       },
@@ -1465,6 +1469,9 @@
       }
     ],
     "resolutions": {
+      "xp": {
+        "bonus": "@:standalone.theBlobThatAteEverything.xp.bonus"
+      },
       "resolution1": {
         "title": "結局1",
         "body": "<p>_結局 1：_黑水鎮已被吞噬一空。封鎖線也已破壞。無法控制那頭怪物，它先是延伸到了村莊，吞噬沿路的一切事物。旋即整個馬薩諸塞州都被它吞入腹中。然後是整個新英格蘭。它從地下挖開通路，連海洋都無法阻止它前進。無一大陸倖免。地球上的每個生物都會被吞噬，然後，地球也將迎來同樣的命運。\n……但這還沒有結束。\n即使這個星球完全化為虛無，也無法阻止那頭怪物的生長。它會不斷擴張和吞噬，直到一切的一切只剩下冰冷的虛空和吞噬萬物的團塊。</p><ul><li>在戰役紀錄中記錄：*個體代號8L-08吞噬了整個宇宙*。</li><li>調查員輸掉了劇本。</li></ul>"

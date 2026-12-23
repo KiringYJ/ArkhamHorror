@@ -25,6 +25,7 @@
       "haunted": "Until the end of the round, increase the difficulty of each skill test during a _circle_ action by 2."
     },
     "unvisitedIsleMistyClearing": {
+      "haunted1": "@:theCircleUndone.unionAndDisillusion.tooltips.unvisitedIsleMistyClearing.haunted",
       "haunted": "You must either place 1 doom on this location, or take 1 damage and 1 horror"
     },
     "unvisitedIsleForsakenWoods": {

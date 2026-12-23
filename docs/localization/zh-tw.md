@@ -269,12 +269,26 @@ relative to that scope. Numeric segments are zero-based array indices.
 `zh` and `zh-cn` denote reuse of existing Chinese text with Traditional
 Chinese conversion and editing, `taiwan` preserves earlier Taiwan entries,
 and `literal` denotes symbolic text or a message link. The index covers
-15,645 guide, log, label and supporting messages and 394 narrative variant
+15,807 guide, log, label and supporting messages and 394 narrative variant
 messages. Its SHA-256 values cover the corresponding parsed JSON trees
 serialized as UTF-8 with sorted keys, compact separators and unescaped
 Unicode. The English trees are the composed locale modules before icon
 normalization. The Taiwan trees are the checked-in guides, the merged
-homebrew files per scope and the two dedicated variant files.
+homebrew files per scope, the `core2` and `tooltips` subtrees of the Taiwan
+base file, the customization dictionary and the two dedicated variant files.
+
+The `cards_zh` entries use the printed headings of the shared ArkhamDB
+upgrade sheets in `frontend/public/cards_zh.json` at `d9e63d8bca`. Match
+the 113 choices by card code and option position on 09021–09023, 09040–09042,
+09059–09061, 09079–09081, 09099–09101 and 09119. The backend identifiers
+include the spelling `IndepedentVariable`. Matching the displayed sheets
+preserves existing terminology even where the translation is uncertain.
+The global shuffle instruction reuses the Taiwan Smoke and Mirrors setup.
+The chaos bag and enemy movement instructions follow the English base
+messages. The Elusive keyword uses the Taiwan wording on ArkhamDB sheets
+10011 and 10014.
+The clock tower and station prompts follow the English effects on 72052
+and 09668. Card tooltip aliases and reward links retain the target credits.
 
 The backend coverage update adds eight prompts or reward labels translated
 from the English rules and four links to existing messages. It also corrects

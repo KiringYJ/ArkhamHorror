@@ -1,4 +1,9 @@
 {
+  "tooltips": {
+    "kualaLumpurStationWestWing": {
+      "resign": "\"There’s nothing more we can do here.\" You hastily book passage out of the city."
+    }
+  },
   "tokens": {
     "easyStandard": {
       "skull": "-X. X is half the number of charges on The Shade Reaper, rounded up (X cannot be greater than 6).",

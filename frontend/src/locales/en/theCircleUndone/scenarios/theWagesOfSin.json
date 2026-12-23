@@ -19,6 +19,9 @@
     "banished": "{card} is \"banished\""
   },
   "tooltips": {
+    "chapelAtticSpectral_175": {
+      "haunted": "@:theCircleUndone.theWagesOfSin.tooltips.chapelCryptSpectral_175.haunted"
+    },
     "hangmansBrook": {
       "resign": "\"Who's bright idea was this, anyway?\""
     },

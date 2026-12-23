@@ -1,4 +1,9 @@
 {
+  "tooltips": {
+    "kualaLumpurStationWestWing": {
+      "resign": "“留在这里也无能为力了。”你匆忙订票离开这座城市。"
+    }
+  },
   "tokens": {
     "easyStandard": {
       "skull": "-X。X为影穑上充能数的一半，向上取整(X不能大于6)。",

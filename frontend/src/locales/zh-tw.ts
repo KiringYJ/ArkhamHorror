@@ -1,5 +1,6 @@
 import base from '@/locales/zh-tw/base.json'
 import campaigns from '@/locales/zh-tw/campaigns.json'
+import customizations from '@/locales/zh-tw/customizations.json'
 import { homebrewMessages } from '@/locales/homebrew'
 
 // Keep each guide under the scope used by the engine. Narrative variants
@@ -21,6 +22,9 @@ export default {
   ...base,
   ...campaigns,
   ...guides,
+  // Match the headings on the shared ArkhamDB cards_zh.json upgrade sheets.
+  // Arkham.Customization supplies the exact option IDs, including repeated names.
+  customizations,
   returnToTheForgottenAge: guides.theForgottenAge,
   catalogNames: {
     ...campaigns.catalogNames,

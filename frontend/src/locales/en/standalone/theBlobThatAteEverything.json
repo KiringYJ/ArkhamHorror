@@ -87,6 +87,9 @@
     }
   ],
   "resolutions": {
+    "xp": {
+      "bonus": "@:standalone.theBlobThatAteEverything.xp.bonus"
+    },
     "resolution1": {
       "title": "Resolution 1",
       "body": "<p>_Resolution 1_: Nothing is left of Blackwater now. The quarantine is broken. The anomaly cannot be contained. First it will spread throughout the countryside, devouring all in its path. Soon all of Massachusetts will be devoured. Then the entirety of New England. It has burrowed beneath the ground and cannot be stopped even by the oceans. No continent is safe. Every living organism on the planet will be devoured. And then, so too will the Earth… but that won't be the end. Not even the void of space can stop the creature's growth. In time, it will continue to expand and devour until there is nothing left but the cold emptiness of space and the blob that ate everything.</p><ul><li>In your Campaign Log, record that *Subject 8L-08 devoured the entire universe*.</li><li>The investigators lose the campaign.</li></ul>"

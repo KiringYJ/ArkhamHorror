@@ -6628,10 +6628,18 @@ index b58e328d4517340592f4944773e969a3e5fb20ed..a1e4be46f3bdbb344d04fa2f8a9faf4b
              <option value="zh">中文/Chinese</option>
            </select>
 diff --git a/frontend/src/locales/en/base.json b/frontend/src/locales/en/base.json
-index 4ff747a2669b34fe79ede6bdc0a769d2cb0fa4b6..02ae068eb6a8ae16ea58226aac22d102bb04db9e 100644
+index 4ff747a2669b34fe79ede6bdc0a769d2cb0fa4b6..1374ccbddc1d3ca1f7b4fe9cb4388c61574c1966 100644
 --- a/frontend/src/locales/en/base.json
 +++ b/frontend/src/locales/en/base.json
-@@ -661,11 +661,16 @@
+@@ -68,6 +68,7 @@
+     "giveSeal": "Give Seal",
+     "takeSeal": "Take Seal",
+     "takeHorror": "Take {count} horror",
++    "takeDamage": "Take {count} damage",
+     "discardTopOfEncounterDeck": "Discard the top card of the encounter deck | Discard the top {count} cards of the encounter deck",
+     "takeDamageAndHorror": "Take {damage} damage and {horror} horror",
+     "loseActions": "Lose 1 action | Lose {count} actions",
+@@ -661,11 +662,16 @@
      "supportTitle": "Support",
      "supportBody": "It's quite expensive to run the infrastructure for this service. This project relies on contributions from the community in order to cover those costs. Please visit our Patreon if you are able to financially support this project.",
      "supportNote": "Please note that no features are locked behind a paywall. This project is free to use for everyone and will remain so for as long as it continues to run.",
@@ -6650,7 +6658,7 @@ index 4ff747a2669b34fe79ede6bdc0a769d2cb0fa4b6..02ae068eb6a8ae16ea58226aac22d102
    },
    "settingsForm": {
      "languageHelp": "This will change the language of the cards and app, but will default to English if a card or text is not available in the selected language.",
-@@ -1589,7 +1594,7 @@
+@@ -1589,7 +1595,7 @@
      "empty": "No notifications. The home page shows no banner.",
      "newLabel": "New notification",
      "bodyPlaceholder": "What everybody should see on the home page\u2026",
@@ -6659,6 +6667,79 @@ index 4ff747a2669b34fe79ede6bdc0a769d2cb0fa4b6..02ae068eb6a8ae16ea58226aac22d102
      "preview": "Preview",
      "dateLabel": "Posted at",
      "dateHint": "Leave the date empty to post it now. It is only there because the list is ordered by it, so it is how you put a notification above one that is already up.",
+diff --git a/frontend/src/locales/en/cards.json b/frontend/src/locales/en/cards.json
+index ca40ae66d1e4416b9afcc2ec63b870aa6f7c5203..c641dd83ee29a4cbcc5d22e4fa8ee39aef4b9b26 100644
+--- a/frontend/src/locales/en/cards.json
++++ b/frontend/src/locales/en/cards.json
+@@ -1364,6 +1364,68 @@
+       "chooseMarketDeck": "Market Deck"
+     }
+   },
++  "combatTraining1": {
++    "tooltips": {
++      "spendForAgility": "@:cards.tooltips.combatTraining1.spendForAgility",
++      "spendForCombat": "@:cards.tooltips.combatTraining1.spendForCombat"
++    }
++  },
++  "holySpear5": {
++    "tooltips": {
++      "fightWithReleaseBless": "@:cards.tooltips.holySpear5.fightWithReleaseBless",
++      "fightWithSealBless": "@:cards.tooltips.holySpear5.fightWithSealBless"
++    }
++  },
++  "joeyTheRatVigil3": {
++    "tooltips": {
++      "discardForResources": "@:cards.tooltips.joeyTheRatVigil3.discardForResources",
++      "spendForItem": "@:cards.tooltips.joeyTheRatVigil3.spendForItem"
++    }
++  },
++  "moxie1": {
++    "tooltips": {
++      "spendForAgility": "@:cards.tooltips.moxie1.spendForAgility",
++      "spendForWillpower": "@:cards.tooltips.moxie1.spendForWillpower"
++    }
++  },
++  "oldHuntingRifle3": {
++    "tooltips": {
++      "clearJam": "@:cards.tooltips.oldHuntingRifle3.clearJam"
++    }
++  },
++  "ornateBow3": {
++    "tooltips": {
++      "nockArrow": "@:cards.tooltips.ornateBow3.nockArrow"
++    }
++  },
++  "ravenousMyconidNurturingStrain4": {
++    "tooltips": {
++      "healOrMoveDamageHorror": "@:cards.tooltips.ravenousMyconidNurturingStrain4.healOrMoveDamageHorror",
++      "searchForUncannyGrowth": "@:cards.tooltips.ravenousMyconidNurturingStrain4.searchForUncannyGrowth"
++    }
++  },
++  "ravenousMyconidUnidentified": {
++    "tooltips": {
++      "classifyNewSpecies": "@:cards.tooltips.ravenousMyconidUnidentified.classifyNewSpecies",
++      "searchForUncannyGrowth": "@:cards.tooltips.ravenousMyconidUnidentified.searchForUncannyGrowth"
++    }
++  },
++  "scientificTheory1": {
++    "tooltips": {
++      "spendForCombat": "@:cards.tooltips.scientificTheory1.spendForCombat",
++      "spendForIntellect": "@:cards.tooltips.scientificTheory1.spendForIntellect"
++    }
++  },
++  "thirdTimesACharm2": {
++    "tooltips": {
++      "cancelAndReveal": "@:cards.tooltips.thirdTimesACharm2.cancelAndReveal"
++    }
++  },
++  "transmogrify": {
++    "tooltips": {
++      "discoverClue": "@:cards.tooltips.transmogrify.discoverClue"
++    }
++  },
+   "tooltips": {
+     "agencyBackup5": {
+       "fastExhaustAgency": "{'{'}fast{'}'} Exhaust Agency Backup and deal 1 damage to it: Deal 1 damage to an enemy at your location.",
 diff --git a/frontend/src/locales/en/edgeOfTheEarth/scenarios/cityOfTheElderThings.json b/frontend/src/locales/en/edgeOfTheEarth/scenarios/cityOfTheElderThings.json
 index 042e76111345752007a83890a49fd38353caa08f..569b97747b6b9c0144e57b7a4c34dd865a61dcdb 100644
 --- a/frontend/src/locales/en/edgeOfTheEarth/scenarios/cityOfTheElderThings.json
@@ -6671,6 +6752,50 @@ index 042e76111345752007a83890a49fd38353caa08f..569b97747b6b9c0144e57b7a4c34dd86
        "removals": "Remove the Terror of the Stars enemy and all three copies of the Reawakened Elder Thing enemy from the game."
      },
      "removeUnearnedWeaknesses": "Remove from the game each copy of the Frostbitten and Possessed weaknesses that was not earned during the introduction.",
+diff --git a/frontend/src/locales/en/log.json b/frontend/src/locales/en/log.json
+index 569741051653c11c552ffe1d010b1ead610706a4..4a57ba399d613a1a96633d2641e41da86c95b81c 100644
+--- a/frontend/src/locales/en/log.json
++++ b/frontend/src/locales/en/log.json
+@@ -2,9 +2,11 @@
+   "actAdvances": "{act} advances",
+   "action": {
+     "activate": "using",
++    "circle": "performing a circle action at",
+     "draw": "drawing",
+     "engage": "engaging",
+     "evade": "evading",
++    "explore": "exploring",
+     "fight": "fighting",
+     "investigate": "investigating",
+     "move": "moving to",
+diff --git a/frontend/src/locales/en/nightOfTheZealot/scenarios/theGathering.json b/frontend/src/locales/en/nightOfTheZealot/scenarios/theGathering.json
+index 8674370fec3666d2015b9b1ecaf3c200ec49e18e..774db78d570fe28ddf8af50a3a0c987834bb4fcc 100644
+--- a/frontend/src/locales/en/nightOfTheZealot/scenarios/theGathering.json
++++ b/frontend/src/locales/en/nightOfTheZealot/scenarios/theGathering.json
+@@ -1,4 +1,9 @@
+ {
++  "tooltips": {
++    "parlor": {
++      "resign": "@:nightOfTheZealot.theGathering.label.parlor.resign"
++    }
++  },
+   "heading": "Part I",
+   "setup": {
+     "gatherSets": "Gather all cards from the following encounter sets: *The Gathering*, *Rats*, *Ghouls*, *Striking Fear*, *Ancient Evils*, and *Chilling Cold*. These sets are indicated by the following icons:<section class='encounter-sets'><img src='{setImgPath}/the-gathering.png' /><img src='{setImgPath}/rats.png' /><img src='{setImgPath}/ghouls.png' /><img src='{setImgPath}/striking-fear.png' /><img src='{setImgPath}/ancient-evils.png' /><img src='{setImgPath}/chilling-cold.png' /></section>",
+diff --git a/frontend/src/locales/en/standalone/filmFatale.json b/frontend/src/locales/en/standalone/filmFatale.json
+index b65a4a6b02659106f16eca4ceffd7d01c5e4b69e..7102132438c819f16c1a5203d68618720035eb40 100644
+--- a/frontend/src/locales/en/standalone/filmFatale.json
++++ b/frontend/src/locales/en/standalone/filmFatale.json
+@@ -38,6 +38,9 @@
+     }
+   },
+   "tooltips": {
++    "clockTower": {
++      "haunted": "Choose and discard 1 card with at least 1 {'{'}agility{'}'} skill icon from your hand. If you cannot, take 2 damage."
++    },
+     "rocketShip": {
+       "move": "Blast off!"
+     },
 diff --git a/frontend/src/locales/en/standalone/fortuneAndFolly.json b/frontend/src/locales/en/standalone/fortuneAndFolly.json
 index f77ee8cefc22c8102af908cbcabf8cb9f1880a50..c42d5828a6160993da0369944f8884f8ca743f0b 100644
 --- a/frontend/src/locales/en/standalone/fortuneAndFolly.json
@@ -6685,11 +6810,23 @@ index f77ee8cefc22c8102af908cbcabf8cb9f1880a50..c42d5828a6160993da0369944f8884f8
        "title": "Additional Rewards",
        "body": "<ul><li>Check the number of tasks on The Heist story card that were completed during this scenario. If you skipped part I, treat the number of tasks completed as 2 more than what was completed during the scenario.<ul><li>Each investigator earns 1 bonus experience for each additional task beyond the minimum of 4 completed on The Heist story card.</li><li>If only 4 or fewer tasks were completed, no additional rewards are granted.</li><li>If 5 or more tasks were completed and Isamara Ordoñez was in play at the end of the scenario, the investigators have earned Isamara Ordoñez. Any one investigator may choose to add Isamara Ordoñez (The Torch Singer) to their deck. This card does not count toward that investigator’s deck size.</li><li> If 6 or more tasks were completed, the investigators have earned the Deck of Possibilities. Any one investigator may choose to add the Deck of Possibilities to their deck. This card does not count toward that investigator’s deck size. During the setup of each scenario, that investigator gathers the encounter cards from Fortune and Folly with the following game icons: J ♠, J ♥, J ♦, J ♣, Q ♦, Q ♠, K ♣, K ♥, A ♠. These cards are shuffled into a separate “possibilities deck.” (Alternatively, you may use standard playing cards instead of encounter cards from Fortune and Folly.)</li></ul></li></ul>"
      },
+diff --git a/frontend/src/locales/en/standalone/murderAtTheExcelsiorHotel.json b/frontend/src/locales/en/standalone/murderAtTheExcelsiorHotel.json
+index 7edc71ef02e590e77d7c67ef2c409bbd0bad59d5..6473ae3231db6ba06f011dd3f35d6a0ae124a7b1 100644
+--- a/frontend/src/locales/en/standalone/murderAtTheExcelsiorHotel.json
++++ b/frontend/src/locales/en/standalone/murderAtTheExcelsiorHotel.json
+@@ -15,6 +15,7 @@
+       "room212": "{'{'}action{'}'} If Tome of Rituals is at this location: Test {'{'}willpower{'}'} (5) or {'{'}intellect{'}'} (5). If you succeed, move up to 1 {'{'}perPlayer{'}'} clues from Tome of Rituals to Harvested Brain."
+     },
+     "bloodstainedDagger": {
++      "fightWithDamage": "@:standalone.murderAtTheExcelsiorHotel.bloodstainedDagger.tooltips.fightWithDamage",
+       "fight": "{'{'}action{'}'}: _Fight_. You get +2 {'{'}combat{'}'} for this attack.",
+       "fightExhaust": "{'{'}action{'}'}: Exhaust Bloodstained Dagger and take 1 horror: _Fight_. You get +2 {'{'}combat{'}'} and deal +1 damage for this attack. If this attack defeats an enemy, draw 1 card."
+     },
 diff --git a/frontend/src/locales/en/standalone/theBlobThatAteEverything.json b/frontend/src/locales/en/standalone/theBlobThatAteEverything.json
-index 203ac2d0e08fa840c70e7888f61f04fc1ddd36f9..dd5799b8e36804b5471c3ded8cd3e80f08270c95 100644
+index 203ac2d0e08fa840c70e7888f61f04fc1ddd36f9..97ae1e3224abfb3d92728986aefcbd3b6676b3f8 100644
 --- a/frontend/src/locales/en/standalone/theBlobThatAteEverything.json
 +++ b/frontend/src/locales/en/standalone/theBlobThatAteEverything.json
-@@ -83,7 +83,7 @@
+@@ -83,10 +83,13 @@
      },
      {
        "title": "Reality Acid",
@@ -6698,8 +6835,68 @@ index 203ac2d0e08fa840c70e7888f61f04fc1ddd36f9..dd5799b8e36804b5471c3ded8cd3e80f
      }
    ],
    "resolutions": {
++    "xp": {
++      "bonus": "@:standalone.theBlobThatAteEverything.xp.bonus"
++    },
+     "resolution1": {
+       "title": "Resolution 1",
+       "body": "<p>_Resolution 1_: Nothing is left of Blackwater now. The quarantine is broken. The anomaly cannot be contained. First it will spread throughout the countryside, devouring all in its path. Soon all of Massachusetts will be devoured. Then the entirety of New England. It has burrowed beneath the ground and cannot be stopped even by the oceans. No continent is safe. Every living organism on the planet will be devoured. And then, so too will the Earth… but that won't be the end. Not even the void of space can stop the creature's growth. In time, it will continue to expand and devour until there is nothing left but the cold emptiness of space and the blob that ate everything.</p><ul><li>In your Campaign Log, record that *Subject 8L-08 devoured the entire universe*.</li><li>The investigators lose the campaign.</li></ul>"
+diff --git a/frontend/src/locales/en/theCircleUndone/scenarios/theWagesOfSin.json b/frontend/src/locales/en/theCircleUndone/scenarios/theWagesOfSin.json
+index 7e06572e692b51a26aeb3094b3039a3903069a3a..1f9114d720a5c9a30101a43554ff3788c4b631c4 100644
+--- a/frontend/src/locales/en/theCircleUndone/scenarios/theWagesOfSin.json
++++ b/frontend/src/locales/en/theCircleUndone/scenarios/theWagesOfSin.json
+@@ -19,6 +19,9 @@
+     "banished": "{card} is \"banished\""
+   },
+   "tooltips": {
++    "chapelAtticSpectral_175": {
++      "haunted": "@:theCircleUndone.theWagesOfSin.tooltips.chapelCryptSpectral_175.haunted"
++    },
+     "hangmansBrook": {
+       "resign": "\"Who's bright idea was this, anyway?\""
+     },
+diff --git a/frontend/src/locales/en/theCircleUndone/scenarios/unionAndDisillusion.json b/frontend/src/locales/en/theCircleUndone/scenarios/unionAndDisillusion.json
+index c4593367da216e5e424c162bb6d55e662de0ece7..68e52724b0c5df29338ec871eaabdeb3b78cde44 100644
+--- a/frontend/src/locales/en/theCircleUndone/scenarios/unionAndDisillusion.json
++++ b/frontend/src/locales/en/theCircleUndone/scenarios/unionAndDisillusion.json
+@@ -25,6 +25,7 @@
+       "haunted": "Until the end of the round, increase the difficulty of each skill test during a _circle_ action by 2."
+     },
+     "unvisitedIsleMistyClearing": {
++      "haunted1": "@:theCircleUndone.unionAndDisillusion.tooltips.unvisitedIsleMistyClearing.haunted",
+       "haunted": "You must either place 1 doom on this location, or take 1 damage and 1 horror"
+     },
+     "unvisitedIsleForsakenWoods": {
+diff --git a/frontend/src/locales/en/theDreamEaters/scenarios/whereTheGodsDwell.json b/frontend/src/locales/en/theDreamEaters/scenarios/whereTheGodsDwell.json
+index 4005a20968079a45e50bebf62a20e32c74775d06..206716bc217a1b560dd3cd9a0cfab915441ac601 100644
+--- a/frontend/src/locales/en/theDreamEaters/scenarios/whereTheGodsDwell.json
++++ b/frontend/src/locales/en/theDreamEaters/scenarios/whereTheGodsDwell.json
+@@ -64,6 +64,9 @@
+     "body": "<p>_Grand Design 5:_ The Crawling Chaos splits into a hundred thousand shadows, and vanishes into the cold, dank air.</p><ul><li>Randomly choose 1 plus 1 {perPlayer} copies of the set-aside Nyarlathotep enemy without looking at them, and shuffle them into the encounter deck. Remove each other copy of Nyarlathotep from the game.</li><li>Shuffle the set-aside The Crawling Mist and each set-aside copy of Myriad Forms and Whispering Chaos into the encounter deck, along with the encounter discard pile.</li><li>Shuffle the set-aside Forsaken Tower locations and choose 4 at random to put into play. These locations should surround The Great Hall, one in each of the four cardinal directions: north, east, south, and west.</li><li>Until the end of the scenario, each Forsaken Tower is referred to by its position relative to The Great Hall, as follows:<ul><li>The location above The Great Hall is called the “Northern Tower.”</li><li>The location to the right of The Great Hall is called the “Eastern Tower.”</li><li>The location below The Great Hall is called the “Southern Tower.”</li><li>The location to the left of The Great Hall is called the “Western Tower.”</li></ul></li></ul>"
+   },
+   "resolutions": {
++    "xp": {
++      "resolution2": "@:theDreamEaters.whereTheGodsDwell.xp.resolution2"
++    },
+     "noResolution": {
+       "title": "No Resolution",
+       "body": "<p>_If no resolution was reached because each investigator was defeated:_ You startle awake, riveted and dazed by the magnitude of the dream that held your attention for so long. And yet, when you try to recall any of it, you remember very little. It is all a haze—like distant memories from decades ago. Just the hint of the dream remains. A black castle. A ship sailing through space. A staircase. A black cat. The only thing you remember is a voice in your head. A fundamental truth of the universe that you cannot shake from your memory. It speaks to you, even now, as you tremble under the hospital sheets: “Your dreams are mine!”</p><ul><li>In your Campaign Log, record *Nyarlathotep’s invasion has begun*.</li><li>*If you are playing The Dream-Quest as a four-part campaign*, the investigators lose the campaign.</li><li>*If you are playing The Dream-Quest and The Web of Dreams as an interconnected eight-part campaign…*<ul><li>*…and you have not yet played Scenario 4–B: Weaver of the Cosmos*, proceed to that scenario.</li><li>*…and you have already played Scenario 4–B: Weaver of the Cosmos*, proceed instead to _Epilogue_.</li></ul></li></ul>"
+diff --git a/frontend/src/locales/en/theDrownedCity/obsidianCanyons.json b/frontend/src/locales/en/theDrownedCity/obsidianCanyons.json
+index 69bdc9e23caa5118ff952575e422c7721f398764..5ce6210e69d75e693580d64d74e80d3ad216b35f 100644
+--- a/frontend/src/locales/en/theDrownedCity/obsidianCanyons.json
++++ b/frontend/src/locales/en/theDrownedCity/obsidianCanyons.json
+@@ -133,6 +133,9 @@
+     }
+   },
+   "tooltips": {
++    "magneticSpires": {
++      "swap": "@:theDrownedCity.obsidianCanyons.magneticSpires.swap"
++    },
+     "westernWall": {
+       "resign": "You clamber down."
+     },
 diff --git a/frontend/src/locales/en/theFeastOfHemlockVale/base.json b/frontend/src/locales/en/theFeastOfHemlockVale/base.json
-index 78b2e7bdc75d7c8ef60f12605f4a6c170fb9b789..146df031a4d3bc8a9037308b6177d06ba7d593d2 100644
+index 78b2e7bdc75d7c8ef60f12605f4a6c170fb9b789..447ce1a45a32430c34f8f87cecb83ab24dc5b852 100644
 --- a/frontend/src/locales/en/theFeastOfHemlockVale/base.json
 +++ b/frontend/src/locales/en/theFeastOfHemlockVale/base.json
 @@ -1,4 +1,7 @@
@@ -6710,6 +6907,23 @@ index 78b2e7bdc75d7c8ef60f12605f4a6c170fb9b789..146df031a4d3bc8a9037308b6177d06b
    "difficulty": {
      "Easy": "I want to dance!",
      "Standard": "I want to feast!",
+@@ -941,6 +944,16 @@
+     "helenSacrificedThemselvesForTheInvestigators": "Helen Sacrificed Themselves for the Investigators"
+   },
+   "prelude4": {
++    "xp": {
++      "leahAtwood": "@:theFeastOfHemlockVale.prelude4.codex.xp.leahAtwood",
++      "simeonAtwood": "@:theFeastOfHemlockVale.prelude4.codex.xp.simeonAtwood",
++      "williamHemlock": "@:theFeastOfHemlockVale.prelude4.codex.xp.williamHemlock",
++      "riverHawthorne": "@:theFeastOfHemlockVale.prelude4.codex.xp.riverHawthorne",
++      "gideonMizrah": "@:theFeastOfHemlockVale.prelude4.codex.xp.gideonMizrah",
++      "judithPark": "@:theFeastOfHemlockVale.prelude4.codex.xp.judithPark",
++      "theoPeters": "@:theFeastOfHemlockVale.prelude4.codex.xp.theoPeters",
++      "theAtwoodHouse": "@:theFeastOfHemlockVale.prelude4.codex.xp.theAtwoodHouse"
++    },
+     "intro": {
+       "title": "Prelude: The Final Evening",
+       "label": {
 diff --git a/frontend/src/locales/en/theScarletKeys/scenarios/dogsOfWar.json b/frontend/src/locales/en/theScarletKeys/scenarios/dogsOfWar.json
 index fb0d8904c96987924357e0d78746aff53c5c4738..0af74b30a274ddf0c4bd0154ad43ea95c277f49e 100644
 --- a/frontend/src/locales/en/theScarletKeys/scenarios/dogsOfWar.json
@@ -6726,10 +6940,20 @@ index fb0d8904c96987924357e0d78746aff53c5c4738..0af74b30a274ddf0c4bd0154ad43ea95
        "resources": "Move up to 3 resources"
      },
 diff --git a/frontend/src/locales/en/theScarletKeys/scenarios/shadesOfSuffering.json b/frontend/src/locales/en/theScarletKeys/scenarios/shadesOfSuffering.json
-index 7efd577317f3b57784971336379d43f10a101add..36709c32fd2dfaa888bbf3aac5fbfe2dd0540e53 100644
+index 7efd577317f3b57784971336379d43f10a101add..d945bc3110ffe2f12ebf0ef76438e24f44d844a1 100644
 --- a/frontend/src/locales/en/theScarletKeys/scenarios/shadesOfSuffering.json
 +++ b/frontend/src/locales/en/theScarletKeys/scenarios/shadesOfSuffering.json
-@@ -14,6 +14,9 @@
+@@ -1,4 +1,9 @@
+ {
++  "tooltips": {
++    "kualaLumpurStationWestWing": {
++      "resign": "\"There’s nothing more we can do here.\" You hastily book passage out of the city."
++    }
++  },
+   "tokens": {
+     "easyStandard": {
+       "skull": "-X. X is half the number of charges on The Shade Reaper, rounded up (X cannot be greater than 6).",
+@@ -14,6 +19,9 @@
      }
    },
    "label": {
@@ -26091,10 +26315,18 @@ index 0000000000000000000000000000000000000000..daa73f66524271cc8ca4a023de4b6ca2
 +  }
 +]
 diff --git a/frontend/src/locales/zh-cn/base.json b/frontend/src/locales/zh-cn/base.json
-index 41739b7a97fc937bf08488d0e2895210e446e0f8..3d1d0edd06febcdd5b783b1c4d5ddc676f7b18bd 100644
+index 41739b7a97fc937bf08488d0e2895210e446e0f8..556797ffd9104a80a92cef87b4909bd2c6967b06 100644
 --- a/frontend/src/locales/zh-cn/base.json
 +++ b/frontend/src/locales/zh-cn/base.json
-@@ -540,11 +540,16 @@
+@@ -39,6 +39,7 @@
+     "giveSeal": "给予封印",
+     "takeSeal": "承受封印",
+     "takeHorror": "受到{count}点恐惧",
++    "takeDamage": "受到{count}点伤害",
+     "discardTopOfEncounterDeck": "弃掉遭遇牌库顶的牌 | 弃掉遭遇牌库顶的{count}张牌",
+     "takeDamageAndHorror": "受到{damage}点伤害和{horror}点恐惧",
+     "loseActions": "失去1个行动 | 失去{count}个行动",
+@@ -540,11 +541,16 @@
      "supportTitle": "支持",
      "supportBody": "运行此服务的基础设施费用相当昂贵。该项目依赖于社区的贡献来支付这些费用。如果你能在财务上支持这个项目，请访问我们的 Patreon。",
      "supportNote": "请注意，没有功能被锁定在付费墙后。此项目对所有人免费，并将在其持续运行期间保持免费。",
@@ -26113,7 +26345,7 @@ index 41739b7a97fc937bf08488d0e2895210e446e0f8..3d1d0edd06febcdd5b783b1c4d5ddc67
    },
    "settingsForm": {
      "languageHelp": "这将更改卡牌和应用的语言。如果所选语言中没有可用的卡牌或文本，将默认显示英语。（译者：中文相关bug，请在QQ群里反馈）",
-@@ -1586,7 +1591,7 @@
+@@ -1586,7 +1592,7 @@
      "empty": "没有通知。首页不显示横幅。",
      "newLabel": "新通知",
      "bodyPlaceholder": "所有人在首页上应看到的内容…",
@@ -26153,6 +26385,79 @@ index d1d6dd4e449c3199458f6e28dbf5a825c16a5ad7..ecc1c8dc65ba64eaf439c2c6a4c5ea25
      },
      "resolution3": {
        "title": "结局3",
+diff --git a/frontend/src/locales/zh-cn/cards.json b/frontend/src/locales/zh-cn/cards.json
+index 829b79434473c1c1516883485323ecd30006a829..4bc704abc533596f2248254b8aa09a611a5eb52b 100644
+--- a/frontend/src/locales/zh-cn/cards.json
++++ b/frontend/src/locales/zh-cn/cards.json
+@@ -1367,6 +1367,68 @@
+       "playCard": "打出卡牌"
+     }
+   },
++  "combatTraining1": {
++    "tooltips": {
++      "spendForAgility": "@:cards.tooltips.combatTraining1.spendForAgility",
++      "spendForCombat": "@:cards.tooltips.combatTraining1.spendForCombat"
++    }
++  },
++  "holySpear5": {
++    "tooltips": {
++      "fightWithReleaseBless": "@:cards.tooltips.holySpear5.fightWithReleaseBless",
++      "fightWithSealBless": "@:cards.tooltips.holySpear5.fightWithSealBless"
++    }
++  },
++  "joeyTheRatVigil3": {
++    "tooltips": {
++      "discardForResources": "@:cards.tooltips.joeyTheRatVigil3.discardForResources",
++      "spendForItem": "@:cards.tooltips.joeyTheRatVigil3.spendForItem"
++    }
++  },
++  "moxie1": {
++    "tooltips": {
++      "spendForAgility": "@:cards.tooltips.moxie1.spendForAgility",
++      "spendForWillpower": "@:cards.tooltips.moxie1.spendForWillpower"
++    }
++  },
++  "oldHuntingRifle3": {
++    "tooltips": {
++      "clearJam": "@:cards.tooltips.oldHuntingRifle3.clearJam"
++    }
++  },
++  "ornateBow3": {
++    "tooltips": {
++      "nockArrow": "@:cards.tooltips.ornateBow3.nockArrow"
++    }
++  },
++  "ravenousMyconidNurturingStrain4": {
++    "tooltips": {
++      "healOrMoveDamageHorror": "@:cards.tooltips.ravenousMyconidNurturingStrain4.healOrMoveDamageHorror",
++      "searchForUncannyGrowth": "@:cards.tooltips.ravenousMyconidNurturingStrain4.searchForUncannyGrowth"
++    }
++  },
++  "ravenousMyconidUnidentified": {
++    "tooltips": {
++      "classifyNewSpecies": "@:cards.tooltips.ravenousMyconidUnidentified.classifyNewSpecies",
++      "searchForUncannyGrowth": "@:cards.tooltips.ravenousMyconidUnidentified.searchForUncannyGrowth"
++    }
++  },
++  "scientificTheory1": {
++    "tooltips": {
++      "spendForCombat": "@:cards.tooltips.scientificTheory1.spendForCombat",
++      "spendForIntellect": "@:cards.tooltips.scientificTheory1.spendForIntellect"
++    }
++  },
++  "thirdTimesACharm2": {
++    "tooltips": {
++      "cancelAndReveal": "@:cards.tooltips.thirdTimesACharm2.cancelAndReveal"
++    }
++  },
++  "transmogrify": {
++    "tooltips": {
++      "discoverClue": "@:cards.tooltips.transmogrify.discoverClue"
++    }
++  },
+   "tooltips": {
+     "aethericCurrentYuggoth": {
+       "exhaustEnemyAndMove": "横置该敌人并将其移动到任意地点",
 diff --git a/frontend/src/locales/zh-cn/edgeOfTheEarth/scenarios/cityOfTheElderThings.json b/frontend/src/locales/zh-cn/edgeOfTheEarth/scenarios/cityOfTheElderThings.json
 index 2a4d155e37c71b2d640d6853c0914cef78ec0a29..b591ceba2e35a21d5e00abac5553597cc2d58194 100644
 --- a/frontend/src/locales/zh-cn/edgeOfTheEarth/scenarios/cityOfTheElderThings.json
@@ -26165,6 +26470,50 @@ index 2a4d155e37c71b2d640d6853c0914cef78ec0a29..b591ceba2e35a21d5e00abac5553597c
        "removals": "将星辰的恐怖敌人以及重新觉醒的远古之物敌人的全部三个副本移出游戏。"
      },
      "removeUnearnedWeaknesses": "将在序章中没有获得的每张冻伤与附身弱点移出游戏。",
+diff --git a/frontend/src/locales/zh-cn/log.json b/frontend/src/locales/zh-cn/log.json
+index 6be4949b70999f91bc03b1027771eef018fd5f8e..cbdf13b23407ce9a23e58edc381e57914123b8d2 100644
+--- a/frontend/src/locales/zh-cn/log.json
++++ b/frontend/src/locales/zh-cn/log.json
+@@ -3,9 +3,11 @@
+   "actAdvances": "{act}推进",
+   "action": {
+     "activate": "使用",
++    "circle": "执行阵法行动，地点为",
+     "draw": "抽取",
+     "engage": "交战",
+     "evade": "躲避",
++    "explore": "探索",
+     "fight": "攻击",
+     "investigate": "调查",
+     "move": "移动到",
+diff --git a/frontend/src/locales/zh-cn/nightOfTheZealot/scenarios/theGathering.json b/frontend/src/locales/zh-cn/nightOfTheZealot/scenarios/theGathering.json
+index c9de795cbe6741519520d629e72b8a7c6f7c81ae..f47e715937f3bd8530885eab4394ca250f897646 100644
+--- a/frontend/src/locales/zh-cn/nightOfTheZealot/scenarios/theGathering.json
++++ b/frontend/src/locales/zh-cn/nightOfTheZealot/scenarios/theGathering.json
+@@ -1,4 +1,9 @@
+ {
++  "tooltips": {
++    "parlor": {
++      "resign": "@:nightOfTheZealot.theGathering.label.parlor.resign"
++    }
++  },
+   "heading": "第一部分",
+   "setup": {
+     "gatherSets": "找出以下遭遇组中的所有遭遇卡：*聚集于此*、*老鼠*、*食尸鬼*、*恐惧打击*、*远古恶魔*和*寒冷刺骨*。这些遭遇组以如下图标表示：<section class='encounter-sets'><img src='{setImgPath}/the-gathering.png' /><img src='{setImgPath}/rats.png' /><img src='{setImgPath}/ghouls.png' /><img src='{setImgPath}/striking-fear.png' /><img src='{setImgPath}/ancient-evils.png' /><img src='{setImgPath}/chilling-cold.png' /></section>",
+diff --git a/frontend/src/locales/zh-cn/standalone/filmFatale.json b/frontend/src/locales/zh-cn/standalone/filmFatale.json
+index 45559689f2eb2f62215f71c279176716494a3d7e..d4b6635e5b1fba70b7d1c4c960f8bfdea2faab62 100644
+--- a/frontend/src/locales/zh-cn/standalone/filmFatale.json
++++ b/frontend/src/locales/zh-cn/standalone/filmFatale.json
+@@ -38,6 +38,9 @@
+     }
+   },
+   "tooltips": {
++    "clockTower": {
++      "haunted": "从手牌中选择并弃置1张带有至少1个{'{'}agility{'}'}技能图标的牌。若无法如此做，受到2点伤害。"
++    },
+     "rocketShip": {
+       "move": "发射！"
+     },
 diff --git a/frontend/src/locales/zh-cn/standalone/fortuneAndFolly.json b/frontend/src/locales/zh-cn/standalone/fortuneAndFolly.json
 index c3c1855e034f0d9c1e5a7709a82957f574c32089..935077cf49236c1b22cfa63ba8d4aae72f806c72 100644
 --- a/frontend/src/locales/zh-cn/standalone/fortuneAndFolly.json
@@ -26179,11 +26528,23 @@ index c3c1855e034f0d9c1e5a7709a82957f574c32089..935077cf49236c1b22cfa63ba8d4aae7
        "title": "额外奖励",
        "body": "<ul><li>查看本次冒险中完成的「劫案开始」剧情卡任务数量。若你跳过了第一部分，则视为完成的任务数比本次冒险实际完成的多2项。<ul><li>「劫案开始」剧情卡上每完成1项超出最低4项的任务，每位调查员获得1点奖励经验值。</li><li>若只完成4项或更少任务，不获得额外奖励。</li><li>若完成5项或更多任务，且冒险结束时伊萨玛拉·奥多涅斯在场，调查员便赢得了伊萨玛拉·奥多涅斯。任意一位调查员可以选择将伊萨玛拉·奥多涅斯（火红歌姬）加入其牌组；此牌不计入该调查员的牌组张数。</li><li>若完成6项或更多任务，调查员便赢得了命运牌库。任意一位调查员可以选择将命运牌库加入其牌组；此牌不计入该调查员的牌组张数。每个剧本的设置期间，该调查员收集「时运与愚行」遭遇卡中带有以下游戏图标的牌：J ♠、J ♥、J ♦、J ♣、Q ♦、Q ♠、K ♣、K ♥、A ♠。将这些牌洗混，组成独立的「命运牌库」。（或者，你也可以用标准扑克牌代替「时运与愚行」的遭遇卡。）</li></ul></li></ul>"
      },
+diff --git a/frontend/src/locales/zh-cn/standalone/murderAtTheExcelsiorHotel.json b/frontend/src/locales/zh-cn/standalone/murderAtTheExcelsiorHotel.json
+index 48ce29805567e769228160b092794e173f0cf1cb..5b25a6e815ee3882e62c7257e29fdd62428eb136 100644
+--- a/frontend/src/locales/zh-cn/standalone/murderAtTheExcelsiorHotel.json
++++ b/frontend/src/locales/zh-cn/standalone/murderAtTheExcelsiorHotel.json
+@@ -15,6 +15,7 @@
+       "room212": "{'{'}action{'}'}如果仪式古书位于本地点：进行一次{'{'}willpower{'}'}(5)或{'{'}intellect{'}'}(5)检定。如果你成功，将仪式古书上的至多1{'{'}perPlayer{'}'}个线索移到采集的大脑上。"
+     },
+     "bloodstainedDagger": {
++      "fightWithDamage": "@:standalone.murderAtTheExcelsiorHotel.bloodstainedDagger.tooltips.fightWithDamage",
+       "fight": "{'{'}action{'}'}：_攻击。_本次攻击中你获得+2{'{'}combat{'}'}。",
+       "fightExhaust": "{'{'}action{'}'}：横置血迹斑斑的匕首并承受1点恐惧：_攻击。_本次攻击中你获得+2{'{'}combat{'}'}，并造成+1点伤害。若本次攻击击败一名敌人，抽1张卡牌。"
+     },
 diff --git a/frontend/src/locales/zh-cn/standalone/theBlobThatAteEverything.json b/frontend/src/locales/zh-cn/standalone/theBlobThatAteEverything.json
-index cafd146a0e93e9f4abc17babfa4d8e5bd93e2cc0..555a97d4ad9eca60e61c6206a9a2497c366ceeaf 100644
+index cafd146a0e93e9f4abc17babfa4d8e5bd93e2cc0..152d75a48c97e168f1cf00d8afe3fa16e099b533 100644
 --- a/frontend/src/locales/zh-cn/standalone/theBlobThatAteEverything.json
 +++ b/frontend/src/locales/zh-cn/standalone/theBlobThatAteEverything.json
-@@ -83,7 +83,7 @@
+@@ -83,10 +83,13 @@
      },
      {
        "title": "现实溶蚀",
@@ -26192,8 +26553,54 @@ index cafd146a0e93e9f4abc17babfa4d8e5bd93e2cc0..555a97d4ad9eca60e61c6206a9a2497c
      }
    ],
    "resolutions": {
++    "xp": {
++      "bonus": "@:standalone.theBlobThatAteEverything.xp.bonus"
++    },
+     "resolution1": {
+       "title": "结局1",
+       "body": "黑水镇已被吞噬一空。封锁线也已破坏。无法控制那头怪物，它先是延伸到了村庄，吞噬沿路的一切事物。旋即整个马萨诸塞州都被它吞入腹中。然后是整个新英格兰。它从地下挖开通路，连海洋都无法阻止它前进。无一大陆幸免。地球上的每个生物都会被吞噬，然后，地球也将迎来同样的命运。\n……但这还没有结束。\n即使这个星球完全化为虚无，也无法阻止那头怪物的生长。它会不断扩张和吞噬，直到一切的一切只剩下冰冷的虚空和吞噬万物的团块。<ul><li>在剧本日志中记录：*个体代号8L-08吞噬了整个宇宙*。</li><li>调查员输掉了剧本。</li></ul>"
+diff --git a/frontend/src/locales/zh-cn/theCircleUndone/scenarios/theWagesOfSin.json b/frontend/src/locales/zh-cn/theCircleUndone/scenarios/theWagesOfSin.json
+index 5e4459c51d13455a7ad4b8118223a187424d5132..b202682fdb7783317e05e8a0347006e96581e69b 100644
+--- a/frontend/src/locales/zh-cn/theCircleUndone/scenarios/theWagesOfSin.json
++++ b/frontend/src/locales/zh-cn/theCircleUndone/scenarios/theWagesOfSin.json
+@@ -19,6 +19,9 @@
+     "banished": "{card}已被放逐"
+   },
+   "tooltips": {
++    "chapelAtticSpectral_175": {
++      "haunted": "@:theCircleUndone.theWagesOfSin.tooltips.chapelCryptSpectral_175.haunted"
++    },
+     "hangmansBrook": {
+       "resign": "\"这到底是谁出的馊主意？\""
+     },
+diff --git a/frontend/src/locales/zh-cn/theCircleUndone/scenarios/unionAndDisillusion.json b/frontend/src/locales/zh-cn/theCircleUndone/scenarios/unionAndDisillusion.json
+index 7e7644232a1d24583e28de48cfa5686de26da730..01ffb97d7f48e7197d1cc19e4466b39fda7f23db 100644
+--- a/frontend/src/locales/zh-cn/theCircleUndone/scenarios/unionAndDisillusion.json
++++ b/frontend/src/locales/zh-cn/theCircleUndone/scenarios/unionAndDisillusion.json
+@@ -45,6 +45,7 @@
+       "haunted": "在本轮结束前，_圆环_行动期间每次技能检定的难度+2。"
+     },
+     "unvisitedIsleMistyClearing": {
++      "haunted1": "@:theCircleUndone.unionAndDisillusion.tooltips.unvisitedIsleMistyClearing.haunted",
+       "haunted": "你必须在此地点放置1个毁灭标记，或受到1点伤害和1点恐惧"
+     },
+     "unvisitedIsleForsakenWoods": {
+diff --git a/frontend/src/locales/zh-cn/theDreamEaters/scenarios/whereTheGodsDwell.json b/frontend/src/locales/zh-cn/theDreamEaters/scenarios/whereTheGodsDwell.json
+index d0cd6d8c4eecc8286e1d64b79088f9753bea5e1e..400c17c2efaf6d5af12b65da28cf17af7ac1ce6c 100644
+--- a/frontend/src/locales/zh-cn/theDreamEaters/scenarios/whereTheGodsDwell.json
++++ b/frontend/src/locales/zh-cn/theDreamEaters/scenarios/whereTheGodsDwell.json
+@@ -43,6 +43,9 @@
+     "body": "<p>_宏大设计5：_ 低语混沌分裂成十万个阴影，消失在冰冷潮湿的空气中。</p><ul><li>在不看它们的情况下，随机选择1张加上{perPlayer}张放到一旁的奈亚拉托提普敌人，并将其洗入遭遇牌库。将其余每张奈亚拉托提普移出游戏。</li><li>将放到一旁的蠕行之雾，以及每张放到一旁的万千形态与低语混沌，连同遭遇弃牌堆一起洗入遭遇牌库。</li><li>将放到一旁的被弃之塔地点洗匀，并随机选择4个放入游戏中。这些地点应环绕大厅，分别位于四个正方位：北、东、南、西。</li><li>在剧本结束前，每座被弃之塔均依其相对大厅的位置来称呼，具体如下：<ul><li>位于大厅上方的地点称为“北塔”。</li><li>位于大厅右侧的地点称为“东塔”。</li><li>位于大厅下方的地点称为“南塔”。</li><li>位于大厅左侧的地点称为“西塔”。</li></ul></li></ul>"
+   },
+   "resolutions": {
++    "xp": {
++      "resolution2": "@:theDreamEaters.whereTheGodsDwell.xp.resolution2"
++    },
+     "noResolution": {
+       "title": "无结算",
+       "body": "<p>_若因每位调查员都被击败而未达成结算：_ 你猛然惊醒，被那个占据你注意力如此之久的梦境的宏大震撼得恍恍惚惚。然而，当你试图回忆其中的任何内容时，记得的却很少。一切都笼罩在迷雾之中，就像几十年前的遥远记忆。只剩下梦的一丝痕迹。一座黑色的城堡。一艘穿越太空的船。一段阶梯。一只黑猫。你记得自己完成了某种深刻的探寻，可无论如何都想不起它是什么。唯一记得的，是脑海中的一个声音。一个宇宙的根本真理，你无法从记忆中抹去。即便此刻你在医院的床单下颤抖，它依然对你说话：“你的梦是我的！”</p><ul><li>在你的战役日志中记录*奈亚拉托提普的入侵已经开始*。</li><li>若你在以四部分战役的形式游玩*梦境探索*，调查员输掉了战役。</li><li>若你在以八部分的连贯战役形式游玩*梦境探索*与*梦之网*……<ul><li>……且你尚未游玩剧本4–B：编织宇宙，前往该剧本。</li><li>……且你已经游玩过剧本4–B：编织宇宙，改为前往_尾声_。</li></ul></li></ul>"
 diff --git a/frontend/src/locales/zh-cn/theDrownedCity/obsidianCanyons.json b/frontend/src/locales/zh-cn/theDrownedCity/obsidianCanyons.json
-index a32ac102ee676aafa482b5e092f8efcb87a01f22..aa21e04d4d4079fd0ad9bbc2edf2c4f10129cf8e 100644
+index a32ac102ee676aafa482b5e092f8efcb87a01f22..ad2028591ff62c7cdce1dee1777312d72da72630 100644
 --- a/frontend/src/locales/zh-cn/theDrownedCity/obsidianCanyons.json
 +++ b/frontend/src/locales/zh-cn/theDrownedCity/obsidianCanyons.json
 @@ -28,7 +28,7 @@
@@ -26205,8 +26612,18 @@ index a32ac102ee676aafa482b5e092f8efcb87a01f22..aa21e04d4d4079fd0ad9bbc2edf2c4f1
      }
    },
    "wingsOfTerror": {
+@@ -205,6 +205,9 @@
+     }
+   },
+   "tooltips": {
++    "magneticSpires": {
++      "swap": "@:theDrownedCity.obsidianCanyons.magneticSpires.swap"
++    },
+     "westernWall": {
+       "resign": "你爬了下去。"
+     },
 diff --git a/frontend/src/locales/zh-cn/theFeastOfHemlockVale/base.json b/frontend/src/locales/zh-cn/theFeastOfHemlockVale/base.json
-index 82e928edd0724b17eb9b29bd09c763e405687201..72ea914bec0a16c05a338d81868ee88c505f004a 100644
+index 82e928edd0724b17eb9b29bd09c763e405687201..579e320999a702282e3082515919348d60f4f90b 100644
 --- a/frontend/src/locales/zh-cn/theFeastOfHemlockVale/base.json
 +++ b/frontend/src/locales/zh-cn/theFeastOfHemlockVale/base.json
 @@ -1,4 +1,7 @@
@@ -26217,6 +26634,23 @@ index 82e928edd0724b17eb9b29bd09c763e405687201..72ea914bec0a16c05a338d81868ee88c
    "specialRules": [
      {
        "title": "剧典",
+@@ -935,6 +938,16 @@
+     "helenSacrificedThemselvesForTheInvestigators": "调查员们为谷地牺牲自己。"
+   },
+   "prelude4": {
++    "xp": {
++      "leahAtwood": "@:theFeastOfHemlockVale.prelude4.codex.xp.leahAtwood",
++      "simeonAtwood": "@:theFeastOfHemlockVale.prelude4.codex.xp.simeonAtwood",
++      "williamHemlock": "@:theFeastOfHemlockVale.prelude4.codex.xp.williamHemlock",
++      "riverHawthorne": "@:theFeastOfHemlockVale.prelude4.codex.xp.riverHawthorne",
++      "gideonMizrah": "@:theFeastOfHemlockVale.prelude4.codex.xp.gideonMizrah",
++      "judithPark": "@:theFeastOfHemlockVale.prelude4.codex.xp.judithPark",
++      "theoPeters": "@:theFeastOfHemlockVale.prelude4.codex.xp.theoPeters",
++      "theAtwoodHouse": "@:theFeastOfHemlockVale.prelude4.codex.xp.theAtwoodHouse"
++    },
+     "intro": {
+       "title": "序章：终夜",
+       "label": {
 diff --git a/frontend/src/locales/zh-cn/theScarletKeys/scenarios/deadHeat.json b/frontend/src/locales/zh-cn/theScarletKeys/scenarios/deadHeat.json
 index 484cfc07d1dd50c02ef54c9ad51713d5f0554a8f..bd65a2b3d2a7b6696e225343d694732300f2b3a3 100644
 --- a/frontend/src/locales/zh-cn/theScarletKeys/scenarios/deadHeat.json
@@ -26260,10 +26694,20 @@ index fba31d2f8e2a46ab4c10db35814f16336dab245b..bf7028b57d71dd55cbde1608497de0fc
        "resources": "移动最多3资源"
      },
 diff --git a/frontend/src/locales/zh-cn/theScarletKeys/scenarios/shadesOfSuffering.json b/frontend/src/locales/zh-cn/theScarletKeys/scenarios/shadesOfSuffering.json
-index e101958187b50654dd6178800b572e28f789d05b..15e5f8d2899b4cf40da91a0c3417161b6e08029c 100644
+index e101958187b50654dd6178800b572e28f789d05b..dc1b0f00cb0a72a39a812d7ed4b0ac2f34d03d99 100644
 --- a/frontend/src/locales/zh-cn/theScarletKeys/scenarios/shadesOfSuffering.json
 +++ b/frontend/src/locales/zh-cn/theScarletKeys/scenarios/shadesOfSuffering.json
-@@ -14,6 +14,9 @@
+@@ -1,4 +1,9 @@
+ {
++  "tooltips": {
++    "kualaLumpurStationWestWing": {
++      "resign": "“留在这里也无能为力了。”你匆忙订票离开这座城市。"
++    }
++  },
+   "tokens": {
+     "easyStandard": {
+       "skull": "-X。X为影穑上充能数的一半，向上取整(X不能大于6)。",
+@@ -14,6 +19,9 @@
      }
    },
    "label": {
@@ -26275,12 +26719,13 @@ index e101958187b50654dd6178800b572e28f789d05b..15e5f8d2899b4cf40da91a0c3417161b
        "hardExpert": "你可以在影穑上放置1充能，以将本标记的修正值改为视作-3"
 diff --git a/frontend/src/locales/zh-tw.ts b/frontend/src/locales/zh-tw.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..8dfa90363b412b0cf68c296ba711ed9bd787766a
+index 0000000000000000000000000000000000000000..bdb41ae999032e3c7b939ce1deae3ddedbf82b9a
 --- /dev/null
 +++ b/frontend/src/locales/zh-tw.ts
-@@ -0,0 +1,31 @@
+@@ -0,0 +1,35 @@
 +import base from '@/locales/zh-tw/base.json'
 +import campaigns from '@/locales/zh-tw/campaigns.json'
++import customizations from '@/locales/zh-tw/customizations.json'
 +import { homebrewMessages } from '@/locales/homebrew'
 +
 +// Keep each guide under the scope used by the engine. Narrative variants
@@ -26302,6 +26747,9 @@ index 0000000000000000000000000000000000000000..8dfa90363b412b0cf68c296ba711ed9b
 +  ...base,
 +  ...campaigns,
 +  ...guides,
++  // Match the headings on the shared ArkhamDB cards_zh.json upgrade sheets.
++  // Arkham.Customization supplies the exact option IDs, including repeated names.
++  customizations,
 +  returnToTheForgottenAge: guides.theForgottenAge,
 +  catalogNames: {
 +    ...campaigns.catalogNames,
@@ -26312,12 +26760,43 @@ index 0000000000000000000000000000000000000000..8dfa90363b412b0cf68c296ba711ed9b
 +}
 diff --git a/frontend/src/locales/zh-tw/base.json b/frontend/src/locales/zh-tw/base.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..7b21d7d8a9b2e24a3a44234a4d2249df11e272b3
+index 0000000000000000000000000000000000000000..2e55a686f09a863b3ce7f9865f29482c5f05abb1
 --- /dev/null
 +++ b/frontend/src/locales/zh-tw/base.json
-@@ -0,0 +1,795 @@
+@@ -0,0 +1,826 @@
 +{
 +  "newGame": "新遊戲",
++  "elusive": {
++    "flee": "避戰：選擇一個相連地點，讓此敵人逃往該處。"
++  },
++  "hunter": {
++    "move": "獵手：選擇一個地點，讓此敵人朝該處移動。"
++  },
++  "patrol": {
++    "move": "巡邏：選擇一個地點，讓此敵人朝該處移動。"
++  },
++  "addToken": "將 1 個 {'{'}{token}{'}'} 混亂標記加入混亂袋，直到本次戰役結束。",
++  "shuffleRemainder": "將剩餘的遭遇牌洗混，構成遭遇牌組。",
++  "tooltips": {
++    "attacksYou": "{name}攻擊你",
++    "takeControlOfKey": "取得{key}鑰匙的控制權",
++    "name": "{name}",
++    "giveSeal": "交出封印",
++    "takeSeal": "拿取封印",
++    "takeDamage": "受到 {count} 點傷害",
++    "takeHorror": "受到 {count} 點恐懼",
++    "discardTopOfEncounterDeck": "棄掉遭遇牌組頂端的 {count} 張牌",
++    "takeDamageAndHorror": "受到 {damage} 點傷害和 {horror} 點恐懼",
++    "loseActions": "失去 {count} 次行動",
++    "loseResources": "失去 {count} 個資源"
++  },
++  "core2": {
++    "tooltips": {
++      "sewerCulvert": {
++        "resign": "「我再也受不了了！」你逃出了下水道。"
++      }
++    }
++  },
 +  "investigators": {
 +    "joeDiamond": {
 +      "hunchDeck": "直覺牌組"
@@ -27307,6 +27786,127 @@ index 0000000000000000000000000000000000000000..625520876a28aa06098ff72556ec7022
 +      }
 +    }
 +  }
++}
+diff --git a/frontend/src/locales/zh-tw/customizations.json b/frontend/src/locales/zh-tw/customizations.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..e67ba24c1b3dd2a9e7b94e32182c5ec11b5a7214
+--- /dev/null
++++ b/frontend/src/locales/zh-tw/customizations.json
+@@ -0,0 +1,115 @@
++{
++  "Enchanted": "附魔",
++  "ProtectiveRunes": "防護符文",
++  "Durable": "結實",
++  "Hallowed": "神聖",
++  "Lightweight": "輕裝",
++  "Hexdrinker": "飲咒",
++  "ArmorOfThorns": "荊棘護甲",
++  "Heirloom": "家傳",
++  "InscriptionOfGlory": "榮耀雕文",
++  "InscriptionOfTheElders": "長者雕文",
++  "InscriptionOfTheHunt": "追獵雕文",
++  "InscriptionOfFury": "狂怒雕文",
++  "AncientPower": "遠古力量",
++  "Saga": "傳說",
++  "Scriptweaver": "織法者",
++  "NotchedSight": "戰鬥準心",
++  "ExtendedStock": "延伸槍托",
++  "Counterbalance": "平衡槍托",
++  "LeatherGrip": "皮革握把",
++  "ExtendedMagazine": "延伸彈匣",
++  "QuicksilverBullets": "銀製子彈",
++  "MendingDistillate": "滋補蒸餾",
++  "CalmingDistillate": "鎮靜蒸餾",
++  "EnlighteningDistillate": "啟蒙蒸餾",
++  "QuickeningDistillate": "加速蒸餾",
++  "Refined": "精煉",
++  "Empowered": "賦能",
++  "Perfected": "極致完美",
++  "PessimisticOutlook": "悲觀前景",
++  "TrialAndError": "試誤法",
++  "IndepedentVariable": "自變量",
++  "FieldResearch": "實地研究",
++  "PeerReview": "同行評審",
++  "ResearchGrant": "研究補助金",
++  "IrrefutableProof": "無可辯駁",
++  "AlternativeHypothesis": "對立假說",
++  "LivingQuill": "靈活毛筆",
++  "SpectralBinding": "靈魂綁定",
++  "MysticVane": "神秘葉片",
++  "EndlessInkwell": "無盡墨水",
++  "EnergySap": "能量樹脂",
++  "InterwovenInk": "交織墨水",
++  "SupernaturalRecord": "超自然記錄",
++  "SearchWarrant": "搜查令",
++  "FabricatedEvidence": "偽證",
++  "Blackmail": "綁架",
++  "Extort": "勒索",
++  "Surveil": "監視",
++  "Expose": "暴露",
++  "Helpful": "幫助",
++  "Versatile": "多才多藝",
++  "Bolstering": "靠山",
++  "Clever": "聰穎",
++  "Prompt": "隨傳隨到",
++  "Experienced": "經驗老到",
++  "Swift": "快速",
++  "ReflexResponse": "反射反應",
++  "SituationalAwareness": "情境意識",
++  "KillerInstinct": "殺手本能",
++  "GutReaction": "膽識反應",
++  "MuscleMemory": "肌肉記憶",
++  "SharpenedTalent": "敏銳才能",
++  "ImpulseControl": "抑制衝動",
++  "ForceOfHabit": "習慣使然",
++  "ShiftingInk": "移形水墨",
++  "SubtleDepiction": "隱性描繪",
++  "ImbuedInk": "附魔墨水",
++  "EldritchInk": "駭人墨水",
++  "EldritchInk2": "駭人墨水",
++  "MacabreDepiction": "詭譎描述",
++  "Vibrancy": "活性",
++  "ArmoredCarapace": "外殼護甲",
++  "ClawsThatCatch": "追獵之爪",
++  "JawsThatSnatch": "掠奪之顎",
++  "EyesOfFlame": "火焰之眼",
++  "WingsOfNight": "暗夜之翼",
++  "Dominance": "支配",
++  "DreamingCall": "夢喚",
++  "DæmonicInfluence": "惡魔",
++  "Betray": "背叛",
++  "Mercy": "慈悲",
++  "Confess": "懺悔",
++  "Distract": "分散注意",
++  "GreaterControl": "絕佳控制",
++  "Bonded": "維繫",
++  "Tonguetwister": "繞口令",
++  "ThriceSpoken": "三重語詞",
++  "Detachable": "可拆卸式",
++  "PryBar": "撬桿",
++  "SharpenedKnife": "利刃",
++  "SignalMirror": "反光鏡",
++  "MagnifyingLens": "放大鏡片",
++  "LuckyCharm": "幸運護符",
++  "SpringLoaded": "彈簧加壓",
++  "ImprovedTimer": "計時裝置",
++  "Tripwire": "絆線",
++  "Simple": "簡易佈署",
++  "Poisonous": "劇毒",
++  "RemoteConfiguration": "遠程佈署",
++  "Net": "捕獸網",
++  "ExplosiveDevice": "爆炸裝置",
++  "Specialist": "專精",
++  "Specialist2": "專精",
++  "Nemesis": "剋星",
++  "MythosHardened": "神話淬鍊",
++  "AlwaysPrepared": "未雨綢繆",
++  "Railshooter": "磁軌砲",
++  "Telescanner": "遠端掃描儀",
++  "Translocator": "異位器",
++  "Realitycollapser": "現實崩壞者",
++  "Matterweaver": "織網者",
++  "AethericLink": "乙太鍊接",
++  "EmpoweredConfiguration": "充能賦予"
 +}
 diff --git a/frontend/src/locales/zh-tw/guides/achievements.json b/frontend/src/locales/zh-tw/guides/achievements.json
 new file mode 100644
@@ -28854,10 +29454,10 @@ index 0000000000000000000000000000000000000000..6c6a084313f6f9f61a7398fbaa80f0eb
 +}
 diff --git a/frontend/src/locales/zh-tw/guides/cards.json b/frontend/src/locales/zh-tw/guides/cards.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..6a020ce7033a9d4e8b9f55c6b8cc8b3e301742b0
+index 0000000000000000000000000000000000000000..4b13bc3bacea3f6e1435c5271fa835897e9fbe9c
 --- /dev/null
 +++ b/frontend/src/locales/zh-tw/guides/cards.json
-@@ -0,0 +1,1681 @@
+@@ -0,0 +1,1743 @@
 +{
 +  "label": {
 +    "abyssalTome2": {
@@ -30222,6 +30822,68 @@ index 0000000000000000000000000000000000000000..6a020ce7033a9d4e8b9f55c6b8cc8b3e
 +    },
 +    "underworldMarket2": {
 +      "chooseMarketDeck": "地下市場"
++    }
++  },
++  "combatTraining1": {
++    "tooltips": {
++      "spendForAgility": "@:cards.tooltips.combatTraining1.spendForAgility",
++      "spendForCombat": "@:cards.tooltips.combatTraining1.spendForCombat"
++    }
++  },
++  "holySpear5": {
++    "tooltips": {
++      "fightWithReleaseBless": "@:cards.tooltips.holySpear5.fightWithReleaseBless",
++      "fightWithSealBless": "@:cards.tooltips.holySpear5.fightWithSealBless"
++    }
++  },
++  "joeyTheRatVigil3": {
++    "tooltips": {
++      "discardForResources": "@:cards.tooltips.joeyTheRatVigil3.discardForResources",
++      "spendForItem": "@:cards.tooltips.joeyTheRatVigil3.spendForItem"
++    }
++  },
++  "moxie1": {
++    "tooltips": {
++      "spendForAgility": "@:cards.tooltips.moxie1.spendForAgility",
++      "spendForWillpower": "@:cards.tooltips.moxie1.spendForWillpower"
++    }
++  },
++  "oldHuntingRifle3": {
++    "tooltips": {
++      "clearJam": "@:cards.tooltips.oldHuntingRifle3.clearJam"
++    }
++  },
++  "ornateBow3": {
++    "tooltips": {
++      "nockArrow": "@:cards.tooltips.ornateBow3.nockArrow"
++    }
++  },
++  "ravenousMyconidNurturingStrain4": {
++    "tooltips": {
++      "healOrMoveDamageHorror": "@:cards.tooltips.ravenousMyconidNurturingStrain4.healOrMoveDamageHorror",
++      "searchForUncannyGrowth": "@:cards.tooltips.ravenousMyconidNurturingStrain4.searchForUncannyGrowth"
++    }
++  },
++  "ravenousMyconidUnidentified": {
++    "tooltips": {
++      "classifyNewSpecies": "@:cards.tooltips.ravenousMyconidUnidentified.classifyNewSpecies",
++      "searchForUncannyGrowth": "@:cards.tooltips.ravenousMyconidUnidentified.searchForUncannyGrowth"
++    }
++  },
++  "scientificTheory1": {
++    "tooltips": {
++      "spendForCombat": "@:cards.tooltips.scientificTheory1.spendForCombat",
++      "spendForIntellect": "@:cards.tooltips.scientificTheory1.spendForIntellect"
++    }
++  },
++  "thirdTimesACharm2": {
++    "tooltips": {
++      "cancelAndReveal": "@:cards.tooltips.thirdTimesACharm2.cancelAndReveal"
++    }
++  },
++  "transmogrify": {
++    "tooltips": {
++      "discoverClue": "@:cards.tooltips.transmogrify.discoverClue"
 +    }
 +  },
 +  "tooltips": {
@@ -34099,17 +34761,19 @@ index 0000000000000000000000000000000000000000..2871c3e3ebcbd7c9e366d35c8d87c225
 +}
 diff --git a/frontend/src/locales/zh-tw/guides/log.json b/frontend/src/locales/zh-tw/guides/log.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..c78ac773ac727b38b60ab6846b3cb07565e15f4e
+index 0000000000000000000000000000000000000000..8e292054161d67cf950ff5131b6b6852df491e69
 --- /dev/null
 +++ b/frontend/src/locales/zh-tw/guides/log.json
-@@ -0,0 +1,196 @@
+@@ -0,0 +1,198 @@
 +{
 +  "actAdvances": "{act}推進",
 +  "action": {
 +    "activate": "使用",
++    "circle": "執行陣法行動，地點為",
 +    "draw": "抽取",
 +    "engage": "交戰",
 +    "evade": "躲避",
++    "explore": "探索",
 +    "fight": "攻擊",
 +    "investigate": "調查",
 +    "move": "移動到",
@@ -34301,10 +34965,10 @@ index 0000000000000000000000000000000000000000..c78ac773ac727b38b60ab6846b3cb075
 +}
 diff --git a/frontend/src/locales/zh-tw/guides/nightOfTheZealot.json b/frontend/src/locales/zh-tw/guides/nightOfTheZealot.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..85dca11de69f8eac0d2bbe2e8c53e998079c5a99
+index 0000000000000000000000000000000000000000..003f9ca66b4d5386f008fa937a5ae7f8cc9fe8c0
 --- /dev/null
 +++ b/frontend/src/locales/zh-tw/guides/nightOfTheZealot.json
-@@ -0,0 +1,216 @@
+@@ -0,0 +1,221 @@
 +{
 +  "prologue": "<h1>食屍鬼們早已飢腸轆轆......</h1><p>1925年9月18日，星期五，馬薩諸塞州，阿卡姆市。漫長而又炎熱的夏天，終於到了盡頭。秋天還剛來沒多久，酷熱仍未褪去。城裡籠罩著一種寂靜、無法言說的憤懣氛圍。人們的脾氣變得暴躁，僅在上週就有多不可計的報道指出，市民們對於小小誤會反應激烈，動輒暴力相向。</p> <p>今天，我接到了詹姆士·漢克森的來電，他說在穀倉裡找到了一具被肢解的屍體。</p> <p>天氣顯然不是這些事情的元兇，不過市裡的這種情況很不尋常，快要進入一種連求神問佛都不管用的程度。經過占卜，我相信很快會有一支調查小隊決定找到這一系列怪事的發生原因，將一切扭回正軌。我會一直盯著他們的進度......但我可不會袖手旁觀。</p>",
 +  "key": {
@@ -34330,6 +34994,11 @@ index 0000000000000000000000000000000000000000..85dca11de69f8eac0d2bbe2e8c53e998
 +    }
 +  },
 +  "theGathering": {
++    "tooltips": {
++      "parlor": {
++        "resign": "@:nightOfTheZealot.theGathering.label.parlor.resign"
++      }
++    },
 +    "heading": "第一部分",
 +    "setup": {
 +      "gatherSets": "找出以下遭遇組中的所有遭遇卡：*聚集於此*、*老鼠*、*食屍鬼*、*恐懼打擊*、*遠古惡魔*和*寒冷刺骨*。這些遭遇組以如下圖標表示：<section class='encounter-sets'><img src='{setImgPath}/the-gathering.png' /><img src='{setImgPath}/rats.png' /><img src='{setImgPath}/ghouls.png' /><img src='{setImgPath}/striking-fear.png' /><img src='{setImgPath}/ancient-evils.png' /><img src='{setImgPath}/chilling-cold.png' /></section>",
@@ -34553,10 +35222,10 @@ index 0000000000000000000000000000000000000000..b924928e1a9decd6464f66abb5a7b6c6
 +}
 diff --git a/frontend/src/locales/zh-tw/guides/standalone.json b/frontend/src/locales/zh-tw/guides/standalone.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..f9d49bb9c721e87169e0a8e19bf4a295a3f27fbb
+index 0000000000000000000000000000000000000000..515936050619259a1051761b92aff25731abdf80
 --- /dev/null
 +++ b/frontend/src/locales/zh-tw/guides/standalone.json
-@@ -0,0 +1,2644 @@
+@@ -0,0 +1,2651 @@
 +{
 +  "curseOfTheRougarou": {
 +    "tokens": {
@@ -34959,6 +35628,7 @@ index 0000000000000000000000000000000000000000..f9d49bb9c721e87169e0a8e19bf4a295
 +        "room212": "{'{'}action{'}'}如果儀式古書位於本地點：進行一次{'{'}willpower{'}'}(5)或{'{'}intellect{'}'}(5)檢定。如果你成功，將儀式古書上的至多1{'{'}perPlayer{'}'}個線索移到採集的大腦上。"
 +      },
 +      "bloodstainedDagger": {
++        "fightWithDamage": "@:standalone.murderAtTheExcelsiorHotel.bloodstainedDagger.tooltips.fightWithDamage",
 +        "fight": "{'{'}action{'}'}：_攻擊。_本次攻擊中你獲得+2{'{'}combat{'}'}。",
 +        "fightExhaust": "{'{'}action{'}'}：橫置血跡斑斑的匕首並承受1點恐懼：_攻擊。_本次攻擊中你獲得+2{'{'}combat{'}'}，並造成+1點傷害。若本次攻擊擊敗一名敵人，抽1張卡牌。"
 +      },
@@ -35614,6 +36284,9 @@ index 0000000000000000000000000000000000000000..f9d49bb9c721e87169e0a8e19bf4a295
 +      }
 +    },
 +    "tooltips": {
++      "clockTower": {
++        "haunted": "從手牌中選擇並棄置1張帶有至少1個{'{'}agility{'}'}技能圖示的牌。若無法如此做，受到2點傷害。"
++      },
 +      "rocketShip": {
 +        "move": "發射！"
 +      },
@@ -36024,6 +36697,9 @@ index 0000000000000000000000000000000000000000..f9d49bb9c721e87169e0a8e19bf4a295
 +      }
 +    ],
 +    "resolutions": {
++      "xp": {
++        "bonus": "@:standalone.theBlobThatAteEverything.xp.bonus"
++      },
 +      "resolution1": {
 +        "title": "結局1",
 +        "body": "<p>_結局 1：_黑水鎮已被吞噬一空。封鎖線也已破壞。無法控制那頭怪物，它先是延伸到了村莊，吞噬沿路的一切事物。旋即整個馬薩諸塞州都被它吞入腹中。然後是整個新英格蘭。它從地下挖開通路，連海洋都無法阻止它前進。無一大陸倖免。地球上的每個生物都會被吞噬，然後，地球也將迎來同樣的命運。\n……但這還沒有結束。\n即使這個星球完全化為虛無，也無法阻止那頭怪物的生長。它會不斷擴張和吞噬，直到一切的一切只剩下冰冷的虛空和吞噬萬物的團塊。</p><ul><li>在戰役紀錄中記錄：*個體代號8L-08吞噬了整個宇宙*。</li><li>調查員輸掉了劇本。</li></ul>"
@@ -37203,10 +37879,10 @@ index 0000000000000000000000000000000000000000..f9d49bb9c721e87169e0a8e19bf4a295
 +}
 diff --git a/frontend/src/locales/zh-tw/guides/theCircleUndone.json b/frontend/src/locales/zh-tw/guides/theCircleUndone.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..e8ecb0c551434e64aafacd2e042c7a1bc50a5df2
+index 0000000000000000000000000000000000000000..4533ae2cf28263835bc74d1c35d9976964645988
 --- /dev/null
 +++ b/frontend/src/locales/zh-tw/guides/theCircleUndone.json
-@@ -0,0 +1,1285 @@
+@@ -0,0 +1,1289 @@
 +{
 +  "specialRules": [
 +    {
@@ -37831,6 +38507,9 @@ index 0000000000000000000000000000000000000000..e8ecb0c551434e64aafacd2e042c7a1b
 +      "banished": "{card}已被放逐"
 +    },
 +    "tooltips": {
++      "chapelAtticSpectral_175": {
++        "haunted": "@:theCircleUndone.theWagesOfSin.tooltips.chapelCryptSpectral_175.haunted"
++      },
 +      "hangmansBrook": {
 +        "resign": "\"這到底是誰出的餿主意？\""
 +      },
@@ -38081,6 +38760,7 @@ index 0000000000000000000000000000000000000000..e8ecb0c551434e64aafacd2e042c7a1b
 +        "haunted": "在本輪結束前，_圓環_行動期間每次技能檢定的難度+2。"
 +      },
 +      "unvisitedIsleMistyClearing": {
++        "haunted1": "@:theCircleUndone.unionAndDisillusion.tooltips.unvisitedIsleMistyClearing.haunted",
 +        "haunted": "你必須在此地點放置1個毀滅標記，或受到1點傷害和1點恐懼"
 +      },
 +      "unvisitedIsleForsakenWoods": {
@@ -38494,10 +39174,10 @@ index 0000000000000000000000000000000000000000..e8ecb0c551434e64aafacd2e042c7a1b
 +}
 diff --git a/frontend/src/locales/zh-tw/guides/theDreamEaters.json b/frontend/src/locales/zh-tw/guides/theDreamEaters.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..816c7d8577d8cf7760b312fda9143ecf1614c315
+index 0000000000000000000000000000000000000000..1e073a18c64931a66189e7f837c7e6c409d27998
 --- /dev/null
 +++ b/frontend/src/locales/zh-tw/guides/theDreamEaters.json
-@@ -0,0 +1,1227 @@
+@@ -0,0 +1,1230 @@
 +{
 +  "flavorText": {
 +    "prologueOpening": {
@@ -39580,6 +40260,9 @@ index 0000000000000000000000000000000000000000..816c7d8577d8cf7760b312fda9143ecf
 +      "body": "<p>_宏大設計5：_ 低語混沌分裂成十萬個陰影，消失在冰冷潮溼的空氣中。</p><ul><li>在不看它們的情況下，隨機選擇1張加上{perPlayer}張放到一旁的奈亞拉托提普敵人，並將其洗入遭遇牌組。將其餘每張奈亞拉托提普移出遊戲。</li><li>將放到一旁的蠕行之霧，以及每張放到一旁的萬千形態與低語混沌，連同遭遇棄牌堆一起洗入遭遇牌組。</li><li>將放到一旁的被棄之塔地點洗勻，並隨機選擇4個放入遊戲中。這些地點應環繞大廳，分別位於四個正方位：北、東、南、西。</li><li>在劇本結束前，每座被棄之塔均依其相對大廳的位置來稱呼，具體如下：<ul><li>位於大廳上方的地點稱為“北塔”。</li><li>位於大廳右側的地點稱為“東塔”。</li><li>位於大廳下方的地點稱為“南塔”。</li><li>位於大廳左側的地點稱為“西塔”。</li></ul></li></ul>"
 +    },
 +    "resolutions": {
++      "xp": {
++        "resolution2": "@:theDreamEaters.whereTheGodsDwell.xp.resolution2"
++      },
 +      "noResolution": {
 +        "title": "無結算",
 +        "body": "<p>_若因每位調查員都被擊敗而未達成結算：_ 你猛然驚醒，被那個佔據你注意力如此之久的夢境的宏大震撼得恍恍惚惚。然而，當你試圖回憶其中的任何內容時，記得的卻很少。一切都籠罩在迷霧之中，就像幾十年前的遙遠記憶。只剩下夢的一絲痕跡。一座黑色的城堡。一艘穿越太空的船。一段階梯。一隻黑貓。你記得自己完成了某種深刻的探尋，可無論如何都想不起它是什麼。唯一記得的，是腦海中的一個聲音。一個宇宙的根本真理，你無法從記憶中抹去。即便此刻你在醫院的床單下顫抖，它依然對你說話：“你的夢是我的！”</p><ul><li>在你的戰役紀錄中記錄*奈亞拉托提普的入侵已經開始*。</li><li>若你在以四部分戰役的形式遊玩*夢境探索*，調查員輸掉了戰役。</li><li>若你在以八部分的連貫戰役形式遊玩*夢境探索*與*夢之網*……<ul><li>……且你尚未遊玩劇本4–B：編織宇宙，前往該劇本。</li><li>……且你已經遊玩過劇本4–B：編織宇宙，改為前往_尾聲_。</li></ul></li></ul>"
@@ -39727,10 +40410,10 @@ index 0000000000000000000000000000000000000000..816c7d8577d8cf7760b312fda9143ecf
 +}
 diff --git a/frontend/src/locales/zh-tw/guides/theDrownedCity.json b/frontend/src/locales/zh-tw/guides/theDrownedCity.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..337bfb5426b3806b835a8be7ecd3a390b19017bb
+index 0000000000000000000000000000000000000000..9ab756b82088d44d0dffcaea7be0ba9523d9cc18
 --- /dev/null
 +++ b/frontend/src/locales/zh-tw/guides/theDrownedCity.json
-@@ -0,0 +1,1571 @@
+@@ -0,0 +1,1574 @@
 +{
 +  "difficulty": {
 +    "Easy": "我就隨波逐流",
@@ -40948,6 +41631,9 @@ index 0000000000000000000000000000000000000000..337bfb5426b3806b835a8be7ecd3a390
 +      }
 +    },
 +    "tooltips": {
++      "magneticSpires": {
++        "swap": "@:theDrownedCity.obsidianCanyons.magneticSpires.swap"
++      },
 +      "westernWall": {
 +        "resign": "你爬了下去。"
 +      },
@@ -42055,10 +42741,10 @@ index 0000000000000000000000000000000000000000..3a8752080b5bfcd6bd9b5b92587f98c8
 +}
 diff --git a/frontend/src/locales/zh-tw/guides/theFeastOfHemlockVale.json b/frontend/src/locales/zh-tw/guides/theFeastOfHemlockVale.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..e86cada58b13e2dc84f0b5edceb3a1cb3091e568
+index 0000000000000000000000000000000000000000..8544f9fffc2d1c6e44340b6a56d2f756cc31e546
 --- /dev/null
 +++ b/frontend/src/locales/zh-tw/guides/theFeastOfHemlockVale.json
-@@ -0,0 +1,2467 @@
+@@ -0,0 +1,2477 @@
 +{
 +  "xp": {
 +    "bonus": "極樂"
@@ -43005,6 +43691,16 @@ index 0000000000000000000000000000000000000000..e86cada58b13e2dc84f0b5edceb3a1cb
 +    "helenSacrificedThemselvesForTheInvestigators": "調查員們為谷地犧牲自己。"
 +  },
 +  "prelude4": {
++    "xp": {
++      "leahAtwood": "@:theFeastOfHemlockVale.prelude4.codex.xp.leahAtwood",
++      "simeonAtwood": "@:theFeastOfHemlockVale.prelude4.codex.xp.simeonAtwood",
++      "williamHemlock": "@:theFeastOfHemlockVale.prelude4.codex.xp.williamHemlock",
++      "riverHawthorne": "@:theFeastOfHemlockVale.prelude4.codex.xp.riverHawthorne",
++      "gideonMizrah": "@:theFeastOfHemlockVale.prelude4.codex.xp.gideonMizrah",
++      "judithPark": "@:theFeastOfHemlockVale.prelude4.codex.xp.judithPark",
++      "theoPeters": "@:theFeastOfHemlockVale.prelude4.codex.xp.theoPeters",
++      "theAtwoodHouse": "@:theFeastOfHemlockVale.prelude4.codex.xp.theAtwoodHouse"
++    },
 +    "intro": {
 +      "title": "序章：終夜",
 +      "label": {
@@ -47966,10 +48662,10 @@ index 0000000000000000000000000000000000000000..61475e7be1eafb8693b926c6487f7f61
 +}
 diff --git a/frontend/src/locales/zh-tw/guides/theScarletKeys.json b/frontend/src/locales/zh-tw/guides/theScarletKeys.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..c6492db1198be2cb0f420f264d3497ddb808dac5
+index 0000000000000000000000000000000000000000..9ea35290ad42202945ac4ca89b5e7048d7256f89
 --- /dev/null
 +++ b/frontend/src/locales/zh-tw/guides/theScarletKeys.json
-@@ -0,0 +1,1817 @@
+@@ -0,0 +1,1822 @@
 +{
 +  "difficulty": {
 +    "Easy": "只是把玩密鑰",
@@ -49402,6 +50098,11 @@ index 0000000000000000000000000000000000000000..c6492db1198be2cb0f420f264d3497dd
 +    }
 +  },
 +  "shadesOfSuffering": {
++    "tooltips": {
++      "kualaLumpurStationWestWing": {
++        "resign": "「留在這裡也無能為力了。」你匆忙訂票離開這座城市。"
++      }
++    },
 +    "tokens": {
 +      "easyStandard": {
 +        "skull": "-X。X為影穡上充能數的一半，向上取整(X不能大於6)。",
@@ -50610,10 +51311,18 @@ index 0000000000000000000000000000000000000000..610d80338f81e83a6d60fed1cb6f6d52
 +  "_provenance": "Taiwan translation of the local English version. Original work by Zach Holbrook (Olaus Wormius). English source note: The Innsmouth Conspiracy of Olaus Wormius v1, by Zach Holbrook. Prose transcribed verbatim, including the document's own typos. Flashback bodies carry the Campaign Guide's heading, blue panel and consequence lines, spliced from theInnsmouthConspiracy's own locale so the two cannot disagree."
 +}
 diff --git a/frontend/src/locales/zh/base.json b/frontend/src/locales/zh/base.json
-index 4e4d48415153e6cf6edba93a02710c62db8b0b53..17b56825700d4b2270051bb1821d17e900e144c4 100644
+index 4e4d48415153e6cf6edba93a02710c62db8b0b53..ce2459ed17c778a3c8d635ed79e9d130e9a2ef82 100644
 --- a/frontend/src/locales/zh/base.json
 +++ b/frontend/src/locales/zh/base.json
-@@ -426,11 +426,16 @@
+@@ -37,6 +37,7 @@
+     "giveSeal": "给予封印",
+     "takeSeal": "承受封印",
+     "takeHorror": "受到{count}点恐惧",
++    "takeDamage": "受到{count}点伤害",
+     "discardTopOfEncounterDeck": "弃掉遭遇牌堆顶的牌 | 弃掉遭遇牌堆顶的{count}张牌",
+     "takeDamageAndHorror": "受到{damage}点伤害和{horror}点恐惧",
+     "loseActions": "失去1个行动 | 失去{count}个行动",
+@@ -426,11 +427,16 @@
      "supportTitle": "支持",
      "supportBody": "运行此服务的基础设施费用相当昂贵。该项目依赖于社区的贡献来支付这些费用。如果你能在财务上支持这个项目，请访问我们的 Patreon。",
      "supportNote": "请注意，没有功能被锁定在付费墙后。此项目对所有人免费，并将在其持续运行期间保持免费。",
@@ -50740,6 +51449,79 @@ index f5253f57fcd290ab811da44b4f5b7ef7567e42f2..abef79b284ca936ab032032ac9991140
      },
      "resolution3": {
        "title": "结局3",
+diff --git a/frontend/src/locales/zh/cards.json b/frontend/src/locales/zh/cards.json
+index 46f047235201c5463a4fc320abef3cc7d723a28f..179d8469789493cba99b716fe298ddb81d3dc948 100644
+--- a/frontend/src/locales/zh/cards.json
++++ b/frontend/src/locales/zh/cards.json
+@@ -1254,6 +1254,68 @@
+       "putIntoPlayFromDiscard": "从你的弃牌堆放置入场"
+     }
+   },
++  "combatTraining1": {
++    "tooltips": {
++      "spendForAgility": "@:cards.tooltips.combatTraining1.spendForAgility",
++      "spendForCombat": "@:cards.tooltips.combatTraining1.spendForCombat"
++    }
++  },
++  "holySpear5": {
++    "tooltips": {
++      "fightWithReleaseBless": "@:cards.tooltips.holySpear5.fightWithReleaseBless",
++      "fightWithSealBless": "@:cards.tooltips.holySpear5.fightWithSealBless"
++    }
++  },
++  "joeyTheRatVigil3": {
++    "tooltips": {
++      "discardForResources": "@:cards.tooltips.joeyTheRatVigil3.discardForResources",
++      "spendForItem": "@:cards.tooltips.joeyTheRatVigil3.spendForItem"
++    }
++  },
++  "moxie1": {
++    "tooltips": {
++      "spendForAgility": "@:cards.tooltips.moxie1.spendForAgility",
++      "spendForWillpower": "@:cards.tooltips.moxie1.spendForWillpower"
++    }
++  },
++  "oldHuntingRifle3": {
++    "tooltips": {
++      "clearJam": "@:cards.tooltips.oldHuntingRifle3.clearJam"
++    }
++  },
++  "ornateBow3": {
++    "tooltips": {
++      "nockArrow": "@:cards.tooltips.ornateBow3.nockArrow"
++    }
++  },
++  "ravenousMyconidNurturingStrain4": {
++    "tooltips": {
++      "healOrMoveDamageHorror": "@:cards.tooltips.ravenousMyconidNurturingStrain4.healOrMoveDamageHorror",
++      "searchForUncannyGrowth": "@:cards.tooltips.ravenousMyconidNurturingStrain4.searchForUncannyGrowth"
++    }
++  },
++  "ravenousMyconidUnidentified": {
++    "tooltips": {
++      "classifyNewSpecies": "@:cards.tooltips.ravenousMyconidUnidentified.classifyNewSpecies",
++      "searchForUncannyGrowth": "@:cards.tooltips.ravenousMyconidUnidentified.searchForUncannyGrowth"
++    }
++  },
++  "scientificTheory1": {
++    "tooltips": {
++      "spendForCombat": "@:cards.tooltips.scientificTheory1.spendForCombat",
++      "spendForIntellect": "@:cards.tooltips.scientificTheory1.spendForIntellect"
++    }
++  },
++  "thirdTimesACharm2": {
++    "tooltips": {
++      "cancelAndReveal": "@:cards.tooltips.thirdTimesACharm2.cancelAndReveal"
++    }
++  },
++  "transmogrify": {
++    "tooltips": {
++      "discoverClue": "@:cards.tooltips.transmogrify.discoverClue"
++    }
++  },
+   "tooltips": {
+     "agencyBackup5": {
+       "fastExhaustAgency": "{'{'}fast{'}'}横置特工支援并对其造成1点伤害：对你所在地点的一个敌人造成1点伤害",
 diff --git a/frontend/src/locales/zh/gameBoard/ultimatumsAndBoons.json b/frontend/src/locales/zh/gameBoard/ultimatumsAndBoons.json
 index e08a8999d70fa2e978384a05055796660cbda7b2..5278f5b4322fee4b35fb08229a1b15f77f8d6cda 100644
 --- a/frontend/src/locales/zh/gameBoard/ultimatumsAndBoons.json
@@ -51150,6 +51932,1538 @@ index 9642c5996aafca56d0bd22d8e202d7b389c1c13d..da2b4c752d06325adc540c742294f30e
  })
  
  test('a Masked Carnevale-Goer never resolves to the enemy it hides', async (t) => {
+diff --git a/frontend/tests/dynamicI18n.test.mjs b/frontend/tests/dynamicI18n.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..353a1192595eef1c787645ebe0258c9e0fa1517a
+--- /dev/null
++++ b/frontend/tests/dynamicI18n.test.mjs
+@@ -0,0 +1,153 @@
++import assert from 'node:assert/strict'
++import { readFileSync } from 'node:fs'
++import { test } from 'node:test'
++import { fileURLToPath } from 'node:url'
++import { createParser } from '@intlify/message-compiler'
++import { createServer } from 'vite'
++import { createI18n } from 'vue-i18n'
++
++import { examples } from './dynamicI18n/fixtures.mjs'
++
++const root = fileURLToPath(new URL('../', import.meta.url))
++
++// Accept only the synthetic TestImport JSONL or rawQuestion from the
++// campaign bot. Do not treat $amount identifiers or raw card data as labels.
++function wireRows(value, parseInput, rows) {
++  if (!value || typeof value !== 'object') return
++  function token(text) {
++    if (typeof text !== 'string' || !text.startsWith('$')) return
++    const { key, params } = parseInput(text)
++    rows.push({ key, vars: params, entry: false })
++  }
++  if (value.tag === 'I18nEntry' || value.tag === 'HeaderEntry') {
++    rows.push({ key: value.key, vars: value.variables ?? {}, entry: value.tag === 'I18nEntry' })
++  }
++  if (value.tag?.endsWith?.('Label') || value.tag === 'Done') token(value.label)
++  token(value.tooltip)
++  if (Array.isArray(value.body)) token(value.title)
++  for (const child of Object.values(value)) wireRows(child, parseInput, rows)
++}
++
++async function replay(server, rows, t) {
++  const { parseInput } = await server.ssrLoadModule('/src/arkham/i18n.ts')
++  const sample = []
++  wireRows({
++    tag: 'QuestionLabel', label: '$label.test count=i:2',
++    question: { tag: 'Read', flavorText: {
++      title: '$story.title',
++      body: [{ tag: 'I18nEntry', key: 'story.body', variables: { xp: 4 } }],
++    } },
++  }, parseInput, sample)
++  assert.deepEqual(sample, [
++    { key: 'label.test', vars: { count: 2 }, entry: false },
++    { key: 'story.title', vars: {}, entry: false },
++    { key: 'story.body', vars: { xp: 4 }, entry: true },
++  ])
++  // These trace regressions and the other enemy movement prompts are
++  // static keys. Keep them separate from dynamic example and overlap counts.
++  const keys = new Set(rows.map(row => row.key))
++  const prompts = []
++  wireRows({ tag: 'I18nEntry', key: 'addToken', variables: { token: 'elderThing' } }, parseInput, prompts)
++  for (const tooltip of ['$elusive.flee', '$hunter.move', '$patrol.move']) {
++    wireRows({ tag: 'QuestionWithSource', tooltip }, parseInput, prompts)
++  }
++  assert.equal(prompts.length, 4)
++  for (const row of prompts) rows.push({ ...row, index: 'prompt', variant: false })
++  const path = process.env.ARKHAM_TEST_I18N_JSONL
++  if (!path) return
++  const observed = []
++  for (const line of readFileSync(path, 'utf8').split(/\r?\n/)) {
++    if (!line.trim()) continue
++    const q = JSON.parse(line)
++    wireRows(q.rawQuestion ?? q, parseInput, observed)
++  }
++  assert.ok(observed.length > 0, 'No messages in the supplied trace')
++  const actual = new Set(observed.map(row => row.key))
++  const overlap = [...actual].filter(key => keys.has(key))
++  t.diagnostic(`Trace: ${observed.length} messages, ${actual.size} distinct keys, ${overlap.length} also in the dynamic fixtures`)
++  const unique = new Set(observed.map(row => JSON.stringify(row)))
++  for (const row of unique) rows.push({ ...JSON.parse(row), index: 'trace', variant: false })
++}
++
++// Vue silently interpolates a missing value as the empty string. Check all
++// plural arms and links too. Node numbers follow normalize.mjs.
++const parser = createParser({ onError(error) { throw error } })
++function inspect(message, vars, link) {
++  function visit(node) {
++    if (node.type === 4 && vars[node.key] == null) throw Error('missing {' + node.key + '}')
++    if (node.type === 5) assert.fail('unexpected positional interpolation')
++    if (node.type === 6) link(node.key.value)
++    for (const child of node.cases ?? node.items ?? []) visit(child)
++  }
++  visit(parser.parse(message).body)
++}
++
++test('dynamic interpolation checks include unselected plural arms and linked keys', () => {
++  assert.throws(() => inspect('one | {total}', {}, assert.fail), /missing \{total\}/)
++  const links = []
++  inspect("1{'{'}perPlayer{'}'} @:story.body", {}, key => links.push(key))
++  assert.deepEqual(links, ['story.body'])
++})
++
++test('dynamic backend messages render with the variables their callers supply', async t => {
++  const { rows, groups, total } = await examples()
++  const server = await createServer({
++    root, appType: 'custom', logLevel: 'silent',
++    server: { middlewareMode: true, hmr: false, watch: null },
++  })
++  t.after(() => server.close())
++  const { loadLocaleMessages, normalizeIconPlaceholders, supportedLocales } =
++    await server.ssrLoadModule('/src/locales/messages.ts')
++  const { narrativeMessages } = await server.ssrLoadModule('/src/locales/narratives.ts')
++  const english = (await loadLocaleMessages('en')).messages
++  const errors = new Set()
++  const skipped = [...groups.values()].filter(Boolean).length
++  t.diagnostic(`${total} extractor occurrences, ${groups.size} groups, ${skipped} non-message groups, ${rows.length} examples`)
++  await replay(server, rows, t)
++  for (const locale of supportedLocales) {
++    const local = locale === 'en' ? english : (await loadLocaleMessages(locale)).messages
++    const { global: i18n } = createI18n({
++      legacy: false, locale, fallbackLocale: { 'zh-tw': ['en'], default: ['en'] },
++      messages: { en: structuredClone(english), [locale]: structuredClone(local) },
++      warnHtmlMessage: false, missingWarn: false, fallbackWarn: false,
++    })
++    let fallbacks = 0
++    for (const variant of [false, true]) {
++      if (variant) {
++        const overrides = narrativeMessages(locale).olausWormius
++        if (!overrides) continue
++        i18n.mergeLocaleMessage(locale, normalizeIconPlaceholders(overrides))
++      }
++      for (const row of rows) {
++        if (row.variant !== variant) continue
++        const { index, key } = row
++        const vars = { ...row.vars }
++        if (row.entry) {
++          Object.assign(vars, { imgPath: '/img/arkham', setImgPath: '/img/arkham/encounter-sets' })
++        }
++        const visited = new Set()
++        function check(path) {
++          if (visited.has(path)) throw Error('cyclic link to ' + path)
++          visited.add(path)
++          const message = i18n.tm(path)
++          if (typeof message !== 'string') throw Error('missing ' + path)
++          inspect(message, vars, check)
++          visited.delete(path)
++        }
++        try {
++          if (!i18n.te(key, locale)) {
++            if (locale === 'en' || locale === 'zh-tw') throw Error('missing local message')
++            fallbacks++
++          }
++          check(key)
++          const text = i18n.t(key, { ...vars })
++          if (!text.trim() || text === key) throw Error('empty or unresolved output')
++        } catch (error) {
++          errors.add(`${locale} [${index}] ${key}: ${error.message}`)
++        }
++      }
++    }
++    t.diagnostic(`${locale}: ${fallbacks} examples use fallback`)
++  }
++  assert.equal(errors.size, 0, [...errors].join('\n'))
++})
+diff --git a/frontend/tests/dynamicI18n/ages.mjs b/frontend/tests/dynamicI18n/ages.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..8abd24523c582f9429fff3ace927a97b956b2e6b
+--- /dev/null
++++ b/frontend/tests/dynamicI18n/ages.mjs
+@@ -0,0 +1,147 @@
++// AgesUnwound.Helpers.campaignI18n resets the scope, then the per-scenario
++// Helpers modules append one segment. These aliases also apply to cards.
++export default function cases(add) {
++  const world = 'agesUnwound.aWorldTornDown'
++  const again = 'agesUnwound.aWorldTornDownAgain'
++  const night = 'agesUnwound.nightOfFire'
++  const gentleman = 'agesUnwound.theMyriadGentleman'
++  const time = 'agesUnwound.timeRunsOut'
++  const unstuck = 'agesUnwound.unstuck'
++  const keys = (scope, ...names) => names.map(name => `${scope}.${name}`)
++  const labels = (scope, ...names) => keys(`${scope}.label`, ...names)
++
++  // Arkham.Helpers.FlavorText appends title and body for additionalRules,
++  // resolution and resolutionWithXp. Only the last binds the earned XP.
++  const panels = (scope, ...names) => names.flatMap(name => keys(`${scope}.${name}`, 'title', 'body'))
++  const rules = (scenario, ...names) => panels(`${scenario}.rules`, ...names)
++  const results = (scenario, ...names) => panels(`${scenario}.resolutions`, ...names)
++  const xp = { xp: 3 }
++  // setup scopes its list under setup, except for explicit unscoped calls.
++  // li.nested changes layout only, not the scope of the enclosed items.
++  const setup = (scenario, ...names) => [
++    ...keys(`${scenario}.setup`, ...names), 'shuffleRemainder', 'readyToBegin',
++  ]
++
++  // Agendas. AdditionalActions carries the ikey' directly, without label.
++  add(30, labels(`${gentleman}.armyOfOne`, 'takeHorror'), { count: 2 })
++  add(30, labels(`${gentleman}.armyOfOne`, 'discardCards'), { count: 3 })
++  add(31, `${world}.endOfTheLine.additionalActions`)
++  // Hunted's spawn branch is seen twice by the parser. Include its
++  // labeledValidate alternative for groups with two spendable clues.
++  add(32, labels(`${night}.hunted`, 'spendTwoClues', 'spawnTimeSpirits'))
++  add(33, `${again}.rageAgainstTheEnd.additionalActions`)
++  add(34, `${world}.timeRunningOut.additionalAction`)
++  add(35, `${again}.timeRunningShort.additionalAction`)
++  add(36, labels(`${unstuck}.eagerSphinx`, 'defeatEagerSphinx', 'drawTwoCards', 'gainThreeResources'))
++  add(37, `${gentleman}.label.divideMyriadAttack`)
++  add(38, `${gentleman}.label.dealExcessDamage`)
++
++  // DawnOfTheUniverse_202b offers both costs only for positive spent uses.
++  for (const count of [1, 3]) {
++    add(39, labels(`${time}.dawnOfTheUniverse`, 'takeDamage', 'takeHorror'), { count })
++  }
++  add(40, labels(`${time}.daysThatNeverWere`, 'takeDirectHorror'), { count: 2 })
++  add(40, labels(`${time}.daysThatNeverWere`, 'exileACard'))
++  // Both printings have two choices. Each searchForASkill do-block is
++  // reported twice, referring to the same application on line 39.
++  for (const site of [41, 42]) {
++    add(site, labels(`${time}.secretsLongForgotten`, 'drawACard', 'searchForASkill'))
++  }
++
++  // AWorldTornDown uses custom resolution panels, including two paths
++  // through the ritual circle and a replay. allGainXp' is discarded here.
++  const worldResult = `${world}.resolutions`
++  const endings = ['noResolution', 'resolution1', 'resolution2', 'resolution3', 'resolution4', 'resolution5']
++  add(43, rules(world, 'recordingTheTime', 'gainingAndLosingActions', 'haunted'))
++  add(44, `${world}.intro.title`) // Both the campaign check and the selected intro.
++  add(45, [
++    ...keys(`${world}.setup`, 'gatherSets', 'placeLocations', 'setAside'), 'shuffleRemainder',
++    ...keys(`${worldResult}.resolution2`, 'fellToTheMyriad', 'chaosTokens', 'victoryXp'),
++    ...keys(`${worldResult}.resolution3`, 'steppedIntoThePast', 'pastChaosTokens',
++      'steppedIntoTheFuture', 'futureChaosTokens', 'victoryXp'),
++    ...keys(`${worldResult}.resolution4`, 'allTimesAreOne', 'drivenInsane', 'loseTheCampaign'),
++    ...keys(`${worldResult}.resolution5`, 'timelineWasWeakened', 'chaosTokens', 'replayScenario'),
++  ])
++  add(46, [
++    ...keys(`${worldResult}.noResolution`, 'proceedToResolution1', 'proceedToResolution2'),
++    ...keys(`${worldResult}.resolution1`, 'proceedToResolution4', 'proceedToResolution5'),
++    `${worldResult}.resolution2.eliminatedTheHighPriest`,
++    ...keys(`${worldResult}.resolution3`, 'gatewayToThePast', 'aHarnessedFuture', 'eliminatedTheHighPriest'),
++  ])
++  add(47, [
++    ...keys(`${world}.intro`, 'checkCampaignLog', 'intro1', 'intro2'),
++    ...endings.map(end => `${worldResult}.${end}.body`),
++    `${worldResult}.resolution1.checkCampaignLog`, `${worldResult}.resolution5.quote`,
++  ])
++  add(48, endings.map(end => `${worldResult}.${end}.title`))
++
++  // AWorldTornDownAgain. Quarry adds intro1 independently of the
++  // harnessed/not-harnessed choice of intro2 or intro3.
++  add(49, rules(again, 'thePastAndThePresent'))
++  add(50, `${again}.intro.title`)
++  add(51, setup(again, 'gatherSets', 'lateInvestigators', 'addChaosToken', 'setAside'))
++  // Sites 52, 74 and 80 report each li.nested application twice.
++  add(52, `${again}.setup.checkCampaignLog`)
++  add(53, keys(`${again}.setup`, 'paradox', 'harnessed', 'notHarnessed', 'nexus',
++    'coloursSpread', 'removeLodge', 'sphinxBonus', 'myriadSphinx', 'disappeared',
++    'removeHarnessedFuture', 'removeGatewayToThePast'))
++  add(54, keys(`${again}.intro`, 'intro1', 'intro2', 'intro3'))
++  add(55, results(again, 'noResolution', 'resolution2'))
++  add(56, results(again, 'resolution1'), xp)
++
++  // AYearToPlan.resolution1Panel renders a tick or cross for every
++  // taskRewards tuple, with or without a separate plot choice.
++  add(57, keys('agesUnwound.aYearToPlan.resolutions.resolution1',
++    'enemyOfMyEnemy', 'aTreasureUnearthed', 'theDevilYouKnow', 'higherPowers',
++    'entreatingTheGods', 'upToSomething'))
++
++  add(58, rules(night, 'arkhamStreets'))
++  add(59, `${night}.intro.title`)
++  add(60, setup(night, 'gatherSets', 'placeRivertown', 'arkhamStreetsDeck', 'setAside'))
++  add(61, `${night}.intro.body`)
++  add(62, results(night, 'noResolution'))
++  add(63, results(night, 'resolution1', 'resolution2', 'resolution3', 'resolution4'), xp)
++
++  // TheMyriadGentleman reuses the title for the check, the accepted
++  // or declined offer, and the last paragraph after the branches merge.
++  add(64, rules(gentleman, 'copiesOfEnemies'))
++  add(65, `${gentleman}.intro.title`)
++  add(66, setup(gentleman, 'gatherSets', 'placeLocations', 'setAsideLocations', 'setAsideCards'))
++  add(67, keys(`${gentleman}.intro`, 'checkCampaignLog', 'intro1', 'intro2', 'intro3'))
++  add(68, results(gentleman, 'noResolution'))
++  add(69, results(gentleman, 'resolution1', 'resolution2'), xp)
++
++  // TimeRunsOut awards XP in resolution 2 alone. The elder thing offers
++  // an exile option only if the investigator has cards in hand.
++  add(70, rules(time, 'locationsOutsideOfTime'))
++  add(71, `${time}.intro.title`)
++  add(72, labels(`${time}.elderThing`, 'exileACard', 'placeDoomOnYourLocation'))
++  add(73, setup(time, 'gatherSets', 'checkCampaignLog', 'removeOtherVersions', 'startAt', 'setAside'))
++  add(74, `${time}.setup.placeLocations`)
++  add(75, `${time}.intro.body`)
++  add(76, results(time, 'noResolution', 'resolution1', 'resolution3'))
++  add(77, results(time, 'resolution2'), xp)
++
++  // Unstuck forwards NoResolution to resolution 1.
++  add(78, `${unstuck}.intro.title`)
++  add(79, setup(unstuck, 'gatherSets', 'setAside', 'removeOneVersion', 'shuffleAndPlace',
++    'shuffleElites', 'steppedIntoThePast', 'steppedIntoTheFuture', 'fellToTheMyriad', 'addChaosToken'))
++  add(80, keys(`${unstuck}.setup`, 'theRing', 'checkCampaignLog'))
++  add(81, `${unstuck}.intro.body`)
++  add(82, results(unstuck, 'resolution1'), xp)
++
++  // AidFromAfar's first two do-blocks are each seen twice. Only the
++  // latter two choices bind count from perPlayer 1.
++  add(83, labels(`${world}.aidFromAfar`, 'searchYourDecks'))
++  for (const count of [1, 2, 3, 4]) {
++    add(83, labels(`${world}.aidFromAfar`, 'discoverClues', 'callInGunfire'), { count })
++  }
++  // Erasure enumerates erasureTests, with the difficulty varying by
++  // investigator but not sent as an interpolation variable.
++  add(84, labels(`${time}.erasure`, 'testWillpower', 'testIntellect', 'testCombat', 'testAgility'))
++  // Both AerialBombardment triggers offer damage. The other choice
++  // depends on leaving the location versus ending a turn there.
++  add(85, labels(`${unstuck}.aerialBombardment`, 'spendAnAction', 'takeOneDamage', 'discardRandomCard'))
++  add(86, labels(`${unstuck}.darkMaledict`, 'investigatorTakesHorror', 'healDamagedEnemy', 'eachInvestigatorDiscards'))
++  add(87, labels(`${unstuck}.overwhelmingNumbers`, 'doNotPlaceAClue', 'testCombat', 'testAgility'))
++}
+diff --git a/frontend/tests/dynamicI18n/common.mjs b/frontend/tests/dynamicI18n/common.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..2303453472c39acae027c0c84cd9903494ba6a1e
+--- /dev/null
++++ b/frontend/tests/dynamicI18n/common.mjs
+@@ -0,0 +1,579 @@
++import { customizations } from './log.mjs'
++
++const keys = (scope, ...names) => names.map(name => `${scope}.${name}`)
++
++export default function cases(add) {
++  // Ability.withI18nTooltip appends tooltips to the caller's scope. This
++  // includes hauntedI and Ability.tooltip, not the scripted Knife builder's
++  // unrelated literal tooltip. Card subscopes can precede tooltips, too.
++  // The explicit suffixes here come from ability definitions, not locales.
++  const tips = (scope, ...names) => add(0, keys(scope, ...names))
++  tips('againstTheWendigo.tooltips',
++    'northHanninah.investigate', 'sarceeTerritory.intimidate', 'sarceeTerritory.persuade',
++  )
++  tips('agesUnwound.theMyriadGentleman.tooltips', 'lawn.resign')
++  tips('agesUnwound.tooltips',
++    'arkhamMassachusetts.helpingYourself', 'arkhamMassachusetts.move',
++    'arkhamMassachusetts.resign', 'cafeteria.haunted', 'cafeteria.investigate',
++    'cairo.search', 'classroomEnergisedAndUnstable.haunted',
++    'classroomGuardedSecrets.haunted', 'classroomRitualSupplies.haunted',
++    'displacedLegion.parley', 'displacedLegion.portal', 'distantEntity.flip',
++    'distantEntity.test', 'frontHallway.haunted', 'gettingYourBearings.move',
++    'istanbul.heal', 'istanbul.move', 'london.move', 'mexicoCity.gainClues', 'onTheLam.move',
++    'paris.move', 'principalsOffice.haunted', 'ritualCircleAHarnessedFuture.haunted',
++    'ritualCircleGatewayToThePast.haunted', 'ritualCircleThePresentFractured.haunted',
++    'sanFrancisco.move', 'schemeOfTheMyriad.investigate', 'shanghai.gainClue',
++    'shanghai.move', 'sydney.move', 'sydney.replenish', 'theLongGame.drawTask',
++  )
++  tips('andThenThereWereNone.scenario.tooltips',
++    'antediluvianSigils.spend', 'antediluvianSigils.test',
++    'anthonyMarstonDelusionsOfGrandeur.offering', 'beach.cost', 'bedrooms.clue',
++    'bestLaidPlans.additionalDamage', 'bestLaidPlans.objective', 'causeUNOwen.objective',
++    'causeUNOwen.reveal', 'crypticMessage.decipher', 'darkPresence.dispel',
++    'diningRoom.clue', 'edwardArmstrongDreamingDeeply.dreaming',
++    'emilyBrentInATangledWeb.web', 'ethelRogersMaidenNameMarsh.offerings',
++    'grimImplications.doom', 'grimImplications.solved',
++    'johnMacArthurAmountedToNothing.drain', 'johnMacArthurAmountedToNothing.offerings',
++    'lawrenceWargraveManOfManyFaces.offering', 'lingeringHatred.spent',
++    'philipLombardSnakeInTheGrass.blunt', 'restlessSpirit_040.tokens',
++    'restlessSpirit_041.lash', 'spectralConduit.conceal', 'spectralConduit.offering',
++    'sunroom.clue', 'terrace.hunter', 'terrace.resign', 'thanatophobia.dread',
++    'thomasRogersColdAndDistant.cold', 'veraClaythorneDiscipliningTheYoung.offerings',
++    'williamBloreInTheBusinessOfSecrets.secrets',
++  )
++  tips('brethrenOfAsh.smokeAndMirrors.tooltips', 'arkhamAlive.resign', 'emergentEvils.resign')
++  tips('cards.combatTraining1.tooltips', 'spendForAgility', 'spendForCombat')
++  tips('cards.holySpear5.tooltips', 'fightWithReleaseBless', 'fightWithSealBless')
++  tips('cards.joeyTheRatVigil3.tooltips', 'discardForResources', 'spendForItem')
++  tips('cards.moxie1.tooltips', 'spendForAgility', 'spendForWillpower')
++  tips('cards.oldHuntingRifle3.tooltips', 'clearJam')
++  tips('cards.ornateBow3.tooltips', 'nockArrow')
++  tips('cards.ravenousMyconidNurturingStrain4.tooltips', 'healOrMoveDamageHorror', 'searchForUncannyGrowth')
++  tips('cards.ravenousMyconidUnidentified.tooltips', 'classifyNewSpecies', 'searchForUncannyGrowth')
++  tips('cards.scientificTheory1.tooltips', 'spendForCombat', 'spendForIntellect')
++  tips('cards.thirdTimesACharm2.tooltips', 'cancelAndReveal')
++  tips('cards.tooltips',
++    'agencyBackup5.fastExhaustAgency', 'agencyBackup5.fastExhaustAgency2',
++    'arcaneStudies.fastSpend1Resource', 'arcaneStudies.fastSpend1Resource2',
++    'arcaneStudies2.fastSpend1Resource', 'arcaneStudies2.fastSpend1Resource2',
++    'bloodPact.fastAdd1Doom', 'bloodPact.fastAdd1Doom2', 'bloodPact3.fastAdd1Doom',
++    'bloodPact3.fastAdd1Doom2', 'cryptographicCipher.exhaust',
++    'cryptographicCipher.exhaust2', 'digDeep.fastSpend1Resource',
++    'digDeep.fastSpend1Resource2', 'digDeep2.fastSpend1Resource',
++    'digDeep2.fastSpend1Resource2', 'empiricalHypothesis.alternativeHypothesis',
++    'empiricalHypothesis.fastSpend1EvidenceDraw1Card',
++    'empiricalHypothesis.fastSpend2Evidence', 'empiricalHypothesis.fastSpend3Evidence',
++    'endurance.fastSpend1Resource', 'endurance.fastSpend1Resource2',
++    'endurance3.fastSpend1Resource', 'endurance3.fastSpend1Resource2',
++    'hardKnocks.fastSpend1Resource', 'hardKnocks.fastSpend1Resource2',
++    'hardKnocks2.fastSpend1Resource', 'hardKnocks2.fastSpend1Resource2',
++    'hatchet1.takeControlOfHatchet', 'higherEducation.fastSpend1Resource',
++    'higherEducation.fastSpend1Resource2', 'higherEducation3.fastSpend1Resource',
++    'higherEducation3.fastSpend1Resource2', 'hyperawareness.fastSpend1Resource',
++    'hyperawareness.fastSpend1Resource2', 'hyperawareness2.fastSpend1Resource',
++    'hyperawareness2.fastSpend1Resource2', 'keenEye.fastSpend2Resources',
++    'keenEye.fastSpend2Resources2', 'keenEye3.fastSpend2Resources',
++    'keenEye3.fastSpend2Resources2', 'levelheaded.fastSpend1Resource',
++    'levelheaded.fastSpend1Resource2', 'levelheaded3.fastSpend1Resource',
++    'levelheaded3.fastSpend1Resource2', 'livreDeibon.fastExhaustLivre',
++    'livreDeibon.fastExhaustLivre2', 'longbow3.youNockAnotherArrow',
++    'madameLabranche.fastIfYou', 'madameLabranche.fastIfYou2', 'obsidianClaw.flip',
++    'obsidianClaw.move', 'physicalTraining.fastSpend1Resource',
++    'physicalTraining.fastSpend1Resource2', 'physicalTraining2.fastSpend1Resource',
++    'physicalTraining2.fastSpend1Resource2', 'pitchfork.takeControlOfPitchfork',
++    'plucky1.fastSpend1Resource', 'plucky1.fastSpend1Resource2',
++    'quickdrawHolster4.fastChooseA', 'quickdrawHolster4.fastExhaustQuickdraw',
++    'scrapper.fastSpend1Resource', 'scrapper.fastSpend1Resource2',
++    'scrapper3.fastSpend1Resource', 'scrapper3.fastSpend1Resource2',
++    'sharpRhetoric.fastSpend1Resource', 'sharpRhetoric.fastSpend1Resource2',
++    'shortcut.ability', 'silverTongue.fastSpend1Resource',
++    'silverTongue.fastSpend1Resource2', 'silverTongue3.fastSpend1Resource',
++    'silverTongue3.fastSpend1Resource2', 'spiritualIntuition.fastSpend1Resource',
++    'spiritualIntuition.fastSpend1Resource2', 'spiritualIntuition3.fastSpend1Resource',
++    'spiritualIntuition3.fastSpend1Resource2', 'streetwise.fastSpend2Resources',
++    'streetwise.fastSpend2Resources2', 'streetwise3.fastSpend2Resources',
++    'streetwise3.fastSpend2Resources2', 'theKeyOfSolomonSecretsOfTheUnknown4.ifThereAre',
++    'theKeyOfSolomonSecretsOfTheUnknown4.ifThereAre2',
++    'theNecronomiconPetrusDeDaciaTranslation5.fastSpend1Secret',
++    'theNecronomiconPetrusDeDaciaTranslation5.fastSpend2SecretsDraw2Cards',
++    'theNecronomiconPetrusDeDaciaTranslation5.fastSpend3Secrets',
++    'theNecronomiconPetrusDeDaciaTranslation5.fastSpend4Secrets', 'thermos.heal',
++    'thermos.heal2', 'timewornBrand5.actionExhaustTimeworn',
++    'timewornBrand5.actionIfTimeworn', 'trueMagickReworkingReality5.useTrueMagick',
++    'winchesterModel522.actionDiscardWinchester', 'winchesterModel522.actionSpend1Ammo',
++    'yaotl1.fastDiscardThe', 'yaotl1.fastExhaustYaotl',
++  )
++  tips('cards.transmogrify.tooltips', 'discoverClue')
++  tips('circusExMortis.bacchanalia.tooltips', 'vestibule.resign')
++  tips('circusExMortis.tooltips', 'moonlitForestShadowedPath')
++  tips('core2.tooltips', 'sewerCulvert.resign')
++  tips('darkMatter.electricNightmare.tooltips', 'cafeteria.investigate')
++  tips('edgeOfTheEarth.cityOfTheElderThings.tooltips', 'cityLandscape.look', 'cityLandscape.move')
++  tips('edgeOfTheEarth.fatalMirage.tooltips', 'mirage')
++  tips('edgeOfTheEarth.theHeartOfMadness.part2.tooltips', 'theGateOfYquaa.resign')
++  tips('nightOfTheZealot.theDevourerBelow.tooltips', 'mainPath.resign')
++  tips('nightOfTheZealot.theGathering.tooltips', 'parlor.resign')
++  tips('standalone.byTheBook.tooltips',
++    'arkhamPoliceStation.captureCultist', 'arkhamPoliceStation.moveToConnecting',
++    'captureTheConspirators.exhaustCultist', 'captureTheConspirators.flipConspirator',
++  )
++  tips('standalone.filmFatale.tooltips',
++    'castleHallways.haunted', 'catacombs.haunted', 'clockTower.haunted',
++    'moonlitGarden.haunted', 'rocketShip.move', 'ruinsOfTheSerpentKing.attemptToWrestStaff',
++    'ruinsOfTheSerpentKing.exhaustEnemy',
++  )
++  tips('standalone.fortuneAndFolly.tooltips',
++    'casinoFloorBusyNight.resign', 'casinoFloorCalmNight.resign', 'relicRoom.reveal',
++  )
++  tips('standalone.laidToRest.tooltips',
++    'gatheringMists.parley', 'jeanDevereuxPossessed.parley',
++    'jeanDevereuxSeekingClosure.parley', 'laidToRest.flipLocation', 'laidToRest.moveEnemy',
++  )
++  tips('standalone.murderAtTheExcelsiorHotel.tooltips',
++    'bloodstainedDagger.fight', 'bloodstainedDagger.fightWithDamage', 'foyer.resign',
++    'hotelRoof.moveClues', 'hotelRoof.moveToRoom', 'office.moveClues', 'office.pickLock',
++    'room212.moveClues', 'room212.pickLock', 'room225.cleanBlood', 'room225.hideBody',
++    'room225.tidyRoom', 'theTrueCulprit.basement', 'theTrueCulprit.room212',
++  )
++  tips('standalone.readOrDie.tooltips',
++    'mortalInquiry.moveJazz', 'namerOfTheDead.parley', 'speedReading.takeTome',
++  )
++  tips('standalone.theBlobThatAteEverything.tooltips',
++    'bridge.defeat', 'church.evade', 'fungusMound.test', 'researchSite.gainCountermeasure',
++    'researchSite.placeClues', 'sewer.move', 'temporaryHQ.action', 'theCrater.deal',
++    'theMilitarysPlan.action', 'waterTower.damage',
++  )
++  tips('standalone.theMidwinterGala.tooltips',
++    'thePaleLanternBeguilingAura.break', 'thePaleLanternBeguilingAura.flip',
++  )
++  tips('theCircleUndone.atDeathsDoorstep.tooltips',
++    'balconySpectral.haunted', 'billiardsRoomSpectral.haunted', 'entryHall.resign',
++    'entryHallSpectral.resign', 'masterBedroomSpectral.haunted', 'officeSpectral.haunted',
++    'trophyRoomSpectral.haunted', 'wineCellarSpectral.haunted',
++  )
++  tips('theCircleUndone.beforeTheBlackThrone.tooltips',
++    'cosmicIngress.ability', 'courtOfTheGreatOldOnes.ability', 'hideousPalace.ability',
++    'theBlackThrone.haunted', 'windingGulf.haunted',
++  )
++  tips('theCircleUndone.forTheGreaterGood.tooltips',
++    'lobbyWeveBeenExpectingYou.parley', 'lodgeCellarMembersOnly.action',
++    'lodgeGatesMembersOnly.resign', 'lodgeGatesWeveBeenExpectingYou.resign',
++  )
++  tips('theCircleUndone.inTheClutchesOfChaos.tooltips', 'southChurch.resign')
++  tips('theCircleUndone.theSecretName.tooltips',
++    'courtOfTheGreatOldOnesANotTooDistantFuture.haunted', 'frankElwoodsRoom.haunted',
++    'joeMazurewiczsRoom.haunted', 'keziahsRoom.haunted', 'landlordsQuarters.haunted',
++    'salemGaol1692.haunted', 'siteOfTheSacrifice.haunted', 'the9thWard.haunted',
++    'the9thWard.investigate', 'thePriceManor.haunted',
++  )
++  tips('theCircleUndone.theWagesOfSin.tooltips',
++    'abandonedChapelSpectral.haunted', 'chapelAtticSpectral_175.haunted',
++    'chapelAtticSpectral_176.haunted', 'chapelCryptSpectral_173.haunted',
++    'chapelCryptSpectral_174.haunted', 'hangmansBrook.resign',
++    'hangmansBrookSpectral.haunted', 'hangmansBrookSpectral.resign',
++    'hauntedFieldsSpectral.haunted', 'hereticsGravesSpectral_171.haunted',
++    'hereticsGraves_172.haunted', 'returnToHangmansBrookSpectral.haunted',
++    'returnToHangmansBrookSpectral.resign', 'theGallowsSpectral_169.haunted',
++    'theGallowsSpectral_170.haunted',
++  )
++  tips('theCircleUndone.tooltips', 'wraith.spawn')
++  tips('theCircleUndone.unionAndDisillusion.tooltips',
++    'forbiddingShore.haunted', 'miskatonicRiver.resign',
++    'unvisitedIsleDecayedWillow.haunted', 'unvisitedIsleForsakenWoods.haunted',
++    'unvisitedIsleHauntedSpring.haunted', 'unvisitedIsleMistyClearing.haunted1',
++    'unvisitedIsleMossCoveredSteps.haunted', 'unvisitedIsleStandingStones.haunted',
++  )
++  tips('theDreamEaters.aThousandShapesOfHorror.tooltips',
++    'frontPorchEntryway.placeUnmarkedTomb', 'frontPorchEntryway.revealUpstairs',
++  )
++  tips('theDreamEaters.theSearchForKadath.tooltips', 'portResign')
++  tips('theDreamEaters.wakingNightmare.tooltips', 'containingTheOutbreak.sealRift', 'waitingRoom.resign')
++  tips('theDrownedCity.obsidianCanyons.tooltips',
++    'ancientDome.resign', 'magneticSpires.swap', 'westernWall.resign',
++  )
++  tips('theDrownedCity.sepulchreOfTheSleeper.tooltips',
++    'sigilCarvedAlcoveStoryOfAmbition.test', 'sigilCarvedAlcoveStoryOfDefiance.test',
++    'sigilCarvedAlcoveStoryOfInfinity.test', 'sigilCarvedAlcoveStoryOfResilience.test',
++    'weakenCthulhu',
++  )
++  tips('theDrownedCity.theApiary.tooltips',
++    'apiaryEntranceBeckoningLight.resign', 'apiaryEntranceDangerousExit.resign',
++  )
++  tips('theDrownedCity.theDoomOfArkhamPartI.tooltips', 'theComingStorm.resign')
++  tips('theDrownedCity.theGrandVault.tooltips', 'theGreatStair.resign')
++  tips('theDunwichLegacy.bloodOnTheAltar.tooltips', 'villageCommons.resign')
++  tips('theDunwichLegacy.extracurricularActivity.tooltips',
++    'alchemyLabs.action.can', 'alchemyLabs.action.cannot', 'miskatonicQuad.resign',
++  )
++  tips('theDunwichLegacy.lostInTimeAndSpace.tooltips', 'tearThroughTime.resign')
++  tips('theDunwichLegacy.theHouseAlwaysWins.tooltips', 'backAlley.resign', 'laBellaLuna.resign')
++  tips('theDunwichLegacy.theMiskatonicMuseum.tooltips', 'museumEntrance.resign', 'museumHalls.action')
++  tips('theDunwichLegacy.undimensionedAndUnseen.tooltips', 'dunwichVillage.resign')
++  tips('theDunwichLegacy.whereDoomAwaits.tooltips',
++    'ascendingPath.investigate', 'baseOfTheHill.investigate', 'baseOfTheHill.resign',
++    'destroyedPath.investigate',
++  )
++  tips('theFallOfTheHouseOfUsher.scenario.tooltips',
++    'banquetHall.collapse', 'banquetHall.hospitality', 'banquetHallRuined.evadeGeist',
++    'grandHall.collapse', 'grandHallRuined.placeClue', 'manorChapel.collapse',
++    'manorChapel.removeDoom', 'manorChapelRuined.theMadTrist', 'portraitGallery.collapse',
++    'portraitGallery.peek', 'portraitGalleryRuined.theMadTrist', 'privateLibrary.collapse',
++    'privateLibrary.unearth', 'rodericksStudio.collapse',
++    'rodericksStudioRuined.gainVictory', 'theTarn.parley', 'usherFamilyCrypt.collapse',
++    'usherFamilyCrypt.switchSign', 'usherFamilyCryptRuined.omenOfDeath',
++    'wineCellar.collapse', 'wineCellar.fortifyingDraught',
++    'wineCellarRuined.treacherousFooting',
++  )
++  tips('theFeastOfHemlockVale.fateOfTheVale.tooltips',
++    'fateOfTheValeV3.drawFire', 'fateOfTheValeV3.drawFireMiners',
++    'fateOfTheValeV3.placeKindling', 'fateOfTheValeV3.placeKindlingMiners',
++  )
++  tips('theFeastOfHemlockVale.theLostSister.tooltips',
++    'akwan.resign', 'hiddenCove.remember', 'undergroundPools.remember',
++  )
++  tips('theFeastOfHemlockVale.theSilentHeath.tooltips', 'pearlEstateRuins.resign')
++  tips('theFeastOfHemlockVale.theTwistedHollow.tooltips', 'glimmeringWoods.resign')
++  tips('theFeastOfHemlockVale.tooltips',
++    'boardingHouse.day.codex', 'boardingHouse.day.heal', 'hemlockChapel.day.codex',
++    'hemlockChapel.day.search', 'valeSchoolhouse.day.codex', 'valeSchoolhouse.day.search',
++  )
++  tips('theFeastOfHemlockVale.writtenInRock.tooltips',
++    'theUndergroundMaze.prismaticShard', 'theUndergroundMaze.slide',
++  )
++  tips('theForgottenAge.heartOfTheElders.tooltips',
++    'featheredSerpent.evade', 'mouthOfKnYanTheCavernsMaw.resign',
++  )
++  tips('theForgottenAge.theCityOfArchives.tooltips', 'cyclopeanVaults.discard', 'cyclopeanVaults.remember')
++  tips('theForgottenAge.theDoomOfEztli.tooltips', 'entryway.resign')
++  tips('theForgottenAge.theUntamedWilds.tooltips', 'expeditionCamp.resign')
++  tips('theInnsmouthConspiracy.aLightInTheFog.tooltips', 'falconPointGatehouse.resign', 'theMoonRoom.resign')
++  tips('theInnsmouthConspiracy.horrorInHighGear.tooltips',
++    'elinaHarpersCarRunning.drive', 'elinaHarpersCarRunning.stop',
++    'thomasDawsonsCarRunning.drive', 'thomasDawsonsCarRunning.stop',
++  )
++  tips('theInnsmouthConspiracy.inTooDeep.tooltips', 'railroadStation.resign')
++  tips('theInnsmouthConspiracy.theLairOfDagon.tooltips', 'grandEntryway.resign')
++  tips('theInnsmouthConspiracy.theVanishingOfElinaHarper.tooltips',
++    'innsmouthSquare.ability2', 'innsmouthSquare.resign',
++  )
++  tips('theInvisibleMan.scenario.tooltips',
++    'cleverSabotage.discard', 'cleverSabotage.sabotage', 'countryRoad.resign',
++    'doublingBack.discard', 'griffin.prowl', 'griffinsNotes.study',
++    'invisibilitySerum.vanish', 'lonelyFarmstead.shelter', 'maddenedBeast.frenzy',
++    'maliciousLaughter.laughter', 'meltwaterStream.redraw', 'moonshinersShack.interrogate',
++    'obviousSigns.tracked', 'outOfNowhere.ambush', 'runDownCabin.notes',
++    'seenByTheUnseen.combat', 'seenByTheUnseen.escape', 'senselessMurder.discard',
++    'sentientSolution.adapt', 'serviceStation.parley', 'sheldonSupplier.resupply',
++    'sparseWoodlands.forced', 'sparseWoodlands.lead', 'subtleInterference.discard',
++    'subtleInterference.interfere', 'theQuestionOfFighting.commit',
++    'theQuestionOfFighting.resolved', 'theQuestionOfFleeing.commit',
++    'theQuestionOfFleeing.resolved', 'unseenMovements.discard',
++  )
++  tips('theLegendOfSleepyHollow.scenario.tooltips',
++    'accursedHollow.banish', 'accursedHollow.haunted', 'banishingTheSpectre.banish',
++    'bewitched.break', 'decapitatedVictim.haunted', 'derelictSchoolhouse.haunted',
++    'derelictSchoolhouse.history', 'disembodiedSkull.story', 'ichabodCrane.vigil',
++    'ichabodsBooks.divination', 'majorAndresTree.haunted', 'majorAndresTree.resign',
++    'markedByTheHorseman.shake', 'oldDutchChurch.name', 'onTheWingsOfTheWind.doom',
++    'quickeningRitual.break', 'quickeningRitual.surge', 'secretiveHag.discard',
++    'secretiveHag.witch', 'theHeadlessHorseman.flee', 'theHeadlessHorseman.soul',
++    'vanTasselFarmstead.hospitality', 'vanTasselFarmstead.parley', 'whitePlains.haunted',
++    'whitePlains.skull', 'whitePlains.spawn', 'wileysSwamp.haunted', 'wileysSwamp.path',
++    'witchOfTheHollow.curse', 'witchOfTheHollow.doom',
++  )
++  tips('theMasqueOfTheRedDeath.scenario.tooltips',
++    'blueChamber.skull', 'grandBallroom.skull', 'greenChamber.skull', 'infectedGuest.skull',
++    'morbidVisions.skull', 'pestilenceCarrier.skull', 'violentCrowd.skull',
++    'violetChamber.skull', 'whiteChamber.skull',
++  )
++  tips('thePathToCarcosa.blackStarsRise.tooltips', 'ashleighsInformation.ability', 'knightsHall.investigate')
++  tips('thePathToCarcosa.curtainCall.tooltips', 'greenRoom.investigate')
++  tips('thePathToCarcosa.echoesOfThePast.tooltips',
++    'entryHall.resign', 'historicalSocietyReadingRoom.investigate',
++  )
++  tips('thePathToCarcosa.theLastKing.tooltips', 'foyer.resign')
++  tips('thePathToCarcosa.theUnspeakableOath.tooltips', 'noAsylum.resign')
++  tips('thePhantomOfTheOpera.scenario.tooltips',
++    'auditorium.drawIn', 'auditorium.panic', 'backstage.scour', 'boxFive.vantage',
++    'chasingGhosts.misdirect', 'grandFoyer.resign', 'grandFoyer_008.parley',
++    'grandFoyer_009.parley', 'grandFoyer_010.parley', 'grandFoyer_011.parley',
++    'grandFoyer_012.parley', 'hiddenParlor.dread', 'hiddenParlor.openTheWay',
++    'hiddenParlor.peer', 'masquerade.unmasked', 'organChamber.draw', 'organChamber.unmasked',
++    'parisSewers_018.glimpse', 'parisSewers_018.toll', 'parisSewers_019.sacrifice',
++    'parisSewers_020.sacrifice', 'parisSewers_021.sacrifice', 'parisSewers_022.brace',
++    'thePhantomsDomain.misdirect', 'thePhantomsLair.despair', 'thePhantomsLair.lure',
++  )
++  tips('theScarletKeys.dancingMad.tooltips', 'falseColorsV2.resign')
++  tips('theScarletKeys.deadHeat.tooltips',
++    'marrakeshRailwayStation.resign', 'marrakeshRailwayStationAbandoned.resign',
++  )
++  tips('theScarletKeys.dealingsInTheDark.tooltips', 'grandBazaarJewelersRoad.investigate')
++  tips('theScarletKeys.dogsOfWar.tooltips',
++    'catacombsOfKomElShoqafa.investigate', 'theBourse.investigate', 'theClaretKnight.from',
++    'theClaretKnight.to',
++  )
++  tips('theScarletKeys.onThinIce.tooltips', 'anchorage.resign')
++  tips('theScarletKeys.riddlesAndRain.tooltips', 'rainyLondonStreets.resign')
++  tips('theScarletKeys.sanguineShadows.tooltips', 'avenidaDeMayo.resign')
++  tips('theScarletKeys.shadesOfSuffering.tooltips', 'kualaLumpurStationWestWing.resign')
++  tips('theStrangeCaseOfDrJekyllAndMrHyde.scenario.tooltips',
++    'abandonedFactory.clue', 'adaptedFormula.flip', 'adaptedFormula.gather',
++    'aggressiveMutation.discard', 'chemicalFirm.blast', 'chemicalFirm.reaction',
++    'chemicalSpill.discard', 'chemicalSpill.toll', 'creepingGrowth.forced',
++    'drugstore.discard', 'drugstore.resources', 'duplicitousDrug.hurt',
++    'duplicitousDrug.transform', 'edwardHyde.endure', 'edwardHyde.parley',
++    'essentialMaterials.gather', 'essentialMaterials.objective', 'etchersShop.discard',
++    'etchersShop.resources', 'festeringEvil.discard', 'festeringEvil.flip',
++    'fleshyCreation.purge', 'fleshyCreation.return', 'fundamentalFormula.enter',
++    'fundamentalFormula.flip', 'henryJekyll.heal', 'importsOffice.play',
++    'importsOffice.search', 'markOfTheGate.forced', 'northsidePlaza.clue',
++    'northsidePlaza.resign', 'servantOfYogSothoth.approach', 'sinisterChemist.discard',
++    'sinisterChemist.intellect', 'supplyAndDemand.toll', 'tannery.damage', 'tannery.horror',
++    'tasteOfYourOwnMedicine.objective', 'trainyard.forced', 'yourOtherHalf.revert',
++    'yourOtherHalf.suppress',
++  )
++  tips('theSymphonyOfErichZann.scenario.tooltips',
++    'isabelLaFratta.flip', 'isabelLaFratta.placeClue', 'isabelLaFratta.placeResource',
++    'recordingStudio.reveal', 'recordingStudio.searchDiscard',
++  )
++  tips('theSymphonyOfErichZann.tooltips', 'gallery.investigate')
++  tips('tooltips', 'giveSeal', 'takeSeal')
++
++  // Enemy.Import.Lifted.deathRattle nests ikey "name" inside the tooltip.
++  // ServantOfManyMouths is its only caller. Card names and codes travel together.
++  add(0, 'tooltips.name', { name: 'Servant of Many Mouths', __name: '02224' })
++  add(0, 'tooltips.attacksYou', { name: 'Nether Mist' })
++  add(0, 'tooltips.discardTopOfEncounterDeck', { count: 2 })
++  add(0, 'tooltips.loseResources', { count: 3 })
++  add(0, ['tooltips.loseActions', 'tooltips.takeDamage', 'tooltips.takeHorror'], { count: 1 })
++  add(0, 'tooltips.takeDamageAndHorror', { damage: 1, horror: 1 })
++  // Location.Runner uses keyName; custom token slugs are open text values.
++  for (const key of ['Red', 'Blue', 'Green', 'Yellow', 'Purple', 'Black', 'White', 'Unrevealed',
++    '+1', '0', '-1', '-2', '-3', '-4', '-5', '-6', '-7', '-8', 'Skull', 'Cultist',
++    'Tablet', 'Elder Thing', 'Auto Fail', 'Elder Sign', 'Curse', 'Bless', 'Frost', 'Blood']) {
++    add(0, 'tooltips.takeControlOfKey', { key })
++  }
++  // SmallRadio.whenPartner passes the title of the same card for Safe and Resolute.
++  for (const name of [
++    'Professor William Dyer', 'Danforth', 'Eliyah Ashevak', 'Dr. Mala Sinha', 'Avery Claypool',
++    'James "Cookie" Fredericks', 'Dr. Amy Kensler', 'Roald Ellsworth', 'Takada Hiroko',
++  ]) add(0, 'cards.tooltips.smallRadio.partner', { name })
++  // EmpiricalHypothesisEffect: all six EffectInt branches.
++  for (const trigger of [
++    'you fail a test by 2 or more.', 'you succeed at a test by 3 or more.',
++    'you run out of cards in your hand.', 'you are dealt damage or horror.',
++    'you discard a treachery or enemy from play.', 'you enter a location with 3 or more shroud.',
++  ]) add(0, 'cards.tooltips.empiricalHypothesis.dynamicTrigger', { trigger })
++
++  // FollowingLeads, step 7: all ten unordered pairs of the five lead assets.
++  add(1, keys('standalone.murderAtTheExcelsiorHotel.interlude',
++    'alienDeviceAndTimeWornLocket', 'alienDeviceAndSinisterSolution',
++    'alienDeviceAndManagersKey', 'alienDeviceAndTomeOfRituals',
++    'timeWornLocketAndSinisterSolution', 'timeWornLocketAndManagersKey',
++    'timeWornLocketAndTomeOfRituals', 'sinisterSolutionAndManagersKey',
++    'sinisterSolutionAndTomeOfRituals', 'managersKeyAndTomeOfRituals',
++  ))
++
++  // Each Kadath act excludes its own region. Only TheDoomThatCameBefore
++  // scopes its labeled calls under the act before traversing the options.
++  const kadath = 'theDreamEaters.theSearchForKadath'
++  add(2, keys(kadath + '.label', 'visitOriab', 'visitMnar', 'visitTimelessRealm'))
++  add(3, keys(kadath + '.theDoomThatCameBefore.label', 'visitOriab', 'visitForbiddenLands', 'visitTimelessRealm'))
++  add(4, keys(kadath + '.label', 'visitMnar', 'visitForbiddenLands', 'visitTimelessRealm'))
++  add(5, keys(kadath + '.label', 'visitOriab', 'visitMnar', 'visitForbiddenLands'))
++
++  // labeledI resets the scope and variables. The grouped 4/12/12 occurrences
++  // are repeated paths to one call each in InspectorFlint and the two Shrouds.
++  add(6, 'label.exposeConcealed')
++  add(7, [], {}, 'MysteriousSyringe hides Choose.labeled and records Arkham.Name.labeled in BeenInjected.')
++  add(8, 'label.moveToConnecting')
++  add(9, 'label.moveToConnecting')
++
++  // Campaigns.TheDrownedCity.Helpers.tasks supplies both the offer's labels
++  // and the interlude 4 taskStory scopes. Its only failed Task with a choice
++  // is NoPlaceLikeHome. Both options explicitly clear all task scopes.
++  add(10, ['label.sufferPhysicalTrauma', 'label.sufferMentalTrauma'], { count: 1 })
++  for (const task of [
++    'walkInFaith', 'toeTheLine', 'noPlaceLikeHome', 'goodMoney',
++    'doNoHarm', 'proveYourWorth', 'dreamsOfDestruction', 'plumbTheDepths',
++  ]) {
++    const offer = 'theDrownedCity.anOfferYouCantRefuse.task.' + task
++    add(11, offer + '.body')
++    add(12, offer + '.title')
++    const story = 'theDrownedCity.returnToArkham.tasks.' + task
++    add(13, story + '.title')
++    add(14, keys(story, 'completedEffect', 'failedEffect'))
++    // Both compose.validate branches render; p.basic precedes the four p calls.
++    add(15, keys(story, 'readOnly', 'fiveOrMoreProgress', 'completed', 'otherwise', 'failed'))
++  }
++  // The other p/setTitle pair uses epilogue 1–4. Zero skips the entire block.
++  for (const ending of [1, 2, 3, 4]) {
++    const scope = 'theDrownedCity.epilogue.epilogue' + ending
++    add(11, scope + '.body')
++    add(12, scope + '.title')
++  }
++
++  // Both official and Return To epilogues call readEpilogue1 under this
++  // same official scope. li.validate decorates, but never omits, a memory.
++  add(16, keys('theInnsmouthConspiracy.epilogue.memories',
++    'aMeetingWithThomasDawson', 'aBattleWithAHorrifyingDevil', 'aDecisionToStickTogether',
++    'anEncounterWithASecretCult', 'aDealWithJoeSargent', 'aFollowedLead', 'anIntervention',
++    'aJailbreak', 'discoveryOfAStrangeIdol', 'discoveryOfAnUnholyMantle',
++    'discoveryOfAMysticalRelic', 'aConversationWithMrMoore', 'theLifecycleOfADeepOne',
++    'aStingingBetrayal',
++  ))
++  // GuardiansOfTheAbyss.Helpers.evidenceBenefitKey accepts 83031b–83036b.
++  add(17, keys('standalone.guardiansOfTheAbyss',
++    'theTranslatorsEvidence.benefit', 'theSupplicantsEvidence.benefit',
++    'thePriestesssEvidence.benefit', 'theSalesmansEvidence.benefit',
++    'theAssassinsEvidence.benefit', 'theProfessorsEvidence.benefit',
++  ))
++  add(18, [], {}, 'No caller of campaignFlavorText. The campaign uses the titled and green helpers instead.')
++
++  // supplyLabel is called only by pickSupplies with prologueSupplies or
++  // resupplyPointSupplies. Story-only relics and the Satchel are not sold.
++  for (const supply of [
++    'provisions', 'medicine', 'gasoline', 'rope', 'blanket', 'canteen', 'torches',
++    'compass', 'map', 'binoculars', 'chalk', 'pendant', 'pocketknife', 'pickaxe',
++  ]) add(19, keys('theForgottenAge.supplies.' + supply, 'name', 'tooltip'))
++
++  // ChaosBag and Game.Runner use local refuse helpers without log parts.
++  add(20, keys('log.debug', 'invalidRequest', 'revealDuringDraw', 'revealEmptyBag'))
++  // ThroughTheCracks: neither enemies nor destinations means no prompt.
++  for (const [index, card] of [[21, 'throughTheCracks'], [22, 'throughTheCracks2']]) {
++    add(index, keys('cards.label.' + card, 'disengage', 'move', 'disengageAndMove'))
++  }
++  add(23, keys('log.debug', 'skillTestActive', 'invalidRequest', 'noTargetValue'))
++  // Refine and Custom.Steps.runCustomize use the same unfinished upgrades as DebugCustomize.
++  add(24, keys('customizations', ...customizations))
++  // cdGrantedXp = Just: 08125, 11095, 53013. nameToLabel lowercases the
++  // first title character and joins the remaining words in camel case.
++  add(25, keys('xp', 'inTheThickOfIt', 'ascetic', 'offerYouCannotRefuse'))
++
++  // Helpers.Xp.toBonus appends xp to the caller's current scope. The bonus
++  // amount is stored separately, not supplied as an interpolation variable.
++  // Keep the distinct campaign, interlude, codex and resolution scopes even
++  // when the same short label is reused by several different scenarios.
++  const bonuses = (scope, ...names) => add(26, keys(scope, ...names))
++  bonuses('againstTheWendigo.scenario.resolutions.xp',
++    'glimpsedTheMythos', 'savedCharlie', 'savedTheGoldProspector',
++  )
++  bonuses('agesUnwound.nightOfFire.resolutions.xp', 'desperateFlight')
++  bonuses('andThenThereWereNone.scenario.xp', 'bonus')
++  bonuses('brethrenOfAsh.queenOfAsh.resolutions.xp', 'bonus')
++  bonuses('brethrenOfAsh.spreadingFlames.resolutions.xp', 'bonus')
++  bonuses('childrenOfBlood.bloodMoney.resolutions.xp', 'rescuedGuests')
++  bonuses('childrenOfBlood.riverOfBlood.resolutions.xp', 'noResolution', 'resolution3')
++  bonuses('circusExMortis.epilogue.xp', 'kernelOfTruth')
++  bonuses('circusExMortis.piperAtTheGatesOfDawn.resolutions.xp', 'bigTop', 'unmaskedBlake')
++  bonuses('circusExMortis.theFutureAndThePast.xp', 'farSeeing')
++  bonuses('circusExMortis.thousandToOne.resolutions.xp', 'savedTheWorld')
++  bonuses('darkMatter.strangeMoons.resolutions.xp', 'resolution1')
++  bonuses('darkMatter.theMachineInYellow.resolutions.xp', 'resolution1')
++  bonuses('edgeOfTheEarth.cityOfTheElderThings.resolutions.xp', 'bonus')
++  bonuses('edgeOfTheEarth.iceAndDeath.part1.resolutions.xp', 'bonus')
++  bonuses('edgeOfTheEarth.iceAndDeath.part3.resolutions.xp', 'insight')
++  bonuses('edgeOfTheEarth.interlude1.xp', 'cookiesAdvice')
++  bonuses('edgeOfTheEarth.interlude2.xp', 'cookiesAdvice')
++  bonuses('edgeOfTheEarth.interlude3.xp', 'cookiesAdvice')
++  bonuses('edgeOfTheEarth.theHeartOfMadness.part1.resolutions.xp', 'bonus')
++  bonuses('edgeOfTheEarth.theHeartOfMadness.part2.resolutions.xp',
++    'bonus.resolution1', 'bonus.resolution2', 'bonus.resolution3',
++  )
++  bonuses('nightOfTheZealot.theDevourerBelow.resolutions.xp', 'bonus.resolution1', 'bonus.resolution2')
++  bonuses('nightOfTheZealot.theGathering.resolutions.xp', 'bonus')
++  bonuses('nightOfVespers.theRoseOfTuscany.xp', 'theRoseOfTuscany')
++  bonuses('standalone.allOrNothing.resolutions.xp', 'gamblersTake')
++  bonuses('standalone.filmFatale.resolutions.xp', 'bonus.score')
++  bonuses('standalone.theBlobThatAteEverything.resolutions.xp', 'bonus')
++  bonuses('standalone.tracesToNowhere.resolutions.xp', 'bonus.storyAssets')
++  bonuses('standalone.warOfTheOuterGods.resolutions.xp', 'bonus')
++  bonuses('theCircleUndone.beforeTheBlackThrone.resolutions.xp',
++    'resolution2', 'resolution3', 'resolution5', 'resolution6',
++  )
++  bonuses('theCircleUndone.interlude2.xp', 'insight')
++  bonuses('theCircleUndone.returnTo.xp', 'bonus')
++  bonuses('theCircleUndone.theSecretName.resolutions.xp',
++    'brownJenkinDefeated', 'nahabDefeated', 'resolution2',
++  )
++  bonuses('theCircleUndone.theWitchingHour.resolutions.xp', 'bonus')
++  bonuses('theDreamEaters.weaverOfTheCosmos.resolutions.xp', 'resolution1')
++  bonuses('theDreamEaters.whereTheGodsDwell.resolutions.xp', 'resolution2')
++  bonuses('theDrownedCity.sepulchreOfTheSleeper.resolutions.xp', 'bonus')
++  bonuses('theDrownedCity.theApiary.resolutions.xp', 'bonus')
++  bonuses('theDrownedCity.theDoomOfArkhamPartI.resolutions.xp', 'bonus')
++  bonuses('theDrownedCity.theDoomOfArkhamPartII.resolutions.xp', 'bonus')
++  bonuses('theDrownedCity.theDrownedQuarter.resolutions.xp', 'bonus')
++  bonuses('theDrownedCity.theGrandVault.theVaultCore.xp', 'leaveItAlone')
++  bonuses('theDunwichLegacy.bloodOnTheAltar.resolutions.xp', 'bonus')
++  bonuses('theDunwichLegacy.extracurricularActivity.resolutions.xp', 'noResolution', 'resolution4')
++  bonuses('theDunwichLegacy.interlude1.xp', 'bonus')
++  bonuses('theDunwichLegacy.lostInTimeAndSpace.resolutions.xp', 'bonus')
++  bonuses('theDunwichLegacy.theHouseAlwaysWins.resolutions.xp', 'resolution1', 'resolution4')
++  bonuses('theFeastOfHemlockVale.fateOfTheVale.resolutions.xp',
++    'cosmicEmissary', 'eradicatedTheColour', 'savedTheVale', 'survivedTheFeast',
++  )
++  bonuses('theFeastOfHemlockVale.hemlockHouse.codex.xp', 'bonus')
++  bonuses('theFeastOfHemlockVale.hemlockHouse.resolutions.xp', 'bonus', 'enemyLocationsBonus', 'sealsBonus')
++  bonuses('theFeastOfHemlockVale.prelude.theFirstEvening.xp', 'bonus')
++  bonuses('theFeastOfHemlockVale.prelude.theSecondEvening.xp', 'bonus')
++  bonuses('theFeastOfHemlockVale.theLongestNight.resolutions.xp', 'bonus')
++  bonuses('theFeastOfHemlockVale.theLostSister.codex.xp', 'bonus')
++  bonuses('theFeastOfHemlockVale.theLostSister.resolutions.xp',
++    'gideonBonus', 'helenBonus', 'noResolutionBonus',
++  )
++  bonuses('theFeastOfHemlockVale.theSilentHeath.codex.xp', 'bonus')
++  bonuses('theFeastOfHemlockVale.theThingInTheDepths.codex.xp', 'bonus')
++  bonuses('theFeastOfHemlockVale.theThingInTheDepths.intro.xp', 'bonus')
++  bonuses('theFeastOfHemlockVale.theThingInTheDepths.resolutions.xp', 'bonus', 'bonusJudith')
++  bonuses('theFeastOfHemlockVale.theTwistedHollow.resolutions.xp', 'bonus.bertie', 'bonus.insight')
++  bonuses('theFeastOfHemlockVale.writtenInRock.resolutions.xp', 'bonus.leah', 'bonus.river', 'bonus.simeon')
++  bonuses('theForgottenAge.interlude1.xp', 'insight')
++  bonuses('theForgottenAge.interlude5.xp', 'bonus')
++  bonuses('theForgottenAge.shatteredAeons.resolutions.xp', 'resolution1')
++  bonuses('theForgottenAge.theBoundaryBeyond.resolutions.xp', 'additional')
++  bonuses('theForgottenAge.theCityOfArchives.resolutions.xp', 'bonus')
++  bonuses('theForgottenAge.theDepthsOfYoth.resolutions.xp', 'depth')
++  bonuses('theForgottenAge.threadsOfFate.resolutions.xp', 'bonus', 'forgingYourOwnPath')
++  bonuses('theInnsmouthConspiracy.inTooDeep.resolutions.xp', 'vehicles')
++  bonuses('theInnsmouthConspiracy.interlude3.xp', 'blackKey', 'purpleKey', 'whiteKey')
++  bonuses('theInnsmouthConspiracy.intoTheMaelstrom.resolutions.xp', 'bonus')
++  bonuses('thePathToCarcosa.aPhantomOfTruth.resolutions.xp', 'bonus')
++  bonuses('thePathToCarcosa.dimCarcosa.resolutions.xp', 'self', 'truth')
++  bonuses('thePathToCarcosa.echoesOfThePast.resolutions.xp', 'bonus')
++  bonuses('thePathToCarcosa.interlude2.xp', 'bonus')
++  bonuses('theScarletKeys.congressOfTheKeys.resolutions.xp', 'bonus')
++  bonuses('theScarletKeys.deadAndGone.xp', 'bonus')
++  bonuses('theScarletKeys.deadHeat.resolutions.xp', 'bonus')
++  bonuses('theScarletKeys.infernalMachinery.xp', 'bonus')
++  bonuses('theScarletKeys.metamorphosis.xp', 'bonus')
++  bonuses('theScarletKeys.paranaturalSelection.xp', 'bonus')
++  bonuses('theScarletKeys.quidProQuo.xp', 'supplies')
++  bonuses('theScarletKeys.rusesAndReclamation.xp', 'bonus')
++  bonuses('theScarletKeys.sanguineShadows.resolutions.xp', 'bonus.insight', 'bonus.targets')
++  bonuses('theScarletKeys.shadesOfSuffering.resolutions.xp', 'bonus')
++  bonuses('theScarletKeys.strangeArchitecture.xp', 'bonus')
++  bonuses('theScarletKeys.theCoiledSerpent.xp', 'bonus')
++  bonuses('theScarletKeys.theGreatWork.xp', 'bonus')
++  bonuses('theScarletKeys.theSafehouse.xp', 'bonus')
++  bonuses('theScarletKeys.theoryOfAnnihilation.xp', 'bonus')
++  bonuses('theScarletKeys.whistleOnTheWind.xp', 'bonus')
++  bonuses('theScarletKeys.withoutATrace.resolutions.xp', 'bonus')
++  bonuses('theScarletKeys.xp', 'chaosTokens')
++
++  // SmokeAndMirrors: noResolution has no cardNameVar; resolution1 uses
++  // the Person of Arkham stored by the setup's sampleWithRest.
++  const smoke = 'brethrenOfAsh.smokeAndMirrors.resolutions.xp.bonus'
++  add(26, smoke)
++  for (const [code, name] of [
++    ['12139', 'David Renfield'], ['12140', 'Cornelia Akely'], ['12141', "Naomi O'Bannion"],
++    ['12142', 'Sgt. Earl Monroe'], ['12143', 'Abigail Foreman'], ['12144', 'Margaret Liu'],
++  ]) add(26, smoke, { name, __name: code })
++  // TheMidwinterGala resolution 7: the five class flags are bound before
++  // applying toBonus, and the total score selects at most one valid tier.
++  for (const score of [0, 10, 20, 30, 40, 50]) {
++    const vars = { score }
++    for (let tier = 1; tier <= 5; tier++) vars['bonus' + tier] = score === tier * 10 ? 'valid' : 'invalid'
++    add(26, 'standalone.theMidwinterGala.resolutions.xp.bonus.score', vars)
++  }
++}
+diff --git a/frontend/tests/dynamicI18n/fixtures.mjs b/frontend/tests/dynamicI18n/fixtures.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..6f3d2d0c55cb7c6a5aa2c7fe0b19d82f35ecf763
+--- /dev/null
++++ b/frontend/tests/dynamicI18n/fixtures.mjs
+@@ -0,0 +1,35 @@
++import assert from 'node:assert/strict'
++import { createHash } from 'node:crypto'
++import { readFileSync } from 'node:fs'
++
++const { dynamicSites } = JSON.parse(readFileSync(
++  new URL('../../../backend/arkham-api/i18n-emitted-keys.json', import.meta.url), 'utf8',
++))
++
++// Indexes refer to grouped sites. Fail if a binding, reason, count or order changes.
++const inventoryHash = 'db23aa3a16b24a2cfbf2128ad70517af7261caa5f118286abe7b11e5d7de9243'
++
++export async function examples() {
++  assert.equal(createHash('sha256').update(JSON.stringify(dynamicSites.sites)).digest('hex'), inventoryHash)
++  const groups = new Map()
++  const rows = []
++  function add(index, keys, vars = {}, reason) {
++    assert.ok(dynamicSites.sites[index], 'Unknown dynamic site ' + index)
++    const list = Array.isArray(keys) ? keys : [keys]
++    if (!list.length) assert.ok(reason, 'Explain non-emitting site ' + index)
++    if (groups.has(index)) assert.equal(groups.get(index), reason)
++    groups.set(index, reason)
++    for (const key of list) {
++      assert.ok(typeof key === 'string' && key.length > 0 && !reason)
++      const emitter = dynamicSites.sites[index].emitter
++      const entry = ['p', 'li', 'li.validate', 'li.nested', 'p.validate', 'p.green', 'resolution', 'resolutionWithXp'].includes(emitter)
++      rows.push({ index, key, vars, entry, variant: index >= 135 && index <= 196 })
++    }
++  }
++  for (const module of ['common', 'ages', 'homebrew', 'log', 'variants', 'scenarios']) {
++    const cases = await import('./' + module + '.mjs')
++    cases.default(add)
++  }
++  assert.deepEqual(dynamicSites.sites.flatMap((_, i) => groups.has(i) ? [] : [i]), [])
++  return { rows, groups, total: dynamicSites.total }
++}
+diff --git a/frontend/tests/dynamicI18n/homebrew.mjs b/frontend/tests/dynamicI18n/homebrew.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..6e51c09add795742a54db10c43ed12c063587348
+--- /dev/null
++++ b/frontend/tests/dynamicI18n/homebrew.mjs
+@@ -0,0 +1,140 @@
++// Sources below are relative to Arkham/Homebrew. Arkham.I18n.labelKey appends
++// "label" to the current scope, before the (possibly dotted) choice name.
++export default function cases(add) {
++  // AgainstTheWendigo/Scenarios/AgainstTheWendigo.epilogue calls nadelmannsFate.
++  // In priority order: defeated Wendigo, cleared doctor, still roaming, default.
++  const epilogue = 'againstTheWendigo.scenario.epilogue'
++  for (const fate of [1, 2, 3, 4]) {
++    add(27, `${epilogue}.nadelmann${fate}`)
++    add(28, `${epilogue}.nadelmann${fate}Body`)
++  }
++  add(29, `${epilogue}.nadelmannCheck`)
++
++  // AgesUnwound/Treacheries/TimeLoop.choices uses campaignI18n, unlike
++  // UnwrittenExistence and WatchYouBreak, which use timeRunsOutI18n.
++  for (const action of ['fight', 'move', 'evade', 'investigate', 'play', 'draw', 'resource']) {
++    add(88, `agesUnwound.label.timeLoop.${action}`)
++  }
++  // The extractor visits both application nodes of 'labeled key do ...'.
++  // Site 89 counts four visits for these two distinct labels.
++  const unwritten = 'agesUnwound.timeRunsOut.unwrittenExistence.label'
++  add(89, [`${unwritten}.putIntoPlay`, `${unwritten}.removeFromGame`])
++  const watch = 'agesUnwound.timeRunsOut.watchYouBreak.label'
++  add(90, [`${watch}.placeDoom`, `${watch}.drawAWeakness`])
++
++  // CircusExMortis/Campaign.chooseDestinies: later arrivals choose from a
++  // subset of destinyWords. The named claimDestiny option is a separate site.
++  for (const word of ['heart', 'pipes', 'torch', 'rock', 'sigil', 'stain', 'prayer', 'burden']) {
++    add(91, `circusExMortis.writtenInStone.label.${word}`)
++  }
++  // Each chooseNextVersion call pairs a question with two answers. Both
++  // screens use the interlude title, and only the choices use labelKey.
++  for (const [interlude, question, first, second] of [
++    ['writtenInStone', 'role', 'determination', 'guidance'],
++    ['writtenInStone', 'motive', 'fanaticism', 'nemesis'],
++    ['goodOmens', 'moreToDo', 'priorWarning', 'sawItComing'],
++    ['goodOmens', 'moreToSee', 'writtenInInk', 'writtenInSmoke'],
++    ['goodOmens', 'theInfinite', 'powersAbove', 'powersBelow'],
++    ['goodOmens', 'theEndless', 'againstTheFlood', 'againstTheStorm'],
++  ]) {
++    const scope = `circusExMortis.${interlude}`
++    add(93, `${scope}.${question}`)
++    for (const answer of [first, second]) {
++      add(92, `${scope}.label.${answer}`)
++      add(94, `${scope}.${answer}`)
++    }
++  }
++  add(95, ['circusExMortis.writtenInStone.title', 'circusExMortis.goodOmens.title'])
++
++  // CircusExMortis/Scenarios/AllPointsWest.interludeFor has low-doom (<=6)
++  // and high-doom branches for Chicago, Memphis, St Louis and Denver.
++  for (const [interlude, skip] of [
++    ['notInThisTown', 'smaller'],
++    ['wrongTerritory', 'smaller'],
++    ['stompingGround', 'backOnTrack'],
++    ['foolsErrand', 'backOnTrack'],
++    ['natureOfTheBeast', 'noTime'],
++    ['skeletonsInTheCloset', 'noTime'],
++    ['behindTheCurtain', 'cantStay'],
++    ['humaneTreatment', 'cantStay'],
++  ]) {
++    const scope = `circusExMortis.allPointsWest.interludes.${interlude}`
++    add(96, `${scope}.label.${skip}`)
++    add(97, `${scope}.body`)
++  }
++  // Bacchanalia.PreScenarioSetup passes allVices to chooseVices in intro.
++  for (const vice of ['revelry', 'intimacy', 'opulence', 'violence']) {
++    add(98, `circusExMortis.bacchanalia.intro.label.${vice}`)
++  }
++
++  // DarkMatter/Helpers.earnXp delegates to earnXpWithBonus. Both application
++  // nodes for resolutionWithXp in awardXp describe one invocation, attaching
++  // initial XP to title and body whether or not Heir to Carcosa gives a reward.
++  const awardXp = (base) => add(99, [`${base}.title`, `${base}.body`], { xp: 3 })
++  for (const [scenario, resolutions] of [
++    ['theTatterdemalion', ['noResolution', 'resolution1']],
++    ['theMachineInYellow', ['resolution1', 'resolution2']],
++    ['electricNightmare', ['resolution2', 'resolution3']],
++    ['strangeMoons', ['resolution1', 'resolution2']],
++    ['inTheShadowOfEarth', ['resolution3', 'resolution4', 'resolution5']],
++    ['lostQuantum', ['resolution1', 'resolution2', 'resolution3']],
++    ['fragmentOfCarcosa', ['resolution2', 'resolution3']],
++  ]) {
++    for (const resolution of resolutions) {
++      awardXp(`darkMatter.${scenario}.resolutions.${resolution}`)
++    }
++  }
++  // Starfall.resolution2 leaves the local "resolutions" scope before earnXp.
++  awardXp('darkMatter.starfall.theEnd3')
++  // DarkMatter/Stories/Delights.removableFaces uses the derived Show names.
++  for (const face of ['Skull', 'Cultist', 'Tablet', 'ElderThing', 'ElderSign']) {
++    add(100, `darkMatter.label.delights.remove${face}`)
++  }
++
++  // NightOfVespers/Campaign: unguided choice at Interlude 3, then guided
++  // travel. The epilogue loops over seven record-dependent passages.
++  for (const scope of ['theThreeMothers', 'travel']) {
++    add(101, `nightOfVespers.${scope}.chooseDestination`)
++    add(102, `nightOfVespers.${scope}.title`)
++  }
++  for (const passage of ['one', 'two', 'three', 'finlay', 'gigi', 'declan', 'stolas']) {
++    add(103, `nightOfVespers.epilogue.${passage}`)
++  }
++  // research filters passages by investigator traits and allied companion.
++  const topics = ['police', 'armitage', 'dream', 'academy', 'finlay', 'gigi', 'lodge', 'mandel', 'kaslow']
++  for (const topic of topics) {
++    add(104, `nightOfVespers.theThreeMothers.label.${topic}`)
++    add(105, `nightOfVespers.theThreeMothers.passages.${topic}`)
++  }
++
++  // NightOfVespers/Intros.chooseLead and pEffect are called by the three
++  // destination scenarios. Leads 2–6 are the numbered record checks, while
++  // the optional seventh intro is a companion follow-up, never a lead.
++  for (const scenario of ['theCityOfFog', 'theGardenOfBones', 'aChorusOfSuffering']) {
++    const scope = `nightOfVespers.${scenario}`
++    add(106, `${scope}.intro.title`)
++    for (const lead of [2, 3, 4, 5, 6]) add(107, `${scope}.label.${lead}`)
++    add(108, `${scope}.intro.title`)
++  }
++  // All reachable readIntro arguments, from PreScenarioSetup and introStep
++  // in NightOfVespers/Scenarios. Only Fog and Chorus can reach step 7.
++  for (const [scenario, lastPart] of [
++    ['behindClosedDoors', 3],
++    ['dancingWithDeath', 3],
++    ['theTeachingsOfAradia', 2],
++    ['theCityOfFog', 7],
++    ['theGardenOfBones', 6],
++    ['aChorusOfSuffering', 7],
++    ['mothersMercy', 2],
++  ]) {
++    const intro = `nightOfVespers.${scenario}.intro`
++    add(109, `${intro}.title`)
++    for (let part = 1; part <= lastPart; part++) add(110, `${intro}.part${part}`)
++  }
++
++  // TheLegendOfSleepyHollow offers Ichabod in resolution 2, outside the
++  // resolutionWithXp call. 'labeled "declineReward" nothing' is visited twice.
++  const reward = 'theLegendOfSleepyHollow.scenario.resolutions.label'
++  add(111, `${reward}.declineReward`)
++  add(112, `${reward}.addToDeck`)
++}
+diff --git a/frontend/tests/dynamicI18n/log.mjs b/frontend/tests/dynamicI18n/log.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..7799781f95e02a1fd470c560a3a4af67ce09e93e
+--- /dev/null
++++ b/frontend/tests/dynamicI18n/log.mjs
+@@ -0,0 +1,141 @@
++// Investigator/Runner.DebugCustomize uses the Show constructor of every
++// unfinished cdCustomizations entry. These are the positive-cost entries in
++// Asset/Cards, Event/Cards and Skill/CardDefs/TheScarletKeys, grouped by card.
++// ChoicePlaceholder costs zero, so hasCustomization_ always filters it out.
++export const customizations = [
++  'Enchanted ProtectiveRunes Durable Hallowed Lightweight Hexdrinker ArmorOfThorns',
++  'Heirloom InscriptionOfGlory InscriptionOfTheElders InscriptionOfTheHunt InscriptionOfFury AncientPower Saga Scriptweaver',
++  'NotchedSight ExtendedStock Counterbalance LeatherGrip ExtendedMagazine QuicksilverBullets',
++  'MendingDistillate CalmingDistillate EnlighteningDistillate QuickeningDistillate Refined Empowered Perfected',
++  'PessimisticOutlook TrialAndError IndepedentVariable FieldResearch PeerReview ResearchGrant IrrefutableProof AlternativeHypothesis',
++  'LivingQuill SpectralBinding MysticVane EndlessInkwell EnergySap InterwovenInk SupernaturalRecord',
++  'SearchWarrant FabricatedEvidence Blackmail Extort Surveil Expose',
++  'Helpful Versatile Bolstering Clever Prompt Experienced Swift',
++  'ReflexResponse SituationalAwareness KillerInstinct GutReaction MuscleMemory SharpenedTalent ImpulseControl ForceOfHabit',
++  'ShiftingInk SubtleDepiction ImbuedInk EldritchInk EldritchInk2 MacabreDepiction Vibrancy',
++  'ArmoredCarapace ClawsThatCatch JawsThatSnatch EyesOfFlame WingsOfNight Dominance DreamingCall DæmonicInfluence',
++  'Betray Mercy Confess Distract GreaterControl Bonded Tonguetwister ThriceSpoken',
++  'Detachable PryBar SharpenedKnife SignalMirror MagnifyingLens LuckyCharm SpringLoaded',
++  'ImprovedTimer Tripwire Simple Poisonous RemoteConfiguration Net ExplosiveDevice',
++  'Specialist Specialist2 Nemesis MythosHardened AlwaysPrepared',
++  'Railshooter Telescanner Translocator Realitycollapser Matterweaver AethericLink EmpoweredConfiguration',
++].flatMap(group => group.split(' '))
++
++const scoped = (scope, names) => names.map(name => `${scope}.${name}`)
++
++export default function cases(add) {
++  // Message/Lifted/Choose.labeledI resets the scope even inside a card choice.
++  // Agnes Baker's Elder Sign and PayCost branches both use this helper.
++  add(113, ['label.healOneDamage', 'label.doNotHeal', 'label.resolveNormally'])
++  add(114, scoped('customizations', customizations))
++
++  // TitanicRamp_182 through _185 use scenarioI18n' (no part number).
++  // labelKey appends "label" to the scope. The refusal uses withI18n.
++  for (const index of [115, 116, 117, 118]) {
++    add(index, 'edgeOfTheEarth.theHeartOfMadness.titanicRamp.label.spendClueToAutoSucceed')
++    add(index, 'label.doNotSpendClues', { count: 1 })
++  }
++
++  // BaccaratTable and RouletteWheel enumerate [minBound ..] via tshow.
++  // Rank in Scenarios/FortuneAndFolly/PlayingCard includes Ace.
++  const casino = 'standalone.fortuneAndFolly.label'
++  add(119, scoped(`${casino}.baccarat`, ['Player', 'Banker', 'Tie']))
++  add(120, scoped(`${casino}.suit`, ['Hearts', 'Diamonds', 'Clubs', 'Spades']))
++  add(120, scoped(`${casino}.rank`, [
++    'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Jack', 'Queen', 'King', 'Ace',
++  ]))
++
++  // PathwayIntoVoid.toGridLabel and the two vertical GreatLiftActive choices.
++  add(121, scoped('theCircleUndone.beforeTheBlackThrone.label', [
++    'moveUp', 'moveDown', 'moveLeft', 'moveRight',
++  ]))
++  add(122, scoped('theDrownedCity.courtOfTheAncients.label.greatLift', [
++    'slideUp', 'slideDown', 'slideUpAdditional', 'slideDownAdditional',
++  ]))
++
++  // These imports resolve to Arkham.Name.labeled, not the choice builder.
++  add(123, [], {}, 'CloverClubBar stores a named investigator in HadADrink.')
++  add(124, [], {}, 'ChamberOfPoison stores a named investigator in TurnedTheValve.')
++
++  // Log/Narrator.concealedCardPart only looks up a message for a mini-card
++  // without a card definition. Unknown kinds take the final "card" branch.
++  add(125, scoped('log.concealed', [
++    'decoy', 'decoyVoidChimeraEarsplitter', 'decoyVoidChimeraFellbeak',
++    'decoyVoidChimeraFellhound', 'decoyVoidChimeraGorefeaster',
++    'cityOfRemnants', 'cityOfRemnantsL', 'cityOfRemnantsM', 'cityOfRemnantsR',
++    'mimeticNemesis', 'card',
++  ]))
++
++  // oneShot: use the text of the LogRef/LogIcon/LogCampaignKey parts where
++  // the client inserts them. Numeric parts remain numbers for plural selection.
++  const investigator = 'Daisy Walker'
++  const location = 'Study'
++  const source = 'Old Book of Lore'
++  const blocker = 'Frozen in Fear'
++  const card = 'Perception'
++  const target = 'Roland Banks'
++  add(126, scoped('log.phase', [
++    'mythos', 'investigation', 'enemy', 'upkeep', 'resolution', 'campaign',
++  ]))
++  // EnterLocation: forced, voluntary or the override in RitualCircle_224.
++  add(126, ['log.isMovedTo', 'log.movesTo', 'agesUnwound.ritualCircleAHarnessedFuture.returns'], {
++    investigator, location,
++  })
++  add(126, ['log.actionSurcharge', 'log.resourceSurcharge'], { count: 1, source })
++  add(126, 'log.drawsCard', { investigator, card })
++  add(126, 'log.drawsCardFrom', { investigator, card, source })
++  add(126, 'log.discarded', { card })
++  add(126, 'log.discardedBy', { card, source })
++
++  // abilityPhrasing and preventedPhrasing unwrap nested abilities. Only the
++  // two triggered forms carry a symbol, and only blocked uses name a blocker.
++  add(126, ['log.activatesAbility', 'log.triggersForcedAbility', 'log.triggersHauntedAbility'], {
++    investigator, source,
++  })
++  add(126, 'log.cannotActivateAbility', { investigator, source, blocker })
++  for (const symbol of ['fast', 'reaction']) {
++    add(126, 'log.triggersAbility', { investigator, source, symbol })
++    add(126, 'log.cannotTriggerAbility', { investigator, source, symbol, blocker })
++  }
++  add(126, 'log.sufferTraumaBoth', { investigator, physical: 1, mental: 2 })
++  add(126, ['log.sufferPhysicalTrauma', 'log.sufferMentalTrauma'], { investigator, count: 1 })
++
++  // Record/CrossOutRecord, then renderAssignedDamage with and without a source.
++  add(127, ['log.recorded', 'log.crossedOut'], { entry: 'Your house is still standing' })
++  for (const suffix of ['', 'From']) {
++    const vars = suffix ? { target, source: 'Ghoul Minion' } : { target }
++    add(128, `log.takesDamageAndHorror${suffix}`, { ...vars, damage: 1, horror: 2 })
++    add(128, [`log.takesDamage${suffix}`, `log.takesHorror${suffix}`], { ...vars, count: 1 })
++  }
++  add(129, ['log.damageCancelled', 'log.horrorCancelled'], { target, count: 1 })
++  add(130, ['log.healsDamage', 'log.healsHorror'], { target, count: 2 })
++  add(131, 'log.mustPlaceConcealed', { investigator, count: 3 })
++  add(131, 'log.mustPlaceMoreConcealed', { investigator, count: 1 })
++
++  // Opening and result use the same target/action split. A self-target
++  // disappears. A target with no action gets no verb. actionKey lowercases
++  // the first letter of each core constructor in Arkham.Action.
++  const verbs = [
++    'activate', 'draw', 'engage', 'evade', 'fight', 'investigate', 'move',
++    'parley', 'play', 'resign', 'resource', 'explore', 'circle',
++  ]
++  const test = { investigator, skill: 'intellect' }
++  const against = { target: location, verb: 'investigate' }
++  const opens = { ...test, difficulty: 2 }
++  add(132, 'log.testOpens', opens)
++  add(132, 'log.testOpensVs', { ...opens, target: 'Rotting Remains' })
++  add(132, 'log.testOpensAgainst', { ...opens, ...against })
++  add(133, scoped('log.action', verbs))
++  for (const result of ['Passed', 'Failed']) {
++    const base = `log.skillTest${result}`
++    const vars = { ...test, by: 1 }
++    add(133, base, vars)
++    add(133, `${base}Vs`, { ...vars, target: 'Rotting Remains' })
++    add(133, `${base}Against`, { ...vars, ...against })
++  }
++
++  // The four renderTokens callers require positive counts.
++  add(134, ['log.placesDoom', 'log.removesDoom', 'log.placesClues', 'log.removesClues'], {
++    target: location, count: 2,
++  })
++}
+diff --git a/frontend/tests/dynamicI18n/scenarios.mjs b/frontend/tests/dynamicI18n/scenarios.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..5746598e83dd041bc51330c423a82bc500494a58
+--- /dev/null
++++ b/frontend/tests/dynamicI18n/scenarios.mjs
+@@ -0,0 +1,167 @@
++// Keys and arguments are taken from the Haskell calls, including the scope
++// supplied by each caller. The extractor sometimes visits one labeled call
++// twice (both application nodes). Its two visits have the same runtime domain.
++export default function cases(add) {
++  const keys = (prefix, suffixes) => suffixes.map(suffix => prefix + '.' + suffix)
++
++  add(197, [], {}, 'Prelude.breakNM calls the predicate p on a list element. It never builds flavor text.')
++
++  // NewHorizons resolutions 1 and 2 both pop "resolutions" for the choices.
++  // Only the separate flavor builder binds xp, even when the cost is affordable.
++  add(198, keys('childrenOfBlood.newHorizons.label', [
++    'spendExperienceToRemoveBlood', 'doNotSpendExperience',
++  ]))
++
++  // Part II resolutions 2 and 3 ask this question only during a campaign.
++  add(199, 'standalone.fortuneAndFolly.part2.resolutions.label.fortunesChosen')
++
++  // RedTideRising: each available optional swap also permits keeping the
++  // current cards. Both options can be available together. A defeated Wendy
++  // or the second resolution invokes the mandatory swap.
++  const swap = 'standalone.redTideRising.resolutions.label'
++  for (const available of [
++    ['upgradeWendysAmulet'], ['downgradeAbandonedAndAlone'],
++    ['upgradeWendysAmulet', 'downgradeAbandonedAndAlone'],
++  ]) add(200, keys(swap, [...available, 'doNotSwap']))
++  add(201, keys(swap, ['upgradeAbandonedAndAlone', 'downgradeWendysAmulet']))
++
++  // RelicsOfThePast.Helpers.scenarioSupplies filtered by previous picks.
++  add(202, keys('standalone.relicsOfThePast.label.supplies', [
++    'chalk', 'compass', 'journal', 'satchel', 'torches',
++  ]))
++
++  // DisappearanceAtTheTwilightEstate: the return route draws from the full
++  // tarot deck and binds the printed title of the chosen prologue investigator.
++  // The ordinary route uses readingFor (05046–05049) without a name binding.
++  const estate = 'theCircleUndone.disappearanceAtTheTwilightEstate.intro'
++  const arcana = [
++    'TheFool0', 'TheMagicianI', 'TheHighPriestessII', 'TheEmpressIII', 'TheEmperorIV',
++    'TheHierophantV', 'TheLoversVI', 'TheChariotVII', 'StrengthVIII', 'TheHermitIX',
++    'WheelOfFortuneX', 'JusticeXI', 'TheHangedManXII', 'DeathXIII', 'TemperanceXIV',
++    'TheDevilXV', 'TheTowerXVI', 'TheStarXVII', 'TheMoonXVIII', 'TheSunXIX', 'JudgementXX', 'TheWorldXXI',
++  ]
++  for (const name of ['Gavriella Mizrah', 'Jerome Davids', 'Valentino Rivas', 'Penny White']) {
++    add(203, keys(estate, arcana), { name })
++  }
++  add(203, keys(estate, ['gavriellaIntro', 'jeromeIntro', 'valentinoIntro', 'pennyIntro']))
++
++  // Each class/trait dream has one nested bullet and its effect. The wizard
++  // narrows this list to the investigator's available dreams before prompting.
++  const sleep = 'theDreamEaters.beyondTheGatesOfSleep'
++  for (const dream of [
++    'guardian', 'seeker', 'rogue', 'mystic', 'survivor', 'criminal', 'drifter', 'hunter',
++    'medicOrAssistant', 'miskatonicOrScholar', 'veteran', 'wayfarer', 'neutral1', 'neutral2',
++  ]) {
++    const scope = sleep + '.dreams.' + dream
++    add(204, scope + '.effect')
++    add(205, scope + '.body')
++  }
++
++  // Helpers.FlavorText.resolutionWithXp sets xp on both title and body.
++  // Kadath's no-resolution reading uses resolution instead, then queues R1/R2.
++  for (const step of ['noResolution', 'resolution1', 'resolution2']) {
++    add(206, keys(sleep + '.resolutions.' + step, ['title', 'body']), { xp: 3 })
++    if (step !== 'noResolution') {
++      add(207, keys('theDreamEaters.theSearchForKadath.resolutions.' + step, ['title', 'body']), { xp: 3 })
++    }
++  }
++
++  // SepulchreOfTheSleeper calls readInvestigatorDefeat from both resolution
++  // branches. A false li.validate flag changes styling, not the key.
++  const defeat = 'theDrownedCity.sepulchreOfTheSleeper.resolutions.investigatorDefeat'
++  add(208, defeat + '.drivenInsane')
++  add(209, defeat + '.otherResolution')
++  add(210, defeat + '.body')
++  add(211, defeat + '.title')
++
++  // TheExpeditionHeadedWest selects the version. TheWesternWall reorders
++  // the same three versioned steps in the east and west branches.
++  for (const direction of ['west', 'east']) {
++    const apiary = 'theDrownedCity.theApiary.setup.' + direction
++    add(212, keys(apiary, [
++      'gatherSets', 'buildActDeck', 'removeFromGame', 'setCardsAside', 'shuffleIntoBottomTen',
++    ]))
++    add(213, apiary + '.title')
++    const wall = 'theDrownedCity.theWesternWall.setup.' + direction
++    add(214, keys(wall, [
++      'setLocationsAside', 'placeUpperWalkways', 'placeBottomWalkways', 'setCardsAside',
++      'buildActDeck', 'chooseExpeditionAsset', 'floodLevels', 'fullyFloodLevels',
++    ]))
++    add(215, wall + '.title')
++  }
++
++  // PreludeTheFinalEvening's awardXp closes over the codex scope and pops
++  // it. Include direct awards and every recruitResident argument.
++  const prelude = 'theFeastOfHemlockVale.prelude4'
++  add(216, keys(prelude + '.xp', [
++    'leahAtwood', 'simeonAtwood', 'williamHemlock', 'riverHawthorne',
++    'gideonMizrah', 'judithPark', 'theoPeters', 'theAtwoodHouse',
++  ]))
++  // Codex 9 (boarding house) and 11 (chapel) pass 3 and 1 to drawOrResource.
++  for (const n of [3, 1]) {
++    add(217, keys(prelude + '.codex.label', ['draw' + n, 'gainResource' + n]))
++  }
++  // TheThingInTheDepths.posLabels is read after the setup flavor block.
++  add(218, keys('theFeastOfHemlockVale.theThingInTheDepths.ui', [
++    'northShore', 'startingLocation', 'cranberryBog',
++  ]))
++
++  // TheLabyrinthsOfLunacy.chooseGroup starts in intro, pops it for each
++  // remaining group button, then re-enters intro for the heading and note.
++  const labyrinth = 'standalone.theLabyrinthsOfLunacy'
++  add(219, labyrinth + '.intro.title')
++  add(220, keys(labyrinth + '.label', ['groupA', 'groupB', 'groupC']))
++  add(221, labyrinth + '.intro.note')
++
++  // TheMidwinterGala.Faction.factionLabel returns only a suffix. Each caller
++  // supplies the actual scope, including the validated list of all factions.
++  const gala = 'standalone.theMidwinterGala'
++  const factions = [
++    'theFoundation', 'miskatonicUniversity', 'theSyndicate', 'theSilverTwilightLodge', 'localsOfKingsport',
++  ]
++  add(222, keys(gala + '.label', factions))
++  add(223, keys(gala + '.theFabledJewel', factions))
++  add(224, keys(gala + '.resolutions', factions))
++  add(225, keys(gala + '.intro', factions))
++
++  // WarOfTheOuterGods: the lead chooses among tied factions.
++  add(226, keys('standalone.warOfTheOuterGods.resolutions.label', [
++    'greenFactionInTheLead', 'blueFactionInTheLead', 'redFactionInTheLead',
++  ]))
++
++  // CharlesTammJustHereToGetPaid and VicarYangTryingToDoTheRightThing
++  // call twoPartCodex. Both displays use the same title inside and outside
++  // the codex panel. Only a first visit includes the first body.
++  for (const person of ['charlesTamm', 'vicarYang']) {
++    const entry = 'standalone.tracesToNowhere.codex.' + person
++    add(227, entry + '.title')
++    add(228, keys(entry, ['first.body', 'second.body']))
++    add(229, entry + '.title')
++  }
++
++  add(230, [], {}, 'Script.script calls the CardHandler callback h with the matched game message.')
++
++  // CloudedMemory.toKey accepts only the seven filtered scenario log records.
++  add(231, keys('thePathToCarcosa.theUnspeakableOath.label.remembered', [
++    'setAFireInTheKitchen', 'incitedAFightAmongstThePatients', 'distractedTheGuards',
++    'releasedADangerousPatient', 'knowTheGuardsPatrols', 'recalledTheWayOut', 'youTookTheKeysByForce',
++  ]))
++
++  // RealityAcid.againWith only renders p key for Just key. An unmatched
++  // token pair passes Nothing. Successful showOutcome calls are separate.
++  const outcomes = 'standalone.theBlobThatAteEverything.realityAcid.outcomes'
++  add(232, keys(outcomes, [
++    // Direct rerolls when a required target or state is missing.
++    'heal', 'ignorance', 'locationClues', 'regurgitate', 'manifold', 'uses',
++    'levelCards', 'exiledCards', 'discardPile', 'countermeasure', 'easiness',
++    // Empty candidate lists in chooseToDevour and devourEach.
++    'nearestEnemy', 'treachery', 'talentAsset', 'ally', 'top3Deck', 'top3Discard',
++    'events', 'skills', 'spellRitual', 'item',
++    // Already consumed by the group or by this investigator.
++    'yourHouse', 'noSoul', 'foodAndDrinks', 'language', 'playerReferenceCard', 'miniCard',
++    'voice', 'light', 'cellPhone', 'chaosBag', 'deckbox', 'cardSleeve',
++  ]))
++
++  // TerrorFromBeyond chooses one or two types from the same unscoped list.
++  add(233, keys('label', ['assets', 'events', 'skills']))
++}
+diff --git a/frontend/tests/dynamicI18n/variants.mjs b/frontend/tests/dynamicI18n/variants.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..b1998308de2ffa03c1b4d8af9d7c8b03bc18da28
+--- /dev/null
++++ b/frontend/tests/dynamicI18n/variants.mjs
+@@ -0,0 +1,122 @@
++// Arkham.Narrative.OlausWormius.{TheDunwichLegacy,TheInnsmouthConspiracy}.
++// The caller resolves the narrative under campaignI18n or scenarioI18n.
++// useNarrative merges the rewrite at that same scope, without a variant prefix.
++// Include the conditional paragraphs, styled text and footnotes in each beat
++// alongside the literal calls that the extractor counted.
++export default function cases(add) {
++  const dunwich = (site, scope, ...keys) =>
++    add(site, keys.map(key => `theDunwichLegacy.${scope}.${key}`))
++  const innsmouth = (site, scope, ...keys) =>
++    add(site, keys.map(key => `theInnsmouthConspiracy.${scope}.${key}`))
++
++  // Campaign.Campaigns.TheDunwichLegacy, InterludeStep 1, unconscious branch.
++  dunwich(135, 'interlude1', 'armitagesFate1', 'footnote3')
++  dunwich(136, 'interlude1', 'title')
++
++  // BloodOnTheAltar: the mobsters appear only with the O'Bannion log entry.
++  dunwich(137, 'bloodOnTheAltar.intro', 'title')
++  dunwich(138, 'bloodOnTheAltar.intro', 'body', 'footnote10')
++  dunwich(139, 'bloodOnTheAltar.intro', 'oBannionGang')
++  // Both answers to the deckbuilding question end with the book taking over.
++  const silas = 'bloodOnTheAltar.resolutions.resolution2'
++  dunwich(140, silas, 'label.allowsSecondLevelMystic', 'label.otherwise')
++  dunwich(141, silas, 'part2a', 'part2c')
++  dunwich(141, silas, 'part2b', 'part2c')
++
++  // The rewritten epilogue does not branch on warning the townsfolk.
++  dunwich(142, 'epilogue', 'intro', 'body')
++  dunwich(143, 'epilogue', 'title')
++  // Completing either edition of The House Always Wins selects the second reading.
++  dunwich(144, 'extracurricularActivity.intro', 'title', 'firstScenario', 'completedTheHouseAlwaysWins')
++  // False Leads and The Survivors. Armitage's rescue determines which part
++  // and which notes are read. Morgan's block requires him to have survived.
++  dunwich(145, 'interlude1a', 'body', 'proceedToPart1', 'part1', 'footnote5', 'footnote6',
++    'proceedToPart2', 'part2', 'sideScenario')
++  dunwich(146, 'interlude1a', 'title')
++  dunwich(147, 'interlude2', 'drFrancisMorgan', 'footnote11')
++  dunwich(148, 'interlude2', 'title')
++  dunwich(149, 'lostInTimeAndSpace.intro', 'title')
++  dunwich(150, 'lostInTimeAndSpace.intro', 'body', 'footnote14', 'footnote15')
++
++  // firstBranch checks the lead in order, defaulting to "otherwise".
++  dunwich(151, 'prologue', 'body', 'readOneOfTheFollowing', 'miskatonic', 'mystic',
++    'charlieKane', 'seekerOrKohaku', 'otherwise', 'tail', 'footnote2')
++  dunwich(152, 'prologue', 'title')
++  const express = 'theEssexCountyExpress.intro'
++  dunwich(153, express, 'title')
++  dunwich(154, express, 'proceedToPart1', 'part1', 'footnote7', 'proceedToPart2', 'part2', 'part3')
++
++  // narrativeResolution resolves the chosen recipe inside withXp. All the
++  // paragraphs in each resolution receive the same allGainXp' result.
++  const resolution = (site, scope, ...keys) =>
++    add(site, keys.map(key => `theDunwichLegacy.${scope}.${key}`), { xp: 4 })
++  resolution(155, 'theEssexCountyExpress.resolutions', 'resolution1.body', 'footnote8')
++  resolution(156, 'theEssexCountyExpress.resolutions', 'resolution1.title')
++  dunwich(157, 'theHouseAlwaysWins.intro', 'title')
++  dunwich(158, 'theHouseAlwaysWins.intro', 'body', 'readOneOfTheFollowing',
++    'jimOrMarie', 'criminal', 'daniela', 'otherwise')
++  const naomi = 'theHouseAlwaysWins.resolutions.resolution3'
++  resolution(159, naomi, 'body', 'charlieKane', 'otherwise', 'part3a', 'consequences')
++  resolution(160, naomi, 'title')
++
++  const museum = 'theMiskatonicMuseum.intro'
++  dunwich(161, museum, 'title')
++  dunwich(162, museum, 'body', 'footnote4')
++  dunwich(163, museum, 'proceedToPart1', 'proceedToPart2')
++  // Each DoStep scopes "intro.part1" or "intro.part2" as ONE segment.
++  // popScope drops it in full before the letter reopens "intro".
++  dunwich(164, museum, 'title')
++  dunwich(165, museum, 'part3')
++
++  // PreScenarioSetup and its two DoSteps share the intro. The powder adds
++  // the last paragraph to either the Survivor or Guardian/Warden decision.
++  const unseen = 'undimensionedAndUnseen.intro'
++  dunwich(166, unseen, 'title')
++  dunwich(167, unseen, 'body', 'drHenryArmitage', 'footnote12', 'tail')
++  dunwich(168, unseen, 'title')
++  dunwich(169, unseen, 'part1Survivor', 'part1NotSurvivor', 'part1a', 'part1b')
++  dunwich(170, unseen, 'title')
++  dunwich(171, unseen, 'part2GuardianOrWarden', 'part2NotGuardianOrWarden', 'part2a')
++  const hill = 'whereDoomAwaits.intro'
++  dunwich(172, hill, 'title')
++  dunwich(173, hill, 'body', 'footnote13', 'proceedToPart1', 'otherwise')
++  dunwich(174, hill, 'drHenryArmitage', 'zebulonWhateley')
++  resolution(175, 'whereDoomAwaits.resolutions.resolution1', 'body', 'verse', 'owixa', 'part1a', 'consequences')
++  resolution(176, 'whereDoomAwaits.resolutions.resolution1', 'title')
++
++  // Scenarios.TheInnsmouthConspiracy.InTooDeep.Helpers calls both Flashbacks
++  // from scenarioI18n. The lead's Believer trait and the circled suspect
++  // select the middle paragraphs. No suspect means only intro/rest/tail.
++  const sixth = 'inTooDeep.flashback6'
++  innsmouth(177, sixth, 'title')
++  innsmouth(178, sixth, 'intro', 'believer', 'otherwise', 'rest', 'tail')
++  innsmouth(179, sixth, 'title')
++  const eighth = 'inTooDeep.flashback8'
++  innsmouth(180, eighth, 'title')
++  innsmouth(181, eighth, 'intro', 'brianBurnham', 'otheraGilman', 'joyceLittle',
++    'barnabasMarsh', 'zadokAllen', 'robertFriendly', 'rest', 'tail')
++  innsmouth(182, eighth, 'title')
++
++  // Campaign.Campaigns.TheInnsmouthConspiracy: agility >= 4, Science,
++  // no keys recovered at Devil Reef, and the Science branch of Hidden Truths.
++  innsmouth(183, 'interlude1.part2', 'intro', 'agility', 'otherwise', 'flophouse', 'science', 'rest')
++  innsmouth(184, 'interlude1.part2', 'title')
++  innsmouth(185, 'interlude3', 'noKeys')
++  innsmouth(186, 'interlude4.hiddenTruths', 'intro', 'science', 'otherwise', 'rest')
++  innsmouth(187, 'interlude4.hiddenTruths', 'title')
++
++  // The mantle adds a paragraph, Silas has an independent flashback lead-in,
++  // and Veteran/Mystic/Agency is a first-match choice with no default text.
++  const maelstrom = 'intoTheMaelstrom.intro'
++  innsmouth(188, maelstrom, 'title')
++  innsmouth(189, maelstrom, 'ignore', 'body', 'awakenedMantle')
++  innsmouth(190, maelstrom, 'title')
++  const first = 'thePitOfDespair.flashback1'
++  innsmouth(191, first, 'title')
++  innsmouth(192, first, 'intro', 'silasMarsh', 'veteran', 'mystic', 'agency', 'rest', 'tail')
++  innsmouth(193, first, 'title')
++  const harper = 'theVanishingOfElinaHarper.intro1'
++  innsmouth(194, harper, 'title')
++  innsmouth(195, harper, 'ignore', 'body', 'silasMarsh', 'rest')
++  innsmouth(196, harper, 'title')
++}
 diff --git a/frontend/tests/fixtures/taiwan-coverage.json b/frontend/tests/fixtures/taiwan-coverage.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..d7b77ae6cadcbd76015e62ddd9e0c7bd68a51543
@@ -51446,10 +53760,46 @@ index 59bca94e2964fd929337e256d1da2ac1b4222645..21ee879321a41cf254454d588852e1ac
    assert.deepEqual(manifest.locales.map((entry) => entry.locale.toLowerCase()).sort(), Object.keys(cardFiles).sort())
    for (const [source, file] of Object.entries(cardFiles)) {
 diff --git a/frontend/tests/localeCatalogGenerate.test.mjs b/frontend/tests/localeCatalogGenerate.test.mjs
-index 0885df32e29064fa7395be169499f658dd7dd1bd..50407038d59701baa79cbf7e9d133aa8d98833e3 100644
+index 0885df32e29064fa7395be169499f658dd7dd1bd..b5683b76ed8325110fc1897ab84ed77d91c8ef95 100644
 --- a/frontend/tests/localeCatalogGenerate.test.mjs
 +++ b/frontend/tests/localeCatalogGenerate.test.mjs
-@@ -124,7 +124,8 @@ test('every supported UI locale is published with an explicit fallback', () => {
+@@ -9,6 +9,7 @@ import assert from 'node:assert/strict'
+ import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+ import { join, resolve } from 'node:path'
+ import test from 'node:test'
++import { examples } from './dynamicI18n/fixtures.mjs'
+ 
+ import {
+   BASE_PATH,
+@@ -63,6 +64,27 @@ function eachEntry(files, visit) {
+   }
+ }
+ 
++test('native catalog provides the dynamic gameplay messages and accepts caller variables', async () => {
++  // Narrative overrides are applied by the Vue client only.
++  const { rows } = await examples()
++  const gameplay = rows.filter(row => !row.variant)
++  const entries = new Map()
++  eachEntry(built.files, (chunk, key, entry) => {
++    if (chunk.pack !== 'cardNames') entries.set(chunk.locale + '/' + key, entry)
++  })
++  for (const { locale } of built.manifest.locales) {
++    for (const { key, vars, entry: formatted } of gameplay) {
++      const path = locale + '/' + key
++      const message = entries.get(path) ?? entries.get('en/' + key)
++      assert.ok(message && message.form !== 'unsupported', path)
++      for (const { name, source } of message.variables) {
++        if (formatted && ['imgPath', 'setImgPath'].includes(name)) continue
++        if (source === 'named') assert.ok(Object.hasOwn(vars, name), path + ' missing ' + name)
++      }
++    }
++  }
++})
++
+ function walkNodes(nodes, visit) {
+   for (const node of nodes) {
+     visit(node)
+@@ -124,7 +146,8 @@ test('every supported UI locale is published with an explicit fallback', () => {
      assert.ok(entry.chunks.length > 0)
    }
    const resolution = new Map(built.manifest.languageResolution.map((row) => [row.tag, row.locale]))
@@ -51459,7 +53809,7 @@ index 0885df32e29064fa7395be169499f658dd7dd1bd..50407038d59701baa79cbf7e9d133aa8
      assert.equal(resolution.get(tag), 'zh', `${tag} resolves to zh`)
    }
    for (const tag of ['zh-CN', 'zh-Hans']) {
-@@ -249,6 +250,10 @@ test('every backend-emitted key the default locale translates renders', () => {
+@@ -249,6 +272,10 @@ test('every backend-emitted key the default locale translates renders', () => {
      assert.equal(entries.get(key)?.reason, 'unusable-variable-type', `${key} reason`)
    }
    assert.equal(built.manifest.backend.emittedKeys, emitted.length)
@@ -51470,7 +53820,7 @@ index 0885df32e29064fa7395be169499f658dd7dd1bd..50407038d59701baa79cbf7e9d133aa8
    assert.deepEqual(
      built.manifest.backend.untranslatedKeys,
      emitted.filter((key) => !entries.has(key)).sort(),
-@@ -296,6 +301,45 @@ test('rich fixture content keeps its instructions, images, and emphasis', () =>
+@@ -296,6 +323,45 @@ test('rich fixture content keeps its instructions, images, and emphasis', () =>
    })
  })
  
@@ -51516,7 +53866,7 @@ index 0885df32e29064fa7395be169499f658dd7dd1bd..50407038d59701baa79cbf7e9d133aa8
  test('the published AST is closed, safe, and fully declared', () => {
    const reasons = new Map()
    let unsupported = 0
-@@ -333,8 +377,7 @@ test('the published AST is closed, safe, and fully declared', () => {
+@@ -333,8 +399,7 @@ test('the published AST is closed, safe, and fully declared', () => {
  
    assert.ok(variables > 1000, 'typed variables are preserved across the catalog')
    assert.equal(unsupported, built.manifest.totals.unsupportedKeys)
@@ -51526,7 +53876,7 @@ index 0885df32e29064fa7395be169499f658dd7dd1bd..50407038d59701baa79cbf7e9d133aa8
    for (const reason of reasons.keys()) {
      assert.ok(
        [
-@@ -663,6 +706,7 @@ test('label.test-style skill icons keep an explicit icon-variable shape', async
+@@ -663,6 +728,7 @@ test('label.test-style skill icons keep an explicit icon-variable shape', async
  test('proved skillIconVar, replacedSkill, and seal labels are supported icon-variable entries', async () => {
    const built = await buildCatalog({})
    const expected = new Map([
@@ -51534,7 +53884,7 @@ index 0885df32e29064fa7395be169499f658dd7dd1bd..50407038d59701baa79cbf7e9d133aa8
      ['label.discardCardsWithMatchingIcons', ['skillIcon']],
      ['label.ignoreUseSkillTypeInsteadOf', ['skill', 'replacedSkill']],
      ['label.chooseInvestigatorToTakeSeal', ['seal']],
-@@ -690,19 +734,43 @@ test('proved skillIconVar, replacedSkill, and seal labels are supported icon-var
+@@ -690,19 +756,43 @@ test('proved skillIconVar, replacedSkill, and seal labels are supported icon-var
      )
    }
  
@@ -51591,7 +53941,7 @@ index 0885df32e29064fa7395be169499f658dd7dd1bd..50407038d59701baa79cbf7e9d133aa8
  })
  
  test('icon-variable slots reject unproven text values', () => {
-@@ -848,30 +916,24 @@ test('undeclared icon-variable slots are reported as variable gaps', () => {
+@@ -848,30 +938,24 @@ test('undeclared icon-variable slots are reported as variable gaps', () => {
    ])
  })
  

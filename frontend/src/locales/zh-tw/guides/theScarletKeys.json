@@ -1430,6 +1430,11 @@
     }
   },
   "shadesOfSuffering": {
+    "tooltips": {
+      "kualaLumpurStationWestWing": {
+        "resign": "「留在這裡也無能為力了。」你匆忙訂票離開這座城市。"
+      }
+    },
     "tokens": {
       "easyStandard": {
         "skull": "-X。X為影穡上充能數的一半，向上取整(X不能大於6)。",

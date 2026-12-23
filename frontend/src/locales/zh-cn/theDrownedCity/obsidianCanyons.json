@@ -205,6 +205,9 @@
     }
   },
   "tooltips": {
+    "magneticSpires": {
+      "swap": "@:theDrownedCity.obsidianCanyons.magneticSpires.swap"
+    },
     "westernWall": {
       "resign": "你爬了下去。"
     },

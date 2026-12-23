@@ -9,6 +9,7 @@ import assert from 'node:assert/strict'
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import test from 'node:test'
+import { examples } from './dynamicI18n/fixtures.mjs'
 
 import {
   BASE_PATH,
@@ -62,6 +63,27 @@ function eachEntry(files, visit) {
     for (const [key, entry] of Object.entries(chunk.entries)) visit(chunk, key, entry)
   }
 }
+
+test('native catalog provides the dynamic gameplay messages and accepts caller variables', async () => {
+  // Narrative overrides are applied by the Vue client only.
+  const { rows } = await examples()
+  const gameplay = rows.filter(row => !row.variant)
+  const entries = new Map()
+  eachEntry(built.files, (chunk, key, entry) => {
+    if (chunk.pack !== 'cardNames') entries.set(chunk.locale + '/' + key, entry)
+  })
+  for (const { locale } of built.manifest.locales) {
+    for (const { key, vars, entry: formatted } of gameplay) {
+      const path = locale + '/' + key
+      const message = entries.get(path) ?? entries.get('en/' + key)
+      assert.ok(message && message.form !== 'unsupported', path)
+      for (const { name, source } of message.variables) {
+        if (formatted && ['imgPath', 'setImgPath'].includes(name)) continue
+        if (source === 'named') assert.ok(Object.hasOwn(vars, name), path + ' missing ' + name)
+      }
+    }
+  }
+})
 
 function walkNodes(nodes, visit) {
   for (const node of nodes) {

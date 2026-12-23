@@ -85,6 +85,7 @@ import Arkham.Location.CardDefs.NightOfTheZealot.TheMidnightMasks qualified as C
 import Arkham.Location.Types
 import Arkham.LocationSymbol
 import Arkham.Matcher hiding (DuringTurn, FastPlayerWindow)
+import Arkham.Message qualified as Msg
 import Arkham.Name
 import Arkham.Phase
 import Arkham.Projection
@@ -96,13 +97,17 @@ import Arkham.SkillTest.Type
 import Arkham.Timing qualified as Timing
 import Arkham.Token
 import Arkham.Trait (Trait (Elite))
+import Control.Concurrent qualified as Concurrent
 import Control.Monad.Catch (MonadCatch, MonadMask, MonadThrow)
 import Control.Monad.State
+import Data.Aeson qualified as Aeson
+import Data.ByteString.Lazy qualified as BL
 import Data.IntMap.Strict qualified as IntMap
 import Data.Map.Strict qualified as Map
 import Data.Text qualified as T
 import GHC.OverloadedLabels
 import GHC.TypeLits
+import System.Environment qualified as Environment
 import System.Random (StdGen, mkStdGen)
 
 runMessages :: TestAppT ()
@@ -240,7 +245,26 @@ instance CardGen TestAppT where
     atomicModifyIORef' ref $ \g -> (g {gameCards = filterMap (not . isEncounterCard) (gameCards g)}, ())
 
 runTestApp :: TestApp -> TestAppT a -> IO a
-runTestApp testApp = flip evalStateT testApp . unTestAppT
+runTestApp testApp action = do
+  traceDir <- Environment.lookupEnv "ARKHAM_TEST_I18N_DIR"
+  let
+    -- Only synthetic questions from the test harness. Keep any existing
+    -- observers, including message checkers installed by individual specs.
+    observe dir msg = do
+      for_ (testLogger testApp) ($ msg)
+      -- Hspec runs examples in parallel. Each worker owns its output file.
+      let appendPrompt q = do
+            tid <- Concurrent.myThreadId
+            BL.appendFile (dir </> (show tid <> ".jsonl")) (Aeson.encode q <> "\n")
+      case msg of
+        Msg.Ask _ q -> appendPrompt q
+        Msg.WindowAsk _ _ q -> appendPrompt q
+        Msg.AskMap qs -> traverse_ appendPrompt qs
+        _ -> pure ()
+    app = case traceDir of
+      Nothing -> testApp
+      Just dir -> testApp {testLogger = Just (observe dir)}
+  evalStateT (unTestAppT action) app
 
 instance HasMaybeEpic TestApp where
   getMaybeEpicEnv _ = Nothing

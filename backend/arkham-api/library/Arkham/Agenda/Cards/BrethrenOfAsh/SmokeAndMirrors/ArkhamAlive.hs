@@ -17,7 +17,7 @@ arkhamAlive = agenda (1, A) ArkhamAlive Cards.arkhamAlive (Static 10)
 
 instance HasAbilities ArkhamAlive where
   getAbilities (ArkhamAlive a) =
-    [scenarioI18n $ withI18nTooltip "arkhamAlive.resign " $ mkAbility a 1 resignAction_ | onSide A a]
+    [scenarioI18n $ withI18nTooltip "arkhamAlive.resign" $ mkAbility a 1 resignAction_ | onSide A a]
 
 instance RunMessage ArkhamAlive where
   runMessage msg a@(ArkhamAlive attrs) = runQueueT $ case msg of

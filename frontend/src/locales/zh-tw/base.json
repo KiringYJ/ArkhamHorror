@@ -1,5 +1,36 @@
 {
   "newGame": "新遊戲",
+  "elusive": {
+    "flee": "避戰：選擇一個相連地點，讓此敵人逃往該處。"
+  },
+  "hunter": {
+    "move": "獵手：選擇一個地點，讓此敵人朝該處移動。"
+  },
+  "patrol": {
+    "move": "巡邏：選擇一個地點，讓此敵人朝該處移動。"
+  },
+  "addToken": "將 1 個 {'{'}{token}{'}'} 混亂標記加入混亂袋，直到本次戰役結束。",
+  "shuffleRemainder": "將剩餘的遭遇牌洗混，構成遭遇牌組。",
+  "tooltips": {
+    "attacksYou": "{name}攻擊你",
+    "takeControlOfKey": "取得{key}鑰匙的控制權",
+    "name": "{name}",
+    "giveSeal": "交出封印",
+    "takeSeal": "拿取封印",
+    "takeDamage": "受到 {count} 點傷害",
+    "takeHorror": "受到 {count} 點恐懼",
+    "discardTopOfEncounterDeck": "棄掉遭遇牌組頂端的 {count} 張牌",
+    "takeDamageAndHorror": "受到 {damage} 點傷害和 {horror} 點恐懼",
+    "loseActions": "失去 {count} 次行動",
+    "loseResources": "失去 {count} 個資源"
+  },
+  "core2": {
+    "tooltips": {
+      "sewerCulvert": {
+        "resign": "「我再也受不了了！」你逃出了下水道。"
+      }
+    }
+  },
   "investigators": {
     "joeDiamond": {
       "hunchDeck": "直覺牌組"

@@ -43,6 +43,44 @@ and older servers. For structured logs the extractor records literal
 `Arkham.Log.ikeyPart` keys and their named display slots. Arrival narration
 overrides receive investigator and location references from the narrator.
 
+### Exercising dynamic messages
+
+The registry currently counts 482 extractor occurrences in 234 groups.
+Repeated visits to a curried application can count more than once.
+`frontend/tests/dynamicI18n/fixtures.mjs` pins the ordered groups and their
+multiplicities. When that fingerprint changes, compare both inventories and
+update the fixture mappings before accepting the new digest. The examples
+are based on backend call sites and their callers, independent of the locale
+files. They exercise 228 groups. Three calls record named game state, two
+call unrelated Haskell functions and one helper has no caller. These six
+groups carry explicit reasons in the fixtures.
+
+From `frontend/`, run `node --test tests/dynamicI18n.test.mjs`. It uses the
+Vue message loader, narrative overrides, links, plural cases and actual
+interpolation. English and Taiwan messages must exist locally. Other
+languages use the game's fallback policy, with counts reported separately.
+`npm run test:locale-catalog` checks the native entries and named slots for
+the same gameplay inputs. Narrative overlays are a web feature.
+
+To replay real questions from the synthetic game tests, use a fresh local
+trace directory. Run the backend with its normal PostgreSQL test setup.
+
+```sh
+export ARKHAM_TEST_I18N_DIR="$(mktemp -d)"
+(cd backend && make test)
+export ARKHAM_TEST_I18N_JSONL="$ARKHAM_TEST_I18N_DIR/questions.ndjson"
+cat "$ARKHAM_TEST_I18N_DIR"/*.jsonl > "$ARKHAM_TEST_I18N_JSONL"
+(cd frontend && node --test tests/dynamicI18n.test.mjs)
+```
+
+The test harness writes a separate JSONL file per thread when the directory
+is set. Use a fresh directory for each run. The replay also accepts
+the campaign bot's JSONL with a `rawQuestion` field. Keep traces outside
+version control. The reported overlap counts distinct keys observed in both
+the trace and the examples. Multiple call sites can emit one key. A passing
+fixture does not establish that the test games traversed every branch or
+that future custom content will use the same inputs.
+
 ## What is published
 
     /locale-catalog/manifest.json                index (revalidates by ETag)

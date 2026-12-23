@@ -19,6 +19,9 @@
     "banished": "{card}已被放逐"
   },
   "tooltips": {
+    "chapelAtticSpectral_175": {
+      "haunted": "@:theCircleUndone.theWagesOfSin.tooltips.chapelCryptSpectral_175.haunted"
+    },
     "hangmansBrook": {
       "resign": "\"这到底是谁出的馊主意？\""
     },

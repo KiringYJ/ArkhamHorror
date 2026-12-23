@@ -15,6 +15,7 @@
       "room212": "{'{'}action{'}'}如果仪式古书位于本地点：进行一次{'{'}willpower{'}'}(5)或{'{'}intellect{'}'}(5)检定。如果你成功，将仪式古书上的至多1{'{'}perPlayer{'}'}个线索移到采集的大脑上。"
     },
     "bloodstainedDagger": {
+      "fightWithDamage": "@:standalone.murderAtTheExcelsiorHotel.bloodstainedDagger.tooltips.fightWithDamage",
       "fight": "{'{'}action{'}'}：_攻击。_本次攻击中你获得+2{'{'}combat{'}'}。",
       "fightExhaust": "{'{'}action{'}'}：横置血迹斑斑的匕首并承受1点恐惧：_攻击。_本次攻击中你获得+2{'{'}combat{'}'}，并造成+1点伤害。若本次攻击击败一名敌人，抽1张卡牌。"
     },

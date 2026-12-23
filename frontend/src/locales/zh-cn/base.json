@@ -39,6 +39,7 @@
     "giveSeal": "给予封印",
     "takeSeal": "承受封印",
     "takeHorror": "受到{count}点恐惧",
+    "takeDamage": "受到{count}点伤害",
     "discardTopOfEncounterDeck": "弃掉遭遇牌库顶的牌 | 弃掉遭遇牌库顶的{count}张牌",
     "takeDamageAndHorror": "受到{damage}点伤害和{horror}点恐惧",
     "loseActions": "失去1个行动 | 失去{count}个行动",

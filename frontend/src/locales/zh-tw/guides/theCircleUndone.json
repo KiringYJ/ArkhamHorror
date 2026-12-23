@@ -622,6 +622,9 @@
       "banished": "{card}已被放逐"
     },
     "tooltips": {
+      "chapelAtticSpectral_175": {
+        "haunted": "@:theCircleUndone.theWagesOfSin.tooltips.chapelCryptSpectral_175.haunted"
+      },
       "hangmansBrook": {
         "resign": "\"這到底是誰出的餿主意？\""
       },
@@ -872,6 +875,7 @@
         "haunted": "在本輪結束前，_圓環_行動期間每次技能檢定的難度+2。"
       },
       "unvisitedIsleMistyClearing": {
+        "haunted1": "@:theCircleUndone.unionAndDisillusion.tooltips.unvisitedIsleMistyClearing.haunted",
         "haunted": "你必須在此地點放置1個毀滅標記，或受到1點傷害和1點恐懼"
       },
       "unvisitedIsleForsakenWoods": {

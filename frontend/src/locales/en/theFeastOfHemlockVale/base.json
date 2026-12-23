@@ -944,6 +944,16 @@
     "helenSacrificedThemselvesForTheInvestigators": "Helen Sacrificed Themselves for the Investigators"
   },
   "prelude4": {
+    "xp": {
+      "leahAtwood": "@:theFeastOfHemlockVale.prelude4.codex.xp.leahAtwood",
+      "simeonAtwood": "@:theFeastOfHemlockVale.prelude4.codex.xp.simeonAtwood",
+      "williamHemlock": "@:theFeastOfHemlockVale.prelude4.codex.xp.williamHemlock",
+      "riverHawthorne": "@:theFeastOfHemlockVale.prelude4.codex.xp.riverHawthorne",
+      "gideonMizrah": "@:theFeastOfHemlockVale.prelude4.codex.xp.gideonMizrah",
+      "judithPark": "@:theFeastOfHemlockVale.prelude4.codex.xp.judithPark",
+      "theoPeters": "@:theFeastOfHemlockVale.prelude4.codex.xp.theoPeters",
+      "theAtwoodHouse": "@:theFeastOfHemlockVale.prelude4.codex.xp.theAtwoodHouse"
+    },
     "intro": {
       "title": "Prelude: The Final Evening",
       "label": {

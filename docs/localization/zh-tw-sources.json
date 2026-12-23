@@ -182,7 +182,7 @@
       "default": "zh-cn",
       "counts": {
         "english": 3,
-        "literal": 1,
+        "literal": 19,
         "zh": 1,
         "zh-cn": 868
       },
@@ -193,14 +193,32 @@
           "label/sharpshooter3/attackUsesAlt"
         ],
         "literal": [
-          "tooltips/smallRadio/partner"
+          "combatTraining1/tooltips/spendForAgility",
+          "combatTraining1/tooltips/spendForCombat",
+          "holySpear5/tooltips/fightWithReleaseBless",
+          "holySpear5/tooltips/fightWithSealBless",
+          "joeyTheRatVigil3/tooltips/discardForResources",
+          "joeyTheRatVigil3/tooltips/spendForItem",
+          "moxie1/tooltips/spendForAgility",
+          "moxie1/tooltips/spendForWillpower",
+          "oldHuntingRifle3/tooltips/clearJam",
+          "ornateBow3/tooltips/nockArrow",
+          "ravenousMyconidNurturingStrain4/tooltips/healOrMoveDamageHorror",
+          "ravenousMyconidNurturingStrain4/tooltips/searchForUncannyGrowth",
+          "ravenousMyconidUnidentified/tooltips/classifyNewSpecies",
+          "ravenousMyconidUnidentified/tooltips/searchForUncannyGrowth",
+          "scientificTheory1/tooltips/spendForCombat",
+          "scientificTheory1/tooltips/spendForIntellect",
+          "thirdTimesACharm2/tooltips/cancelAndReveal",
+          "tooltips/smallRadio/partner",
+          "transmogrify/tooltips/discoverClue"
         ],
         "zh": [
           "tooltips/yaotl1/fastExhaustYaotl"
         ]
       },
-      "englishSha256": "1b825d8875ccfaade21373e5548e5d23dcf4d90c59c28ffb06906c5449fee171",
-      "taiwanSha256": "33cab1292698fe353db4c29e5382b5015497bf0272b86ad802493c5c3c01c715"
+      "englishSha256": "14386f6504a1af77d032d26a9198529f28a00abeb660bc99b452e3b47025a27b",
+      "taiwanSha256": "6a527d89b0a424b5bdf098f37dbf9c3995c9a9ac20af95b130d1f295c1ea6398"
     },
     "childrenOfBlood": {
       "default": "zh-cn",
@@ -411,6 +429,24 @@
       "englishSha256": "efcb5906882b67674ae290abbd110a778ca0d7981ec040785e14f3a3eac1560e",
       "taiwanSha256": "78c78dfe46c2299770a1eb82a0061a6c34ade0051c752d215709845bc54b01c6"
     },
+    "core2": {
+      "default": "english",
+      "counts": {
+        "english": 1
+      },
+      "exceptions": {},
+      "englishSha256": "ac1dcf589d7d980efe4ba1586aee5260961822c11dce57e022f736617e518287",
+      "taiwanSha256": "74db8517995dab290302a4b4095466d54b6f693bde287753032b2e3d9d9660e0"
+    },
+    "customizations": {
+      "default": "cards_zh",
+      "counts": {
+        "cards_zh": 113
+      },
+      "exceptions": {},
+      "englishSha256": "92d3897e0fe7ce570e9dec60bf3b7d4614a1a87707d02ec9e9477c76bd825f46",
+      "taiwanSha256": "b97b0271744744155e07fdf36b6044cb4394994baab891c46a3d35c3d56a09df"
+    },
     "darkMatter": {
       "default": "english",
       "counts": {
@@ -604,10 +640,15 @@
     "log": {
       "default": "zh-cn",
       "counts": {
+        "english": 2,
         "literal": 12,
         "zh-cn": 170
       },
       "exceptions": {
+        "english": [
+          "action/circle",
+          "action/explore"
+        ],
         "literal": [
           "listSeparator",
           "scenarioBegins",
@@ -623,22 +664,26 @@
           "token/plus1"
         ]
       },
-      "englishSha256": "545eed7ea4dc0c658cfdc4636844cf1dda177768d6c9d94a6b6b6d93c65ab88c",
-      "taiwanSha256": "b37fa7cc09a5feff8220db0944af7080d2f3945173523a20df64727deb6e3d6a"
+      "englishSha256": "6cd18139c027792dc52bb97f5dcc921aede883a106fffdafdc6b3e83c07daecd",
+      "taiwanSha256": "51319d892060c8cbf07c95bee71b2138032290afe9fd9edca53e6a9278676621"
     },
     "nightOfTheZealot": {
       "default": "zh-cn",
       "counts": {
+        "literal": 1,
         "zh": 1,
         "zh-cn": 115
       },
       "exceptions": {
+        "literal": [
+          "theGathering/tooltips/parlor/resign"
+        ],
         "zh": [
           "theGathering/resolutions/noResolution/body"
         ]
       },
-      "englishSha256": "d6e5bccf142340231de824c79f635d9f6f3f1fcb9e46e8a9ac7d4fd2f01ecf22",
-      "taiwanSha256": "bc56259dc98ed2d38d4a61706739d29ebceb8fa0fc89520bc8dcd98023522d3c"
+      "englishSha256": "479ed67768364b83b3470aa0c7de7c6399beebcdf1b4c93bc380e5689c4e6765",
+      "taiwanSha256": "da57d5f08d912cd1866e0758a89951c712eaac93fb32db04f01055d7c0a82d2e"
     },
     "nightOfVespers": {
       "default": "english",
@@ -735,8 +780,8 @@
     "standalone": {
       "default": "zh-cn",
       "counts": {
-        "english": 21,
-        "literal": 43,
+        "english": 22,
+        "literal": 45,
         "zh": 12,
         "zh-cn": 1394
       },
@@ -746,6 +791,7 @@
           "byTheBook/resolutions/label/downgradeCoverUp",
           "byTheBook/resolutions/label/downgradeRolands38Special",
           "byTheBook/resolutions/label/upgradeCoverUp",
+          "filmFatale/tooltips/clockTower/haunted",
           "fortuneAndFolly/intro/gameIcons/body",
           "fortuneAndFolly/label/rank/Ace",
           "fortuneAndFolly/label/rank/Eight",
@@ -776,6 +822,8 @@
           "laidToRest/specialRules/0/title",
           "laidToRest/specialRules/2/body",
           "laidToRest/specialRules/2/title",
+          "murderAtTheExcelsiorHotel/tooltips/bloodstainedDagger/fightWithDamage",
+          "theBlobThatAteEverything/resolutions/xp/bonus",
           "theEternalSlumber/specialRules/0/body",
           "theEternalSlumber/specialRules/0/title",
           "theEternalSlumber/specialRules/1/body",
@@ -824,13 +872,13 @@
           "murderAtTheExcelsiorHotel/specialRules/1/body"
         ]
       },
-      "englishSha256": "7958405fb46f6a5ce52c33f0738f9076fa01e1f022e8d21ff1003d0c653df573",
-      "taiwanSha256": "99da0903b6bd949e722c74db4de76668a3312653d9a1e7438566aa50296d6196"
+      "englishSha256": "30399258f0c47bff208cd39da4435f2ffdb30d04ad82610d812789a888b33b3f",
+      "taiwanSha256": "b162ec6cde79cec0232cab376fd6284d532670f09cea61886429d39c68372de2"
     },
     "theCircleUndone": {
       "default": "zh-cn",
       "counts": {
-        "literal": 20,
+        "literal": 22,
         "taiwan": 2,
         "zh-cn": 711
       },
@@ -854,22 +902,24 @@
           "inTheClutchesOfChaos/specialRules/1/title",
           "theWagesOfSin/specialRules/0/body",
           "theWagesOfSin/specialRules/0/title",
+          "theWagesOfSin/tooltips/chapelAtticSpectral_175/haunted",
           "theWagesOfSin/tooltips/hangmansBrookSpectral/resign",
-          "theWagesOfSin/tooltips/returnToHangmansBrookSpectral/resign"
+          "theWagesOfSin/tooltips/returnToHangmansBrookSpectral/resign",
+          "unionAndDisillusion/tooltips/unvisitedIsleMistyClearing/haunted1"
         ],
         "taiwan": [
           "unionAndDisillusion/label/lightBrazier",
           "unionAndDisillusion/label/unlightBrazier"
         ]
       },
-      "englishSha256": "c1332a69771e669a1104895b7d6d39f52bbdf3920c3d58e45a70fba46e055236",
-      "taiwanSha256": "64cf10e75c0aea1aafcdd10949d43afbd6f32383926ad9c6fa2a7ac47a366254"
+      "englishSha256": "0e8b33b474defb4c727d5557fbe699672f31303b646304f5232bfa24991dacc5",
+      "taiwanSha256": "3574c8c0be6d33dae5e74e2bc9902dd7a0a281bbbdbe7d3803132fc09b3e1606"
     },
     "theDreamEaters": {
       "default": "zh-cn",
       "counts": {
         "english": 30,
-        "literal": 10,
+        "literal": 11,
         "zh": 1,
         "zh-cn": 616
       },
@@ -916,20 +966,21 @@
           "specialRules/2/body",
           "specialRules/2/title",
           "specialRules/3/body",
-          "specialRules/3/title"
+          "specialRules/3/title",
+          "whereTheGodsDwell/resolutions/xp/resolution2"
         ],
         "zh": [
           "aThousandShapesOfHorror/intro4/body"
         ]
       },
-      "englishSha256": "6b188f9256eec9253f9ec7605facebceffc96dc333b3f0867f18627c38731a6e",
-      "taiwanSha256": "5e90fb6e61de812f86fdc2e7a5e4f5b49027eaac01c4ae5bbf8fe35b184ff4f5"
+      "englishSha256": "f48bbc206a7bcfcfa70d082582c157d55cf6f7d4c9dc21844f750dd6cb26827f",
+      "taiwanSha256": "32f484e81d225fa31528342d59c1a604e59ad15d2cca8fba9abd64a21aa0cee5"
     },
     "theDrownedCity": {
       "default": "zh-cn",
       "counts": {
         "english": 26,
-        "literal": 6,
+        "literal": 7,
         "zh-cn": 989
       },
       "exceptions": {
@@ -962,6 +1013,7 @@
           "theWesternWall/resolutions/resolution2/body"
         ],
         "literal": [
+          "obsidianCanyons/tooltips/magneticSpires/swap",
           "specialRules/0/body",
           "specialRules/1/body",
           "specialRules/2/body",
@@ -970,8 +1022,8 @@
           "theWesternWall/specialRules/0/title"
         ]
       },
-      "englishSha256": "0418493773363b5fc2b150fb0f7021e5956b6220b41a682ed523801bfdd7af2c",
-      "taiwanSha256": "3baea2b0966bc703ec1cfb10c9ee588c0ea1dfbf57141f645845d2924e84ff80"
+      "englishSha256": "00c159a2bc45db7c06e5a90e27914e1625667c342ee82b016b704ee023a071de",
+      "taiwanSha256": "7e9a71c8bdcaa90bf4222f4394b666dc6450332a72bc9633be671a412ffa602b"
     },
     "theDunwichLegacy": {
       "default": "zh-cn",
@@ -1029,7 +1081,7 @@
       "default": "zh-cn",
       "counts": {
         "english": 6,
-        "literal": 30,
+        "literal": 38,
         "zh-cn": 1439
       },
       "exceptions": {
@@ -1071,11 +1123,19 @@
           "prelude4/codex/motherRachel/header",
           "prelude4/codex/simeonAtwood/header",
           "prelude4/codex/theAtwoodHouse/header",
-          "prelude4/codex/theoPeters/header"
+          "prelude4/codex/theoPeters/header",
+          "prelude4/xp/gideonMizrah",
+          "prelude4/xp/judithPark",
+          "prelude4/xp/leahAtwood",
+          "prelude4/xp/riverHawthorne",
+          "prelude4/xp/simeonAtwood",
+          "prelude4/xp/theAtwoodHouse",
+          "prelude4/xp/theoPeters",
+          "prelude4/xp/williamHemlock"
         ]
       },
-      "englishSha256": "957bf1d8ef6f554c22d9036568213df28048fc64e52749901ad8fb209f1008f8",
-      "taiwanSha256": "79c65a33c9c1b8ae747393b3d5a2b96d0d2fb13ef959cda66973f8c17e8c4ed7"
+      "englishSha256": "18ea898cc3045cab373489418ed9c117145f45b534829402259e5f3490fe86d8",
+      "taiwanSha256": "66b008d7171d1749062f396e2894a2a6276c995024d8d34c65f51fe4113fd968"
     },
     "theForgottenAge": {
       "default": "zh-cn",
@@ -1281,7 +1341,7 @@
     "theScarletKeys": {
       "default": "zh-cn",
       "counts": {
-        "english": 3,
+        "english": 4,
         "literal": 9,
         "zh": 1,
         "zh-cn": 1134
@@ -1290,7 +1350,8 @@
         "english": [
           "dogsOfWar/label/brewingCatastrophe/resign",
           "dogsOfWar/label/brewingCatastrophe/trauma",
-          "shadesOfSuffering/label/tinMine/pay"
+          "shadesOfSuffering/label/tinMine/pay",
+          "shadesOfSuffering/tooltips/kualaLumpurStationWestWing/resign"
         ],
         "literal": [
           "congressOfTheKeys/intro/nay/count",
@@ -1307,8 +1368,8 @@
           "deadHeat/resolutions/resolution3/body"
         ]
       },
-      "englishSha256": "ec887cf3052ec547f7006a938f179128cc7ddbdae2cb7241456bf863c954727a",
-      "taiwanSha256": "bceeec7300ef7ea1477df64dddcb01c7d7f3984dfa39525baffe031c5a09df8a"
+      "englishSha256": "a80362a45eab7a15585d1d6e810e6566ca90f4de37cabed6465cdf49449413fd",
+      "taiwanSha256": "36ed01008268d5f223e07fd27ea41c9ea00ce19d1112d4fe863077d08de7846c"
     },
     "theStrangeCaseOfDrJekyllAndMrHyde": {
       "default": "english",
@@ -1341,6 +1402,15 @@
       },
       "englishSha256": "aa3067c3e99bb8a4bd553330a6c49d5fc2132f21d0e1df68562e7080d1784cfa",
       "taiwanSha256": "95fa4a6d90e23bbfa115ce4b9c1b745e2ef6207ce7ef1f2b366ba2296bcf864c"
+    },
+    "tooltips": {
+      "default": "english",
+      "counts": {
+        "english": 11
+      },
+      "exceptions": {},
+      "englishSha256": "718375d9b925cdf71539de2601659af650f4a91a09a1f5ffaa3330a9f5ea602c",
+      "taiwanSha256": "621706f39cafb2c89541da1d6cc82d3f062e194467d7a96a83c2ff91897c7945"
     },
     "xp": {
       "default": "zh-cn",
