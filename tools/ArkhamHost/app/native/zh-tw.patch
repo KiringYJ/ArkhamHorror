@@ -5685,7 +5685,7 @@ index 0747931fb6b40cb2a538125a7e514ebdfec909e7..16c3b5ad7dd0d60ef8788f5df8190ff6
        // the original module is kept intact and only its default is wrapped.
 diff --git a/frontend/scripts/zh-tw-play.mjs b/frontend/scripts/zh-tw-play.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..d1d4f57a04035e0125966e0eea82c3e780cbeaec
+index 0000000000000000000000000000000000000000..09aa8d0c428bde392a66921b859a559313de7c67
 --- /dev/null
 +++ b/frontend/scripts/zh-tw-play.mjs
 @@ -0,0 +1,180 @@
@@ -5731,7 +5731,7 @@ index 0000000000000000000000000000000000000000..d1d4f57a04035e0125966e0eea82c3e7
 +  }
 +}
 +
-+export function taiwanDraft(directory) {
++export function zhTWDraft(directory) {
 +  const dictionary = (...files) => {
 +    const map = new Map()
 +    for (const file of files) {
@@ -5758,7 +5758,7 @@ index 0000000000000000000000000000000000000000..d1d4f57a04035e0125966e0eea82c3e7
 +const valid = (s, original) => han(s) && variables(s) === variables(original)
 +  && !/<(?:script|iframe|object|embed)\b|\son[a-z]+\s*=|javascript:/i.test(s)
 +export function fillPlayText(root, directory, campaigns, chinese, additions) {
-+  const convert = taiwanDraft(directory)
++  const convert = zhTWDraft(directory)
 +  const files = {}, counts = {}, gaps = [], provenance = {}
 +  const data = (lang,path) => {
 +    const key = lang+'/'+path+'.json'
@@ -5871,7 +5871,7 @@ index 0000000000000000000000000000000000000000..d1d4f57a04035e0125966e0eea82c3e7
 +}
 diff --git a/frontend/scripts/zh-tw.mjs b/frontend/scripts/zh-tw.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..b35989e8c6be57c7f17e5dc4103bf51fa40d3140
+index 0000000000000000000000000000000000000000..18e8eaaedd251ccedcf0796de1d6f2a80e63ad35
 --- /dev/null
 +++ b/frontend/scripts/zh-tw.mjs
 @@ -0,0 +1,347 @@
@@ -6188,7 +6188,7 @@ index 0000000000000000000000000000000000000000..b35989e8c6be57c7f17e5dc4103bf51f
 +  const files = ['cards_en.json','cards_zh.json'].map(p=>join(root,'public',p))
 +  const chinese = read(files[1])
 +  const english = read(files[0])
-+  const bundled = join(root,'src/locales/taiwan-cards.json')
++  const bundled = join(root,'src/locales/zh-tw-cards.json')
 +  const {cards,report} = analyze(english,chinese,db,review.cards,read(bundled))
 +  const story = guides(review.guides ?? [])
 +  if (v.dictionary) report.play = fillPlayText(root,v.dictionary,story.campaigns,chinese,cards)
@@ -6540,11 +6540,11 @@ index 7eb4e3a823c31092a1dd19de150e6aca84bfb27d..8659b72484fe1950e9d1dc3b02fde9a7
    guardian: 'guardian-icon',
    seeker: 'seeker-icon',
    rogue: 'rogue-icon',
-diff --git a/frontend/src/arkham/taiwan.ts b/frontend/src/arkham/taiwan.ts
+diff --git a/frontend/src/arkham/zhTW.ts b/frontend/src/arkham/zhTW.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..5c9bf6a66d390a9f514089ec2a38db256439ad94
+index 0000000000000000000000000000000000000000..e618d9258a027f5844467b19fbfc8f8ee2bfcb14
 --- /dev/null
-+++ b/frontend/src/arkham/taiwan.ts
++++ b/frontend/src/arkham/zhTW.ts
 @@ -0,0 +1,59 @@
 +import type { ArkhamDBCard } from '@/stores/dbCards'
 +import { loadLocaleMessages, normalizeIconPlaceholders } from '@/locales/messages'
@@ -6564,10 +6564,10 @@ index 0000000000000000000000000000000000000000..5c9bf6a66d390a9f514089ec2a38db25
 +const additions = import.meta.glob<Supplement>('/translation-private/zh-tw.generated.json', { import: 'default' })
 +const load = Object.values(additions)[0]
 +
-+export async function applyTaiwanCards(cards: ArkhamDBCard[]) {
-+  // Other languages do not need to download the Taiwan card supplement.
++export async function applyZhTWCards(cards: ArkhamDBCard[]) {
++  // Other languages do not need to download the zh-tw card supplement.
 +  const [{ default: contributions }, supplement] = await Promise.all([
-+    import('@/locales/taiwan-cards.json'), load?.(),
++    import('@/locales/zh-tw-cards.json'), load?.(),
 +  ])
 +  const gaps = new Map<string, { fields: Row, replaceIfContains?: string }>(
 +    contributions.map(entry => [entry.code, entry])
@@ -6606,7 +6606,7 @@ index 0000000000000000000000000000000000000000..5c9bf6a66d390a9f514089ec2a38db25
 +  return { locale: loaded.locale, messages: fill(loaded.messages, normalizeIconPlaceholders(campaigns)) }
 +}
 diff --git a/frontend/src/components/SettingsForm.vue b/frontend/src/components/SettingsForm.vue
-index b58e328d4517340592f4944773e969a3e5fb20ed..a1e4be46f3bdbb344d04fa2f8a9faf4ba1c438bc 100644
+index b58e328d4517340592f4944773e969a3e5fb20ed..96deb44afa167483485dba40c18edb84ad5b00f8 100644
 --- a/frontend/src/components/SettingsForm.vue
 +++ b/frontend/src/components/SettingsForm.vue
 @@ -8,7 +8,8 @@ import { useDbCardStore } from '@/stores/dbCards'
@@ -6615,7 +6615,7 @@ index b58e328d4517340592f4944773e969a3e5fb20ed..a1e4be46f3bdbb344d04fa2f8a9faf4b
  import { isDevBuild } from '@/arkham/displayRules'
 -import { loadLocaleMessages, normalizeLocale } from '@/locales/messages'
 +import { normalizeLocale } from '@/locales/messages'
-+import { loadWebLocaleMessages as loadLocaleMessages } from '@/arkham/taiwan'
++import { loadWebLocaleMessages as loadLocaleMessages } from '@/arkham/zhTW'
  import ApiKeys from '@/components/ApiKeys.vue'
  import ArkhamBuildConnection from '@/components/ArkhamBuildConnection.vue'
  
@@ -7003,11 +7003,414 @@ index 672163d24bc5c1b0fabd130d3f8b87c3451d7757..818fe9361eb05eba5cdcca949487f4f9
    if (typeof value === 'string') return escapeIconPlaceholders(value) as T
    if (Array.isArray(value)) return value.map(normalizeIconPlaceholders) as T
    if (value && typeof value === 'object') {
-diff --git a/frontend/src/locales/taiwan-cards.json b/frontend/src/locales/taiwan-cards.json
+diff --git a/frontend/src/locales/zh-cn/base.json b/frontend/src/locales/zh-cn/base.json
+index 41739b7a97fc937bf08488d0e2895210e446e0f8..556797ffd9104a80a92cef87b4909bd2c6967b06 100644
+--- a/frontend/src/locales/zh-cn/base.json
++++ b/frontend/src/locales/zh-cn/base.json
+@@ -39,6 +39,7 @@
+     "giveSeal": "给予封印",
+     "takeSeal": "承受封印",
+     "takeHorror": "受到{count}点恐惧",
++    "takeDamage": "受到{count}点伤害",
+     "discardTopOfEncounterDeck": "弃掉遭遇牌库顶的牌 | 弃掉遭遇牌库顶的{count}张牌",
+     "takeDamageAndHorror": "受到{damage}点伤害和{horror}点恐惧",
+     "loseActions": "失去1个行动 | 失去{count}个行动",
+@@ -540,11 +541,16 @@
+     "supportTitle": "支持",
+     "supportBody": "运行此服务的基础设施费用相当昂贵。该项目依赖于社区的贡献来支付这些费用。如果你能在财务上支持这个项目，请访问我们的 Patreon。",
+     "supportNote": "请注意，没有功能被锁定在付费墙后。此项目对所有人免费，并将在其持续运行期间保持免费。",
++    "links": {
++      "game": "Arkham Horror: The Card Game™（诡镇奇谈：卡牌版）",
++      "author": "halogenandtoast",
++      "repository": "Github"
++    },
+     "copyrightTitle": "版权声明",
+-    "copyrightBody": "此应用中提供的关于 <a href=\"https://www.fantasyflightgames.com/en/products/arkham-horror-the-card-game/\">Arkham Horror: The Card Game™（诡镇奇谈：卡牌版）</a> 的文本和图形信息，版权归 Fantasy Flight Games 2024 所有。此应用是一个粉丝项目，不是由 Fantasy Flight Games 制作、认可、支持或与其有任何附属关系。",
++    "copyrightBody": "此应用中提供的关于 @:{'about.links.game'} 的文本和图形信息，版权归 Fantasy Flight Games 2024 所有。此应用是一个粉丝项目，不是由 Fantasy Flight Games 制作、认可、支持或与其有任何附属关系。",
+     "copyrightArtwork": "所有艺术作品和插图的知识产权归其各自的创作者所有。所有 Arkham Horror: The Card Game™ 图像和图形均由 Fantasy Flight Games 享有版权。",
+     "projectTitle": "项目详情",
+-    "projectBody": "此应用程序由 <a href=\"https://github.com/halogenandtoast\">halogenandtoast</a> 及贡献者创建，旨在支持 Arkham Horror: The Card Game 社区。此项目的源代码可在 <a href=\"https://github.com/halogenandtoast/ArkhamHorror\">Github</a> 获取。欢迎通过 Github 提议或 Mythos Busters discord 服务器上的专用频道提供反馈和错误报告。"
++    "projectBody": "此应用程序由 @:{'about.links.author'} 及贡献者创建，旨在支持 Arkham Horror: The Card Game 社区。此项目的源代码可在 @:{'about.links.repository'} 获取。欢迎通过 Github 提议或 Mythos Busters discord 服务器上的专用频道提供反馈和错误报告。"
+   },
+   "settingsForm": {
+     "languageHelp": "这将更改卡牌和应用的语言。如果所选语言中没有可用的卡牌或文本，将默认显示英语。（译者：中文相关bug，请在QQ群里反馈）",
+@@ -1586,7 +1592,7 @@
+     "empty": "没有通知。首页不显示横幅。",
+     "newLabel": "新通知",
+     "bodyPlaceholder": "所有人在首页上应看到的内容…",
+-    "htmlHint": "以 HTML 形式渲染，因此 <a href=\"…\">链接</a> 与 <strong>强调</strong> 均可使用。",
++    "htmlHint": "以 HTML 形式渲染，因此 &lt;a href=\"…\"&gt;链接&lt;/a&gt; 与 &lt;strong&gt;强调&lt;/strong&gt; 均可使用。",
+     "preview": "预览",
+     "dateLabel": "发布时间",
+     "dateHint": "留空则立即发布。此项仅用于排序，因此要把通知置于已发布的通知之上，就通过它来调整。",
+diff --git a/frontend/src/locales/zh-cn/brethrenOfAsh/scenarios/queenOfAsh.json b/frontend/src/locales/zh-cn/brethrenOfAsh/scenarios/queenOfAsh.json
+index a8b798487894ee7a36c212fb35cf49c7ae2903e2..bae410cfa24d56bddc42f62ad83f32b1d15254ab 100644
+--- a/frontend/src/locales/zh-cn/brethrenOfAsh/scenarios/queenOfAsh.json
++++ b/frontend/src/locales/zh-cn/brethrenOfAsh/scenarios/queenOfAsh.json
+@@ -59,7 +59,7 @@
+     },
+     "resolution3": {
+       "title": "结局3",
+-      "body": "<div class='resolution'><p>老旧的水闸吱嘎作响，放出恶臭的污流。廊道深处，你听到激流声中夹杂着数不清的异教徒尖叫。你没有试图逃跑，接受了自己的命运。显然你也无路可逃。你做了应该做的。污泥迅速漫上你的脚踝、膝盖、脖子，你想到了你的朋友和阿米蒂奇博士，以及这里数不清的其他人，他们多半也会淹死。你牺牲了自己，牺牲了他们，阻止了远古邪魔的回归。你只希望你的牺牲没有白费。</p><ul><li>在剧本日志中，记录<b>调查员淹没了灰烬同袍会的召唤仪式</b>。</li><li>每位未撤退的调查员<b>阵亡</b>。</li><li>每位撤退的调查员取得经验值，数量等于胜利区所有卡牌的<b>胜利X</b>数值之和。</li><li>每位调查员取得3点奖励经验值，因其逃出了洪水。<ul><li><i>经验：{xp}</i></li></ul></li><li>调查员取得了<b>收藏家</b>剧本奖励卡牌。将本卡牌的所有同名卡牌加入玩家卡牌的收藏。</li><li>每位幸存调查员承受3点精神创伤，因为其无法摆脱抛弃朋友的罪恶感。</li><li>调查员赢得了剧本，但俄洛寇斯的追随者卷土重来只是时间问题……</li></ul></div>"
++      "body": "<div class='resolution'><p>老旧的水闸吱嘎作响，放出恶臭的污流。廊道深处，你听到激流声中夹杂着数不清的异教徒尖叫。你没有试图逃跑，接受了自己的命运。显然你也无路可逃。你做了应该做的。污泥迅速漫上你的脚踝、膝盖、脖子，你想到了你的朋友和阿米蒂奇博士，以及这里数不清的其他人，他们多半也会淹死。你牺牲了自己，牺牲了他们，阻止了远古邪魔的回归。你只希望你的牺牲没有白费。</p><ul><li>在剧本日志中，记录<b>调查员淹没了灰烬同袍会的召唤仪式</b>。</li><li>每位未撤退的调查员<b>阵亡</b>。</li><li>每位撤退的调查员取得经验值，数量等于胜利区所有卡牌的<b>胜利X</b>数值之和。</li><li>每位撤退的调查员因逃出洪水而额外获得3点经验值。</li><li>调查员取得了<b>收藏家</b>剧本奖励卡牌。将本卡牌的所有同名卡牌加入玩家卡牌的收藏。</li><li>每位幸存调查员承受3点精神创伤，因为其无法摆脱抛弃朋友的罪恶感。</li><li>调查员赢得了剧本，但俄洛寇斯的追随者卷土重来只是时间问题……</li></ul></div>"
+     }
+   },
+   "xp": {
+diff --git a/frontend/src/locales/zh-cn/brethrenOfAsh/scenarios/spreadingFlames.json b/frontend/src/locales/zh-cn/brethrenOfAsh/scenarios/spreadingFlames.json
+index d1d6dd4e449c3199458f6e28dbf5a825c16a5ad7..ecc1c8dc65ba64eaf439c2c6a4c5ea254d37d4d9 100644
+--- a/frontend/src/locales/zh-cn/brethrenOfAsh/scenarios/spreadingFlames.json
++++ b/frontend/src/locales/zh-cn/brethrenOfAsh/scenarios/spreadingFlames.json
+@@ -67,11 +67,11 @@
+     },
+     "resolution1": {
+       "title": "结局1",
+-      "body": "<div class='resolution'><p>局面越来越乱，十几个学生齐心协力阻止烈火蔓延。你脑海里涌现出了一连串的问题。追你的到底是谁？那些戴着兜帽的身影在校园中逡巡到底想要什么？你的朋友又去了哪儿？</p><p>阿米蒂奇博士的手落在你的肩膀上，吓了你一跳。“要是我们还想找到你的朋友，抓住绑架犯，现在可得动身了。我在路上会跟你一五一十地说清楚。”你看看勇斗烈火的学生，又望望图书馆的负责人。你可以留下来帮忙，但这势必要花掉宝贵的时间。</p><ul><li>在剧本日志中，记录_*调查员击败了戴面具的追兵*_。</li><li>选择一位调查员拥有<b>【亨利·阿米蒂奇博士】</b>剧情支援。（将该卡牌加入该调查员的牌库，忽略牌库构建限制。这张卡牌不计入该调查员的牌库卡牌张数。）</li><li>每位调查员取得经验值，数量等于胜利区所有卡牌的_胜利X_数值之和。每位调查员获得3点奖励经验值，因为其反思了当晚经历的一切。<ul><li>_经验_：{xp}</li></ul></li><li>调查员必须决定（选择一项）：<ul><li><i>留下来扑灭大火！</i>进入_结局2_。</li><li><i>“没时间了。我们必须走。”</i>跳转到_结局3_。</li></ul></li></ul></div>"
++      "body": "<div class='resolution'><p>局面越来越乱，十几个学生齐心协力阻止烈火蔓延。你脑海里涌现出了一连串的问题。追你的到底是谁？那些戴着兜帽的身影在校园中逡巡到底想要什么？你的朋友又去了哪儿？</p><p>阿米蒂奇博士的手落在你的肩膀上，吓了你一跳。“要是我们还想找到你的朋友，抓住绑架犯，现在可得动身了。我在路上会跟你一五一十地说清楚。”你看看勇斗烈火的学生，又望望图书馆的负责人。你可以留下来帮忙，但这势必要花掉宝贵的时间。</p><ul><li>在剧本日志中，记录_*调查员击败了戴面具的追兵*_。</li><li>选择一位调查员拥有<b>【亨利·阿米蒂奇博士】</b>剧情支援。（将该卡牌加入该调查员的牌库，忽略牌库构建限制。这张卡牌不计入该调查员的牌库卡牌张数。）</li><li>每位调查员取得经验值，数量等于胜利区所有卡牌的_胜利X_数值之和。每位调查员获得3点奖励经验值，因为其反思了当晚经历的一切。</li><li>调查员必须决定（选择一项）：<ul><li><i>留下来扑灭大火！</i>进入_结局2_。</li><li><i>“没时间了。我们必须走。”</i>跳转到_结局3_。</li></ul></li></ul></div>"
+     },
+     "resolution2": {
+       "title": "结局2",
+-      "body": "<div class='resolution'><p>你和其他人携手并肩，扑灭如狼似虎的烈火。浓烟熏得你眼睛生疼。你成功控制住了火情，坚持到了阿卡姆消防局抵达现场。等局势稳定，你冲去见阿米蒂奇博士。</p><ul><li>在剧本日志中，记录_*调查员拯救了米斯卡塔尼克大学*_。</li><li>每位调查员获得1点奖励经验值并承受1点肉体创伤，因为其在救火时惨遭烧伤。<ul><li>_经验_：{xp}</li></ul></li><li>进入_冒险II：迷烟重重_。</li></ul></div>"
++      "body": "<div class='resolution'><p>你和其他人携手并肩，扑灭如狼似虎的烈火。浓烟熏得你眼睛生疼。你成功控制住了火情，坚持到了阿卡姆消防局抵达现场。等局势稳定，你冲去见阿米蒂奇博士。</p><ul><li>在剧本日志中，记录_*调查员拯救了米斯卡塔尼克大学*_。</li><li>每位调查员获得1点奖励经验值并承受1点肉体创伤，因为其在救火时惨遭烧伤。</li><li>进入_冒险II：迷烟重重_。</li></ul></div>"
+     },
+     "resolution3": {
+       "title": "结局3",
+diff --git a/frontend/src/locales/zh-cn/cards.json b/frontend/src/locales/zh-cn/cards.json
+index 829b79434473c1c1516883485323ecd30006a829..4bc704abc533596f2248254b8aa09a611a5eb52b 100644
+--- a/frontend/src/locales/zh-cn/cards.json
++++ b/frontend/src/locales/zh-cn/cards.json
+@@ -1367,6 +1367,68 @@
+       "playCard": "打出卡牌"
+     }
+   },
++  "combatTraining1": {
++    "tooltips": {
++      "spendForAgility": "@:cards.tooltips.combatTraining1.spendForAgility",
++      "spendForCombat": "@:cards.tooltips.combatTraining1.spendForCombat"
++    }
++  },
++  "holySpear5": {
++    "tooltips": {
++      "fightWithReleaseBless": "@:cards.tooltips.holySpear5.fightWithReleaseBless",
++      "fightWithSealBless": "@:cards.tooltips.holySpear5.fightWithSealBless"
++    }
++  },
++  "joeyTheRatVigil3": {
++    "tooltips": {
++      "discardForResources": "@:cards.tooltips.joeyTheRatVigil3.discardForResources",
++      "spendForItem": "@:cards.tooltips.joeyTheRatVigil3.spendForItem"
++    }
++  },
++  "moxie1": {
++    "tooltips": {
++      "spendForAgility": "@:cards.tooltips.moxie1.spendForAgility",
++      "spendForWillpower": "@:cards.tooltips.moxie1.spendForWillpower"
++    }
++  },
++  "oldHuntingRifle3": {
++    "tooltips": {
++      "clearJam": "@:cards.tooltips.oldHuntingRifle3.clearJam"
++    }
++  },
++  "ornateBow3": {
++    "tooltips": {
++      "nockArrow": "@:cards.tooltips.ornateBow3.nockArrow"
++    }
++  },
++  "ravenousMyconidNurturingStrain4": {
++    "tooltips": {
++      "healOrMoveDamageHorror": "@:cards.tooltips.ravenousMyconidNurturingStrain4.healOrMoveDamageHorror",
++      "searchForUncannyGrowth": "@:cards.tooltips.ravenousMyconidNurturingStrain4.searchForUncannyGrowth"
++    }
++  },
++  "ravenousMyconidUnidentified": {
++    "tooltips": {
++      "classifyNewSpecies": "@:cards.tooltips.ravenousMyconidUnidentified.classifyNewSpecies",
++      "searchForUncannyGrowth": "@:cards.tooltips.ravenousMyconidUnidentified.searchForUncannyGrowth"
++    }
++  },
++  "scientificTheory1": {
++    "tooltips": {
++      "spendForCombat": "@:cards.tooltips.scientificTheory1.spendForCombat",
++      "spendForIntellect": "@:cards.tooltips.scientificTheory1.spendForIntellect"
++    }
++  },
++  "thirdTimesACharm2": {
++    "tooltips": {
++      "cancelAndReveal": "@:cards.tooltips.thirdTimesACharm2.cancelAndReveal"
++    }
++  },
++  "transmogrify": {
++    "tooltips": {
++      "discoverClue": "@:cards.tooltips.transmogrify.discoverClue"
++    }
++  },
+   "tooltips": {
+     "aethericCurrentYuggoth": {
+       "exhaustEnemyAndMove": "横置该敌人并将其移动到任意地点",
+diff --git a/frontend/src/locales/zh-cn/edgeOfTheEarth/scenarios/cityOfTheElderThings.json b/frontend/src/locales/zh-cn/edgeOfTheEarth/scenarios/cityOfTheElderThings.json
+index 2a4d155e37c71b2d640d6853c0914cef78ec0a29..b591ceba2e35a21d5e00abac5553597cc2d58194 100644
+--- a/frontend/src/locales/zh-cn/edgeOfTheEarth/scenarios/cityOfTheElderThings.json
++++ b/frontend/src/locales/zh-cn/edgeOfTheEarth/scenarios/cityOfTheElderThings.json
+@@ -147,6 +147,7 @@
+       "startAt": "每位调查员从左上角的地点开始游戏。",
+       "adjacency": "本剧本中的地点与每个相邻的地点相连。",
+       "keys": "从收藏中取出以下每种标记各两个（*不要从混乱袋中取*）：{'{'}skull{'}'}、{'{'}cultist{'}'}、{'{'}tablet{'}'}、{'{'}elderThing{'}'}、0、–1、–2与–3。将这十六个标记随机放置在每个城市地貌地点上。这些标记称为“钥匙”。",
++      "addElderThingToken": "@:edgeOfTheEarth.cityOfTheElderThings.setup.v1.addElderThingToken",
+       "removals": "将星辰的恐怖敌人以及重新觉醒的远古之物敌人的全部三个副本移出游戏。"
+     },
+     "removeUnearnedWeaknesses": "将在序章中没有获得的每张冻伤与附身弱点移出游戏。",
+diff --git a/frontend/src/locales/zh-cn/log.json b/frontend/src/locales/zh-cn/log.json
+index 6be4949b70999f91bc03b1027771eef018fd5f8e..cbdf13b23407ce9a23e58edc381e57914123b8d2 100644
+--- a/frontend/src/locales/zh-cn/log.json
++++ b/frontend/src/locales/zh-cn/log.json
+@@ -3,9 +3,11 @@
+   "actAdvances": "{act}推进",
+   "action": {
+     "activate": "使用",
++    "circle": "执行阵法行动，地点为",
+     "draw": "抽取",
+     "engage": "交战",
+     "evade": "躲避",
++    "explore": "探索",
+     "fight": "攻击",
+     "investigate": "调查",
+     "move": "移动到",
+diff --git a/frontend/src/locales/zh-cn/nightOfTheZealot/scenarios/theGathering.json b/frontend/src/locales/zh-cn/nightOfTheZealot/scenarios/theGathering.json
+index c9de795cbe6741519520d629e72b8a7c6f7c81ae..f47e715937f3bd8530885eab4394ca250f897646 100644
+--- a/frontend/src/locales/zh-cn/nightOfTheZealot/scenarios/theGathering.json
++++ b/frontend/src/locales/zh-cn/nightOfTheZealot/scenarios/theGathering.json
+@@ -1,4 +1,9 @@
+ {
++  "tooltips": {
++    "parlor": {
++      "resign": "@:nightOfTheZealot.theGathering.label.parlor.resign"
++    }
++  },
+   "heading": "第一部分",
+   "setup": {
+     "gatherSets": "找出以下遭遇组中的所有遭遇卡：*聚集于此*、*老鼠*、*食尸鬼*、*恐惧打击*、*远古恶魔*和*寒冷刺骨*。这些遭遇组以如下图标表示：<section class='encounter-sets'><img src='{setImgPath}/the-gathering.png' /><img src='{setImgPath}/rats.png' /><img src='{setImgPath}/ghouls.png' /><img src='{setImgPath}/striking-fear.png' /><img src='{setImgPath}/ancient-evils.png' /><img src='{setImgPath}/chilling-cold.png' /></section>",
+diff --git a/frontend/src/locales/zh-cn/standalone/filmFatale.json b/frontend/src/locales/zh-cn/standalone/filmFatale.json
+index 45559689f2eb2f62215f71c279176716494a3d7e..d4b6635e5b1fba70b7d1c4c960f8bfdea2faab62 100644
+--- a/frontend/src/locales/zh-cn/standalone/filmFatale.json
++++ b/frontend/src/locales/zh-cn/standalone/filmFatale.json
+@@ -38,6 +38,9 @@
+     }
+   },
+   "tooltips": {
++    "clockTower": {
++      "haunted": "从手牌中选择并弃置1张带有至少1个{'{'}agility{'}'}技能图标的牌。若无法如此做，受到2点伤害。"
++    },
+     "rocketShip": {
+       "move": "发射！"
+     },
+diff --git a/frontend/src/locales/zh-cn/standalone/fortuneAndFolly.json b/frontend/src/locales/zh-cn/standalone/fortuneAndFolly.json
+index c3c1855e034f0d9c1e5a7709a82957f574c32089..935077cf49236c1b22cfa63ba8d4aae72f806c72 100644
+--- a/frontend/src/locales/zh-cn/standalone/fortuneAndFolly.json
++++ b/frontend/src/locales/zh-cn/standalone/fortuneAndFolly.json
+@@ -223,6 +223,9 @@
+       "alarmLevel": "若你游玩过第一部分，将每位调查员的警报等级设为检查点中记录的数值。否则，将每位调查员的警报等级设为1。"
+     },
+     "additionalRewards": {
++      "xp": {
++        "additionalReward": "「劫案开始」中额外完成的任务"
++      },
+       "title": "额外奖励",
+       "body": "<ul><li>查看本次冒险中完成的「劫案开始」剧情卡任务数量。若你跳过了第一部分，则视为完成的任务数比本次冒险实际完成的多2项。<ul><li>「劫案开始」剧情卡上每完成1项超出最低4项的任务，每位调查员获得1点奖励经验值。</li><li>若只完成4项或更少任务，不获得额外奖励。</li><li>若完成5项或更多任务，且冒险结束时伊萨玛拉·奥多涅斯在场，调查员便赢得了伊萨玛拉·奥多涅斯。任意一位调查员可以选择将伊萨玛拉·奥多涅斯（火红歌姬）加入其牌组；此牌不计入该调查员的牌组张数。</li><li>若完成6项或更多任务，调查员便赢得了命运牌库。任意一位调查员可以选择将命运牌库加入其牌组；此牌不计入该调查员的牌组张数。每个剧本的设置期间，该调查员收集「时运与愚行」遭遇卡中带有以下游戏图标的牌：J ♠、J ♥、J ♦、J ♣、Q ♦、Q ♠、K ♣、K ♥、A ♠。将这些牌洗混，组成独立的「命运牌库」。（或者，你也可以用标准扑克牌代替「时运与愚行」的遭遇卡。）</li></ul></li></ul>"
+     },
+diff --git a/frontend/src/locales/zh-cn/standalone/murderAtTheExcelsiorHotel.json b/frontend/src/locales/zh-cn/standalone/murderAtTheExcelsiorHotel.json
+index 48ce29805567e769228160b092794e173f0cf1cb..5b25a6e815ee3882e62c7257e29fdd62428eb136 100644
+--- a/frontend/src/locales/zh-cn/standalone/murderAtTheExcelsiorHotel.json
++++ b/frontend/src/locales/zh-cn/standalone/murderAtTheExcelsiorHotel.json
+@@ -15,6 +15,7 @@
+       "room212": "{'{'}action{'}'}如果仪式古书位于本地点：进行一次{'{'}willpower{'}'}(5)或{'{'}intellect{'}'}(5)检定。如果你成功，将仪式古书上的至多1{'{'}perPlayer{'}'}个线索移到采集的大脑上。"
+     },
+     "bloodstainedDagger": {
++      "fightWithDamage": "@:standalone.murderAtTheExcelsiorHotel.bloodstainedDagger.tooltips.fightWithDamage",
+       "fight": "{'{'}action{'}'}：_攻击。_本次攻击中你获得+2{'{'}combat{'}'}。",
+       "fightExhaust": "{'{'}action{'}'}：横置血迹斑斑的匕首并承受1点恐惧：_攻击。_本次攻击中你获得+2{'{'}combat{'}'}，并造成+1点伤害。若本次攻击击败一名敌人，抽1张卡牌。"
+     },
+diff --git a/frontend/src/locales/zh-cn/standalone/theBlobThatAteEverything.json b/frontend/src/locales/zh-cn/standalone/theBlobThatAteEverything.json
+index cafd146a0e93e9f4abc17babfa4d8e5bd93e2cc0..152d75a48c97e168f1cf00d8afe3fa16e099b533 100644
+--- a/frontend/src/locales/zh-cn/standalone/theBlobThatAteEverything.json
++++ b/frontend/src/locales/zh-cn/standalone/theBlobThatAteEverything.json
+@@ -83,10 +83,13 @@
+     },
+     {
+       "title": "现实溶蚀",
+-      "body": "<style>.reality-acid-table{width:100%;border-collapse:collapse;font-size:.82em;line-height:1.25;background:#BEC5B1;color:#1f1a12}.reality-acid-table th{background:#A2B695;color:#1f1a12;text-transform:uppercase;letter-spacing:.04em;border:1px solid #7f9273;padding:4px 6px;font-weight:bold}.reality-acid-table td{border:1px solid #8f9b86;padding:4px 6px;vertical-align:top;font-weight:normal}.reality-acid-table tbody tr:nth-child(odd){background:#BEC5B1}.reality-acid-table tbody tr:nth-child(even){background:#CDD0C3}.reality-acid-table .token{width:13%;text-align:center;color:#1f1a12;white-space:nowrap}.reality-acid-table .aspect{width:74%}</style><p class='basic'>个体代号8L-08张开巨口，开始吞噬……若翻开的混乱标记组合未列于表中，或列出的现实具象无法吞噬，抽取两个新的混乱标记并再次查表。混乱标记的顺序不限。</p><table class='reality-acid-table'><thead><tr><th colspan='2'>混乱标记</th><th><center><b>被吞噬的现实具象</b></center></th></tr></thead><tbody><tr><td class='token'>{autoFail}</td><td class='token'>{skull}/{cultist}</td><td class='aspect'>……离你最近的非_精英_敌人。</td></tr><tr><td class='token'>{autoFail}</td><td class='token'>{tablet}/{elderThing}</td><td class='aspect'>……你所在地点的一张诡计卡。</td></tr><tr><td class='token'>{autoFail}</td><td class='token'>–1至–8</td><td class='aspect'>……你调查员卡牌上的1点恐惧和1点伤害。</td></tr><tr><td class='token'>{autoFail}</td><td class='token'>+0/+1</td><td class='aspect'>……你最大的缺点。查找你牌堆的任意1张弱点卡，其被吞噬。</td></tr><tr><td class='token'>{autoFail}</td><td class='token'>{elderSign}</td><td class='aspect'>……刚翻开的{autoFail}标记。</td></tr><tr><td class='token'>+1</td><td class='token'>{skull}/{cultist}</td><td class='aspect'>……你的谨慎。再结算3次“现实溶蚀”，无视本次结果。</td></tr><tr><td class='token'>+1</td><td class='token'>{tablet}/{elderThing}</td><td class='aspect'>……你的无知。发现你所在地点的1个线索。</td></tr><tr><td class='token'>+1</td><td class='token'>–1至–8</td><td class='aspect'>……友谊。调查员们不能对他人的技能检定投入卡牌，直到本轮结束。</td></tr><tr><td class='token'>+1</td><td class='token'>0</td><td class='aspect'>……你的玩家参考卡。</td></tr><tr><td class='token'>0</td><td class='token'>0</td><td class='aspect'>……你所在地点每位调查员1个线索。</td></tr><tr><td class='token'>0</td><td class='token'>{skull}</td><td class='aspect'>……你的声音。你不能说话也不能制造噪音，直到本轮结束。</td></tr><tr><td class='token'>0</td><td class='token'>{cultist}</td><td class='aspect'>……你所在团队的食物和饮用水，你所在团队不能消耗食物和饮用水，直到你所在团队对“个体代号8L-08”造成了至少3点伤害。</td></tr><tr><td class='token'>0</td><td class='token'>{tablet}</td><td class='aspect'>……语言的概念。在调查员阶段结束之前，你只能胡言乱语。</td></tr><tr><td class='token'>0</td><td class='token'>{elderThing}</td><td class='aspect'>……光。每位调查员在关闭或遮盖所有附近光源的情况下进行游戏(手电筒除外)，直到本轮结束。</td></tr><tr><td class='token'>0</td><td class='token'>–1/–2</td><td class='aspect'>……它自身，然后它反刍自身。对“个体代号8L-08”造成1点伤害。</td></tr><tr><td class='token'>0</td><td class='token'>–3</td><td class='aspect'>……所有_复体_敌人的伤害。</td></tr><tr><td class='token'>0</td><td class='token'>–4至–8</td><td class='aspect'>……你控制的支援卡上的所有补给、子弹、充能和秘密。</td></tr><tr><td class='token'>–1</td><td class='token'>{skull}</td><td class='aspect'>……你的希望。直到下个神话阶段结束，将你的基础意志设为0。</td></tr><tr><td class='token'>–1</td><td class='token'>{cultist}</td><td class='aspect'>……你的好奇心。直到下个神话阶段结束，将你的基础智力设为0。</td></tr><tr><td class='token'>–1</td><td class='token'>{tablet}</td><td class='aspect'>……你的精准。直到下个神话阶段结束，将你的基础力量设为0。</td></tr><tr><td class='token'>–1</td><td class='token'>{elderThing}</td><td class='aspect'>……你的专注。直到下个神话阶段结束，将你的基础敏捷设为0。</td></tr><tr><td class='token'>–1</td><td class='token'>–1</td><td class='aspect'>……你的多种才艺。你不能打出或使用不符合你调查员职阶的卡牌，直到本轮结束。</td></tr><tr><td class='token'>–1</td><td class='token'>–2</td><td class='aspect'>……你的手机。</td></tr><tr><td class='token'>–1</td><td class='token'>–3</td><td class='aspect'>……混乱袋。从混乱袋中移除所有标记，将其放到另一个容器。</td></tr><tr><td class='token'>–1</td><td class='token'>–4至–8</td><td class='aspect'>……从你的牌库、弃牌堆、手牌和游戏区域中选择若干张等级1至5的卡牌，等级总和至少为5。</td></tr><tr><td class='token'>–2</td><td class='token'>{skull}/{cultist}</td><td class='aspect'>……你牌库顶3张牌。</td></tr><tr><td class='token'>–2</td><td class='token'>{tablet}/{elderThing}</td><td class='aspect'>……你弃牌堆顶的3张卡牌。</td></tr><tr><td class='token'>–2</td><td class='token'>–2</td><td class='aspect'>……你存放牌库用的牌盒。</td></tr><tr><td class='token'>–2</td><td class='token'>–3</td><td class='aspect'>……你调查员的牌套。</td></tr><tr><td class='token'>–2</td><td class='token'>–4至–8</td><td class='aspect'>……你所在团队的协作能力。每位调查员失去1个行动。</td></tr><tr><td class='token'>–3</td><td class='token'>{skull}/{cultist}/{tablet}/{elderThing}</td><td class='aspect'>……你控制的一张_才能_、_人脉_或_状态_支援卡。</td></tr><tr><td class='token'>–3</td><td class='token'>–4至–8</td><td class='aspect'>……你的时间感。在你推进密谋前，调查员不能使用计时装置、询问时间，或触发名称中含有“时间”“手表”或“时计”的任何卡牌能力。</td></tr><tr><td class='token'>–4至–8</td><td class='token'>{skull}/{cultist}</td><td class='aspect'>……你的迷你卡(用其他东西标记所在地点)。</td></tr><tr><td class='token'>–4至–8</td><td class='token'>{tablet}/{elderThing}</td><td class='aspect'>……你的房子。搜索收藏，找出“你的房子”(基础＃124)；其被吞噬。</td></tr><tr><td class='token'>–4至–8</td><td class='token'>–4至–8</td><td class='aspect'>……你的灵魂。在剧本日志中，记录<i>你失去了灵魂</i>。</td></tr><tr><td class='token'>{skull}</td><td class='token'>{skull}</td><td class='aspect'>……你控制的费用最高的_盟友_支援卡。</td></tr><tr><td class='token'>{skull}</td><td class='token'>{cultist}</td><td class='aspect'>……你手牌中的所有事件卡牌。</td></tr><tr><td class='token'>{skull}</td><td class='token'>{tablet}</td><td class='aspect'>……你所有的资源。</td></tr><tr><td class='token'>{skull}</td><td class='token'>{elderThing}</td><td class='aspect'>……你手牌中的所有技能卡牌。</td></tr><tr><td class='token'>{cultist}</td><td class='token'>{cultist}</td><td class='aspect'>……被放逐的所有卡牌。</td></tr><tr><td class='token'>{cultist}</td><td class='token'>{tablet}</td><td class='aspect'>……你的身份。将你调查员文本框视作空白(包括_属性_)，直到本轮结束。</td></tr><tr><td class='token'>{cultist}</td><td class='token'>{elderThing}</td><td class='aspect'>……速度概念。调查员不能获得或执行额外的行动，直到本轮结束。</td></tr><tr><td class='token'>{tablet}</td><td class='token'>{tablet}</td><td class='aspect'>……你的紧迫感。你不能移动，直到本轮结束。</td></tr><tr><td class='token'>{tablet}</td><td class='token'>{elderThing}</td><td class='aspect'>……你的潜能。你不能提高技能值直到本轮结束。</td></tr><tr><td class='token'>{elderThing}</td><td class='token'>{elderThing}</td><td class='aspect'>……你的耐心。在当前的密谋上放置1个毁灭标记。</td></tr><tr><td class='token'>{elderSign}</td><td class='token'>{skull}/{cultist}</td><td class='aspect'>……你控制的所有_法术_和_仪式_支援卡。</td></tr><tr><td class='token'>{elderSign}</td><td class='token'>{tablet}/{elderThing}</td><td class='aspect'>……你控制的所有_道具_支援卡。</td></tr><tr><td class='token'>{elderSign}</td><td class='token'>+1</td><td class='aspect'>……“弃牌堆”的概念。任何卡牌将要被放到任意调查员的弃牌堆时，改为该卡牌被吞噬，直到下一个神话阶段结束。</td></tr><tr><td class='token'>{elderSign}</td><td class='token'>0</td><td class='aspect'>……你的一只手。你的手部槽位-1，直到本局游戏结束。</td></tr><tr><td class='token'>{elderSign}</td><td class='token'>–1</td><td class='aspect'>……胜利的概念。下一次调查员将要检定成功并超过难度至少2点，该调查员改为自动失败。</td></tr><tr><td class='token'>{elderSign}</td><td class='token'>–2/–3</td><td class='aspect'>……1对策。</td></tr><tr><td class='token'>{elderSign}</td><td class='token'>–4至–8</td><td class='aspect'>……简单的概念。在游戏结束前，将冒险参考卡牌翻至困难／专家面。</td></tr></tbody></table>"
++      "body": "<p class='basic'>个体代号8L-08张开巨口，开始吞噬……若翻开的混乱标记组合未列于表中，或列出的现实具象无法吞噬，抽取两个新的混乱标记并再次查表。混乱标记的顺序不限。</p><table class='reality-acid-table'><thead><tr><th>混乱标记一</th><th>混乱标记二</th><th><center><b>被吞噬的现实具象</b></center></th></tr></thead><tbody><tr><td class='token'>{autoFail}</td><td class='token'>{skull}/{cultist}</td><td class='aspect'>……离你最近的非_精英_敌人。</td></tr><tr><td class='token'>{autoFail}</td><td class='token'>{tablet}/{elderThing}</td><td class='aspect'>……你所在地点的一张诡计卡。</td></tr><tr><td class='token'>{autoFail}</td><td class='token'>–1至–8</td><td class='aspect'>……你调查员卡牌上的1点恐惧和1点伤害。</td></tr><tr><td class='token'>{autoFail}</td><td class='token'>+0/+1</td><td class='aspect'>……你最大的缺点。查找你牌堆的任意1张弱点卡，其被吞噬。</td></tr><tr><td class='token'>{autoFail}</td><td class='token'>{elderSign}</td><td class='aspect'>……刚翻开的{autoFail}标记。</td></tr><tr><td class='token'>+1</td><td class='token'>{skull}/{cultist}</td><td class='aspect'>……你的谨慎。再结算3次“现实溶蚀”，无视本次结果。</td></tr><tr><td class='token'>+1</td><td class='token'>{tablet}/{elderThing}</td><td class='aspect'>……你的无知。发现你所在地点的1个线索。</td></tr><tr><td class='token'>+1</td><td class='token'>–1至–8</td><td class='aspect'>……友谊。调查员们不能对他人的技能检定投入卡牌，直到本轮结束。</td></tr><tr><td class='token'>+1</td><td class='token'>0</td><td class='aspect'>……你的玩家参考卡。</td></tr><tr><td class='token'>0</td><td class='token'>0</td><td class='aspect'>……你所在地点每位调查员1个线索。</td></tr><tr><td class='token'>0</td><td class='token'>{skull}</td><td class='aspect'>……你的声音。你不能说话也不能制造噪音，直到本轮结束。</td></tr><tr><td class='token'>0</td><td class='token'>{cultist}</td><td class='aspect'>……你所在团队的食物和饮用水，你所在团队不能消耗食物和饮用水，直到你所在团队对“个体代号8L-08”造成了至少3点伤害。</td></tr><tr><td class='token'>0</td><td class='token'>{tablet}</td><td class='aspect'>……语言的概念。在调查员阶段结束之前，你只能胡言乱语。</td></tr><tr><td class='token'>0</td><td class='token'>{elderThing}</td><td class='aspect'>……光。每位调查员在关闭或遮盖所有附近光源的情况下进行游戏(手电筒除外)，直到本轮结束。</td></tr><tr><td class='token'>0</td><td class='token'>–1/–2</td><td class='aspect'>……它自身，然后它反刍自身。对“个体代号8L-08”造成1点伤害。</td></tr><tr><td class='token'>0</td><td class='token'>–3</td><td class='aspect'>……所有_复体_敌人的伤害。</td></tr><tr><td class='token'>0</td><td class='token'>–4至–8</td><td class='aspect'>……你控制的支援卡上的所有补给、子弹、充能和秘密。</td></tr><tr><td class='token'>–1</td><td class='token'>{skull}</td><td class='aspect'>……你的希望。直到下个神话阶段结束，将你的基础意志设为0。</td></tr><tr><td class='token'>–1</td><td class='token'>{cultist}</td><td class='aspect'>……你的好奇心。直到下个神话阶段结束，将你的基础智力设为0。</td></tr><tr><td class='token'>–1</td><td class='token'>{tablet}</td><td class='aspect'>……你的精准。直到下个神话阶段结束，将你的基础力量设为0。</td></tr><tr><td class='token'>–1</td><td class='token'>{elderThing}</td><td class='aspect'>……你的专注。直到下个神话阶段结束，将你的基础敏捷设为0。</td></tr><tr><td class='token'>–1</td><td class='token'>–1</td><td class='aspect'>……你的多种才艺。你不能打出或使用不符合你调查员职阶的卡牌，直到本轮结束。</td></tr><tr><td class='token'>–1</td><td class='token'>–2</td><td class='aspect'>……你的手机。</td></tr><tr><td class='token'>–1</td><td class='token'>–3</td><td class='aspect'>……混乱袋。从混乱袋中移除所有标记，将其放到另一个容器。</td></tr><tr><td class='token'>–1</td><td class='token'>–4至–8</td><td class='aspect'>……从你的牌库、弃牌堆、手牌和游戏区域中选择若干张等级1至5的卡牌，等级总和至少为5。</td></tr><tr><td class='token'>–2</td><td class='token'>{skull}/{cultist}</td><td class='aspect'>……你牌库顶3张牌。</td></tr><tr><td class='token'>–2</td><td class='token'>{tablet}/{elderThing}</td><td class='aspect'>……你弃牌堆顶的3张卡牌。</td></tr><tr><td class='token'>–2</td><td class='token'>–2</td><td class='aspect'>……你存放牌库用的牌盒。</td></tr><tr><td class='token'>–2</td><td class='token'>–3</td><td class='aspect'>……你调查员的牌套。</td></tr><tr><td class='token'>–2</td><td class='token'>–4至–8</td><td class='aspect'>……你所在团队的协作能力。每位调查员失去1个行动。</td></tr><tr><td class='token'>–3</td><td class='token'>{skull}/{cultist}/{tablet}/{elderThing}</td><td class='aspect'>……你控制的一张_才能_、_人脉_或_状态_支援卡。</td></tr><tr><td class='token'>–3</td><td class='token'>–4至–8</td><td class='aspect'>……你的时间感。在你推进密谋前，调查员不能使用计时装置、询问时间，或触发名称中含有“时间”“手表”或“时计”的任何卡牌能力。</td></tr><tr><td class='token'>–4至–8</td><td class='token'>{skull}/{cultist}</td><td class='aspect'>……你的迷你卡(用其他东西标记所在地点)。</td></tr><tr><td class='token'>–4至–8</td><td class='token'>{tablet}/{elderThing}</td><td class='aspect'>……你的房子。搜索收藏，找出“你的房子”(基础＃124)；其被吞噬。</td></tr><tr><td class='token'>–4至–8</td><td class='token'>–4至–8</td><td class='aspect'>……你的灵魂。在剧本日志中，记录<i>你失去了灵魂</i>。</td></tr><tr><td class='token'>{skull}</td><td class='token'>{skull}</td><td class='aspect'>……你控制的费用最高的_盟友_支援卡。</td></tr><tr><td class='token'>{skull}</td><td class='token'>{cultist}</td><td class='aspect'>……你手牌中的所有事件卡牌。</td></tr><tr><td class='token'>{skull}</td><td class='token'>{tablet}</td><td class='aspect'>……你所有的资源。</td></tr><tr><td class='token'>{skull}</td><td class='token'>{elderThing}</td><td class='aspect'>……你手牌中的所有技能卡牌。</td></tr><tr><td class='token'>{cultist}</td><td class='token'>{cultist}</td><td class='aspect'>……被放逐的所有卡牌。</td></tr><tr><td class='token'>{cultist}</td><td class='token'>{tablet}</td><td class='aspect'>……你的身份。将你调查员文本框视作空白(包括_属性_)，直到本轮结束。</td></tr><tr><td class='token'>{cultist}</td><td class='token'>{elderThing}</td><td class='aspect'>……速度概念。调查员不能获得或执行额外的行动，直到本轮结束。</td></tr><tr><td class='token'>{tablet}</td><td class='token'>{tablet}</td><td class='aspect'>……你的紧迫感。你不能移动，直到本轮结束。</td></tr><tr><td class='token'>{tablet}</td><td class='token'>{elderThing}</td><td class='aspect'>……你的潜能。你不能提高技能值直到本轮结束。</td></tr><tr><td class='token'>{elderThing}</td><td class='token'>{elderThing}</td><td class='aspect'>……你的耐心。在当前的密谋上放置1个毁灭标记。</td></tr><tr><td class='token'>{elderSign}</td><td class='token'>{skull}/{cultist}</td><td class='aspect'>……你控制的所有_法术_和_仪式_支援卡。</td></tr><tr><td class='token'>{elderSign}</td><td class='token'>{tablet}/{elderThing}</td><td class='aspect'>……你控制的所有_道具_支援卡。</td></tr><tr><td class='token'>{elderSign}</td><td class='token'>+1</td><td class='aspect'>……“弃牌堆”的概念。任何卡牌将要被放到任意调查员的弃牌堆时，改为该卡牌被吞噬，直到下一个神话阶段结束。</td></tr><tr><td class='token'>{elderSign}</td><td class='token'>0</td><td class='aspect'>……你的一只手。你的手部槽位-1，直到本局游戏结束。</td></tr><tr><td class='token'>{elderSign}</td><td class='token'>–1</td><td class='aspect'>……胜利的概念。下一次调查员将要检定成功并超过难度至少2点，该调查员改为自动失败。</td></tr><tr><td class='token'>{elderSign}</td><td class='token'>–2/–3</td><td class='aspect'>……1对策。</td></tr><tr><td class='token'>{elderSign}</td><td class='token'>–4至–8</td><td class='aspect'>……简单的概念。在游戏结束前，将冒险参考卡牌翻至困难／专家面。</td></tr></tbody></table>"
+     }
+   ],
+   "resolutions": {
++    "xp": {
++      "bonus": "@:standalone.theBlobThatAteEverything.xp.bonus"
++    },
+     "resolution1": {
+       "title": "结局1",
+       "body": "黑水镇已被吞噬一空。封锁线也已破坏。无法控制那头怪物，它先是延伸到了村庄，吞噬沿路的一切事物。旋即整个马萨诸塞州都被它吞入腹中。然后是整个新英格兰。它从地下挖开通路，连海洋都无法阻止它前进。无一大陆幸免。地球上的每个生物都会被吞噬，然后，地球也将迎来同样的命运。\n……但这还没有结束。\n即使这个星球完全化为虚无，也无法阻止那头怪物的生长。它会不断扩张和吞噬，直到一切的一切只剩下冰冷的虚空和吞噬万物的团块。<ul><li>在剧本日志中记录：*个体代号8L-08吞噬了整个宇宙*。</li><li>调查员输掉了剧本。</li></ul>"
+diff --git a/frontend/src/locales/zh-cn/theCircleUndone/scenarios/theWagesOfSin.json b/frontend/src/locales/zh-cn/theCircleUndone/scenarios/theWagesOfSin.json
+index 5e4459c51d13455a7ad4b8118223a187424d5132..b202682fdb7783317e05e8a0347006e96581e69b 100644
+--- a/frontend/src/locales/zh-cn/theCircleUndone/scenarios/theWagesOfSin.json
++++ b/frontend/src/locales/zh-cn/theCircleUndone/scenarios/theWagesOfSin.json
+@@ -19,6 +19,9 @@
+     "banished": "{card}已被放逐"
+   },
+   "tooltips": {
++    "chapelAtticSpectral_175": {
++      "haunted": "@:theCircleUndone.theWagesOfSin.tooltips.chapelCryptSpectral_175.haunted"
++    },
+     "hangmansBrook": {
+       "resign": "\"这到底是谁出的馊主意？\""
+     },
+diff --git a/frontend/src/locales/zh-cn/theCircleUndone/scenarios/unionAndDisillusion.json b/frontend/src/locales/zh-cn/theCircleUndone/scenarios/unionAndDisillusion.json
+index 7e7644232a1d24583e28de48cfa5686de26da730..01ffb97d7f48e7197d1cc19e4466b39fda7f23db 100644
+--- a/frontend/src/locales/zh-cn/theCircleUndone/scenarios/unionAndDisillusion.json
++++ b/frontend/src/locales/zh-cn/theCircleUndone/scenarios/unionAndDisillusion.json
+@@ -45,6 +45,7 @@
+       "haunted": "在本轮结束前，_圆环_行动期间每次技能检定的难度+2。"
+     },
+     "unvisitedIsleMistyClearing": {
++      "haunted1": "@:theCircleUndone.unionAndDisillusion.tooltips.unvisitedIsleMistyClearing.haunted",
+       "haunted": "你必须在此地点放置1个毁灭标记，或受到1点伤害和1点恐惧"
+     },
+     "unvisitedIsleForsakenWoods": {
+diff --git a/frontend/src/locales/zh-cn/theDreamEaters/scenarios/whereTheGodsDwell.json b/frontend/src/locales/zh-cn/theDreamEaters/scenarios/whereTheGodsDwell.json
+index d0cd6d8c4eecc8286e1d64b79088f9753bea5e1e..400c17c2efaf6d5af12b65da28cf17af7ac1ce6c 100644
+--- a/frontend/src/locales/zh-cn/theDreamEaters/scenarios/whereTheGodsDwell.json
++++ b/frontend/src/locales/zh-cn/theDreamEaters/scenarios/whereTheGodsDwell.json
+@@ -43,6 +43,9 @@
+     "body": "<p>_宏大设计5：_ 低语混沌分裂成十万个阴影，消失在冰冷潮湿的空气中。</p><ul><li>在不看它们的情况下，随机选择1张加上{perPlayer}张放到一旁的奈亚拉托提普敌人，并将其洗入遭遇牌库。将其余每张奈亚拉托提普移出游戏。</li><li>将放到一旁的蠕行之雾，以及每张放到一旁的万千形态与低语混沌，连同遭遇弃牌堆一起洗入遭遇牌库。</li><li>将放到一旁的被弃之塔地点洗匀，并随机选择4个放入游戏中。这些地点应环绕大厅，分别位于四个正方位：北、东、南、西。</li><li>在剧本结束前，每座被弃之塔均依其相对大厅的位置来称呼，具体如下：<ul><li>位于大厅上方的地点称为“北塔”。</li><li>位于大厅右侧的地点称为“东塔”。</li><li>位于大厅下方的地点称为“南塔”。</li><li>位于大厅左侧的地点称为“西塔”。</li></ul></li></ul>"
+   },
+   "resolutions": {
++    "xp": {
++      "resolution2": "@:theDreamEaters.whereTheGodsDwell.xp.resolution2"
++    },
+     "noResolution": {
+       "title": "无结算",
+       "body": "<p>_若因每位调查员都被击败而未达成结算：_ 你猛然惊醒，被那个占据你注意力如此之久的梦境的宏大震撼得恍恍惚惚。然而，当你试图回忆其中的任何内容时，记得的却很少。一切都笼罩在迷雾之中，就像几十年前的遥远记忆。只剩下梦的一丝痕迹。一座黑色的城堡。一艘穿越太空的船。一段阶梯。一只黑猫。你记得自己完成了某种深刻的探寻，可无论如何都想不起它是什么。唯一记得的，是脑海中的一个声音。一个宇宙的根本真理，你无法从记忆中抹去。即便此刻你在医院的床单下颤抖，它依然对你说话：“你的梦是我的！”</p><ul><li>在你的战役日志中记录*奈亚拉托提普的入侵已经开始*。</li><li>若你在以四部分战役的形式游玩*梦境探索*，调查员输掉了战役。</li><li>若你在以八部分的连贯战役形式游玩*梦境探索*与*梦之网*……<ul><li>……且你尚未游玩剧本4–B：编织宇宙，前往该剧本。</li><li>……且你已经游玩过剧本4–B：编织宇宙，改为前往_尾声_。</li></ul></li></ul>"
+diff --git a/frontend/src/locales/zh-cn/theDrownedCity/obsidianCanyons.json b/frontend/src/locales/zh-cn/theDrownedCity/obsidianCanyons.json
+index a32ac102ee676aafa482b5e092f8efcb87a01f22..ad2028591ff62c7cdce1dee1777312d72da72630 100644
+--- a/frontend/src/locales/zh-cn/theDrownedCity/obsidianCanyons.json
++++ b/frontend/src/locales/zh-cn/theDrownedCity/obsidianCanyons.json
+@@ -28,7 +28,7 @@
+     },
+     "lostInTheClouds": {
+       "eachInvestigatorTakesHorror": "每位调查员直接承受2点恐惧",
+-      "resolveWinds": "如同你抽到了一个非{eldersign}图案的筹码那样，结算东风/西风故事牌上的强制效果"
++      "resolveWinds": "如同你抽到了一个非{elderSign}图案的筹码那样，结算东风/西风故事牌上的强制效果"
+     }
+   },
+   "wingsOfTerror": {
+@@ -205,6 +205,9 @@
+     }
+   },
+   "tooltips": {
++    "magneticSpires": {
++      "swap": "@:theDrownedCity.obsidianCanyons.magneticSpires.swap"
++    },
+     "westernWall": {
+       "resign": "你爬了下去。"
+     },
+diff --git a/frontend/src/locales/zh-cn/theFeastOfHemlockVale/base.json b/frontend/src/locales/zh-cn/theFeastOfHemlockVale/base.json
+index 82e928edd0724b17eb9b29bd09c763e405687201..579e320999a702282e3082515919348d60f4f90b 100644
+--- a/frontend/src/locales/zh-cn/theFeastOfHemlockVale/base.json
++++ b/frontend/src/locales/zh-cn/theFeastOfHemlockVale/base.json
+@@ -1,4 +1,7 @@
+ {
++  "xp": {
++    "bonus": "极乐"
++  },
+   "specialRules": [
+     {
+       "title": "剧典",
+@@ -935,6 +938,16 @@
+     "helenSacrificedThemselvesForTheInvestigators": "调查员们为谷地牺牲自己。"
+   },
+   "prelude4": {
++    "xp": {
++      "leahAtwood": "@:theFeastOfHemlockVale.prelude4.codex.xp.leahAtwood",
++      "simeonAtwood": "@:theFeastOfHemlockVale.prelude4.codex.xp.simeonAtwood",
++      "williamHemlock": "@:theFeastOfHemlockVale.prelude4.codex.xp.williamHemlock",
++      "riverHawthorne": "@:theFeastOfHemlockVale.prelude4.codex.xp.riverHawthorne",
++      "gideonMizrah": "@:theFeastOfHemlockVale.prelude4.codex.xp.gideonMizrah",
++      "judithPark": "@:theFeastOfHemlockVale.prelude4.codex.xp.judithPark",
++      "theoPeters": "@:theFeastOfHemlockVale.prelude4.codex.xp.theoPeters",
++      "theAtwoodHouse": "@:theFeastOfHemlockVale.prelude4.codex.xp.theAtwoodHouse"
++    },
+     "intro": {
+       "title": "序章：终夜",
+       "label": {
+diff --git a/frontend/src/locales/zh-cn/theScarletKeys/scenarios/deadHeat.json b/frontend/src/locales/zh-cn/theScarletKeys/scenarios/deadHeat.json
+index 484cfc07d1dd50c02ef54c9ad51713d5f0554a8f..bd65a2b3d2a7b6696e225343d694732300f2b3a3 100644
+--- a/frontend/src/locales/zh-cn/theScarletKeys/scenarios/deadHeat.json
++++ b/frontend/src/locales/zh-cn/theScarletKeys/scenarios/deadHeat.json
+@@ -18,16 +18,16 @@
+   },
+   "specialRules": [
+     {
+-      "title": "@:theScarletKeys.rules.civilians.title",
+-      "body": "@:theScarletKeys.rules.civilians.body"
++      "title": "@:theScarletKeys.deadHeat.rules.civilians.title",
++      "body": "@:theScarletKeys.deadHeat.rules.civilians.body"
+     },
+     {
+-      "title": "@:theScarletKeys.rules.choosingARandomLocation.title",
+-      "body": "@:theScarletKeys.rules.choosingARandomLocation.body"
++      "title": "@:theScarletKeys.deadHeat.rules.choosingARandomLocation.title",
++      "body": "@:theScarletKeys.deadHeat.rules.choosingARandomLocation.body"
+     },
+     {
+-      "title": "@:theScarletKeys.rules.replacingLocations.title",
+-      "body": "@:theScarletKeys.rules.replacingLocations.body"
++      "title": "@:theScarletKeys.deadHeat.rules.replacingLocations.title",
++      "body": "@:theScarletKeys.deadHeat.rules.replacingLocations.body"
+     }
+   ],
+   "heading": "档案#11-B",
+diff --git a/frontend/src/locales/zh-cn/theScarletKeys/scenarios/dogsOfWar.json b/frontend/src/locales/zh-cn/theScarletKeys/scenarios/dogsOfWar.json
+index fba31d2f8e2a46ab4c10db35814f16336dab245b..bf7028b57d71dd55cbde1608497de0fcd40ab711 100644
+--- a/frontend/src/locales/zh-cn/theScarletKeys/scenarios/dogsOfWar.json
++++ b/frontend/src/locales/zh-cn/theScarletKeys/scenarios/dogsOfWar.json
+@@ -27,6 +27,10 @@
+     }
+   },
+   "label": {
++    "brewingCatastrophe": {
++      "trauma": "每位幸存的调查员受到1点直接伤害和1点肉体创伤。将密谋卡翻回正面，在上面放置10个毁灭标记。",
++      "resign": "每位幸存的调查员立即撤退。"
++    },
+     "theClaretKnight": {
+       "resources": "移动最多3资源"
+     },
+diff --git a/frontend/src/locales/zh-cn/theScarletKeys/scenarios/shadesOfSuffering.json b/frontend/src/locales/zh-cn/theScarletKeys/scenarios/shadesOfSuffering.json
+index e101958187b50654dd6178800b572e28f789d05b..dc1b0f00cb0a72a39a812d7ed4b0ac2f34d03d99 100644
+--- a/frontend/src/locales/zh-cn/theScarletKeys/scenarios/shadesOfSuffering.json
++++ b/frontend/src/locales/zh-cn/theScarletKeys/scenarios/shadesOfSuffering.json
+@@ -1,4 +1,9 @@
+ {
++  "tooltips": {
++    "kualaLumpurStationWestWing": {
++      "resign": "“留在这里也无能为力了。”你匆忙订票离开这座城市。"
++    }
++  },
+   "tokens": {
+     "easyStandard": {
+       "skull": "-X。X为影穑上充能数的一半，向上取整(X不能大于6)。",
+@@ -14,6 +19,9 @@
+     }
+   },
+   "label": {
++    "tinMine": {
++      "pay": "在锡矿脉共同花费1{'{'}perPlayer{'}'}个线索，使本次检定自动成功"
++    },
+     "elderThing": {
+       "easyStandard": "你可以在影穑上放置1充能，以将本标记的修正值改为视作0",
+       "hardExpert": "你可以在影穑上放置1充能，以将本标记的修正值改为视作-3"
+diff --git a/frontend/src/locales/zh-tw-cards.json b/frontend/src/locales/zh-tw-cards.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..daa73f66524271cc8ca4a023de4b6ca287a5ce1e
 --- /dev/null
-+++ b/frontend/src/locales/taiwan-cards.json
++++ b/frontend/src/locales/zh-tw-cards.json
 @@ -0,0 +1,19305 @@
 +[
 +  {
@@ -26314,409 +26717,6 @@ index 0000000000000000000000000000000000000000..daa73f66524271cc8ca4a023de4b6ca2
 +    }
 +  }
 +]
-diff --git a/frontend/src/locales/zh-cn/base.json b/frontend/src/locales/zh-cn/base.json
-index 41739b7a97fc937bf08488d0e2895210e446e0f8..556797ffd9104a80a92cef87b4909bd2c6967b06 100644
---- a/frontend/src/locales/zh-cn/base.json
-+++ b/frontend/src/locales/zh-cn/base.json
-@@ -39,6 +39,7 @@
-     "giveSeal": "给予封印",
-     "takeSeal": "承受封印",
-     "takeHorror": "受到{count}点恐惧",
-+    "takeDamage": "受到{count}点伤害",
-     "discardTopOfEncounterDeck": "弃掉遭遇牌库顶的牌 | 弃掉遭遇牌库顶的{count}张牌",
-     "takeDamageAndHorror": "受到{damage}点伤害和{horror}点恐惧",
-     "loseActions": "失去1个行动 | 失去{count}个行动",
-@@ -540,11 +541,16 @@
-     "supportTitle": "支持",
-     "supportBody": "运行此服务的基础设施费用相当昂贵。该项目依赖于社区的贡献来支付这些费用。如果你能在财务上支持这个项目，请访问我们的 Patreon。",
-     "supportNote": "请注意，没有功能被锁定在付费墙后。此项目对所有人免费，并将在其持续运行期间保持免费。",
-+    "links": {
-+      "game": "Arkham Horror: The Card Game™（诡镇奇谈：卡牌版）",
-+      "author": "halogenandtoast",
-+      "repository": "Github"
-+    },
-     "copyrightTitle": "版权声明",
--    "copyrightBody": "此应用中提供的关于 <a href=\"https://www.fantasyflightgames.com/en/products/arkham-horror-the-card-game/\">Arkham Horror: The Card Game™（诡镇奇谈：卡牌版）</a> 的文本和图形信息，版权归 Fantasy Flight Games 2024 所有。此应用是一个粉丝项目，不是由 Fantasy Flight Games 制作、认可、支持或与其有任何附属关系。",
-+    "copyrightBody": "此应用中提供的关于 @:{'about.links.game'} 的文本和图形信息，版权归 Fantasy Flight Games 2024 所有。此应用是一个粉丝项目，不是由 Fantasy Flight Games 制作、认可、支持或与其有任何附属关系。",
-     "copyrightArtwork": "所有艺术作品和插图的知识产权归其各自的创作者所有。所有 Arkham Horror: The Card Game™ 图像和图形均由 Fantasy Flight Games 享有版权。",
-     "projectTitle": "项目详情",
--    "projectBody": "此应用程序由 <a href=\"https://github.com/halogenandtoast\">halogenandtoast</a> 及贡献者创建，旨在支持 Arkham Horror: The Card Game 社区。此项目的源代码可在 <a href=\"https://github.com/halogenandtoast/ArkhamHorror\">Github</a> 获取。欢迎通过 Github 提议或 Mythos Busters discord 服务器上的专用频道提供反馈和错误报告。"
-+    "projectBody": "此应用程序由 @:{'about.links.author'} 及贡献者创建，旨在支持 Arkham Horror: The Card Game 社区。此项目的源代码可在 @:{'about.links.repository'} 获取。欢迎通过 Github 提议或 Mythos Busters discord 服务器上的专用频道提供反馈和错误报告。"
-   },
-   "settingsForm": {
-     "languageHelp": "这将更改卡牌和应用的语言。如果所选语言中没有可用的卡牌或文本，将默认显示英语。（译者：中文相关bug，请在QQ群里反馈）",
-@@ -1586,7 +1592,7 @@
-     "empty": "没有通知。首页不显示横幅。",
-     "newLabel": "新通知",
-     "bodyPlaceholder": "所有人在首页上应看到的内容…",
--    "htmlHint": "以 HTML 形式渲染，因此 <a href=\"…\">链接</a> 与 <strong>强调</strong> 均可使用。",
-+    "htmlHint": "以 HTML 形式渲染，因此 &lt;a href=\"…\"&gt;链接&lt;/a&gt; 与 &lt;strong&gt;强调&lt;/strong&gt; 均可使用。",
-     "preview": "预览",
-     "dateLabel": "发布时间",
-     "dateHint": "留空则立即发布。此项仅用于排序，因此要把通知置于已发布的通知之上，就通过它来调整。",
-diff --git a/frontend/src/locales/zh-cn/brethrenOfAsh/scenarios/queenOfAsh.json b/frontend/src/locales/zh-cn/brethrenOfAsh/scenarios/queenOfAsh.json
-index a8b798487894ee7a36c212fb35cf49c7ae2903e2..bae410cfa24d56bddc42f62ad83f32b1d15254ab 100644
---- a/frontend/src/locales/zh-cn/brethrenOfAsh/scenarios/queenOfAsh.json
-+++ b/frontend/src/locales/zh-cn/brethrenOfAsh/scenarios/queenOfAsh.json
-@@ -59,7 +59,7 @@
-     },
-     "resolution3": {
-       "title": "结局3",
--      "body": "<div class='resolution'><p>老旧的水闸吱嘎作响，放出恶臭的污流。廊道深处，你听到激流声中夹杂着数不清的异教徒尖叫。你没有试图逃跑，接受了自己的命运。显然你也无路可逃。你做了应该做的。污泥迅速漫上你的脚踝、膝盖、脖子，你想到了你的朋友和阿米蒂奇博士，以及这里数不清的其他人，他们多半也会淹死。你牺牲了自己，牺牲了他们，阻止了远古邪魔的回归。你只希望你的牺牲没有白费。</p><ul><li>在剧本日志中，记录<b>调查员淹没了灰烬同袍会的召唤仪式</b>。</li><li>每位未撤退的调查员<b>阵亡</b>。</li><li>每位撤退的调查员取得经验值，数量等于胜利区所有卡牌的<b>胜利X</b>数值之和。</li><li>每位调查员取得3点奖励经验值，因其逃出了洪水。<ul><li><i>经验：{xp}</i></li></ul></li><li>调查员取得了<b>收藏家</b>剧本奖励卡牌。将本卡牌的所有同名卡牌加入玩家卡牌的收藏。</li><li>每位幸存调查员承受3点精神创伤，因为其无法摆脱抛弃朋友的罪恶感。</li><li>调查员赢得了剧本，但俄洛寇斯的追随者卷土重来只是时间问题……</li></ul></div>"
-+      "body": "<div class='resolution'><p>老旧的水闸吱嘎作响，放出恶臭的污流。廊道深处，你听到激流声中夹杂着数不清的异教徒尖叫。你没有试图逃跑，接受了自己的命运。显然你也无路可逃。你做了应该做的。污泥迅速漫上你的脚踝、膝盖、脖子，你想到了你的朋友和阿米蒂奇博士，以及这里数不清的其他人，他们多半也会淹死。你牺牲了自己，牺牲了他们，阻止了远古邪魔的回归。你只希望你的牺牲没有白费。</p><ul><li>在剧本日志中，记录<b>调查员淹没了灰烬同袍会的召唤仪式</b>。</li><li>每位未撤退的调查员<b>阵亡</b>。</li><li>每位撤退的调查员取得经验值，数量等于胜利区所有卡牌的<b>胜利X</b>数值之和。</li><li>每位撤退的调查员因逃出洪水而额外获得3点经验值。</li><li>调查员取得了<b>收藏家</b>剧本奖励卡牌。将本卡牌的所有同名卡牌加入玩家卡牌的收藏。</li><li>每位幸存调查员承受3点精神创伤，因为其无法摆脱抛弃朋友的罪恶感。</li><li>调查员赢得了剧本，但俄洛寇斯的追随者卷土重来只是时间问题……</li></ul></div>"
-     }
-   },
-   "xp": {
-diff --git a/frontend/src/locales/zh-cn/brethrenOfAsh/scenarios/spreadingFlames.json b/frontend/src/locales/zh-cn/brethrenOfAsh/scenarios/spreadingFlames.json
-index d1d6dd4e449c3199458f6e28dbf5a825c16a5ad7..ecc1c8dc65ba64eaf439c2c6a4c5ea254d37d4d9 100644
---- a/frontend/src/locales/zh-cn/brethrenOfAsh/scenarios/spreadingFlames.json
-+++ b/frontend/src/locales/zh-cn/brethrenOfAsh/scenarios/spreadingFlames.json
-@@ -67,11 +67,11 @@
-     },
-     "resolution1": {
-       "title": "结局1",
--      "body": "<div class='resolution'><p>局面越来越乱，十几个学生齐心协力阻止烈火蔓延。你脑海里涌现出了一连串的问题。追你的到底是谁？那些戴着兜帽的身影在校园中逡巡到底想要什么？你的朋友又去了哪儿？</p><p>阿米蒂奇博士的手落在你的肩膀上，吓了你一跳。“要是我们还想找到你的朋友，抓住绑架犯，现在可得动身了。我在路上会跟你一五一十地说清楚。”你看看勇斗烈火的学生，又望望图书馆的负责人。你可以留下来帮忙，但这势必要花掉宝贵的时间。</p><ul><li>在剧本日志中，记录_*调查员击败了戴面具的追兵*_。</li><li>选择一位调查员拥有<b>【亨利·阿米蒂奇博士】</b>剧情支援。（将该卡牌加入该调查员的牌库，忽略牌库构建限制。这张卡牌不计入该调查员的牌库卡牌张数。）</li><li>每位调查员取得经验值，数量等于胜利区所有卡牌的_胜利X_数值之和。每位调查员获得3点奖励经验值，因为其反思了当晚经历的一切。<ul><li>_经验_：{xp}</li></ul></li><li>调查员必须决定（选择一项）：<ul><li><i>留下来扑灭大火！</i>进入_结局2_。</li><li><i>“没时间了。我们必须走。”</i>跳转到_结局3_。</li></ul></li></ul></div>"
-+      "body": "<div class='resolution'><p>局面越来越乱，十几个学生齐心协力阻止烈火蔓延。你脑海里涌现出了一连串的问题。追你的到底是谁？那些戴着兜帽的身影在校园中逡巡到底想要什么？你的朋友又去了哪儿？</p><p>阿米蒂奇博士的手落在你的肩膀上，吓了你一跳。“要是我们还想找到你的朋友，抓住绑架犯，现在可得动身了。我在路上会跟你一五一十地说清楚。”你看看勇斗烈火的学生，又望望图书馆的负责人。你可以留下来帮忙，但这势必要花掉宝贵的时间。</p><ul><li>在剧本日志中，记录_*调查员击败了戴面具的追兵*_。</li><li>选择一位调查员拥有<b>【亨利·阿米蒂奇博士】</b>剧情支援。（将该卡牌加入该调查员的牌库，忽略牌库构建限制。这张卡牌不计入该调查员的牌库卡牌张数。）</li><li>每位调查员取得经验值，数量等于胜利区所有卡牌的_胜利X_数值之和。每位调查员获得3点奖励经验值，因为其反思了当晚经历的一切。</li><li>调查员必须决定（选择一项）：<ul><li><i>留下来扑灭大火！</i>进入_结局2_。</li><li><i>“没时间了。我们必须走。”</i>跳转到_结局3_。</li></ul></li></ul></div>"
-     },
-     "resolution2": {
-       "title": "结局2",
--      "body": "<div class='resolution'><p>你和其他人携手并肩，扑灭如狼似虎的烈火。浓烟熏得你眼睛生疼。你成功控制住了火情，坚持到了阿卡姆消防局抵达现场。等局势稳定，你冲去见阿米蒂奇博士。</p><ul><li>在剧本日志中，记录_*调查员拯救了米斯卡塔尼克大学*_。</li><li>每位调查员获得1点奖励经验值并承受1点肉体创伤，因为其在救火时惨遭烧伤。<ul><li>_经验_：{xp}</li></ul></li><li>进入_冒险II：迷烟重重_。</li></ul></div>"
-+      "body": "<div class='resolution'><p>你和其他人携手并肩，扑灭如狼似虎的烈火。浓烟熏得你眼睛生疼。你成功控制住了火情，坚持到了阿卡姆消防局抵达现场。等局势稳定，你冲去见阿米蒂奇博士。</p><ul><li>在剧本日志中，记录_*调查员拯救了米斯卡塔尼克大学*_。</li><li>每位调查员获得1点奖励经验值并承受1点肉体创伤，因为其在救火时惨遭烧伤。</li><li>进入_冒险II：迷烟重重_。</li></ul></div>"
-     },
-     "resolution3": {
-       "title": "结局3",
-diff --git a/frontend/src/locales/zh-cn/cards.json b/frontend/src/locales/zh-cn/cards.json
-index 829b79434473c1c1516883485323ecd30006a829..4bc704abc533596f2248254b8aa09a611a5eb52b 100644
---- a/frontend/src/locales/zh-cn/cards.json
-+++ b/frontend/src/locales/zh-cn/cards.json
-@@ -1367,6 +1367,68 @@
-       "playCard": "打出卡牌"
-     }
-   },
-+  "combatTraining1": {
-+    "tooltips": {
-+      "spendForAgility": "@:cards.tooltips.combatTraining1.spendForAgility",
-+      "spendForCombat": "@:cards.tooltips.combatTraining1.spendForCombat"
-+    }
-+  },
-+  "holySpear5": {
-+    "tooltips": {
-+      "fightWithReleaseBless": "@:cards.tooltips.holySpear5.fightWithReleaseBless",
-+      "fightWithSealBless": "@:cards.tooltips.holySpear5.fightWithSealBless"
-+    }
-+  },
-+  "joeyTheRatVigil3": {
-+    "tooltips": {
-+      "discardForResources": "@:cards.tooltips.joeyTheRatVigil3.discardForResources",
-+      "spendForItem": "@:cards.tooltips.joeyTheRatVigil3.spendForItem"
-+    }
-+  },
-+  "moxie1": {
-+    "tooltips": {
-+      "spendForAgility": "@:cards.tooltips.moxie1.spendForAgility",
-+      "spendForWillpower": "@:cards.tooltips.moxie1.spendForWillpower"
-+    }
-+  },
-+  "oldHuntingRifle3": {
-+    "tooltips": {
-+      "clearJam": "@:cards.tooltips.oldHuntingRifle3.clearJam"
-+    }
-+  },
-+  "ornateBow3": {
-+    "tooltips": {
-+      "nockArrow": "@:cards.tooltips.ornateBow3.nockArrow"
-+    }
-+  },
-+  "ravenousMyconidNurturingStrain4": {
-+    "tooltips": {
-+      "healOrMoveDamageHorror": "@:cards.tooltips.ravenousMyconidNurturingStrain4.healOrMoveDamageHorror",
-+      "searchForUncannyGrowth": "@:cards.tooltips.ravenousMyconidNurturingStrain4.searchForUncannyGrowth"
-+    }
-+  },
-+  "ravenousMyconidUnidentified": {
-+    "tooltips": {
-+      "classifyNewSpecies": "@:cards.tooltips.ravenousMyconidUnidentified.classifyNewSpecies",
-+      "searchForUncannyGrowth": "@:cards.tooltips.ravenousMyconidUnidentified.searchForUncannyGrowth"
-+    }
-+  },
-+  "scientificTheory1": {
-+    "tooltips": {
-+      "spendForCombat": "@:cards.tooltips.scientificTheory1.spendForCombat",
-+      "spendForIntellect": "@:cards.tooltips.scientificTheory1.spendForIntellect"
-+    }
-+  },
-+  "thirdTimesACharm2": {
-+    "tooltips": {
-+      "cancelAndReveal": "@:cards.tooltips.thirdTimesACharm2.cancelAndReveal"
-+    }
-+  },
-+  "transmogrify": {
-+    "tooltips": {
-+      "discoverClue": "@:cards.tooltips.transmogrify.discoverClue"
-+    }
-+  },
-   "tooltips": {
-     "aethericCurrentYuggoth": {
-       "exhaustEnemyAndMove": "横置该敌人并将其移动到任意地点",
-diff --git a/frontend/src/locales/zh-cn/edgeOfTheEarth/scenarios/cityOfTheElderThings.json b/frontend/src/locales/zh-cn/edgeOfTheEarth/scenarios/cityOfTheElderThings.json
-index 2a4d155e37c71b2d640d6853c0914cef78ec0a29..b591ceba2e35a21d5e00abac5553597cc2d58194 100644
---- a/frontend/src/locales/zh-cn/edgeOfTheEarth/scenarios/cityOfTheElderThings.json
-+++ b/frontend/src/locales/zh-cn/edgeOfTheEarth/scenarios/cityOfTheElderThings.json
-@@ -147,6 +147,7 @@
-       "startAt": "每位调查员从左上角的地点开始游戏。",
-       "adjacency": "本剧本中的地点与每个相邻的地点相连。",
-       "keys": "从收藏中取出以下每种标记各两个（*不要从混乱袋中取*）：{'{'}skull{'}'}、{'{'}cultist{'}'}、{'{'}tablet{'}'}、{'{'}elderThing{'}'}、0、–1、–2与–3。将这十六个标记随机放置在每个城市地貌地点上。这些标记称为“钥匙”。",
-+      "addElderThingToken": "@:edgeOfTheEarth.cityOfTheElderThings.setup.v1.addElderThingToken",
-       "removals": "将星辰的恐怖敌人以及重新觉醒的远古之物敌人的全部三个副本移出游戏。"
-     },
-     "removeUnearnedWeaknesses": "将在序章中没有获得的每张冻伤与附身弱点移出游戏。",
-diff --git a/frontend/src/locales/zh-cn/log.json b/frontend/src/locales/zh-cn/log.json
-index 6be4949b70999f91bc03b1027771eef018fd5f8e..cbdf13b23407ce9a23e58edc381e57914123b8d2 100644
---- a/frontend/src/locales/zh-cn/log.json
-+++ b/frontend/src/locales/zh-cn/log.json
-@@ -3,9 +3,11 @@
-   "actAdvances": "{act}推进",
-   "action": {
-     "activate": "使用",
-+    "circle": "执行阵法行动，地点为",
-     "draw": "抽取",
-     "engage": "交战",
-     "evade": "躲避",
-+    "explore": "探索",
-     "fight": "攻击",
-     "investigate": "调查",
-     "move": "移动到",
-diff --git a/frontend/src/locales/zh-cn/nightOfTheZealot/scenarios/theGathering.json b/frontend/src/locales/zh-cn/nightOfTheZealot/scenarios/theGathering.json
-index c9de795cbe6741519520d629e72b8a7c6f7c81ae..f47e715937f3bd8530885eab4394ca250f897646 100644
---- a/frontend/src/locales/zh-cn/nightOfTheZealot/scenarios/theGathering.json
-+++ b/frontend/src/locales/zh-cn/nightOfTheZealot/scenarios/theGathering.json
-@@ -1,4 +1,9 @@
- {
-+  "tooltips": {
-+    "parlor": {
-+      "resign": "@:nightOfTheZealot.theGathering.label.parlor.resign"
-+    }
-+  },
-   "heading": "第一部分",
-   "setup": {
-     "gatherSets": "找出以下遭遇组中的所有遭遇卡：*聚集于此*、*老鼠*、*食尸鬼*、*恐惧打击*、*远古恶魔*和*寒冷刺骨*。这些遭遇组以如下图标表示：<section class='encounter-sets'><img src='{setImgPath}/the-gathering.png' /><img src='{setImgPath}/rats.png' /><img src='{setImgPath}/ghouls.png' /><img src='{setImgPath}/striking-fear.png' /><img src='{setImgPath}/ancient-evils.png' /><img src='{setImgPath}/chilling-cold.png' /></section>",
-diff --git a/frontend/src/locales/zh-cn/standalone/filmFatale.json b/frontend/src/locales/zh-cn/standalone/filmFatale.json
-index 45559689f2eb2f62215f71c279176716494a3d7e..d4b6635e5b1fba70b7d1c4c960f8bfdea2faab62 100644
---- a/frontend/src/locales/zh-cn/standalone/filmFatale.json
-+++ b/frontend/src/locales/zh-cn/standalone/filmFatale.json
-@@ -38,6 +38,9 @@
-     }
-   },
-   "tooltips": {
-+    "clockTower": {
-+      "haunted": "从手牌中选择并弃置1张带有至少1个{'{'}agility{'}'}技能图标的牌。若无法如此做，受到2点伤害。"
-+    },
-     "rocketShip": {
-       "move": "发射！"
-     },
-diff --git a/frontend/src/locales/zh-cn/standalone/fortuneAndFolly.json b/frontend/src/locales/zh-cn/standalone/fortuneAndFolly.json
-index c3c1855e034f0d9c1e5a7709a82957f574c32089..935077cf49236c1b22cfa63ba8d4aae72f806c72 100644
---- a/frontend/src/locales/zh-cn/standalone/fortuneAndFolly.json
-+++ b/frontend/src/locales/zh-cn/standalone/fortuneAndFolly.json
-@@ -223,6 +223,9 @@
-       "alarmLevel": "若你游玩过第一部分，将每位调查员的警报等级设为检查点中记录的数值。否则，将每位调查员的警报等级设为1。"
-     },
-     "additionalRewards": {
-+      "xp": {
-+        "additionalReward": "「劫案开始」中额外完成的任务"
-+      },
-       "title": "额外奖励",
-       "body": "<ul><li>查看本次冒险中完成的「劫案开始」剧情卡任务数量。若你跳过了第一部分，则视为完成的任务数比本次冒险实际完成的多2项。<ul><li>「劫案开始」剧情卡上每完成1项超出最低4项的任务，每位调查员获得1点奖励经验值。</li><li>若只完成4项或更少任务，不获得额外奖励。</li><li>若完成5项或更多任务，且冒险结束时伊萨玛拉·奥多涅斯在场，调查员便赢得了伊萨玛拉·奥多涅斯。任意一位调查员可以选择将伊萨玛拉·奥多涅斯（火红歌姬）加入其牌组；此牌不计入该调查员的牌组张数。</li><li>若完成6项或更多任务，调查员便赢得了命运牌库。任意一位调查员可以选择将命运牌库加入其牌组；此牌不计入该调查员的牌组张数。每个剧本的设置期间，该调查员收集「时运与愚行」遭遇卡中带有以下游戏图标的牌：J ♠、J ♥、J ♦、J ♣、Q ♦、Q ♠、K ♣、K ♥、A ♠。将这些牌洗混，组成独立的「命运牌库」。（或者，你也可以用标准扑克牌代替「时运与愚行」的遭遇卡。）</li></ul></li></ul>"
-     },
-diff --git a/frontend/src/locales/zh-cn/standalone/murderAtTheExcelsiorHotel.json b/frontend/src/locales/zh-cn/standalone/murderAtTheExcelsiorHotel.json
-index 48ce29805567e769228160b092794e173f0cf1cb..5b25a6e815ee3882e62c7257e29fdd62428eb136 100644
---- a/frontend/src/locales/zh-cn/standalone/murderAtTheExcelsiorHotel.json
-+++ b/frontend/src/locales/zh-cn/standalone/murderAtTheExcelsiorHotel.json
-@@ -15,6 +15,7 @@
-       "room212": "{'{'}action{'}'}如果仪式古书位于本地点：进行一次{'{'}willpower{'}'}(5)或{'{'}intellect{'}'}(5)检定。如果你成功，将仪式古书上的至多1{'{'}perPlayer{'}'}个线索移到采集的大脑上。"
-     },
-     "bloodstainedDagger": {
-+      "fightWithDamage": "@:standalone.murderAtTheExcelsiorHotel.bloodstainedDagger.tooltips.fightWithDamage",
-       "fight": "{'{'}action{'}'}：_攻击。_本次攻击中你获得+2{'{'}combat{'}'}。",
-       "fightExhaust": "{'{'}action{'}'}：横置血迹斑斑的匕首并承受1点恐惧：_攻击。_本次攻击中你获得+2{'{'}combat{'}'}，并造成+1点伤害。若本次攻击击败一名敌人，抽1张卡牌。"
-     },
-diff --git a/frontend/src/locales/zh-cn/standalone/theBlobThatAteEverything.json b/frontend/src/locales/zh-cn/standalone/theBlobThatAteEverything.json
-index cafd146a0e93e9f4abc17babfa4d8e5bd93e2cc0..152d75a48c97e168f1cf00d8afe3fa16e099b533 100644
---- a/frontend/src/locales/zh-cn/standalone/theBlobThatAteEverything.json
-+++ b/frontend/src/locales/zh-cn/standalone/theBlobThatAteEverything.json
-@@ -83,10 +83,13 @@
-     },
-     {
-       "title": "现实溶蚀",
--      "body": "<style>.reality-acid-table{width:100%;border-collapse:collapse;font-size:.82em;line-height:1.25;background:#BEC5B1;color:#1f1a12}.reality-acid-table th{background:#A2B695;color:#1f1a12;text-transform:uppercase;letter-spacing:.04em;border:1px solid #7f9273;padding:4px 6px;font-weight:bold}.reality-acid-table td{border:1px solid #8f9b86;padding:4px 6px;vertical-align:top;font-weight:normal}.reality-acid-table tbody tr:nth-child(odd){background:#BEC5B1}.reality-acid-table tbody tr:nth-child(even){background:#CDD0C3}.reality-acid-table .token{width:13%;text-align:center;color:#1f1a12;white-space:nowrap}.reality-acid-table .aspect{width:74%}</style><p class='basic'>个体代号8L-08张开巨口，开始吞噬……若翻开的混乱标记组合未列于表中，或列出的现实具象无法吞噬，抽取两个新的混乱标记并再次查表。混乱标记的顺序不限。</p><table class='reality-acid-table'><thead><tr><th colspan='2'>混乱标记</th><th><center><b>被吞噬的现实具象</b></center></th></tr></thead><tbody><tr><td class='token'>{autoFail}</td><td class='token'>{skull}/{cultist}</td><td class='aspect'>……离你最近的非_精英_敌人。</td></tr><tr><td class='token'>{autoFail}</td><td class='token'>{tablet}/{elderThing}</td><td class='aspect'>……你所在地点的一张诡计卡。</td></tr><tr><td class='token'>{autoFail}</td><td class='token'>–1至–8</td><td class='aspect'>……你调查员卡牌上的1点恐惧和1点伤害。</td></tr><tr><td class='token'>{autoFail}</td><td class='token'>+0/+1</td><td class='aspect'>……你最大的缺点。查找你牌堆的任意1张弱点卡，其被吞噬。</td></tr><tr><td class='token'>{autoFail}</td><td class='token'>{elderSign}</td><td class='aspect'>……刚翻开的{autoFail}标记。</td></tr><tr><td class='token'>+1</td><td class='token'>{skull}/{cultist}</td><td class='aspect'>……你的谨慎。再结算3次“现实溶蚀”，无视本次结果。</td></tr><tr><td class='token'>+1</td><td class='token'>{tablet}/{elderThing}</td><td class='aspect'>……你的无知。发现你所在地点的1个线索。</td></tr><tr><td class='token'>+1</td><td class='token'>–1至–8</td><td class='aspect'>……友谊。调查员们不能对他人的技能检定投入卡牌，直到本轮结束。</td></tr><tr><td class='token'>+1</td><td class='token'>0</td><td class='aspect'>……你的玩家参考卡。</td></tr><tr><td class='token'>0</td><td class='token'>0</td><td class='aspect'>……你所在地点每位调查员1个线索。</td></tr><tr><td class='token'>0</td><td class='token'>{skull}</td><td class='aspect'>……你的声音。你不能说话也不能制造噪音，直到本轮结束。</td></tr><tr><td class='token'>0</td><td class='token'>{cultist}</td><td class='aspect'>……你所在团队的食物和饮用水，你所在团队不能消耗食物和饮用水，直到你所在团队对“个体代号8L-08”造成了至少3点伤害。</td></tr><tr><td class='token'>0</td><td class='token'>{tablet}</td><td class='aspect'>……语言的概念。在调查员阶段结束之前，你只能胡言乱语。</td></tr><tr><td class='token'>0</td><td class='token'>{elderThing}</td><td class='aspect'>……光。每位调查员在关闭或遮盖所有附近光源的情况下进行游戏(手电筒除外)，直到本轮结束。</td></tr><tr><td class='token'>0</td><td class='token'>–1/–2</td><td class='aspect'>……它自身，然后它反刍自身。对“个体代号8L-08”造成1点伤害。</td></tr><tr><td class='token'>0</td><td class='token'>–3</td><td class='aspect'>……所有_复体_敌人的伤害。</td></tr><tr><td class='token'>0</td><td class='token'>–4至–8</td><td class='aspect'>……你控制的支援卡上的所有补给、子弹、充能和秘密。</td></tr><tr><td class='token'>–1</td><td class='token'>{skull}</td><td class='aspect'>……你的希望。直到下个神话阶段结束，将你的基础意志设为0。</td></tr><tr><td class='token'>–1</td><td class='token'>{cultist}</td><td class='aspect'>……你的好奇心。直到下个神话阶段结束，将你的基础智力设为0。</td></tr><tr><td class='token'>–1</td><td class='token'>{tablet}</td><td class='aspect'>……你的精准。直到下个神话阶段结束，将你的基础力量设为0。</td></tr><tr><td class='token'>–1</td><td class='token'>{elderThing}</td><td class='aspect'>……你的专注。直到下个神话阶段结束，将你的基础敏捷设为0。</td></tr><tr><td class='token'>–1</td><td class='token'>–1</td><td class='aspect'>……你的多种才艺。你不能打出或使用不符合你调查员职阶的卡牌，直到本轮结束。</td></tr><tr><td class='token'>–1</td><td class='token'>–2</td><td class='aspect'>……你的手机。</td></tr><tr><td class='token'>–1</td><td class='token'>–3</td><td class='aspect'>……混乱袋。从混乱袋中移除所有标记，将其放到另一个容器。</td></tr><tr><td class='token'>–1</td><td class='token'>–4至–8</td><td class='aspect'>……从你的牌库、弃牌堆、手牌和游戏区域中选择若干张等级1至5的卡牌，等级总和至少为5。</td></tr><tr><td class='token'>–2</td><td class='token'>{skull}/{cultist}</td><td class='aspect'>……你牌库顶3张牌。</td></tr><tr><td class='token'>–2</td><td class='token'>{tablet}/{elderThing}</td><td class='aspect'>……你弃牌堆顶的3张卡牌。</td></tr><tr><td class='token'>–2</td><td class='token'>–2</td><td class='aspect'>……你存放牌库用的牌盒。</td></tr><tr><td class='token'>–2</td><td class='token'>–3</td><td class='aspect'>……你调查员的牌套。</td></tr><tr><td class='token'>–2</td><td class='token'>–4至–8</td><td class='aspect'>……你所在团队的协作能力。每位调查员失去1个行动。</td></tr><tr><td class='token'>–3</td><td class='token'>{skull}/{cultist}/{tablet}/{elderThing}</td><td class='aspect'>……你控制的一张_才能_、_人脉_或_状态_支援卡。</td></tr><tr><td class='token'>–3</td><td class='token'>–4至–8</td><td class='aspect'>……你的时间感。在你推进密谋前，调查员不能使用计时装置、询问时间，或触发名称中含有“时间”“手表”或“时计”的任何卡牌能力。</td></tr><tr><td class='token'>–4至–8</td><td class='token'>{skull}/{cultist}</td><td class='aspect'>……你的迷你卡(用其他东西标记所在地点)。</td></tr><tr><td class='token'>–4至–8</td><td class='token'>{tablet}/{elderThing}</td><td class='aspect'>……你的房子。搜索收藏，找出“你的房子”(基础＃124)；其被吞噬。</td></tr><tr><td class='token'>–4至–8</td><td class='token'>–4至–8</td><td class='aspect'>……你的灵魂。在剧本日志中，记录<i>你失去了灵魂</i>。</td></tr><tr><td class='token'>{skull}</td><td class='token'>{skull}</td><td class='aspect'>……你控制的费用最高的_盟友_支援卡。</td></tr><tr><td class='token'>{skull}</td><td class='token'>{cultist}</td><td class='aspect'>……你手牌中的所有事件卡牌。</td></tr><tr><td class='token'>{skull}</td><td class='token'>{tablet}</td><td class='aspect'>……你所有的资源。</td></tr><tr><td class='token'>{skull}</td><td class='token'>{elderThing}</td><td class='aspect'>……你手牌中的所有技能卡牌。</td></tr><tr><td class='token'>{cultist}</td><td class='token'>{cultist}</td><td class='aspect'>……被放逐的所有卡牌。</td></tr><tr><td class='token'>{cultist}</td><td class='token'>{tablet}</td><td class='aspect'>……你的身份。将你调查员文本框视作空白(包括_属性_)，直到本轮结束。</td></tr><tr><td class='token'>{cultist}</td><td class='token'>{elderThing}</td><td class='aspect'>……速度概念。调查员不能获得或执行额外的行动，直到本轮结束。</td></tr><tr><td class='token'>{tablet}</td><td class='token'>{tablet}</td><td class='aspect'>……你的紧迫感。你不能移动，直到本轮结束。</td></tr><tr><td class='token'>{tablet}</td><td class='token'>{elderThing}</td><td class='aspect'>……你的潜能。你不能提高技能值直到本轮结束。</td></tr><tr><td class='token'>{elderThing}</td><td class='token'>{elderThing}</td><td class='aspect'>……你的耐心。在当前的密谋上放置1个毁灭标记。</td></tr><tr><td class='token'>{elderSign}</td><td class='token'>{skull}/{cultist}</td><td class='aspect'>……你控制的所有_法术_和_仪式_支援卡。</td></tr><tr><td class='token'>{elderSign}</td><td class='token'>{tablet}/{elderThing}</td><td class='aspect'>……你控制的所有_道具_支援卡。</td></tr><tr><td class='token'>{elderSign}</td><td class='token'>+1</td><td class='aspect'>……“弃牌堆”的概念。任何卡牌将要被放到任意调查员的弃牌堆时，改为该卡牌被吞噬，直到下一个神话阶段结束。</td></tr><tr><td class='token'>{elderSign}</td><td class='token'>0</td><td class='aspect'>……你的一只手。你的手部槽位-1，直到本局游戏结束。</td></tr><tr><td class='token'>{elderSign}</td><td class='token'>–1</td><td class='aspect'>……胜利的概念。下一次调查员将要检定成功并超过难度至少2点，该调查员改为自动失败。</td></tr><tr><td class='token'>{elderSign}</td><td class='token'>–2/–3</td><td class='aspect'>……1对策。</td></tr><tr><td class='token'>{elderSign}</td><td class='token'>–4至–8</td><td class='aspect'>……简单的概念。在游戏结束前，将冒险参考卡牌翻至困难／专家面。</td></tr></tbody></table>"
-+      "body": "<p class='basic'>个体代号8L-08张开巨口，开始吞噬……若翻开的混乱标记组合未列于表中，或列出的现实具象无法吞噬，抽取两个新的混乱标记并再次查表。混乱标记的顺序不限。</p><table class='reality-acid-table'><thead><tr><th>混乱标记一</th><th>混乱标记二</th><th><center><b>被吞噬的现实具象</b></center></th></tr></thead><tbody><tr><td class='token'>{autoFail}</td><td class='token'>{skull}/{cultist}</td><td class='aspect'>……离你最近的非_精英_敌人。</td></tr><tr><td class='token'>{autoFail}</td><td class='token'>{tablet}/{elderThing}</td><td class='aspect'>……你所在地点的一张诡计卡。</td></tr><tr><td class='token'>{autoFail}</td><td class='token'>–1至–8</td><td class='aspect'>……你调查员卡牌上的1点恐惧和1点伤害。</td></tr><tr><td class='token'>{autoFail}</td><td class='token'>+0/+1</td><td class='aspect'>……你最大的缺点。查找你牌堆的任意1张弱点卡，其被吞噬。</td></tr><tr><td class='token'>{autoFail}</td><td class='token'>{elderSign}</td><td class='aspect'>……刚翻开的{autoFail}标记。</td></tr><tr><td class='token'>+1</td><td class='token'>{skull}/{cultist}</td><td class='aspect'>……你的谨慎。再结算3次“现实溶蚀”，无视本次结果。</td></tr><tr><td class='token'>+1</td><td class='token'>{tablet}/{elderThing}</td><td class='aspect'>……你的无知。发现你所在地点的1个线索。</td></tr><tr><td class='token'>+1</td><td class='token'>–1至–8</td><td class='aspect'>……友谊。调查员们不能对他人的技能检定投入卡牌，直到本轮结束。</td></tr><tr><td class='token'>+1</td><td class='token'>0</td><td class='aspect'>……你的玩家参考卡。</td></tr><tr><td class='token'>0</td><td class='token'>0</td><td class='aspect'>……你所在地点每位调查员1个线索。</td></tr><tr><td class='token'>0</td><td class='token'>{skull}</td><td class='aspect'>……你的声音。你不能说话也不能制造噪音，直到本轮结束。</td></tr><tr><td class='token'>0</td><td class='token'>{cultist}</td><td class='aspect'>……你所在团队的食物和饮用水，你所在团队不能消耗食物和饮用水，直到你所在团队对“个体代号8L-08”造成了至少3点伤害。</td></tr><tr><td class='token'>0</td><td class='token'>{tablet}</td><td class='aspect'>……语言的概念。在调查员阶段结束之前，你只能胡言乱语。</td></tr><tr><td class='token'>0</td><td class='token'>{elderThing}</td><td class='aspect'>……光。每位调查员在关闭或遮盖所有附近光源的情况下进行游戏(手电筒除外)，直到本轮结束。</td></tr><tr><td class='token'>0</td><td class='token'>–1/–2</td><td class='aspect'>……它自身，然后它反刍自身。对“个体代号8L-08”造成1点伤害。</td></tr><tr><td class='token'>0</td><td class='token'>–3</td><td class='aspect'>……所有_复体_敌人的伤害。</td></tr><tr><td class='token'>0</td><td class='token'>–4至–8</td><td class='aspect'>……你控制的支援卡上的所有补给、子弹、充能和秘密。</td></tr><tr><td class='token'>–1</td><td class='token'>{skull}</td><td class='aspect'>……你的希望。直到下个神话阶段结束，将你的基础意志设为0。</td></tr><tr><td class='token'>–1</td><td class='token'>{cultist}</td><td class='aspect'>……你的好奇心。直到下个神话阶段结束，将你的基础智力设为0。</td></tr><tr><td class='token'>–1</td><td class='token'>{tablet}</td><td class='aspect'>……你的精准。直到下个神话阶段结束，将你的基础力量设为0。</td></tr><tr><td class='token'>–1</td><td class='token'>{elderThing}</td><td class='aspect'>……你的专注。直到下个神话阶段结束，将你的基础敏捷设为0。</td></tr><tr><td class='token'>–1</td><td class='token'>–1</td><td class='aspect'>……你的多种才艺。你不能打出或使用不符合你调查员职阶的卡牌，直到本轮结束。</td></tr><tr><td class='token'>–1</td><td class='token'>–2</td><td class='aspect'>……你的手机。</td></tr><tr><td class='token'>–1</td><td class='token'>–3</td><td class='aspect'>……混乱袋。从混乱袋中移除所有标记，将其放到另一个容器。</td></tr><tr><td class='token'>–1</td><td class='token'>–4至–8</td><td class='aspect'>……从你的牌库、弃牌堆、手牌和游戏区域中选择若干张等级1至5的卡牌，等级总和至少为5。</td></tr><tr><td class='token'>–2</td><td class='token'>{skull}/{cultist}</td><td class='aspect'>……你牌库顶3张牌。</td></tr><tr><td class='token'>–2</td><td class='token'>{tablet}/{elderThing}</td><td class='aspect'>……你弃牌堆顶的3张卡牌。</td></tr><tr><td class='token'>–2</td><td class='token'>–2</td><td class='aspect'>……你存放牌库用的牌盒。</td></tr><tr><td class='token'>–2</td><td class='token'>–3</td><td class='aspect'>……你调查员的牌套。</td></tr><tr><td class='token'>–2</td><td class='token'>–4至–8</td><td class='aspect'>……你所在团队的协作能力。每位调查员失去1个行动。</td></tr><tr><td class='token'>–3</td><td class='token'>{skull}/{cultist}/{tablet}/{elderThing}</td><td class='aspect'>……你控制的一张_才能_、_人脉_或_状态_支援卡。</td></tr><tr><td class='token'>–3</td><td class='token'>–4至–8</td><td class='aspect'>……你的时间感。在你推进密谋前，调查员不能使用计时装置、询问时间，或触发名称中含有“时间”“手表”或“时计”的任何卡牌能力。</td></tr><tr><td class='token'>–4至–8</td><td class='token'>{skull}/{cultist}</td><td class='aspect'>……你的迷你卡(用其他东西标记所在地点)。</td></tr><tr><td class='token'>–4至–8</td><td class='token'>{tablet}/{elderThing}</td><td class='aspect'>……你的房子。搜索收藏，找出“你的房子”(基础＃124)；其被吞噬。</td></tr><tr><td class='token'>–4至–8</td><td class='token'>–4至–8</td><td class='aspect'>……你的灵魂。在剧本日志中，记录<i>你失去了灵魂</i>。</td></tr><tr><td class='token'>{skull}</td><td class='token'>{skull}</td><td class='aspect'>……你控制的费用最高的_盟友_支援卡。</td></tr><tr><td class='token'>{skull}</td><td class='token'>{cultist}</td><td class='aspect'>……你手牌中的所有事件卡牌。</td></tr><tr><td class='token'>{skull}</td><td class='token'>{tablet}</td><td class='aspect'>……你所有的资源。</td></tr><tr><td class='token'>{skull}</td><td class='token'>{elderThing}</td><td class='aspect'>……你手牌中的所有技能卡牌。</td></tr><tr><td class='token'>{cultist}</td><td class='token'>{cultist}</td><td class='aspect'>……被放逐的所有卡牌。</td></tr><tr><td class='token'>{cultist}</td><td class='token'>{tablet}</td><td class='aspect'>……你的身份。将你调查员文本框视作空白(包括_属性_)，直到本轮结束。</td></tr><tr><td class='token'>{cultist}</td><td class='token'>{elderThing}</td><td class='aspect'>……速度概念。调查员不能获得或执行额外的行动，直到本轮结束。</td></tr><tr><td class='token'>{tablet}</td><td class='token'>{tablet}</td><td class='aspect'>……你的紧迫感。你不能移动，直到本轮结束。</td></tr><tr><td class='token'>{tablet}</td><td class='token'>{elderThing}</td><td class='aspect'>……你的潜能。你不能提高技能值直到本轮结束。</td></tr><tr><td class='token'>{elderThing}</td><td class='token'>{elderThing}</td><td class='aspect'>……你的耐心。在当前的密谋上放置1个毁灭标记。</td></tr><tr><td class='token'>{elderSign}</td><td class='token'>{skull}/{cultist}</td><td class='aspect'>……你控制的所有_法术_和_仪式_支援卡。</td></tr><tr><td class='token'>{elderSign}</td><td class='token'>{tablet}/{elderThing}</td><td class='aspect'>……你控制的所有_道具_支援卡。</td></tr><tr><td class='token'>{elderSign}</td><td class='token'>+1</td><td class='aspect'>……“弃牌堆”的概念。任何卡牌将要被放到任意调查员的弃牌堆时，改为该卡牌被吞噬，直到下一个神话阶段结束。</td></tr><tr><td class='token'>{elderSign}</td><td class='token'>0</td><td class='aspect'>……你的一只手。你的手部槽位-1，直到本局游戏结束。</td></tr><tr><td class='token'>{elderSign}</td><td class='token'>–1</td><td class='aspect'>……胜利的概念。下一次调查员将要检定成功并超过难度至少2点，该调查员改为自动失败。</td></tr><tr><td class='token'>{elderSign}</td><td class='token'>–2/–3</td><td class='aspect'>……1对策。</td></tr><tr><td class='token'>{elderSign}</td><td class='token'>–4至–8</td><td class='aspect'>……简单的概念。在游戏结束前，将冒险参考卡牌翻至困难／专家面。</td></tr></tbody></table>"
-     }
-   ],
-   "resolutions": {
-+    "xp": {
-+      "bonus": "@:standalone.theBlobThatAteEverything.xp.bonus"
-+    },
-     "resolution1": {
-       "title": "结局1",
-       "body": "黑水镇已被吞噬一空。封锁线也已破坏。无法控制那头怪物，它先是延伸到了村庄，吞噬沿路的一切事物。旋即整个马萨诸塞州都被它吞入腹中。然后是整个新英格兰。它从地下挖开通路，连海洋都无法阻止它前进。无一大陆幸免。地球上的每个生物都会被吞噬，然后，地球也将迎来同样的命运。\n……但这还没有结束。\n即使这个星球完全化为虚无，也无法阻止那头怪物的生长。它会不断扩张和吞噬，直到一切的一切只剩下冰冷的虚空和吞噬万物的团块。<ul><li>在剧本日志中记录：*个体代号8L-08吞噬了整个宇宙*。</li><li>调查员输掉了剧本。</li></ul>"
-diff --git a/frontend/src/locales/zh-cn/theCircleUndone/scenarios/theWagesOfSin.json b/frontend/src/locales/zh-cn/theCircleUndone/scenarios/theWagesOfSin.json
-index 5e4459c51d13455a7ad4b8118223a187424d5132..b202682fdb7783317e05e8a0347006e96581e69b 100644
---- a/frontend/src/locales/zh-cn/theCircleUndone/scenarios/theWagesOfSin.json
-+++ b/frontend/src/locales/zh-cn/theCircleUndone/scenarios/theWagesOfSin.json
-@@ -19,6 +19,9 @@
-     "banished": "{card}已被放逐"
-   },
-   "tooltips": {
-+    "chapelAtticSpectral_175": {
-+      "haunted": "@:theCircleUndone.theWagesOfSin.tooltips.chapelCryptSpectral_175.haunted"
-+    },
-     "hangmansBrook": {
-       "resign": "\"这到底是谁出的馊主意？\""
-     },
-diff --git a/frontend/src/locales/zh-cn/theCircleUndone/scenarios/unionAndDisillusion.json b/frontend/src/locales/zh-cn/theCircleUndone/scenarios/unionAndDisillusion.json
-index 7e7644232a1d24583e28de48cfa5686de26da730..01ffb97d7f48e7197d1cc19e4466b39fda7f23db 100644
---- a/frontend/src/locales/zh-cn/theCircleUndone/scenarios/unionAndDisillusion.json
-+++ b/frontend/src/locales/zh-cn/theCircleUndone/scenarios/unionAndDisillusion.json
-@@ -45,6 +45,7 @@
-       "haunted": "在本轮结束前，_圆环_行动期间每次技能检定的难度+2。"
-     },
-     "unvisitedIsleMistyClearing": {
-+      "haunted1": "@:theCircleUndone.unionAndDisillusion.tooltips.unvisitedIsleMistyClearing.haunted",
-       "haunted": "你必须在此地点放置1个毁灭标记，或受到1点伤害和1点恐惧"
-     },
-     "unvisitedIsleForsakenWoods": {
-diff --git a/frontend/src/locales/zh-cn/theDreamEaters/scenarios/whereTheGodsDwell.json b/frontend/src/locales/zh-cn/theDreamEaters/scenarios/whereTheGodsDwell.json
-index d0cd6d8c4eecc8286e1d64b79088f9753bea5e1e..400c17c2efaf6d5af12b65da28cf17af7ac1ce6c 100644
---- a/frontend/src/locales/zh-cn/theDreamEaters/scenarios/whereTheGodsDwell.json
-+++ b/frontend/src/locales/zh-cn/theDreamEaters/scenarios/whereTheGodsDwell.json
-@@ -43,6 +43,9 @@
-     "body": "<p>_宏大设计5：_ 低语混沌分裂成十万个阴影，消失在冰冷潮湿的空气中。</p><ul><li>在不看它们的情况下，随机选择1张加上{perPlayer}张放到一旁的奈亚拉托提普敌人，并将其洗入遭遇牌库。将其余每张奈亚拉托提普移出游戏。</li><li>将放到一旁的蠕行之雾，以及每张放到一旁的万千形态与低语混沌，连同遭遇弃牌堆一起洗入遭遇牌库。</li><li>将放到一旁的被弃之塔地点洗匀，并随机选择4个放入游戏中。这些地点应环绕大厅，分别位于四个正方位：北、东、南、西。</li><li>在剧本结束前，每座被弃之塔均依其相对大厅的位置来称呼，具体如下：<ul><li>位于大厅上方的地点称为“北塔”。</li><li>位于大厅右侧的地点称为“东塔”。</li><li>位于大厅下方的地点称为“南塔”。</li><li>位于大厅左侧的地点称为“西塔”。</li></ul></li></ul>"
-   },
-   "resolutions": {
-+    "xp": {
-+      "resolution2": "@:theDreamEaters.whereTheGodsDwell.xp.resolution2"
-+    },
-     "noResolution": {
-       "title": "无结算",
-       "body": "<p>_若因每位调查员都被击败而未达成结算：_ 你猛然惊醒，被那个占据你注意力如此之久的梦境的宏大震撼得恍恍惚惚。然而，当你试图回忆其中的任何内容时，记得的却很少。一切都笼罩在迷雾之中，就像几十年前的遥远记忆。只剩下梦的一丝痕迹。一座黑色的城堡。一艘穿越太空的船。一段阶梯。一只黑猫。你记得自己完成了某种深刻的探寻，可无论如何都想不起它是什么。唯一记得的，是脑海中的一个声音。一个宇宙的根本真理，你无法从记忆中抹去。即便此刻你在医院的床单下颤抖，它依然对你说话：“你的梦是我的！”</p><ul><li>在你的战役日志中记录*奈亚拉托提普的入侵已经开始*。</li><li>若你在以四部分战役的形式游玩*梦境探索*，调查员输掉了战役。</li><li>若你在以八部分的连贯战役形式游玩*梦境探索*与*梦之网*……<ul><li>……且你尚未游玩剧本4–B：编织宇宙，前往该剧本。</li><li>……且你已经游玩过剧本4–B：编织宇宙，改为前往_尾声_。</li></ul></li></ul>"
-diff --git a/frontend/src/locales/zh-cn/theDrownedCity/obsidianCanyons.json b/frontend/src/locales/zh-cn/theDrownedCity/obsidianCanyons.json
-index a32ac102ee676aafa482b5e092f8efcb87a01f22..ad2028591ff62c7cdce1dee1777312d72da72630 100644
---- a/frontend/src/locales/zh-cn/theDrownedCity/obsidianCanyons.json
-+++ b/frontend/src/locales/zh-cn/theDrownedCity/obsidianCanyons.json
-@@ -28,7 +28,7 @@
-     },
-     "lostInTheClouds": {
-       "eachInvestigatorTakesHorror": "每位调查员直接承受2点恐惧",
--      "resolveWinds": "如同你抽到了一个非{eldersign}图案的筹码那样，结算东风/西风故事牌上的强制效果"
-+      "resolveWinds": "如同你抽到了一个非{elderSign}图案的筹码那样，结算东风/西风故事牌上的强制效果"
-     }
-   },
-   "wingsOfTerror": {
-@@ -205,6 +205,9 @@
-     }
-   },
-   "tooltips": {
-+    "magneticSpires": {
-+      "swap": "@:theDrownedCity.obsidianCanyons.magneticSpires.swap"
-+    },
-     "westernWall": {
-       "resign": "你爬了下去。"
-     },
-diff --git a/frontend/src/locales/zh-cn/theFeastOfHemlockVale/base.json b/frontend/src/locales/zh-cn/theFeastOfHemlockVale/base.json
-index 82e928edd0724b17eb9b29bd09c763e405687201..579e320999a702282e3082515919348d60f4f90b 100644
---- a/frontend/src/locales/zh-cn/theFeastOfHemlockVale/base.json
-+++ b/frontend/src/locales/zh-cn/theFeastOfHemlockVale/base.json
-@@ -1,4 +1,7 @@
- {
-+  "xp": {
-+    "bonus": "极乐"
-+  },
-   "specialRules": [
-     {
-       "title": "剧典",
-@@ -935,6 +938,16 @@
-     "helenSacrificedThemselvesForTheInvestigators": "调查员们为谷地牺牲自己。"
-   },
-   "prelude4": {
-+    "xp": {
-+      "leahAtwood": "@:theFeastOfHemlockVale.prelude4.codex.xp.leahAtwood",
-+      "simeonAtwood": "@:theFeastOfHemlockVale.prelude4.codex.xp.simeonAtwood",
-+      "williamHemlock": "@:theFeastOfHemlockVale.prelude4.codex.xp.williamHemlock",
-+      "riverHawthorne": "@:theFeastOfHemlockVale.prelude4.codex.xp.riverHawthorne",
-+      "gideonMizrah": "@:theFeastOfHemlockVale.prelude4.codex.xp.gideonMizrah",
-+      "judithPark": "@:theFeastOfHemlockVale.prelude4.codex.xp.judithPark",
-+      "theoPeters": "@:theFeastOfHemlockVale.prelude4.codex.xp.theoPeters",
-+      "theAtwoodHouse": "@:theFeastOfHemlockVale.prelude4.codex.xp.theAtwoodHouse"
-+    },
-     "intro": {
-       "title": "序章：终夜",
-       "label": {
-diff --git a/frontend/src/locales/zh-cn/theScarletKeys/scenarios/deadHeat.json b/frontend/src/locales/zh-cn/theScarletKeys/scenarios/deadHeat.json
-index 484cfc07d1dd50c02ef54c9ad51713d5f0554a8f..bd65a2b3d2a7b6696e225343d694732300f2b3a3 100644
---- a/frontend/src/locales/zh-cn/theScarletKeys/scenarios/deadHeat.json
-+++ b/frontend/src/locales/zh-cn/theScarletKeys/scenarios/deadHeat.json
-@@ -18,16 +18,16 @@
-   },
-   "specialRules": [
-     {
--      "title": "@:theScarletKeys.rules.civilians.title",
--      "body": "@:theScarletKeys.rules.civilians.body"
-+      "title": "@:theScarletKeys.deadHeat.rules.civilians.title",
-+      "body": "@:theScarletKeys.deadHeat.rules.civilians.body"
-     },
-     {
--      "title": "@:theScarletKeys.rules.choosingARandomLocation.title",
--      "body": "@:theScarletKeys.rules.choosingARandomLocation.body"
-+      "title": "@:theScarletKeys.deadHeat.rules.choosingARandomLocation.title",
-+      "body": "@:theScarletKeys.deadHeat.rules.choosingARandomLocation.body"
-     },
-     {
--      "title": "@:theScarletKeys.rules.replacingLocations.title",
--      "body": "@:theScarletKeys.rules.replacingLocations.body"
-+      "title": "@:theScarletKeys.deadHeat.rules.replacingLocations.title",
-+      "body": "@:theScarletKeys.deadHeat.rules.replacingLocations.body"
-     }
-   ],
-   "heading": "档案#11-B",
-diff --git a/frontend/src/locales/zh-cn/theScarletKeys/scenarios/dogsOfWar.json b/frontend/src/locales/zh-cn/theScarletKeys/scenarios/dogsOfWar.json
-index fba31d2f8e2a46ab4c10db35814f16336dab245b..bf7028b57d71dd55cbde1608497de0fcd40ab711 100644
---- a/frontend/src/locales/zh-cn/theScarletKeys/scenarios/dogsOfWar.json
-+++ b/frontend/src/locales/zh-cn/theScarletKeys/scenarios/dogsOfWar.json
-@@ -27,6 +27,10 @@
-     }
-   },
-   "label": {
-+    "brewingCatastrophe": {
-+      "trauma": "每位幸存的调查员受到1点直接伤害和1点肉体创伤。将密谋卡翻回正面，在上面放置10个毁灭标记。",
-+      "resign": "每位幸存的调查员立即撤退。"
-+    },
-     "theClaretKnight": {
-       "resources": "移动最多3资源"
-     },
-diff --git a/frontend/src/locales/zh-cn/theScarletKeys/scenarios/shadesOfSuffering.json b/frontend/src/locales/zh-cn/theScarletKeys/scenarios/shadesOfSuffering.json
-index e101958187b50654dd6178800b572e28f789d05b..dc1b0f00cb0a72a39a812d7ed4b0ac2f34d03d99 100644
---- a/frontend/src/locales/zh-cn/theScarletKeys/scenarios/shadesOfSuffering.json
-+++ b/frontend/src/locales/zh-cn/theScarletKeys/scenarios/shadesOfSuffering.json
-@@ -1,4 +1,9 @@
- {
-+  "tooltips": {
-+    "kualaLumpurStationWestWing": {
-+      "resign": "“留在这里也无能为力了。”你匆忙订票离开这座城市。"
-+    }
-+  },
-   "tokens": {
-     "easyStandard": {
-       "skull": "-X。X为影穑上充能数的一半，向上取整(X不能大于6)。",
-@@ -14,6 +19,9 @@
-     }
-   },
-   "label": {
-+    "tinMine": {
-+      "pay": "在锡矿脉共同花费1{'{'}perPlayer{'}'}个线索，使本次检定自动成功"
-+    },
-     "elderThing": {
-       "easyStandard": "你可以在影穑上放置1充能，以将本标记的修正值改为视作0",
-       "hardExpert": "你可以在影穑上放置1充能，以将本标记的修正值改为视作-3"
 diff --git a/frontend/src/locales/zh-tw.ts b/frontend/src/locales/zh-tw.ts
 new file mode 100644
 index 0000000000000000000000000000000000000000..bdb41ae999032e3c7b939ce1deae3ddedbf82b9a
@@ -51656,7 +51656,7 @@ index a9e5ecd163849838ca5d03ffd9942bb652882678..3fb0316a3531d94ef6ffe2a58232ace3
        "easyStandard": "你可以在影穑上放置1充能，以将本标记的修正值改为视作0",
        "hardExpert": "你可以在影穑上放置1充能，以将本标记的修正值改为视作-3"
 diff --git a/frontend/src/main.ts b/frontend/src/main.ts
-index 4cb661da8add5249285da09690ac2cf4eb4ef01a..ac388b58b6a61baa930517afb5c18696633af460 100644
+index 4cb661da8add5249285da09690ac2cf4eb4ef01a..8e1803ce77e9accd7c58ce9bf6afa67325e29f0e 100644
 --- a/frontend/src/main.ts
 +++ b/frontend/src/main.ts
 @@ -12,7 +12,8 @@ import { library } from "@fortawesome/fontawesome-svg-core";
@@ -51665,7 +51665,7 @@ index 4cb661da8add5249285da09690ac2cf4eb4ef01a..ac388b58b6a61baa930517afb5c18696
  import * as VueI18n from 'vue-i18n'
 -import { loadLocaleMessages, normalizeLocale } from '@/locales/messages'
 +import { normalizeLocale } from '@/locales/messages'
-+import { loadWebLocaleMessages as loadLocaleMessages } from '@/arkham/taiwan'
++import { loadWebLocaleMessages as loadLocaleMessages } from '@/arkham/zhTW'
  import { setI18n } from '@/locales/i18n'
  import { preferredLanguage } from '@/locales/language'
  import mitt from 'mitt';
@@ -51684,17 +51684,17 @@ index 4cb661da8add5249285da09690ac2cf4eb4ef01a..ac388b58b6a61baa930517afb5c18696
      locale: currentLocale, // set locale
 -    fallbackLocale: 'en', // set fallback locale
 +    // A previously loaded zh bundle contains Simplified text. Do not let
-+    // implicit subtag fallback change Taiwan's UI after a language switch.
++    // implicit subtag fallback change zh-tw's UI after a language switch.
 +    fallbackLocale: { 'zh-tw': ['en'], default: ['en'] },
      legacy: false,
      warnHtmlMessage: false,
      messages: loadedMessages
 diff --git a/frontend/src/stores/dbCards.ts b/frontend/src/stores/dbCards.ts
-index 1b6de0b82ff7f67e386ba72e6585129fa2cf92d4..710ea80769257776e55a492a59e51011cc4afcd7 100644
+index 1b6de0b82ff7f67e386ba72e6585129fa2cf92d4..ae474ff04ad20b0f7a86693739bb930f89f8c354 100644
 --- a/frontend/src/stores/dbCards.ts
 +++ b/frontend/src/stores/dbCards.ts
 @@ -1,3 +1,4 @@
-+import { applyTaiwanCards } from '@/arkham/taiwan'
++import { applyZhTWCards } from '@/arkham/zhTW'
  import { defineStore } from 'pinia'
  
  export interface ArkhamDBCard {
@@ -51719,7 +51719,7 @@ index 1b6de0b82ff7f67e386ba72e6585129fa2cf92d4..710ea80769257776e55a492a59e51011
        // package serves it from a subdirectory.
 -      const path = `/cards/cards_${lang}.json`.replace(/^\//, '')
 -      const response = await fetch(path)
-+      // Both locales use the same committed text. Only Taiwan can load
++      // Both locales use the same committed text. Only zh-tw can load
 +      // reviewed, local additions. No change to image language selection.
 +      const sourceLocale = lang === 'zh-tw' ? 'zh' : lang
 +      const path = `/cards/cards_${sourceLocale}.json`.replace(/^\//, '')
@@ -51733,7 +51733,7 @@ index 1b6de0b82ff7f67e386ba72e6585129fa2cf92d4..710ea80769257776e55a492a59e51011
        }
  
        const data = await response.json() as ArkhamDBCard[]
-+      if (lang === 'zh-tw') await applyTaiwanCards(data)
++      if (lang === 'zh-tw') await applyZhTWCards(data)
  
        if (this.lang !== lang) return
  
@@ -51883,14 +51883,14 @@ index 3bbdb837944b9a041f6ad38fe9de0aa528b5a5f4..0dc39dd278b3d07b5a0920ad0aa4d94b
        <!-- What the home page will show. The same markup and the same chrome,
             because the point of a preview is that nothing else differs. -->
 diff --git a/frontend/tests/dbCards.test.mjs b/frontend/tests/dbCards.test.mjs
-index 9642c5996aafca56d0bd22d8e202d7b389c1c13d..da2b4c752d06325adc540c742294f30e43b9ecfe 100644
+index 9642c5996aafca56d0bd22d8e202d7b389c1c13d..e254a92759f08960d43f99c995c255e422b6e43b 100644
 --- a/frontend/tests/dbCards.test.mjs
 +++ b/frontend/tests/dbCards.test.mjs
 @@ -42,6 +42,27 @@ const withStore = async (t, cards) => {
    return store
  }
  
-+test('a new Taiwan session revalidates the shared Chinese file once', async (t) => {
++test('a new zh-tw session revalidates the shared Chinese file once', async (t) => {
 +  const store = await withStore(t, [])
 +  const requests = []
 +  const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
@@ -53531,11 +53531,11 @@ index 0000000000000000000000000000000000000000..b1998308de2ffa03c1b4d8af9d7c8b03
 +  innsmouth(195, harper, 'ignore', 'body', 'silasMarsh', 'rest')
 +  innsmouth(196, harper, 'title')
 +}
-diff --git a/frontend/tests/fixtures/taiwan-coverage.json b/frontend/tests/fixtures/taiwan-coverage.json
+diff --git a/frontend/tests/fixtures/zh-tw-coverage.json b/frontend/tests/fixtures/zh-tw-coverage.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..d7b77ae6cadcbd76015e62ddd9e0c7bd68a51543
 --- /dev/null
-+++ b/frontend/tests/fixtures/taiwan-coverage.json
++++ b/frontend/tests/fixtures/zh-tw-coverage.json
 @@ -0,0 +1,167 @@
 +{
 +  "name": [
@@ -53788,7 +53788,7 @@ index 0000000000000000000000000000000000000000..5b77bb64545132bdc42ea7cda747c924
 +  assert.match(html, /class="skip"/)
 +})
 diff --git a/frontend/tests/language.test.mjs b/frontend/tests/language.test.mjs
-index f1109fe00a9be5b0adadea248bf1ac578f82a53f..ded8e1665fd8209c5752e31a18ebf274b89c577c 100644
+index f1109fe00a9be5b0adadea248bf1ac578f82a53f..460970aeb2a8c7ec84e29dd6b8e47d7256210ffc 100644
 --- a/frontend/tests/language.test.mjs
 +++ b/frontend/tests/language.test.mjs
 @@ -28,10 +28,19 @@ test('Simplified Chinese browser locales select zh-cn', async () => {
@@ -53796,7 +53796,7 @@ index f1109fe00a9be5b0adadea248bf1ac578f82a53f..ded8e1665fd8209c5752e31a18ebf274
  })
  
 -test('Traditional Chinese browser locales keep the existing zh language', async () => {
-+test('Taiwan has a native UI locale without changing explicit Hans', async () => {
++test('zh-tw has a native UI locale without changing explicit Hans', async () => {
 +  const { preferredLanguage, uiLocaleFor } = await importTsModule(modulePath)
 +  for (const tag of ['zh-TW', 'zh-Hant-TW', 'ZH-tw', 'zh-TW-u-nu-hanidec']) {
 +    assert.equal(preferredLanguage(tag), 'zh-tw')
@@ -53827,7 +53827,7 @@ index 59bca94e2964fd929337e256d1da2ac1b4222645..21ee879321a41cf254454d588852e1ac
    assert.deepEqual(manifest.locales.map((entry) => entry.locale.toLowerCase()).sort(), Object.keys(cardFiles).sort())
    for (const [source, file] of Object.entries(cardFiles)) {
 diff --git a/frontend/tests/localeCatalogGenerate.test.mjs b/frontend/tests/localeCatalogGenerate.test.mjs
-index 0885df32e29064fa7395be169499f658dd7dd1bd..cf5148b161566f6924f971a67506a4279ecb92d7 100644
+index 0885df32e29064fa7395be169499f658dd7dd1bd..ad4aee6cb79d66a7ab703e2f85ed137748ff7755 100644
 --- a/frontend/tests/localeCatalogGenerate.test.mjs
 +++ b/frontend/tests/localeCatalogGenerate.test.mjs
 @@ -9,6 +9,8 @@ import assert from 'node:assert/strict'
@@ -53991,7 +53991,7 @@ index 0885df32e29064fa7395be169499f658dd7dd1bd..cf5148b161566f6924f971a67506a427
 +    ['willpower', 'intellect', 'combat', 'agility', 'wild', 'wildMinus'])
 +})
 +
-+test('Taiwan publishes typed prompts, logs and resolution bodies in its own chunks', () => {
++test('zh-tw publishes typed prompts, logs and resolution bodies in its own chunks', () => {
 +  const expected = new Map([
 +    ['label.chooseSkillIcon', { skillIcon: 'skillIconFace' }],
 +    ['label.healDamageAndHorror', { damage: 'integer', horror: 'integer' }],
@@ -54072,14 +54072,14 @@ index 0885df32e29064fa7395be169499f658dd7dd1bd..cf5148b161566f6924f971a67506a427
  
  test('a parent that links an unusable entry is downgraded, transitively and through the fallback', () => {
 diff --git a/frontend/tests/localeIconPlaceholders.test.mjs b/frontend/tests/localeIconPlaceholders.test.mjs
-index ace6dd78e7cddc2181287087420a951bd4702782..3113fa03218d6bf7dd8a22fde94837626f9fec0c 100644
+index ace6dd78e7cddc2181287087420a951bd4702782..e0bd857feda944db8b40ee22ddd9b1f8bda6fbe6 100644
 --- a/frontend/tests/localeIconPlaceholders.test.mjs
 +++ b/frontend/tests/localeIconPlaceholders.test.mjs
 @@ -72,6 +72,16 @@ test('an icon named by a parameter still renders', async (t) => {
    )
  })
  
-+test('the Taiwan skill prompt distinguishes a negative wild from a wild', async (t) => {
++test('the zh-tw skill prompt distinguishes a negative wild from a wild', async (t) => {
 +  const { loadLocaleMessages, formatContent } = await loadModules(t)
 +  const { messages } = await loadLocaleMessages('zh-tw')
 +  const translate = translator(messages)
@@ -54195,201 +54195,6 @@ index 3925db48ea5754508c3ec81459b0cfe562c4446c..868ff3a731a6ebd85157eec9adde48a2
        }
      }
    }
-diff --git a/frontend/tests/taiwanCards.test.mjs b/frontend/tests/taiwanCards.test.mjs
-new file mode 100644
-index 0000000000000000000000000000000000000000..ec003d765784d1940ecfbf3454a88617daae5230
---- /dev/null
-+++ b/frontend/tests/taiwanCards.test.mjs
-@@ -0,0 +1,103 @@
-+import assert from 'node:assert/strict'
-+import { readFileSync } from 'node:fs'
-+import test from 'node:test'
-+import { fileURLToPath } from 'node:url'
-+import { createServer } from 'vite'
-+import { analyze, editionHash } from '../scripts/zh-tw.mjs'
-+
-+const read = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url), 'utf8'))
-+const contributions = read('src/locales/taiwan-cards.json')
-+const markup = s => (s.match(/<[^>]+>|(?<!\[)\[[a-z_0-9]+\](?!\])|\[\[|\]\]|\{\w+\}|\{'\{'\}\w+\{'\}'\}/g) ?? []).sort()
-+const coverage = read('tests/fixtures/taiwan-coverage.json')
-+const numbers = s => (s.replace(/(\d)[–-](?=\d)/g, '$1 ').replaceAll('−', '-')
-+  .replace(/\+ +(?=\d)/g, '+').match(/[+-]?\d+/g) ?? []).sort()
-+
-+test('Taiwan card supplements preserve printing, symbols, traits and markup on each face', () => {
-+  const source = new Map(read('public/cards_en.json').map(card => [card.code, card]))
-+  for (const {code, edition, fields} of contributions) {
-+    const card = source.get(code)
-+    assert.equal(edition, editionHash(card), code)
-+    for (const [key, value] of Object.entries(fields)) {
-+      const id = code + '/' + key
-+      let sourceText = card[key]
-+      // Repair known source delimiters and distinguish editorial brackets from icons.
-+      if (id === '10503/back_text') sourceText = sourceText.replace('[[Ally] asset', '[[Ally]] asset')
-+      if (id === '12134/back_text') sourceText += ')</i>'
-+      if (id === '12173/text') sourceText = sourceText.replace('Objective/b>', 'Objective</b>')
-+      if (id === '12167/flavor' || id === '12185/flavor') sourceText = sourceText.replace('</I>', '</i>')
-+      if (id === '60468/flavor') sourceText = sourceText.replace('[shuddered]', '[不寒而慄]')
-+      assert.deepEqual(markup(value), markup(sourceText), code + '/' + key)
-+      assert.equal(value.split('\n').length, sourceText.split('\n').length, id)
-+      const expected = numbers(sourceText)
-+      // These investigators spell out the extra action as a numeral in Chinese.
-+      if (['12007/text', '60351/text', '60551/text'].includes(id)) {
-+        assert.match(sourceText, /an additional action/)
-+        expected.push('1')
-+        expected.sort()
-+      }
-+      if (id === '12082/text') expected.unshift('0') // Scrape By erratum
-+      assert.deepEqual(numbers(value), expected, id)
-+    }
-+  }
-+})
-+
-+test('the Taiwan audit covers every card name and every English rules field without private inputs', () => {
-+  const english = read('public/cards_en.json')
-+  const {report} = analyze(english, read('public/cards_zh.json'), null, [], contributions)
-+  assert.equal(report.total, english.length)
-+  assert.equal(report.counters.names.missing ?? 0, 0)
-+  assert.equal(report.counters.rules.missing ?? 0, 0)
-+  assert.equal(report.counters.descriptions.missing ?? 0, 0)
-+  const rows = new Map(report.rows.map(row => [row.code, row]))
-+  assert.equal(new Set(Object.values(coverage).flat()).size, 768)
-+  for (const [field, codes] of Object.entries(coverage)) {
-+    for (const code of codes) {
-+      const id = code + '/' + field
-+      assert.ok(rows.get(code)?.fields[field] && rows.get(code).fields[field] !== 'missing', id)
-+    }
-+  }
-+})
-+
-+test('Taiwan web cards fill untranslated fields without replacing a newer translation or another printing', async t => {
-+  const server = await createServer({
-+    root: fileURLToPath(new URL('..', import.meta.url)), appType: 'custom', logLevel: 'silent',
-+    server: {middlewareMode: true, hmr: false},
-+  })
-+  t.after(() => server.close())
-+  const {applyTaiwanCards, loadWebLocaleMessages} = await server.ssrLoadModule('/src/arkham/taiwan.ts')
-+  const shipped = read('public/cards/cards_zh.json')
-+  await applyTaiwanCards(shipped)
-+  const index = new Map(shipped.map(card => [card.code, card]))
-+  for (const card of read('public/cards_en.json')) {
-+    for (const field of ['name', 'text', 'back_text', 'customization_text', 'subname', 'traits', 'back_traits', 'back_name', 'flavor', 'back_flavor']) {
-+      if (!card[field]) continue
-+      const actual = index.get(card.code)?.[field] ?? ''
-+      const id = card.code + '/' + field
-+      if (/^[\p{P}\s]+$/u.test(card[field])) assert.match(actual, /^[\p{P}\s]+$/u, id)
-+      else if (id === '70039/flavor' || /^(?:\[tdc_rune_[a-z]\]|[\s·])+$/u.test(card[field])) {
-+        assert.equal(actual.replaceAll(/\s/g, ''), card[field].replaceAll(/\s/g, ''), id)
-+      } else assert.match(actual, /\p{Script=Han}/u, id)
-+    }
-+  }
-+  const cards = [{code:'12001', name:'已有譯名'}, {code:'other', name:'Daniela Reyes'}]
-+  await applyTaiwanCards(cards)
-+  assert.equal(cards[0].name, '已有譯名')
-+  assert.match(cards[0].text, /\[reaction\]/)
-+  assert.match(cards[0].back_text, /\[guardian\]/)
-+  assert.deepEqual(cards[1], {code:'other', name:'Daniela Reyes'})
-+
-+  const {messages} = await loadWebLocaleMessages('zh-tw')
-+  const board = file => read('src/locales/en/gameBoard/' + file + '.json')
-+  function checkKeys(english, localized, path) {
-+    if (typeof english === 'string') {
-+      assert.equal(typeof localized, 'string', path)
-+      assert.deepEqual(markup(localized), markup(english), path)
-+    } else {
-+      for (const [key, value] of Object.entries(english)) checkKeys(value, localized?.[key], path + '.' + key)
-+    }
-+  }
-+  for (const [key, file] of Object.entries({
-+    catalogNames: 'catalogNames', upgrade: 'upgrade', historyPanel: 'history_panel', skillTest: 'skill_test',
-+    ultimatumsAndBoons: 'ultimatumsAndBoons',
-+  })) checkKeys(board(file), messages[key], key)
-+})
-diff --git a/frontend/tests/taiwanStories.test.mjs b/frontend/tests/taiwanStories.test.mjs
-new file mode 100644
-index 0000000000000000000000000000000000000000..4041388c16e172471ea241cfea854e56d64eb891
---- /dev/null
-+++ b/frontend/tests/taiwanStories.test.mjs
-@@ -0,0 +1,80 @@
-+import assert from 'node:assert/strict'
-+import { readdirSync } from 'node:fs'
-+import { after, before, test } from 'node:test'
-+import { fileURLToPath } from 'node:url'
-+import { createServer } from 'vite'
-+
-+const root = fileURLToPath(new URL('..', import.meta.url))
-+let server, english, taiwan
-+before(async () => {
-+  server = await createServer({
-+    root, appType: 'custom', logLevel: 'silent',
-+    server: { middlewareMode: true, hmr: false, watch: null },
-+  })
-+  const { loadLocaleMessages } = await server.ssrLoadModule('/src/locales/messages.ts')
-+  english = (await loadLocaleMessages('en')).messages
-+  taiwan = (await loadLocaleMessages('zh-tw')).messages
-+})
-+after(async () => { await server?.close() })
-+
-+const links = text => (text.replaceAll("{'{'}", '{').replaceAll("{'}'}", '}')
-+  .match(/\{[\w$]+\}|@:[\w.]+/g) ?? []).sort()
-+const images = text => (text.match(/<img\b[^>]*>/gi) ?? [])
-+  .map(tag => tag.match(/src=['"]([^'"]+)/)?.[1]).sort()
-+
-+function checkTree(source, translated, path) {
-+  if (typeof source === 'string') {
-+    assert.equal(typeof translated, 'string', path)
-+    assert.deepEqual(links(translated), links(source), path)
-+    assert.deepEqual(images(translated), images(source), path)
-+    // Names in credits, the signed byline and a fictional incantation
-+    // intentionally retain the original alphabet.
-+    const prose = source.replace(/<[^>]+>|@:[\w.]+|\{[^}]+\}/g, '')
-+    if (/[a-z]{2}/i.test(prose) && !/\.(names|designer|_provenance|owixa)$/.test(path)
-+        && !/^[-— ]*Axolotl$/.test(translated)) {
-+      assert.match(translated, /\p{Script=Han}/u, path)
-+    }
-+    return
-+  }
-+  if (source === null || typeof source !== 'object') {
-+    assert.equal(translated, source, path)
-+    return
-+  }
-+  assert.ok(translated && typeof translated === 'object', path)
-+  assert.equal(Array.isArray(translated), Array.isArray(source), path)
-+  if (Array.isArray(source)) assert.equal(translated.length, source.length, path)
-+  for (const [key, value] of Object.entries(source)) checkTree(value, translated[key], path + '.' + key)
-+}
-+
-+test('Taiwan loads every campaign, standalone guide and community scenario without English fallback', async () => {
-+  const campaigns = readdirSync(new URL('../src/locales/en/', import.meta.url), {withFileTypes:true})
-+    .filter(d => d.isDirectory() && !['gameBoard', 'narratives'].includes(d.name)).map(d => d.name)
-+  const { homebrewMessages } = await server.ssrLoadModule('/src/locales/homebrew.ts')
-+  const otherGuides = readdirSync(new URL('../src/locales/zh-tw/guides/', import.meta.url))
-+    .filter(file => file.endsWith('.json')).map(file => file.slice(0, -5))
-+  const scopes = new Set([...campaigns, ...otherGuides, ...Object.keys(homebrewMessages('en'))])
-+  for (const scope of scopes) checkTree(english[scope], taiwan[scope], scope)
-+  assert.deepEqual(taiwan.returnToTheForgottenAge, taiwan.theForgottenAge)
-+  const table = taiwan.standalone.theBlobThatAteEverything.specialRules[4].body
-+  const original = english.standalone.theBlobThatAteEverything.specialRules[4].body
-+  assert.equal(table.match(/<tr>/g).length, original.match(/<tr>/g).length)
-+  assert.doesNotMatch(table, /<style>/)
-+})
-+
-+test('the optional Olaus Wormius rewrites retain their guide structure, credits and return-to titles', async () => {
-+  const { narrativeMessages } = await server.ssrLoadModule('/src/locales/narratives.ts')
-+  const { narratives, narrativeTitle, narrativeBlurb } = await server.ssrLoadModule('/src/arkham/composables/useNarrative.ts')
-+  const entry = narratives.find(n => n.key === 'olausWormius')
-+  const source = narrativeMessages('en')[entry.key]
-+  const localized = narrativeMessages('zh-tw')[entry.key]
-+  checkTree(source, localized, entry.key)
-+  for (const scope of Object.keys(source)) {
-+    assert.ok(localized[scope]._provenance.includes(entry.designer))
-+    assert.equal(narrativeBlurb(entry.key, scope, 'zh-tw'), localized[scope].about.blurb)
-+    assert.notEqual(taiwan[scope].about?.blurb, localized[scope].about.blurb)
-+  }
-+  for (const [id, campaign] of Object.entries(entry.campaigns)) {
-+    assert.equal(narrativeTitle(entry, id), campaign.name)
-+    assert.match(narrativeTitle(entry, id, 'zh-tw'), /\p{Script=Han}/u)
-+  }
-+})
 diff --git a/frontend/tests/ultimatumsAndBoonsZh.test.mjs b/frontend/tests/ultimatumsAndBoonsZh.test.mjs
 index 50e7882d5e5d2c26edc054b360be4822e5ea62c0..0896a237c808ef645d76ad20561bb4875fe1208e 100644
 --- a/frontend/tests/ultimatumsAndBoonsZh.test.mjs
@@ -54444,7 +54249,7 @@ index 50e7882d5e5d2c26edc054b360be4822e5ea62c0..0896a237c808ef645d76ad20561bb487
  
 diff --git a/frontend/tests/zhTW.test.mjs b/frontend/tests/zhTW.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..3d7ee19088d2ecfa7b7843b4780a79d5b35eca56
+index 0000000000000000000000000000000000000000..efd0b2c85a1618f12459bb6b05c0f75104dc5124
 --- /dev/null
 +++ b/frontend/tests/zhTW.test.mjs
 @@ -0,0 +1,149 @@
@@ -54455,7 +54260,7 @@ index 0000000000000000000000000000000000000000..3d7ee19088d2ecfa7b7843b4780a79d5
 +import { join } from 'node:path'
 +import test from 'node:test'
 +import { analyze, checkPrimary, compareCoverage, editionHash, guides } from '../scripts/zh-tw.mjs'
-+import { scopes, taiwanDraft } from '../scripts/zh-tw-play.mjs'
++import { scopes, zhTWDraft } from '../scripts/zh-tw-play.mjs'
 +
 +const card = { code: '01044', pack_code: 'test', name: 'Sample', position: 44, xp: 0, text: 'Sample text' }
 +const zh = { ...card, name: '既有名稱', real_name: 'Sample' }
@@ -54579,7 +54384,7 @@ index 0000000000000000000000000000000000000000..3d7ee19088d2ecfa7b7843b4780a79d5
 +  for (const name of ['STCharacters','STPhrases','TWVariants','TWVariantsPhrases']) {
 +    writeFileSync(join(root, name + '.txt'), name === 'STCharacters' ? '组\t組\n' : '')
 +  }
-+  const convert = taiwanDraft(root)
++  const convert = zhTWDraft(root)
 +  assert.equal(convert('<b title="组">卡组</b>{n} [test] @:next.id https://a.test/组', true),
 +    '<b title="组">牌組</b>{n} [test] @:next.id https://a.test/组')
 +})
@@ -54596,6 +54401,201 @@ index 0000000000000000000000000000000000000000..3d7ee19088d2ecfa7b7843b4780a79d5
 +  counts.theCircleUndone.missing--
 +  rows[0].fields.back_text = 'missing'
 +  assert.throws(() => checkPrimary(report), /01003/)
++})
+diff --git a/frontend/tests/zhTWCards.test.mjs b/frontend/tests/zhTWCards.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..10eb985ea50cc772c4c0e0ddb886caf0d66c43c5
+--- /dev/null
++++ b/frontend/tests/zhTWCards.test.mjs
+@@ -0,0 +1,103 @@
++import assert from 'node:assert/strict'
++import { readFileSync } from 'node:fs'
++import test from 'node:test'
++import { fileURLToPath } from 'node:url'
++import { createServer } from 'vite'
++import { analyze, editionHash } from '../scripts/zh-tw.mjs'
++
++const read = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url), 'utf8'))
++const contributions = read('src/locales/zh-tw-cards.json')
++const markup = s => (s.match(/<[^>]+>|(?<!\[)\[[a-z_0-9]+\](?!\])|\[\[|\]\]|\{\w+\}|\{'\{'\}\w+\{'\}'\}/g) ?? []).sort()
++const coverage = read('tests/fixtures/zh-tw-coverage.json')
++const numbers = s => (s.replace(/(\d)[–-](?=\d)/g, '$1 ').replaceAll('−', '-')
++  .replace(/\+ +(?=\d)/g, '+').match(/[+-]?\d+/g) ?? []).sort()
++
++test('zh-tw card supplements preserve printing, symbols, traits and markup on each face', () => {
++  const source = new Map(read('public/cards_en.json').map(card => [card.code, card]))
++  for (const {code, edition, fields} of contributions) {
++    const card = source.get(code)
++    assert.equal(edition, editionHash(card), code)
++    for (const [key, value] of Object.entries(fields)) {
++      const id = code + '/' + key
++      let sourceText = card[key]
++      // Repair known source delimiters and distinguish editorial brackets from icons.
++      if (id === '10503/back_text') sourceText = sourceText.replace('[[Ally] asset', '[[Ally]] asset')
++      if (id === '12134/back_text') sourceText += ')</i>'
++      if (id === '12173/text') sourceText = sourceText.replace('Objective/b>', 'Objective</b>')
++      if (id === '12167/flavor' || id === '12185/flavor') sourceText = sourceText.replace('</I>', '</i>')
++      if (id === '60468/flavor') sourceText = sourceText.replace('[shuddered]', '[不寒而慄]')
++      assert.deepEqual(markup(value), markup(sourceText), code + '/' + key)
++      assert.equal(value.split('\n').length, sourceText.split('\n').length, id)
++      const expected = numbers(sourceText)
++      // These investigators spell out the extra action as a numeral in Chinese.
++      if (['12007/text', '60351/text', '60551/text'].includes(id)) {
++        assert.match(sourceText, /an additional action/)
++        expected.push('1')
++        expected.sort()
++      }
++      if (id === '12082/text') expected.unshift('0') // Scrape By erratum
++      assert.deepEqual(numbers(value), expected, id)
++    }
++  }
++})
++
++test('the zh-tw audit covers every card name and every English rules field without private inputs', () => {
++  const english = read('public/cards_en.json')
++  const {report} = analyze(english, read('public/cards_zh.json'), null, [], contributions)
++  assert.equal(report.total, english.length)
++  assert.equal(report.counters.names.missing ?? 0, 0)
++  assert.equal(report.counters.rules.missing ?? 0, 0)
++  assert.equal(report.counters.descriptions.missing ?? 0, 0)
++  const rows = new Map(report.rows.map(row => [row.code, row]))
++  assert.equal(new Set(Object.values(coverage).flat()).size, 768)
++  for (const [field, codes] of Object.entries(coverage)) {
++    for (const code of codes) {
++      const id = code + '/' + field
++      assert.ok(rows.get(code)?.fields[field] && rows.get(code).fields[field] !== 'missing', id)
++    }
++  }
++})
++
++test('zh-tw web cards fill untranslated fields without replacing a newer translation or another printing', async t => {
++  const server = await createServer({
++    root: fileURLToPath(new URL('..', import.meta.url)), appType: 'custom', logLevel: 'silent',
++    server: {middlewareMode: true, hmr: false},
++  })
++  t.after(() => server.close())
++  const {applyZhTWCards, loadWebLocaleMessages} = await server.ssrLoadModule('/src/arkham/zhTW.ts')
++  const shipped = read('public/cards/cards_zh.json')
++  await applyZhTWCards(shipped)
++  const index = new Map(shipped.map(card => [card.code, card]))
++  for (const card of read('public/cards_en.json')) {
++    for (const field of ['name', 'text', 'back_text', 'customization_text', 'subname', 'traits', 'back_traits', 'back_name', 'flavor', 'back_flavor']) {
++      if (!card[field]) continue
++      const actual = index.get(card.code)?.[field] ?? ''
++      const id = card.code + '/' + field
++      if (/^[\p{P}\s]+$/u.test(card[field])) assert.match(actual, /^[\p{P}\s]+$/u, id)
++      else if (id === '70039/flavor' || /^(?:\[tdc_rune_[a-z]\]|[\s·])+$/u.test(card[field])) {
++        assert.equal(actual.replaceAll(/\s/g, ''), card[field].replaceAll(/\s/g, ''), id)
++      } else assert.match(actual, /\p{Script=Han}/u, id)
++    }
++  }
++  const cards = [{code:'12001', name:'已有譯名'}, {code:'other', name:'Daniela Reyes'}]
++  await applyZhTWCards(cards)
++  assert.equal(cards[0].name, '已有譯名')
++  assert.match(cards[0].text, /\[reaction\]/)
++  assert.match(cards[0].back_text, /\[guardian\]/)
++  assert.deepEqual(cards[1], {code:'other', name:'Daniela Reyes'})
++
++  const {messages} = await loadWebLocaleMessages('zh-tw')
++  const board = file => read('src/locales/en/gameBoard/' + file + '.json')
++  function checkKeys(english, localized, path) {
++    if (typeof english === 'string') {
++      assert.equal(typeof localized, 'string', path)
++      assert.deepEqual(markup(localized), markup(english), path)
++    } else {
++      for (const [key, value] of Object.entries(english)) checkKeys(value, localized?.[key], path + '.' + key)
++    }
++  }
++  for (const [key, file] of Object.entries({
++    catalogNames: 'catalogNames', upgrade: 'upgrade', historyPanel: 'history_panel', skillTest: 'skill_test',
++    ultimatumsAndBoons: 'ultimatumsAndBoons',
++  })) checkKeys(board(file), messages[key], key)
++})
+diff --git a/frontend/tests/zhTWStories.test.mjs b/frontend/tests/zhTWStories.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..69e521f2e6924ebbdd7b54db9873ed991cebbed8
+--- /dev/null
++++ b/frontend/tests/zhTWStories.test.mjs
+@@ -0,0 +1,80 @@
++import assert from 'node:assert/strict'
++import { readdirSync } from 'node:fs'
++import { after, before, test } from 'node:test'
++import { fileURLToPath } from 'node:url'
++import { createServer } from 'vite'
++
++const root = fileURLToPath(new URL('..', import.meta.url))
++let server, english, zhTW
++before(async () => {
++  server = await createServer({
++    root, appType: 'custom', logLevel: 'silent',
++    server: { middlewareMode: true, hmr: false, watch: null },
++  })
++  const { loadLocaleMessages } = await server.ssrLoadModule('/src/locales/messages.ts')
++  english = (await loadLocaleMessages('en')).messages
++  zhTW = (await loadLocaleMessages('zh-tw')).messages
++})
++after(async () => { await server?.close() })
++
++const links = text => (text.replaceAll("{'{'}", '{').replaceAll("{'}'}", '}')
++  .match(/\{[\w$]+\}|@:[\w.]+/g) ?? []).sort()
++const images = text => (text.match(/<img\b[^>]*>/gi) ?? [])
++  .map(tag => tag.match(/src=['"]([^'"]+)/)?.[1]).sort()
++
++function checkTree(source, translated, path) {
++  if (typeof source === 'string') {
++    assert.equal(typeof translated, 'string', path)
++    assert.deepEqual(links(translated), links(source), path)
++    assert.deepEqual(images(translated), images(source), path)
++    // Names in credits, the signed byline and a fictional incantation
++    // intentionally retain the original alphabet.
++    const prose = source.replace(/<[^>]+>|@:[\w.]+|\{[^}]+\}/g, '')
++    if (/[a-z]{2}/i.test(prose) && !/\.(names|designer|_provenance|owixa)$/.test(path)
++        && !/^[-— ]*Axolotl$/.test(translated)) {
++      assert.match(translated, /\p{Script=Han}/u, path)
++    }
++    return
++  }
++  if (source === null || typeof source !== 'object') {
++    assert.equal(translated, source, path)
++    return
++  }
++  assert.ok(translated && typeof translated === 'object', path)
++  assert.equal(Array.isArray(translated), Array.isArray(source), path)
++  if (Array.isArray(source)) assert.equal(translated.length, source.length, path)
++  for (const [key, value] of Object.entries(source)) checkTree(value, translated[key], path + '.' + key)
++}
++
++test('zh-tw loads every campaign, standalone guide and community scenario without English fallback', async () => {
++  const campaigns = readdirSync(new URL('../src/locales/en/', import.meta.url), {withFileTypes:true})
++    .filter(d => d.isDirectory() && !['gameBoard', 'narratives'].includes(d.name)).map(d => d.name)
++  const { homebrewMessages } = await server.ssrLoadModule('/src/locales/homebrew.ts')
++  const otherGuides = readdirSync(new URL('../src/locales/zh-tw/guides/', import.meta.url))
++    .filter(file => file.endsWith('.json')).map(file => file.slice(0, -5))
++  const scopes = new Set([...campaigns, ...otherGuides, ...Object.keys(homebrewMessages('en'))])
++  for (const scope of scopes) checkTree(english[scope], zhTW[scope], scope)
++  assert.deepEqual(zhTW.returnToTheForgottenAge, zhTW.theForgottenAge)
++  const table = zhTW.standalone.theBlobThatAteEverything.specialRules[4].body
++  const original = english.standalone.theBlobThatAteEverything.specialRules[4].body
++  assert.equal(table.match(/<tr>/g).length, original.match(/<tr>/g).length)
++  assert.doesNotMatch(table, /<style>/)
++})
++
++test('the optional Olaus Wormius rewrites retain their guide structure, credits and return-to titles', async () => {
++  const { narrativeMessages } = await server.ssrLoadModule('/src/locales/narratives.ts')
++  const { narratives, narrativeTitle, narrativeBlurb } = await server.ssrLoadModule('/src/arkham/composables/useNarrative.ts')
++  const entry = narratives.find(n => n.key === 'olausWormius')
++  const source = narrativeMessages('en')[entry.key]
++  const localized = narrativeMessages('zh-tw')[entry.key]
++  checkTree(source, localized, entry.key)
++  for (const scope of Object.keys(source)) {
++    assert.ok(localized[scope]._provenance.includes(entry.designer))
++    assert.equal(narrativeBlurb(entry.key, scope, 'zh-tw'), localized[scope].about.blurb)
++    assert.notEqual(zhTW[scope].about?.blurb, localized[scope].about.blurb)
++  }
++  for (const [id, campaign] of Object.entries(entry.campaigns)) {
++    assert.equal(narrativeTitle(entry, id), campaign.name)
++    assert.match(narrativeTitle(entry, id, 'zh-tw'), /\p{Script=Han}/u)
++  }
 +})
 diff --git a/frontend/translation-overrides/README.md b/frontend/translation-overrides/README.md
 index 58c877a57732092d48f2502a78f610d8c7e2c015..17a98b16a5ac4a80412067201859e391a99efe0f 100644

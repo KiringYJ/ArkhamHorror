@@ -9,7 +9,7 @@ import { useSettings } from '@/stores/settings'
 import { checkImageExists } from '@/arkham/helpers'
 import { isDevBuild } from '@/arkham/displayRules'
 import { normalizeLocale } from '@/locales/messages'
-import { loadWebLocaleMessages as loadLocaleMessages } from '@/arkham/taiwan'
+import { loadWebLocaleMessages as loadLocaleMessages } from '@/arkham/zhTW'
 import ApiKeys from '@/components/ApiKeys.vue'
 import ArkhamBuildConnection from '@/components/ArkhamBuildConnection.vue'
 

@@ -1,4 +1,4 @@
-import { applyTaiwanCards } from '@/arkham/taiwan'
+import { applyZhTWCards } from '@/arkham/zhTW'
 import { defineStore } from 'pinia'
 
 export interface ArkhamDBCard {
@@ -135,7 +135,7 @@ export const useDbCardStore = defineStore("dbCards", {
       // Document-relative on purpose: routing is hash-based, so this resolves
       // against the app's own directory and keeps working when the offline
       // package serves it from a subdirectory.
-      // Both locales use the same committed text. Only Taiwan can load
+      // Both locales use the same committed text. Only zh-tw can load
       // reviewed, local additions. No change to image language selection.
       const sourceLocale = lang === 'zh-tw' ? 'zh' : lang
       const path = `/cards/cards_${sourceLocale}.json`.replace(/^\//, '')
@@ -156,7 +156,7 @@ export const useDbCardStore = defineStore("dbCards", {
       }
 
       const data = await response.json() as ArkhamDBCard[]
-      if (lang === 'zh-tw') await applyTaiwanCards(data)
+      if (lang === 'zh-tw') await applyZhTWCards(data)
 
       if (this.lang !== lang) return
 

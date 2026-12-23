@@ -40,7 +40,7 @@ function stage(entries) {
   }
 }
 
-export function taiwanDraft(directory) {
+export function zhTWDraft(directory) {
   const dictionary = (...files) => {
     const map = new Map()
     for (const file of files) {
@@ -67,7 +67,7 @@ const allowedKey = key => !['__proto__','prototype','constructor'].includes(key)
 const valid = (s, original) => han(s) && variables(s) === variables(original)
   && !/<(?:script|iframe|object|embed)\b|\son[a-z]+\s*=|javascript:/i.test(s)
 export function fillPlayText(root, directory, campaigns, chinese, additions) {
-  const convert = taiwanDraft(directory)
+  const convert = zhTWDraft(directory)
   const files = {}, counts = {}, gaps = [], provenance = {}
   const data = (lang,path) => {
     const key = lang+'/'+path+'.json'

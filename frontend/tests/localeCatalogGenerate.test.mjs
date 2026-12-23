@@ -779,7 +779,7 @@ test('proved skillIconVar, replacedSkill, and seal labels are supported icon-var
     ['willpower', 'intellect', 'combat', 'agility', 'wild', 'wildMinus'])
 })
 
-test('Taiwan publishes typed prompts, logs and resolution bodies in its own chunks', () => {
+test('zh-tw publishes typed prompts, logs and resolution bodies in its own chunks', () => {
   const expected = new Map([
     ['label.chooseSkillIcon', { skillIcon: 'skillIconFace' }],
     ['label.healDamageAndHorror', { damage: 'integer', horror: 'integer' }],

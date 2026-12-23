@@ -311,7 +311,7 @@ function cli() {
   const files = ['cards_en.json','cards_zh.json'].map(p=>join(root,'public',p))
   const chinese = read(files[1])
   const english = read(files[0])
-  const bundled = join(root,'src/locales/taiwan-cards.json')
+  const bundled = join(root,'src/locales/zh-tw-cards.json')
   const {cards,report} = analyze(english,chinese,db,review.cards,read(bundled))
   const story = guides(review.guides ?? [])
   if (v.dictionary) report.play = fillPlayText(root,v.dictionary,story.campaigns,chinese,cards)

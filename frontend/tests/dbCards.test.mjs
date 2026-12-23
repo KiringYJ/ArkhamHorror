@@ -42,7 +42,7 @@ const withStore = async (t, cards) => {
   return store
 }
 
-test('a new Taiwan session revalidates the shared Chinese file once', async (t) => {
+test('a new zh-tw session revalidates the shared Chinese file once', async (t) => {
   const store = await withStore(t, [])
   const requests = []
   const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')

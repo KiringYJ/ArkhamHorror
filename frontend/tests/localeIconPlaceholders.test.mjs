@@ -72,7 +72,7 @@ test('an icon named by a parameter still renders', async (t) => {
   )
 })
 
-test('the Taiwan skill prompt distinguishes a negative wild from a wild', async (t) => {
+test('the zh-tw skill prompt distinguishes a negative wild from a wild', async (t) => {
   const { loadLocaleMessages, formatContent } = await loadModules(t)
   const { messages } = await loadLocaleMessages('zh-tw')
   const translate = translator(messages)

@@ -56,7 +56,7 @@ in `frontend/tests/dynamicI18n/fixtures.mjs`.
 Run `node --test tests/dynamicI18n.test.mjs` from `frontend/` for the Vue
 rendering checks. The caller-derived examples exercise plural arms, links,
 variables and narrative overlays. They define the expected keys and do not
-count as replay observations. English and Taiwan messages must resolve
+count as replay observations. English and zh-tw messages must resolve
 locally. Other languages use the game’s fallback policy, with counts
 reported separately. `npm run test:locale-catalog` checks the native entries
 and named slots for the gameplay inputs. Narrative overlays are a web feature.

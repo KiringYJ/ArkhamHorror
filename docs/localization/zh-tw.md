@@ -38,7 +38,7 @@ does not download files.
     node scripts/zh-tw.mjs --report translation-private/base.json
     node scripts/zh-tw.mjs --dictionary ../../opencc --check-primary --apply --report translation-private/play.json
     node scripts/zh-tw.mjs --dictionary ../../opencc --check
-    node --test tests/zhTW.test.mjs tests/taiwanCards.test.mjs tests/taiwanStories.test.mjs tests/localeMarkup.test.mjs
+    node --test tests/zhTW.test.mjs tests/zhTWCards.test.mjs tests/zhTWStories.test.mjs tests/localeMarkup.test.mjs
 
 Point `--dictionary` at the OpenCC `data/dictionary` directory containing
 `STCharacters.txt`, `STPhrases.txt`, `TWVariants.txt` and `TWVariantsPhrases.txt`.
@@ -64,7 +64,7 @@ establish that a translation conveys the rules correctly.
   through ten use existing files.
 - `--fail-on-missing` requires Chinese names, rules and descriptive fields
   across the entire card list. Narrative coverage is checked separately by
-  `tests/taiwanStories.test.mjs`.
+  `tests/zhTWStories.test.mjs`.
 
 ## Compare external data and manual reviews
 
@@ -139,7 +139,7 @@ to redistribute it.
 
 ## Compare community coverage
 
-The web client fills remaining Taiwan gaps from `src/locales/taiwan-cards.json`.
+The web client fills remaining zh-tw gaps from `src/locales/zh-tw-cards.json`.
 Each contributor entry identifies its printing and source. The native card
 catalog continues to use the shared Chinese file.
 
@@ -157,7 +157,7 @@ the review process above for any independently translated or authorized addition
 ## Completing the web card catalog
 
 The audit at `be037c50b1` identified 455 distinct printings with 444 missing
-names, 399 missing front texts and 129 missing back texts. The Taiwan web
+names, 399 missing front texts and 129 missing back texts. The zh-tw web
 supplement now covers them. It also supplies a front for 06132 without a
 private build. The original single-sided export put the translation on the
 back. The offline importer still recognizes that exact reviewed export.
@@ -171,10 +171,10 @@ export. Coverage checks cannot establish that every translation is accurate.
 
 ### Sources and credit
 
-Each entry in [taiwan-cards.json](../../frontend/src/locales/taiwan-cards.json)
+Each entry in [zh-tw-cards.json](../../frontend/src/locales/zh-tw-cards.json)
 records the English printing, edition digest and translation reference.
 The contributors used AI-assisted independent translation from the local
-English card data, with existing Taiwan terminology and the following
+English card data, with existing zh-tw terminology and the following
 references. These drafts have not received a complete human review.
 
 * [ArkhamDB contributors](https://github.com/Kamalisk/arkhamdb-json-data/tree/390728810c91b27aa3b550c8de420bb1bc14f96b/translations/zh/pack)
@@ -255,26 +255,26 @@ checkout nor a claim that ArkhamDB as a whole is official.
 
 ### Campaign coverage and credit
 
-The Taiwan client includes all 13 main campaign scopes, the Return to the
+The zh-tw client includes all 13 main campaign scopes, the Return to the
 Forgotten Age alias, 22 standalone guides and 15 homebrew projects from this
 checkout. It also includes both optional Olaus Wormius narratives by
 [Zach Holbrook](https://www.thewitchgame.info/othergaming). They are selected
 per game. The original byline, links, notes, art and playtester credits stay
-with the corresponding works. The Taiwan locale adds no card artwork.
+with the corresponding works. The zh-tw locale adds no card artwork.
 
 [The source index](zh-tw-sources.json) identifies the starting Git revision,
 the primary source for each scope and exceptions by slash-separated key
 relative to that scope. Numeric segments are zero-based array indices.
 `english` denotes a direct translation or source-based correction,
 `zh` and `zh-cn` denote reuse of existing Chinese text with Traditional
-Chinese conversion and editing, `taiwan` preserves earlier Taiwan entries,
+Chinese conversion and editing, `taiwan` preserves earlier zh-tw entries,
 and `literal` denotes symbolic text or a message link. The index covers
 15,807 guide, log, label and supporting messages and 394 narrative variant
 messages. Its SHA-256 values cover the corresponding parsed JSON trees
 serialized as UTF-8 with sorted keys, compact separators and unescaped
 Unicode. The English trees are the composed locale modules before icon
-normalization. The Taiwan trees are the checked-in guides, the merged
-homebrew files per scope, the `core2` and `tooltips` subtrees of the Taiwan
+normalization. The zh-tw trees are the checked-in guides, the merged
+homebrew files per scope, the `core2` and `tooltips` subtrees of the zh-tw
 base file, the customization dictionary and the two dedicated variant files.
 
 The `cards_zh` entries use the printed headings of the shared ArkhamDB
@@ -283,9 +283,9 @@ the 113 choices by card code and option position on 09021–09023, 09040–09042
 09059–09061, 09079–09081, 09099–09101 and 09119. The backend identifiers
 include the spelling `IndepedentVariable`. Matching the displayed sheets
 preserves existing terminology even where the translation is uncertain.
-The global shuffle instruction reuses the Taiwan Smoke and Mirrors setup.
+The global shuffle instruction reuses the zh-tw Smoke and Mirrors setup.
 The chaos bag and enemy movement instructions follow the English base
-messages. The Elusive keyword uses the Taiwan wording on ArkhamDB sheets
+messages. The Elusive keyword uses the zh-tw wording on ArkhamDB sheets
 10011 and 10014.
 The clock tower and station prompts follow the English effects on 72052
 and 09668. Card tooltip aliases and reward links retain the target credits.
@@ -311,7 +311,7 @@ rows. Its CSS lives in the web stylesheet so Vue can compile the message.
 The Dark Matter K2 choice is in the scenario's label tree because composing
 the English base and scenario files otherwise shadows that label.
 
-The 20 previously unsupported Taiwan prompts, logs and resolution bodies
+The 20 previously unsupported zh-tw prompts, logs and resolution bodies
 now have explicit backend types for 18 integer slots, seven text slots and
 one skill icon slot. The native catalog publishes all 20 under `zh-TW`.
 The JSON values and message keys on the wire are unchanged. The full

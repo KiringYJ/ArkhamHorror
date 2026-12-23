@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import { analyze, checkPrimary, compareCoverage, editionHash, guides } from '../scripts/zh-tw.mjs'
-import { scopes, taiwanDraft } from '../scripts/zh-tw-play.mjs'
+import { scopes, zhTWDraft } from '../scripts/zh-tw-play.mjs'
 
 const card = { code: '01044', pack_code: 'test', name: 'Sample', position: 44, xp: 0, text: 'Sample text' }
 const zh = { ...card, name: '既有名稱', real_name: 'Sample' }
@@ -129,7 +129,7 @@ test('dictionary stage preserves markup, placeholders, URLs and icon syntax', t 
   for (const name of ['STCharacters','STPhrases','TWVariants','TWVariantsPhrases']) {
     writeFileSync(join(root, name + '.txt'), name === 'STCharacters' ? '组\t組\n' : '')
   }
-  const convert = taiwanDraft(root)
+  const convert = zhTWDraft(root)
   assert.equal(convert('<b title="组">卡组</b>{n} [test] @:next.id https://a.test/组', true),
     '<b title="组">牌組</b>{n} [test] @:next.id https://a.test/组')
 })

@@ -28,7 +28,7 @@ test('Simplified Chinese browser locales select zh-cn', async () => {
   }
 })
 
-test('Taiwan has a native UI locale without changing explicit Hans', async () => {
+test('zh-tw has a native UI locale without changing explicit Hans', async () => {
   const { preferredLanguage, uiLocaleFor } = await importTsModule(modulePath)
   for (const tag of ['zh-TW', 'zh-Hant-TW', 'ZH-tw', 'zh-TW-u-nu-hanidec']) {
     assert.equal(preferredLanguage(tag), 'zh-tw')

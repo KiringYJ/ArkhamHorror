@@ -13,7 +13,7 @@ import { faExpeditedssl } from "@fortawesome/free-brands-svg-icons";
 import { faCode, faFilter, faGear, faLayerGroup, faBan, faCircleExclamation, faGhost, faLocationDot, faSearch, faList, faImage, faAngleDown, faUndo, faTrash, faEye, faCopy, faExternalLink, faRefresh, faBook, faChevronLeft, faChevronRight, faBars, faTimes, faShieldHeart, faWrench, faPaperclip, faArrowLeft, faArrowUp, faStore, faTriangleExclamation, faShuffle, faTrophy, faDownload, faUpload, faCheckDouble, faFlask, faBug, faPen, faThumbsUp, faHourglassHalf, faCircleXmark, faCircleCheck, faClipboardCheck, faChartSimple, faRectangleList, faCircleQuestion, faBullhorn, faBoxArchive, faUserGear, faPlus, faLink, faLinkSlash, faUsers, faLock, faUnlock } from '@fortawesome/free-solid-svg-icons'
 import * as VueI18n from 'vue-i18n'
 import { normalizeLocale } from '@/locales/messages'
-import { loadWebLocaleMessages as loadLocaleMessages } from '@/arkham/taiwan'
+import { loadWebLocaleMessages as loadLocaleMessages } from '@/arkham/zhTW'
 import { setI18n } from '@/locales/i18n'
 import { preferredLanguage } from '@/locales/language'
 import mitt from 'mitt';
@@ -43,7 +43,7 @@ async function bootstrap() {
   const i18n = VueI18n.createI18n({
     locale: currentLocale, // set locale
     // A previously loaded zh bundle contains Simplified text. Do not let
-    // implicit subtag fallback change Taiwan's UI after a language switch.
+    // implicit subtag fallback change zh-tw's UI after a language switch.
     fallbackLocale: { 'zh-tw': ['en'], default: ['en'] },
     legacy: false,
     warnHtmlMessage: false,

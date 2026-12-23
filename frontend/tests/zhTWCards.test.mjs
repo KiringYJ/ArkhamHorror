@@ -6,13 +6,13 @@ import { createServer } from 'vite'
 import { analyze, editionHash } from '../scripts/zh-tw.mjs'
 
 const read = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url), 'utf8'))
-const contributions = read('src/locales/taiwan-cards.json')
+const contributions = read('src/locales/zh-tw-cards.json')
 const markup = s => (s.match(/<[^>]+>|(?<!\[)\[[a-z_0-9]+\](?!\])|\[\[|\]\]|\{\w+\}|\{'\{'\}\w+\{'\}'\}/g) ?? []).sort()
-const coverage = read('tests/fixtures/taiwan-coverage.json')
+const coverage = read('tests/fixtures/zh-tw-coverage.json')
 const numbers = s => (s.replace(/(\d)[–-](?=\d)/g, '$1 ').replaceAll('−', '-')
   .replace(/\+ +(?=\d)/g, '+').match(/[+-]?\d+/g) ?? []).sort()
 
-test('Taiwan card supplements preserve printing, symbols, traits and markup on each face', () => {
+test('zh-tw card supplements preserve printing, symbols, traits and markup on each face', () => {
   const source = new Map(read('public/cards_en.json').map(card => [card.code, card]))
   for (const {code, edition, fields} of contributions) {
     const card = source.get(code)
@@ -41,7 +41,7 @@ test('Taiwan card supplements preserve printing, symbols, traits and markup on e
   }
 })
 
-test('the Taiwan audit covers every card name and every English rules field without private inputs', () => {
+test('the zh-tw audit covers every card name and every English rules field without private inputs', () => {
   const english = read('public/cards_en.json')
   const {report} = analyze(english, read('public/cards_zh.json'), null, [], contributions)
   assert.equal(report.total, english.length)
@@ -58,15 +58,15 @@ test('the Taiwan audit covers every card name and every English rules field with
   }
 })
 
-test('Taiwan web cards fill untranslated fields without replacing a newer translation or another printing', async t => {
+test('zh-tw web cards fill untranslated fields without replacing a newer translation or another printing', async t => {
   const server = await createServer({
     root: fileURLToPath(new URL('..', import.meta.url)), appType: 'custom', logLevel: 'silent',
     server: {middlewareMode: true, hmr: false},
   })
   t.after(() => server.close())
-  const {applyTaiwanCards, loadWebLocaleMessages} = await server.ssrLoadModule('/src/arkham/taiwan.ts')
+  const {applyZhTWCards, loadWebLocaleMessages} = await server.ssrLoadModule('/src/arkham/zhTW.ts')
   const shipped = read('public/cards/cards_zh.json')
-  await applyTaiwanCards(shipped)
+  await applyZhTWCards(shipped)
   const index = new Map(shipped.map(card => [card.code, card]))
   for (const card of read('public/cards_en.json')) {
     for (const field of ['name', 'text', 'back_text', 'customization_text', 'subname', 'traits', 'back_traits', 'back_name', 'flavor', 'back_flavor']) {
@@ -80,7 +80,7 @@ test('Taiwan web cards fill untranslated fields without replacing a newer transl
     }
   }
   const cards = [{code:'12001', name:'已有譯名'}, {code:'other', name:'Daniela Reyes'}]
-  await applyTaiwanCards(cards)
+  await applyZhTWCards(cards)
   assert.equal(cards[0].name, '已有譯名')
   assert.match(cards[0].text, /\[reaction\]/)
   assert.match(cards[0].back_text, /\[guardian\]/)

@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { createServer } from 'vite'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
-let server, english, taiwan
+let server, english, zhTW
 before(async () => {
   server = await createServer({
     root, appType: 'custom', logLevel: 'silent',
@@ -13,7 +13,7 @@ before(async () => {
   })
   const { loadLocaleMessages } = await server.ssrLoadModule('/src/locales/messages.ts')
   english = (await loadLocaleMessages('en')).messages
-  taiwan = (await loadLocaleMessages('zh-tw')).messages
+  zhTW = (await loadLocaleMessages('zh-tw')).messages
 })
 after(async () => { await server?.close() })
 
@@ -46,16 +46,16 @@ function checkTree(source, translated, path) {
   for (const [key, value] of Object.entries(source)) checkTree(value, translated[key], path + '.' + key)
 }
 
-test('Taiwan loads every campaign, standalone guide and community scenario without English fallback', async () => {
+test('zh-tw loads every campaign, standalone guide and community scenario without English fallback', async () => {
   const campaigns = readdirSync(new URL('../src/locales/en/', import.meta.url), {withFileTypes:true})
     .filter(d => d.isDirectory() && !['gameBoard', 'narratives'].includes(d.name)).map(d => d.name)
   const { homebrewMessages } = await server.ssrLoadModule('/src/locales/homebrew.ts')
   const otherGuides = readdirSync(new URL('../src/locales/zh-tw/guides/', import.meta.url))
     .filter(file => file.endsWith('.json')).map(file => file.slice(0, -5))
   const scopes = new Set([...campaigns, ...otherGuides, ...Object.keys(homebrewMessages('en'))])
-  for (const scope of scopes) checkTree(english[scope], taiwan[scope], scope)
-  assert.deepEqual(taiwan.returnToTheForgottenAge, taiwan.theForgottenAge)
-  const table = taiwan.standalone.theBlobThatAteEverything.specialRules[4].body
+  for (const scope of scopes) checkTree(english[scope], zhTW[scope], scope)
+  assert.deepEqual(zhTW.returnToTheForgottenAge, zhTW.theForgottenAge)
+  const table = zhTW.standalone.theBlobThatAteEverything.specialRules[4].body
   const original = english.standalone.theBlobThatAteEverything.specialRules[4].body
   assert.equal(table.match(/<tr>/g).length, original.match(/<tr>/g).length)
   assert.doesNotMatch(table, /<style>/)
@@ -71,7 +71,7 @@ test('the optional Olaus Wormius rewrites retain their guide structure, credits 
   for (const scope of Object.keys(source)) {
     assert.ok(localized[scope]._provenance.includes(entry.designer))
     assert.equal(narrativeBlurb(entry.key, scope, 'zh-tw'), localized[scope].about.blurb)
-    assert.notEqual(taiwan[scope].about?.blurb, localized[scope].about.blurb)
+    assert.notEqual(zhTW[scope].about?.blurb, localized[scope].about.blurb)
   }
   for (const [id, campaign] of Object.entries(entry.campaigns)) {
     assert.equal(narrativeTitle(entry, id), campaign.name)

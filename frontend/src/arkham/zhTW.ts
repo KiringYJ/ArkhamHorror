@@ -16,10 +16,10 @@ type Supplement = {
 const additions = import.meta.glob<Supplement>('/translation-private/zh-tw.generated.json', { import: 'default' })
 const load = Object.values(additions)[0]
 
-export async function applyTaiwanCards(cards: ArkhamDBCard[]) {
-  // Other languages do not need to download the Taiwan card supplement.
+export async function applyZhTWCards(cards: ArkhamDBCard[]) {
+  // Other languages do not need to download the zh-tw card supplement.
   const [{ default: contributions }, supplement] = await Promise.all([
-    import('@/locales/taiwan-cards.json'), load?.(),
+    import('@/locales/zh-tw-cards.json'), load?.(),
   ])
   const gaps = new Map<string, { fields: Row, replaceIfContains?: string }>(
     contributions.map(entry => [entry.code, entry])

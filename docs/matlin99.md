@@ -56,7 +56,7 @@ exact success margin for the extra clue and damage to the engaged investigator.
   shared portrait helper. StoryQuestion and Question already handle missing
   portraits.
 * [Overlay visibility](https://github.com/Matlin99/ArkhamHorror/commit/894a5ccd5d8c36c5bc876aace7641ed433fcb570) and [stale card data](https://github.com/Matlin99/ArkhamHorror/commit/3f318bc31242cd31d040d5482141fc26e4084c27) informed the
-  review. Taiwan uses the base image with localized text. Revalidate the
+  review. zh-tw uses the base image with localized text. Revalidate the
   stable JSON URL once on load and keep the in-memory index.
 * [Portable file sizes](https://github.com/Matlin99/ArkhamHorror/commit/a2c3c72f2fe4e831e13097a0c8ba477f111f5bf9) prompted the use of POSIX byte counts for
   asset sync. [Low-memory builds](https://github.com/Matlin99/ArkhamHorror/commit/0e01d4c3a5f0657d29edb67a447ae99f61da7345) motivated the optional
@@ -77,18 +77,18 @@ references upstream terms without specifying a separate redistribution grant
 for that text. No external translation file, artwork or implementation patch
 is bundled here.
 
-The web edition uses [independently translated fields](../frontend/src/locales/taiwan-cards.json)
+The web edition uses [independently translated fields](../frontend/src/locales/zh-tw-cards.json)
 with English edition hashes and per-card references. Matching local Chinese
 names retain their source codes. Lobby titles use local scenario references
-and English catalog entries. The Taiwan game creation options follow the
+and English catalog entries. The zh-tw game creation options follow the
 English Ultimatums and Boons catalog with local Chinese terminology.
 Existing Chinese card text and authorized private
 overrides take precedence. Treat new contributor translations as drafts.
-See the [Taiwan guide](localization/zh-tw.md) for offline comparison and review.
+See the [zh-tw guide](localization/zh-tw.md) for offline comparison and review.
 
 ### Remaining fields at 5ebab26973
 
-The [coverage fixture](../frontend/tests/fixtures/taiwan-coverage.json) records
+The [coverage fixture](../frontend/tests/fixtures/zh-tw-coverage.json) records
 only the codes and field names identified by comparison with Matlin99. The
 768 matched printings needed 692 names, 761 front rules and 111 back rules.
 Another 34 records failed the edition checks and were excluded. Some cards
@@ -126,7 +126,7 @@ Conflicting promotional records and mismatched editions were not imported.
 | 60566 | Lie in Wait offers the discard for extra damage only on success. See `Arkham.Event.Cards.MiguelDeLaCruz` for the three trap errata. |
 | 12074, 60574 | Discard Hunter's Instinct when its supplies run out. Preserve the distinct event level limits. See `Arkham.Asset.Cards.Core2026` and `Arkham.Asset.Cards.MiguelDeLaCruz`. |
 | 60565 | Hidden Shelter uses a reaction at round end in the local English, print transcription and engine. The pinned external English labels it forced. |
-| 60578 | Rope Trap triggers after entry in the print transcription and `Arkham.Event.Events.RopeTrap2`. The local English says when. The Taiwan text follows the implemented timing. |
+| 60578 | Rope Trap triggers after entry in the print transcription and `Arkham.Event.Events.RopeTrap2`. The local English says when. The zh-tw text follows the implemented timing. |
 | 10503, 10609, 10697 | Close a malformed Ally trait, close a page reference and drop an unmatched bracket before the action icon, respectively. |
 
 The importer rejects the two problematic Core Set text values by SHA-256,
