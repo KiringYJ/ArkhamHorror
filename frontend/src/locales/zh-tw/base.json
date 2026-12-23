@@ -662,6 +662,8 @@
     "fileBugPart1": "系統會儲存目前的遊戲狀態，並預先填寫 GitHub 的問題回報表單。你需要 GitHub 帳號才能繼續。",
     "fileBugPart2": "建立問題回報只需片刻，完成後即可繼續遊戲。",
     "fileBugPart3": "上傳的除錯檔案只包含最近 30 個步驟。請確認問題發生在這段期間內，否則請補充說明如何重現問題。",
+    "bugReportGitHub": "系統會將標題和描述填入 GitHub 的問題回報表單。你需要 GitHub 帳號才能送出。",
+    "bugReportReviewExport": "你可以另外下載劇本匯出檔。公開回報前，請檢查描述和附件是否含有私人資訊。",
     "bugTitleholder": "請簡短概述問題",
     "bugDescriptionholder": "請描述發生的情況",
     "bugSubmittingTitle": "正在提交錯誤回報，可能需要幾分鐘，請稍候……",

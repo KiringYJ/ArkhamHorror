@@ -2,19 +2,18 @@
 
 ## Supported versions
 
-Security fixes are applied to the latest `main` branch of this fork. Older
-commits and development branches are not supported.
+Report security issues against the latest release or its source branch.
 
 ## Reporting a vulnerability
 
-Use
-[GitHub private vulnerability reporting](https://github.com/djensenius/ArkhamHorror/security/advisories/new).
-Do not disclose suspected vulnerabilities, credentials, private game data, or
-exploit details in a public issue.
+Use [GitHub private vulnerability reporting](https://github.com/KiringYJ/ArkhamHorror/security/advisories/new)
+when available. If GitHub does not offer it, open a [bug report](https://github.com/KiringYJ/ArkhamHorror/issues/new?template=bug_report.md)
+asking for a private contact channel. Keep vulnerability details, credentials,
+private game data, and exploit details out of the public request.
 
 Include the affected endpoint or component, reproduction conditions, expected
 impact, and any suggested mitigation. Remove tokens, passwords, and personally
 identifiable information from logs and examples.
 
-If the issue originates entirely in upstream code, report it privately here
-first so disclosure can be coordinated with the upstream maintainers.
+The fork maintainer can coordinate privately with upstream maintainers when
+appropriate.

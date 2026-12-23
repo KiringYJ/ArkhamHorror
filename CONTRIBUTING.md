@@ -1,17 +1,13 @@
 # Contributing
 
-This fork focuses on stable, additive contracts for native Arkham Horror
-clients. General game-engine and web-client changes should normally be proposed
-to [the upstream project](https://github.com/halogenandtoast/ArkhamHorror).
+This fork maintains the game, Traditional Chinese client, Windows launcher
+and native client contracts together.
 
 ## Before opening a pull request
 
-- Search the [roadmap](https://github.com/djensenius/ArkhamHorror/issues/5) and
-  existing issues.
+- Search [existing issues](https://github.com/KiringYJ/ArkhamHorror/issues).
 - Discuss substantial protocol or runtime changes in an issue first.
-- Report vulnerabilities through
-  [private vulnerability reporting](https://github.com/djensenius/ArkhamHorror/security/advisories/new),
-  not a public issue.
+- Follow the [security policy](SECURITY.md) for private reports.
 - Never commit authentication tokens, private game exports, or official card
   and gaming-mat artwork.
 

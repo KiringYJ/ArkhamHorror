@@ -2,6 +2,7 @@
 import { useRoute } from 'vue-router';
 import { computed, h } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { projectRepository } from '@/projectLinks'
 
 const route = useRoute();
 const { t, tm } = useI18n();
@@ -12,7 +13,7 @@ const isSupportPage = computed(() => route.query.support !== undefined);
 const links = new Map([
   ['game', 'https://www.fantasyflightgames.com/en/products/arkham-horror-the-card-game/'],
   ['author', 'https://github.com/halogenandtoast'],
-  ['repository', 'https://github.com/halogenandtoast/ArkhamHorror'],
+  ['repository', projectRepository],
 ])
 
 const AboutBody = ({ message }: { message: string }) => {

@@ -45,7 +45,7 @@ test('About renders the localized paragraphs with three fixed credit links, incl
     assert.deepEqual(links.slice(-3).map(([, url, label]) => [url, label]), [
       ['https://www.fantasyflightgames.com/en/products/arkham-horror-the-card-game/', t('about.links.game')],
       ['https://github.com/halogenandtoast', t('about.links.author')],
-      ['https://github.com/halogenandtoast/ArkhamHorror', t('about.links.repository')],
+      ['https://github.com/KiringYJ/ArkhamHorror', t('about.links.repository')],
     ])
   }
 })
@@ -56,4 +56,15 @@ test('the notification composer shows sample markup literally without creating a
     const hint = html.match(/<p class="hint"[^>]*>(.*?)<\/p>/)?.[1]
     assert.match(hint, /&lt;a href=&quot;…&quot;&gt;.+&lt;\/a&gt;.*&lt;strong&gt;.+&lt;\/strong&gt;/)
   }
+})
+
+test('the bug report sends only the title and description to the fork issue form', async () => {
+  const { bugReportUrl } = await server.ssrLoadModule('/src/projectLinks.ts')
+  const url = new URL(bugReportUrl('Error #42', 'Details\nInvalid & value'))
+  assert.equal(url.origin + url.pathname, 'https://github.com/KiringYJ/ArkhamHorror/issues/new')
+  assert.deepEqual([...url.searchParams], [
+    ['labels', 'bug'],
+    ['title', 'Error #42'],
+    ['body', 'Details\nInvalid & value'],
+  ])
 })

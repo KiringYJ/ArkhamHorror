@@ -3,12 +3,12 @@ name: Bug report
 about: Create a report to help us improve
 title: ''
 labels: bug
-assignees: halogenandtoast
+assignees: ''
 
 ---
 
-**Provide a Game ID**
-The id is the series of numbers and letters in the url for the game. After filling the bug please do not delete the game.
-
 **Describe the bug**
-A clear and concise description of what the bug is. Feel free to add screenshots if it will help explain.
+A clear and concise description of what happened, what you expected and how to reproduce it.
+
+**Include supporting details**
+Include the fork version, browser, and operating system. You can add screenshots or a scenario export after checking them for private data.

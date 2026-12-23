@@ -39,6 +39,7 @@ import * as JsonDecoder from 'ts.data.json'
 import processingJSON from '@/assets/processing.json'
 import api from '@/api'
 import { setMaintenance } from '@/maintenance'
+import { bugReportUrl } from '@/projectLinks'
 import {
   fetchGame,
   buildWebsocketUrl,
@@ -2415,7 +2416,6 @@ const undoPhaseStart = () => runUndo(undoPhase)
 const undoRoundStart = () => runUndo(undoRound)
 
 const filingBug = ref(false)
-const submittingBug = ref(false)
 const bugTitle = ref('')
 const bugDescription = ref('')
 
@@ -2425,25 +2425,9 @@ function fileBugFromError() {
   filingBug.value = true
 }
 
-async function fileBug() {
-  submittingBug.value = true
+function fileBug() {
   filingBug.value = false
-  Api.fileBug(props.gameId)
-    .then((response) => {
-      const title = encodeURIComponent(bugTitle.value)
-      const body = encodeURIComponent(
-        `${bugDescription.value}\n\ngame: ${window.location.href}\nfile: ${response.data}`,
-      )
-      window.open(
-        `https://github.com/halogenandtoast/ArkhamHorror/issues/new?labels=bug&title=${title}&body=${body}&assignee=halogenandtoast&projects=halogenandtoast/2`,
-        '_blank',
-      )
-      submittingBug.value = false
-    })
-    .catch(() => {
-      alert(t('gameBar.bugSubmittingFail'))
-      submittingBug.value = false
-    })
+  window.open(bugReportUrl(bugTitle.value, bugDescription.value), '_blank', 'noopener,noreferrer')
 }
 
 const clearRevealState = () => {
@@ -2882,15 +2866,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div v-if="submittingBug" class="column page-container">
-    <div class="page-content column">
-      <h2 class="title">{{ $t('gameBar.bugSubmittingTitle') }}</h2>
-      <section class="box">
-        {{ $t('gameBar.bugSubmittingContent') }}
-      </section>
-    </div>
-  </div>
-  <div id="game" v-else-if="ready && game && playerId" :class="{ 'game--inline-modals': inlineModals }" :style="{ '--epic-bar-height': epicBarHeight + 'px' }">
+  <div id="game" v-if="ready && game && playerId" :class="{ 'game--inline-modals': inlineModals }" :style="{ '--epic-bar-height': epicBarHeight + 'px' }">
     <dialog v-if="roomAbandoned" class="error-dialog">
       <h2>{{ $t('gameAbandonedTitle') }}</h2>
       <p>{{ $t('gameAbandoned') }}</p>
@@ -3067,9 +3043,8 @@ onUnmounted(() => {
         </header>
       </template>
       <form @submit.prevent="fileBug" class="column bug-form box">
-        <p>{{ $t('gameBar.fileBugPart1') }}</p>
-        <p class="info">{{ $t('gameBar.fileBugPart2') }}</p>
-        <p class="warning">{{ $t('gameBar.fileBugPart3') }}</p>
+        <p>{{ $t('gameBar.bugReportGitHub') }}</p>
+        <p class="warning">{{ $t('gameBar.bugReportReviewExport') }}</p>
         <input
           required
           type="text"
@@ -3083,7 +3058,8 @@ onUnmounted(() => {
         ></textarea>
         <div class="buttons">
           <button type="submit">{{ $t('submit') }}</button>
-          <button @click="filingBug = false">{{ $t('cancel') }}</button>
+          <button type="button" @click="debugExport('scenario')">{{ $t('gameBar.debugExportScenario') }}</button>
+          <button type="button" @click="filingBug = false">{{ $t('cancel') }}</button>
         </div>
       </form>
     </Draggable>

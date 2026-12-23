@@ -1335,9 +1335,6 @@ export const deckErrorMessage = (e: unknown): string | null => {
   return typeof msg === 'string' && msg.length > 0 ? msg : null
 }
 
-export const fileBug = (gameId: string): Promise<{ data: string }> =>
-  api.post(`arkham/games/${gameId}/file-bug`)
-
 export const upgradeDeck = (gameId: string, investigatorId: string, deckUrl?: string, deckList?: ArkhamDbDecklist | null): Promise<void> =>
   api.put(`arkham/games/${gameId}/decks`, { deckUrl, investigatorId, deckList });
 
