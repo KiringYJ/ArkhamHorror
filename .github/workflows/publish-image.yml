@@ -9,6 +9,10 @@ on:
       - ".github/workflows/publish-image.yml"
       - ".dockerignore"
       - "Dockerfile"
+      - "docker-compose.yml"
+      - "install.sh"
+      - "upgrade.sh"
+      - "scripts/test-self-host-release.sh"
       - "backend/arkham-api/config/**"
       - "infra/**"
       - "migrate.sh"
@@ -104,6 +108,10 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ github.event.inputs.ref || github.sha }}
+
+      - name: Check standalone installation and upgrade safety
+        if: github.event_name != 'workflow_dispatch'
+        run: bash scripts/test-self-host-release.sh
 
       - name: Compute image metadata
         id: meta
