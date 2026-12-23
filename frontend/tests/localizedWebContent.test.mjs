@@ -63,8 +63,39 @@ test('the bug report sends only the title and description to the fork issue form
   const url = new URL(bugReportUrl('Error #42', 'Details\nInvalid & value'))
   assert.equal(url.origin + url.pathname, 'https://github.com/KiringYJ/ArkhamHorror/issues/new')
   assert.deepEqual([...url.searchParams], [
+    ['template', 'bug_report.md'],
     ['labels', 'bug'],
     ['title', 'Error #42'],
     ['body', 'Details\nInvalid & value'],
   ])
+})
+
+test('localized story images honor the runtime asset host, including same-origin mode', async (t) => {
+  const storage = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: { getItem: () => null },
+  })
+  t.after(() => {
+    if (storage) Object.defineProperty(globalThis, 'localStorage', storage)
+    else delete globalThis.localStorage
+  })
+
+  const { default: component } = await server.ssrLoadModule('/src/arkham/components/FormattedEntry.vue')
+  const { useSiteSettingsStore } = await server.ssrLoadModule('/src/stores/site_settings.ts')
+  for (const assetHost of ['', 'https://assets.example.test']) {
+    const pinia = createPinia()
+    useSiteSettingsStore(pinia).assetHost = assetHost
+    const app = createSSRApp(component, { entry: { tag: 'I18nEntry', key: 'story', variables: {} } })
+    app.use(pinia)
+    app.use(createI18n({
+      legacy: false, locale: 'en', warnHtmlMessage: false,
+      messages: { en: { story: '<img src="{imgPath}/homebrew/example.png"><img src="{setImgPath}/rats.png">' } },
+    }))
+    const html = await renderToString(app)
+    assert.deepEqual([...html.matchAll(/<img src="([^"]+)"/g)].map(([, src]) => src), [
+      assetHost + '/img/arkham/homebrew/example.png',
+      assetHost + '/img/arkham/encounter-sets/rats.png',
+    ])
+  }
 })
