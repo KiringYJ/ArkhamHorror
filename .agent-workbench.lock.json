@@ -1,13 +1,13 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-23T03:10:36Z",
+  "generatedAt": "2026-12-23T21:22:58Z",
   "source": {
     "repo": "KiringYJ/agent-workbench",
     "branch": "main",
     "requestedRef": "main",
-    "resolvedCommit": "4d36f5511a722c2a5f0bdfeee900c6ad98ae2fce"
+    "resolvedCommit": "5dd0a9549be366077399402d2bb9da714ec25d5c"
   },
-  "manifestDigest": "sha256:7a3ec3b0a3a948b679f93d7fc6257ed40c22531dd29324c19856b2824b26772a",
+  "manifestDigest": "sha256:d09275fce777b8f16b453ba6a1afaa9be42788ae32b566fe2457f4d9ae27507e",
   "profile": "base",
   "syncMode": "full",
   "targets": {
@@ -21,24 +21,24 @@
   },
   "scopes": {
     "guide": {
-      "resolvedCommit": "4d36f5511a722c2a5f0bdfeee900c6ad98ae2fce",
-      "manifestDigest": "sha256:7a3ec3b0a3a948b679f93d7fc6257ed40c22531dd29324c19856b2824b26772a",
-      "lastReconciledAt": "2026-12-23T03:10:36Z"
+      "resolvedCommit": "5dd0a9549be366077399402d2bb9da714ec25d5c",
+      "manifestDigest": "sha256:d09275fce777b8f16b453ba6a1afaa9be42788ae32b566fe2457f4d9ae27507e",
+      "lastReconciledAt": "2026-12-23T21:22:58Z"
     },
     "entrypoints": {
-      "resolvedCommit": "4d36f5511a722c2a5f0bdfeee900c6ad98ae2fce",
-      "manifestDigest": "sha256:7a3ec3b0a3a948b679f93d7fc6257ed40c22531dd29324c19856b2824b26772a",
-      "lastReconciledAt": "2026-12-23T03:10:36Z"
+      "resolvedCommit": "5dd0a9549be366077399402d2bb9da714ec25d5c",
+      "manifestDigest": "sha256:d09275fce777b8f16b453ba6a1afaa9be42788ae32b566fe2457f4d9ae27507e",
+      "lastReconciledAt": "2026-12-23T21:22:58Z"
     },
     "portable_prompts": {
-      "resolvedCommit": "4d36f5511a722c2a5f0bdfeee900c6ad98ae2fce",
-      "manifestDigest": "sha256:7a3ec3b0a3a948b679f93d7fc6257ed40c22531dd29324c19856b2824b26772a",
-      "lastReconciledAt": "2026-12-23T03:10:36Z"
+      "resolvedCommit": "5dd0a9549be366077399402d2bb9da714ec25d5c",
+      "manifestDigest": "sha256:d09275fce777b8f16b453ba6a1afaa9be42788ae32b566fe2457f4d9ae27507e",
+      "lastReconciledAt": "2026-12-23T21:22:58Z"
     },
     "portable_skills": {
-      "resolvedCommit": "4d36f5511a722c2a5f0bdfeee900c6ad98ae2fce",
-      "manifestDigest": "sha256:7a3ec3b0a3a948b679f93d7fc6257ed40c22531dd29324c19856b2824b26772a",
-      "lastReconciledAt": "2026-12-23T03:10:36Z"
+      "resolvedCommit": "5dd0a9549be366077399402d2bb9da714ec25d5c",
+      "manifestDigest": "sha256:d09275fce777b8f16b453ba6a1afaa9be42788ae32b566fe2457f4d9ae27507e",
+      "lastReconciledAt": "2026-12-23T21:22:58Z"
     }
   },
   "installedArtifacts": [
@@ -345,6 +345,20 @@
       "managed": true
     },
     {
+      "id": "portable_skill:linus-review",
+      "kind": "portable_skill",
+      "scope": "portable_skills",
+      "name": "linus-review",
+      "sourcePath": "skills/linus-review/SKILL.md",
+      "outputPath": ".agents/skills/linus-review/SKILL.md",
+      "sourceChecksum": "sha256:6133335e294cfd22a81710413419fcd1bab8f4ef9ab56614f411e341dd58cd69",
+      "lastAppliedOutputChecksum": "sha256:6133335e294cfd22a81710413419fcd1bab8f4ef9ab56614f411e341dd58cd69",
+      "resourceManifest": [],
+      "markerVersion": "agent-workbench: managed portable-skill",
+      "profile": "base",
+      "managed": true
+    },
+    {
       "id": "portable_skill:loop-until-done",
       "kind": "portable_skill",
       "scope": "portable_skills",
@@ -353,20 +367,6 @@
       "outputPath": ".agents/skills/loop-until-done/SKILL.md",
       "sourceChecksum": "sha256:a5345140938071d32f14166802a554d7bbbad09b7052afb36d86d5096909f4fb",
       "lastAppliedOutputChecksum": "sha256:a5345140938071d32f14166802a554d7bbbad09b7052afb36d86d5096909f4fb",
-      "resourceManifest": [],
-      "markerVersion": "agent-workbench: managed portable-skill",
-      "profile": "base",
-      "managed": true
-    },
-    {
-      "id": "portable_skill:math-pdf-reader",
-      "kind": "portable_skill",
-      "scope": "portable_skills",
-      "name": "math-pdf-reader",
-      "sourcePath": "skills/math-pdf-reader/SKILL.md",
-      "outputPath": ".agents/skills/math-pdf-reader/SKILL.md",
-      "sourceChecksum": "sha256:3f1282d1d73e0337eb7e5ba13a7cd914116072d4d40d08131aedd350169f2e2f",
-      "lastAppliedOutputChecksum": "sha256:3f1282d1d73e0337eb7e5ba13a7cd914116072d4d40d08131aedd350169f2e2f",
       "resourceManifest": [],
       "markerVersion": "agent-workbench: managed portable-skill",
       "profile": "base",
@@ -510,6 +510,20 @@
       "managed": true
     },
     {
+      "id": "portable_skill:linus-review:claude",
+      "kind": "portable_skill",
+      "scope": "portable_skills",
+      "name": "linus-review",
+      "sourcePath": "skills/linus-review/SKILL.md",
+      "outputPath": ".claude/skills/linus-review/SKILL.md",
+      "sourceChecksum": "sha256:6133335e294cfd22a81710413419fcd1bab8f4ef9ab56614f411e341dd58cd69",
+      "lastAppliedOutputChecksum": "sha256:6133335e294cfd22a81710413419fcd1bab8f4ef9ab56614f411e341dd58cd69",
+      "resourceManifest": [],
+      "markerVersion": "agent-workbench: managed portable-skill",
+      "profile": "base",
+      "managed": true
+    },
+    {
       "id": "portable_skill:loop-until-done:claude",
       "kind": "portable_skill",
       "scope": "portable_skills",
@@ -518,20 +532,6 @@
       "outputPath": ".claude/skills/loop-until-done/SKILL.md",
       "sourceChecksum": "sha256:a5345140938071d32f14166802a554d7bbbad09b7052afb36d86d5096909f4fb",
       "lastAppliedOutputChecksum": "sha256:a5345140938071d32f14166802a554d7bbbad09b7052afb36d86d5096909f4fb",
-      "resourceManifest": [],
-      "markerVersion": "agent-workbench: managed portable-skill",
-      "profile": "base",
-      "managed": true
-    },
-    {
-      "id": "portable_skill:math-pdf-reader:claude",
-      "kind": "portable_skill",
-      "scope": "portable_skills",
-      "name": "math-pdf-reader",
-      "sourcePath": "skills/math-pdf-reader/SKILL.md",
-      "outputPath": ".claude/skills/math-pdf-reader/SKILL.md",
-      "sourceChecksum": "sha256:3f1282d1d73e0337eb7e5ba13a7cd914116072d4d40d08131aedd350169f2e2f",
-      "lastAppliedOutputChecksum": "sha256:3f1282d1d73e0337eb7e5ba13a7cd914116072d4d40d08131aedd350169f2e2f",
       "resourceManifest": [],
       "markerVersion": "agent-workbench: managed portable-skill",
       "profile": "base",
