@@ -126,6 +126,10 @@ RUN \
 
 FROM base AS dependencies
 
+# Optional cap for memory-constrained builders. The API inherits this ARG.
+ARG ARKHAM_BUILD_JOBS
+RUN case "$ARKHAM_BUILD_JOBS" in 0*|*[!0-9]*) echo "Expected a positive job count" >&2; exit 1;; esac
+
 RUN mkdir -p \
   /opt/arkham/bin \
   /opt/arkham/src/backend/arkham-api/app \
@@ -143,7 +147,7 @@ COPY ./backend/cards-discover/package.yaml /opt/arkham/src/backend/cards-discove
 COPY ./backend/ah3e/package.yaml /opt/arkham/src/backend/ah3e/package.yaml
 RUN --mount=type=cache,id=stack-home-${CACHE_ID},target=/root/.stack \
     --mount=type=cache,id=stack-work-shared-${CACHE_ID},target=/opt/arkham/src/backend/.stack-work \
-    stack build --system-ghc --dependencies-only --no-terminal --ghc-options '-fno-write-ide-info -j4 +RTS -A128m -n2m -RTS'
+    stack build --system-ghc --dependencies-only --no-terminal ${ARKHAM_BUILD_JOBS:+--jobs="$ARKHAM_BUILD_JOBS"} --ghc-options "-fno-write-ide-info -j${ARKHAM_BUILD_JOBS:-4} +RTS -A128m -n2m -RTS"
 
 FROM dependencies AS api
 
@@ -157,7 +161,7 @@ WORKDIR /opt/arkham/src/backend/cards-discover
 RUN --mount=type=cache,id=stack-home-${CACHE_ID},target=/root/.stack \
     --mount=type=cache,id=stack-work-shared-${CACHE_ID},target=/opt/arkham/src/backend/.stack-work \
     --mount=type=cache,id=stack-discover-${CACHE_ID},target=/opt/arkham/src/backend/cards-discover/.stack-work \
-    stack build --system-ghc --no-terminal --ghc-options '-fno-write-ide-info -j4 +RTS -A128m -n2m -RTS' cards-discover
+    stack build --system-ghc --no-terminal ${ARKHAM_BUILD_JOBS:+--jobs="$ARKHAM_BUILD_JOBS"} --ghc-options "-fno-write-ide-info -j${ARKHAM_BUILD_JOBS:-4} +RTS -A128m -n2m -RTS" cards-discover
 
 WORKDIR /opt/arkham/src/backend/arkham-api
 # The build itself lives in scripts/docker-build-api.sh, which repairs a
