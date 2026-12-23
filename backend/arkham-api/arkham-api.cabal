@@ -9995,6 +9995,7 @@ test-suite spec
       Arkham.Asset.Assets.BurglarySpec
       Arkham.Asset.Assets.CaptivatingPerformance3Spec
       Arkham.Asset.Assets.CatBurglar1Spec
+      Arkham.Asset.Assets.ChemistrySetSpec
       Arkham.Asset.Assets.CrystallizerOfDreamsSpec
       Arkham.Asset.Assets.DaisysToteBagSpec
       Arkham.Asset.Assets.DecoratedSkullSpec
@@ -10069,6 +10070,7 @@ test-suite spec
       Arkham.Asset.Assets.Rolands38SpecialSpec
       Arkham.Asset.Assets.RunicAxeSpec
       Arkham.Asset.Assets.Safeguard2Spec
+      Arkham.Asset.Assets.SawedOffShotgun5Spec
       Arkham.Asset.Assets.ScavengingSpec
       Arkham.Asset.Assets.ScryingSpec
       Arkham.Asset.Assets.SegmentOfOnyx1Spec
