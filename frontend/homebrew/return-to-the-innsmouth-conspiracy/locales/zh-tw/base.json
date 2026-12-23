@@ -75,6 +75,11 @@
     }
   },
   "returnToTheVanishingOfElinaHarper": {
+    "returnToTheInnsmouthConspiracy": {
+      "xp": {
+        "townspeopleInsight": "@:returnToTheInnsmouthConspiracy.xp.townspeopleInsight"
+      }
+    },
     "setup": {
       "gatherSets": "收集以下遭遇組的所有卡牌：<span class='return-to-swap'>*重返艾蓮娜·哈珀失蹤案*</span>、*艾蓮娜·哈珀失蹤案*、*達貢的爪牙*、<span class='return-to-swap'>*印斯茅斯陰霾*</span>、*當地人*、*寒冷刺骨*、<span class='return-to-swap'>*封死的門*</span>、*夜魘*和*午夜假面*。這些遭遇組以下列圖示標示：<section class='encounter-sets'><img class='return-to-swap' src='{imgPath}/homebrew/return-to-the-innsmouth-conspiracy/sets/022.png' /><img src='{setImgPath}/disappearance-of-elina-harper.png' /><img src='{setImgPath}/agents-of-dagon.png' /><img class='return-to-swap' src='{imgPath}/homebrew/return-to-the-innsmouth-conspiracy/sets/innsmouth-haze.png' /><img src='{setImgPath}/locals.png' /><img src='{setImgPath}/chilling-cold.png' /><img class='return-to-swap' src='{imgPath}/homebrew/return-to-the-innsmouth-conspiracy/sets/barricaded-doors.png' /><img src='{setImgPath}/nightgaunts.png' /><img src='{setImgPath}/midnight-masks.png' /></section>When gathering The Midnight Masks encounter set, only gather the five treachery cards (2x False Lead and 3x Hunting Shadow). Do not gather any of the other cards from that encounter set.",
       "replacedSets": "以*印斯茅斯陰霾*取代*印斯茅斯之霧*，並以*封死的門*取代*上鎖的門*。將被取代的遭遇組移出遊戲。",

@@ -1,3 +1,15 @@
 {
-  "name": "重返印斯茅斯暗潮"
+  "name": "重返印斯茅斯暗潮",
+  "returnToTheVanishingOfElinaHarper": {
+    "returnToTheInnsmouthConspiracy": {
+      "xp": {
+        "townspeopleInsight": "@:returnToTheInnsmouthConspiracy.xp.townspeopleInsight"
+      }
+    },
+    "extraResolution": "结算结局 1 至 7 中的任一结局时，还需结算以下内容：",
+    "townspeopleInsight": "与镇民打交道让你们看出了这里的端倪。胜利区中每有一名嫌疑人敌人，每位调查员就额外获得 1 点经验值。"
+  },
+  "xp": {
+    "townspeopleInsight": "看出这里的端倪"
+  }
 }

@@ -10,7 +10,7 @@ import Arkham.Homebrew.ReturnToTheInnsmouthConspiracy.CardDefs.Agendas qualified
 import Arkham.Homebrew.ReturnToTheInnsmouthConspiracy.CardDefs.Locations qualified as HBLocations
 import Arkham.Homebrew.ReturnToTheInnsmouthConspiracy.CardDefs.Treacheries qualified as HBTreacheries
 import Arkham.Homebrew.ReturnToTheInnsmouthConspiracy.Helpers (
-  officialSetup,
+  officialSetupI18n,
   scenarioI18n,
  )
 import Arkham.Homebrew.ReturnToTheInnsmouthConspiracy.Sets qualified as Sets
@@ -50,7 +50,7 @@ instance RunMessage ReturnToIntoTheMaelstrom where
           li.nested "gatherSets" do
             li.returnTo "replacedSets"
             li.returnTo "replacedCards"
-          officialSetup "intoTheMaelstrom" $ li.nested "placeKeys" do
+          officialSetupI18n "intoTheMaelstrom" $ li.nested "placeKeys" do
             li.validate possessTheKey "blueKey"
             li.validate possessAMap "redKey"
             li.validate guardianDispatched "greenKey"
@@ -58,7 +58,7 @@ instance RunMessage ReturnToIntoTheMaelstrom where
             li "fewerThanFour"
             li "shuffleKeys"
           li.returnTo "tidalTunnels"
-          officialSetup "intoTheMaelstrom" do
+          officialSetupI18n "intoTheMaelstrom" do
             li.nested "placeLocations" do
               li "startAt"
               li "setAsideOtherLocations"
@@ -68,7 +68,7 @@ instance RunMessage ReturnToIntoTheMaelstrom where
             li "actDeck"
             li "setAsideCards"
           li.returnTo "setAsideCards"
-          officialSetup "intoTheMaelstrom" $ li "floodTokens"
+          officialSetupI18n "intoTheMaelstrom" $ li "floodTokens"
           unscoped $ li "shuffleRemainder"
 
         {- "Replace one of each Tidal Pool, Underground River and Underwater Cavern from

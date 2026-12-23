@@ -30,11 +30,18 @@ coverage.
   whose declared variables it cannot supply as unavailable and non-actionable.**
   Rendering a raw key, a partial string, or a placeholder as if it were an
   instruction is a correctness bug in the consumer, not a fallback.
-* The current manifest reports 136 untranslated backend keys and 23 variable
-  gaps. The latter are missing substitutions, distinct from variables of
-  unknown type. Both lists are tracked in
-  `frontend/scripts/locale-catalog/known-gaps.json`. Check the generated
-  manifest for the counts in a specific deployment.
+* The current catalog has no untranslated static backend keys, missing
+  substitutions, unknown variable types or unsupported entries. The generator
+  checks all four lists against `frontend/scripts/locale-catalog/known-gaps.json`.
+  A translation in the default locale can still be used as a fallback.
+  Dynamically constructed keys are reported separately in `backend.dynamicSites`.
+
+The registry follows Return to the Innsmouth Conspiracy's scope resets to
+the original setup and epilogue messages. The older nested townspeople XP
+and circus trauma keys remain available as locale links for saved messages
+and older servers. For structured logs the extractor records literal
+`Arkham.Log.ikeyPart` keys and their named display slots. Arrival narration
+overrides receive investigator and location references from the narrator.
 
 ## What is published
 

@@ -8,7 +8,7 @@ import Arkham.Helpers.FlavorText
 import Arkham.Homebrew.ReturnToTheInnsmouthConspiracy.CardDefs.Acts qualified as HBActs
 import Arkham.Homebrew.ReturnToTheInnsmouthConspiracy.CardDefs.Locations qualified as HBLocations
 import Arkham.Homebrew.ReturnToTheInnsmouthConspiracy.CardDefs.Treacheries qualified as HBTreacheries
-import Arkham.Homebrew.ReturnToTheInnsmouthConspiracy.Helpers (officialSetup, scenarioI18n)
+import Arkham.Homebrew.ReturnToTheInnsmouthConspiracy.Helpers (officialSetupI18n, scenarioI18n)
 import Arkham.Homebrew.ReturnToTheInnsmouthConspiracy.Sets qualified as Sets
 import Arkham.Location.CardDefs.TheInnsmouthConspiracy.FloodedCaverns qualified as Locations
 import Arkham.Scenario.Import.Lifted
@@ -46,7 +46,7 @@ instance RunMessage ReturnToThePitOfDespair where
           li.nested "gatherSets" do
             li.returnTo "replacedSets"
             li.returnTo "replacedCards"
-          officialSetup "thePitOfDespair" do
+          officialSetupI18n "thePitOfDespair" do
             li.nested "placeKeys" do
               li "faceupKeys"
               li "facedownKeys"
@@ -55,12 +55,12 @@ instance RunMessage ReturnToThePitOfDespair where
               li "startAt"
             li "setAsideLocations"
           li.returnTo "tidalTunnels"
-          officialSetup "thePitOfDespair" do
+          officialSetupI18n "thePitOfDespair" do
             li "tidalTunnels"
             li "setAsideTidalTunnels"
             li "setAsideCards"
           li.returnTo "setAsideTroublingMemories"
-          officialSetup "thePitOfDespair" $ li "floodTokens"
+          officialSetupI18n "thePitOfDespair" $ li "floodTokens"
           unscoped $ li "shuffleRemainder"
 
         {- "Replace one of each Tidal Pool, Underground River and Underwater Cavern from

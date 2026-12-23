@@ -133,6 +133,7 @@
       "startAt": "Each investigator begins play at the location on the top-left.",
       "adjacency": "Locations in this scenario are connected to each adjacent location.",
       "keys": "Gather two copies of each of the following tokens from the collection (*not from the chaos bag*): {'{'}skull{'}'}, {'{'}cultist{'}'}, {'{'}tablet{'}'}, {'{'}elderThing{'}'}, 0, –1, –2, and –3. Randomly place one of these sixteen tokens on each City Landscape location. These are “keys.”",
+      "addElderThingToken": "@:edgeOfTheEarth.cityOfTheElderThings.setup.v1.addElderThingToken",
       "removals": "Remove the Terror of the Stars enemy and all three copies of the Reawakened Elder Thing enemy from the game."
     },
     "removeUnearnedWeaknesses": "Remove from the game each copy of the Frostbitten and Possessed weaknesses that was not earned during the introduction.",

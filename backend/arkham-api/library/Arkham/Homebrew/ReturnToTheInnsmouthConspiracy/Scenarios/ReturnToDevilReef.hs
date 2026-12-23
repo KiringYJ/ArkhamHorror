@@ -9,7 +9,7 @@ import Arkham.Homebrew.ReturnToTheInnsmouthConspiracy.CardDefs.Assets qualified 
 import Arkham.Homebrew.ReturnToTheInnsmouthConspiracy.CardDefs.Locations qualified as HBLocations
 import Arkham.Homebrew.ReturnToTheInnsmouthConspiracy.CardDefs.Treacheries qualified as HBTreacheries
 import Arkham.Homebrew.ReturnToTheInnsmouthConspiracy.Helpers (
-  officialSetup,
+  officialSetupI18n,
   scenarioI18n,
  )
 import Arkham.Homebrew.ReturnToTheInnsmouthConspiracy.Sets qualified as Sets
@@ -51,7 +51,7 @@ instance RunMessage ReturnToDevilReef where
           li.nested "gatherSets" do
             li.returnTo "replacedSets"
             li.returnTo "replacedCards"
-          officialSetup "devilReef" do
+          officialSetupI18n "devilReef" do
             li.nested "placeKeys" do
               li "faceupKeys"
               li "facedownKeys"
@@ -60,11 +60,11 @@ instance RunMessage ReturnToDevilReef where
               li "startInVessel"
             li "setAsideRelics"
           li.returnTo "devilReefLocations"
-          officialSetup "devilReef" $ li.nested "unfathomableDepths" do
+          officialSetupI18n "devilReef" $ li.nested "unfathomableDepths" do
             li "removeThree"
             li "setAsideThree"
           li.returnTo "tidalTunnels"
-          officialSetup "devilReef" do
+          officialSetupI18n "devilReef" do
             li.nested "tidalTunnelsDeck" do
               li "unrevealedSide"
               li "placeNearEncounterDeck"

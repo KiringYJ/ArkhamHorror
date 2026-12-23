@@ -269,12 +269,17 @@ relative to that scope. Numeric segments are zero-based array indices.
 `zh` and `zh-cn` denote reuse of existing Chinese text with Traditional
 Chinese conversion and editing, `taiwan` preserves earlier Taiwan entries,
 and `literal` denotes symbolic text or a message link. The index covers
-15,633 guide, log, label and supporting messages and 394 narrative variant
+15,645 guide, log, label and supporting messages and 394 narrative variant
 messages. Its SHA-256 values cover the corresponding parsed JSON trees
 serialized as UTF-8 with sorted keys, compact separators and unescaped
 Unicode. The English trees are the composed locale modules before icon
 normalization. The Taiwan trees are the checked-in guides, the merged
 homebrew files per scope and the two dedicated variant files.
+
+The backend coverage update adds eight prompts or reward labels translated
+from the English rules and four links to existing messages. It also corrects
+the Queen of Ash resolution to match the awarded experience. The original
+translation credits and starting revision still apply.
 
 Thanks to the existing Chinese contributors, including Littleku1,
 HyperActros, kaixinqi, llwwbb and Jiduo Zhang, and to Matthew Mongeau and

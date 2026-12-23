@@ -192,6 +192,7 @@ def emitter_for(name: str) -> dict | None:
 # `choice.` (frontend/src/arkham/components/Question.vue paymentChoiceLabel).
 AMOUNT_LABEL_FUNCTIONS = {
     "chooseAmount",
+    "chooseAmountI18n",
     "chooseAmount'",
     "chooseAmounts",
     "chooseAmounts'",
@@ -225,6 +226,9 @@ VARIABLE_BINDERS = {
     # chaos-token variable registry below.
     "tokenVar": [("token", "text")],
     "skillVar": [("skill", "skillIcon")],
+    # Arkham.Log.Narrator's EnterLocation branch supplies these references
+    # when it uses the modifier's key instead of the usual movement line.
+    "EntersLocationNarratedAs": [("investigator", "text"), ("location", "text")],
 }
 
 CHAOS_TOKEN_FACE_TYPE = "chaosTokenFace"
@@ -1586,6 +1590,18 @@ def i18n_context(node, source: bytes) -> bool:
     return False
 
 
+def _is_like_pattern(node, source: bytes) -> bool:
+    """A literal on the right of a SQL LIKE query reads a stored message."""
+    ancestor = node.parent
+    while ancestor is not None and ancestor.type in {"apply", "parens", "exp", "literal", "infix"}:
+        if ancestor.type == "infix":
+            parts = infix_parts(ancestor, source)
+            if parts and parts[1] == "`like`":
+                return _contains(parts[2], node)
+        ancestor = ancestor.parent
+    return False
+
+
 def _enclosing_call(node, source: bytes) -> str | None:
     """Head of the nearest application this node is an argument of."""
     ancestor = node.parent
@@ -1729,7 +1745,7 @@ def enclosing_scope(
                                 chaos_token_face_tags,
                                 skill_icon_variable_type,
                             )
-                        elif left.type == "variable":
+                        elif left.type in {"variable", "constructor"}:
                             name = text_of(left, source)
                             effects.append({"name": name, "args": []})
                             _collect_variables(
@@ -2127,6 +2143,37 @@ def _variable_binder(name: str, skill_icon_variable_type) -> list[tuple[str, str
     return VARIABLE_BINDERS.get(name)
 
 
+def _log_slots(node, source: bytes, seen=frozenset()) -> dict[str, str]:
+    """Read the named slots of a structured log message, not nested messages.
+
+    A LogPart is rendered before interpolation (LogPart.vue and logTranscript.ts).
+    It supplies display text, not an Aeson scalar or an icon-variable enum.
+    Only the outer list contributes names, including a let-bound shared list.
+    """
+    if node.type in {"exp", "parens"} and len(significant_children(node)) == 1:
+        return _log_slots(significant_children(node)[0], source, seen)
+    if node.type == "variable":
+        if node.id in seen:
+            return {}
+        binding = local_binding(node, text_of(node, source), source)
+        if binding is None or binding is UNDECIDED_BINDING:
+            return {}
+        return _log_slots(binding, source, seen | {node.id})
+    if node.type == "infix":
+        parts = infix_parts(node, source)
+        if parts and parts[1] == "<>":
+            return _log_slots(parts[0], source, seen) | _log_slots(parts[2], source, seen)
+    slots = {}
+    if node.type == "list":
+        for pair in significant_children(node):
+            parts = infix_parts(pair, source) if pair.type == "infix" else None
+            if parts and parts[1].split(".")[-1] == "~>":
+                name = string_literal(parts[0], source)
+                if name is not None:
+                    slots[name] = "text"
+    return slots
+
+
 def _pair_bindings(node, source: bytes) -> list[tuple[str, object]]:
     """Name/value pairs of an Aeson-style `["a" .= x, "b" .= y]` list."""
     bindings = []
@@ -2409,6 +2456,16 @@ def extract_module(
             if application is not None:
                 name, args = application
                 emitter = emitter_for(name)
+                if len(args) == 2 and name.rsplit(".", 1)[-1] == "ikeyPart" and _definition_resolves_to(
+                    index, module, name, "Arkham.Log", "ikeyPart", source, node
+                ):
+                    # ikeyPart takes an absolute key and its own variables.
+                    # It does not inherit the surrounding I18nEntry scope.
+                    key = string_literal(args[0], source)
+                    if key is None:
+                        record_dynamic(node, "non-literal key", "ikeyPart")
+                    else:
+                        emit(node, "ikeyPart", {}, [], [key], _log_slots(args[1], source))
                 if emitter is not None:
                     handle(node, name, emitter, args)
                 wrapper = WRAPPERS.get(name)
@@ -2418,15 +2475,14 @@ def extract_module(
                     # writes `rules.stepsOfSlumber.title`, not `title`.
                     prefix = wrapper_prefix(wrapper, args, source)
                     if prefix is None:
-                        for emit in wrapper.get("emits", []):
+                        if wrapper.get("emits"):
                             record_dynamic(node, f"{name} non-literal scope", name)
-                            break
                     else:
-                        for emit in wrapper.get("emits", []):
+                        for entry in wrapper.get("emits", []):
                             leaf = (
-                                ".".join([*prefix, emit["key"]])
-                                if emit.get("scoped")
-                                else emit["key"]
+                                ".".join([*prefix, entry["key"]])
+                                if entry.get("scoped")
+                                else entry["key"]
                             )
                             handle(
                                 node,
@@ -2434,7 +2490,7 @@ def extract_module(
                                 {
                                     "literal": leaf,
                                     "suffixes": [""],
-                                    "reset": emit.get("unscoped", False),
+                                    "reset": entry.get("unscoped", False),
                                 },
                                 args,
                             )
@@ -2443,7 +2499,9 @@ def extract_module(
             match = DOLLAR_KEY.fullmatch(literal) if literal else None
             if match is not None:
                 enclosing = _enclosing_call(node, source)
-                if is_amount_reader(enclosing):
+                # Esqueleto's val binds a query parameter, e.g. a LIKE
+                # search for a log banner. The narrator is the emitter.
+                if is_amount_reader(enclosing) or (enclosing == "val" and _is_like_pattern(node, source)):
                     return
                 key = match.group(1)
                 if enclosing in AMOUNT_LABEL_FUNCTIONS:

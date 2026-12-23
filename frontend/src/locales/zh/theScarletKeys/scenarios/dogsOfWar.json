@@ -27,6 +27,10 @@
     }
   },
   "label": {
+    "brewingCatastrophe": {
+      "trauma": "每位幸存的调查员受到1点直接伤害和1点肉体创伤。将密谋卡翻回正面，在上面放置10个毁灭标记。",
+      "resign": "每位幸存的调查员立即撤退。"
+    },
     "theClaretKnight": {
       "resources": "移动最多3资源"
     },

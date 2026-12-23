@@ -74,7 +74,7 @@ scope the caller is in. Resigned investigators are eliminated already, so
 -}
 sufferTraumaAndDefeat :: (ReverseQueue m, Sourceable source) => source -> m ()
 sufferTraumaAndDefeat source = eachInvestigator \iid -> do
-  chooseOneM iid $ campaignI18n $ scope "label" do
+  chooseOneM iid $ campaignI18n do
     labeled "physicalTrauma" $ sufferPhysicalTrauma iid 1
     labeled "mentalTrauma" $ sufferMentalTrauma iid 1
   investigatorDefeated source iid

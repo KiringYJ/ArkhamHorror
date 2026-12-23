@@ -10,7 +10,7 @@ import Arkham.Homebrew.ReturnToTheInnsmouthConspiracy.CardDefs.Enemies qualified
 import Arkham.Homebrew.ReturnToTheInnsmouthConspiracy.CardDefs.Locations qualified as HBLocations
 import Arkham.Homebrew.ReturnToTheInnsmouthConspiracy.Helpers (
   deepOneInvestigatorsInCampaign,
-  officialSetup,
+  officialSetupI18n,
   scenarioI18n,
  )
 import Arkham.Homebrew.ReturnToTheInnsmouthConspiracy.Sets qualified as Sets
@@ -53,7 +53,7 @@ instance RunMessage ReturnToALightInTheFog where
             li.returnTo "replacedSets"
             li.returnTo "replacedCards"
           li.returnTo "tidalTunnels"
-          officialSetup "aLightInTheFog" do
+          officialSetupI18n "aLightInTheFog" do
             li.nested "placeLocations" do
               li "startAt"
               li "removeUndergroundRivers"
@@ -64,7 +64,7 @@ instance RunMessage ReturnToALightInTheFog where
             li "captured"
             li "setAsideCards"
           li.returnTo "setAsideGrapplers"
-          officialSetup "aLightInTheFog" do
+          officialSetupI18n "aLightInTheFog" do
             li.nested "checkCampaignLog" do
               li.validate idolBrought "wavewornIdol"
               li.validate mantleBrought "awakenedMantle"

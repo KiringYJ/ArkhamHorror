@@ -1761,12 +1761,85 @@ def test_amount_labels_are_choice_scoped_and_readers_are_ignored() -> None:
 
 run iid n = do
   chooseAmounts iid "prompt" (TotalAmountTarget n) [("$widgets", (0, n))]
+  chooseAmountI18n iid "clues" "$clues" 0 n target
   push $ ResolveAmounts iid (updateAmounts "$widgets") target
 """
         }
     )
     check("choice.widgets" in keys, f"amount label not scoped under choice.: {sorted(keys)}")
     check("widgets" not in keys, "an amount identifier was published as a root key")
+    check("choice.clues" in keys and "clues" not in keys, f"single amount label mis-scoped: {keys}")
+
+
+def test_log_search_pattern_is_a_reader() -> None:
+    keys = keys_of({"Test/Query.hs": """module Test.Query where
+query e = where_ $ e.body `like` (val "$log.scenarioBegins" ++. (%))
+ordinary = val "$example"
+"""})
+    check(keys == {"example"}, f"query parameter confused with an emitted key: {keys}")
+
+
+def test_official_setup_alias_resets_an_overlay_scope() -> None:
+    keys = keys_of({
+        "Test/Helpers.hs": HELPERS + """
+originalI18n scenario body = unscoped $ scope "base" $ scope scenario body
+originalSetupI18n scenario body = originalI18n scenario $ scope "setup" body
+""",
+        "Test/Return.hs": """module Test.Return where
+import Test.Helpers
+
+run = campaignI18n $ scope "overlay" do
+  originalSetupI18n "island" $ li "start"
+  originalI18n "epilogue" $ p "read"
+  li "extra"
+""",
+    })
+    check(keys == {"base.island.setup.start", "base.epilogue.read", "standalone.testCampaign.overlay.extra"},
+          f"overlay and original keys were mixed: {keys}")
+
+
+def test_structured_log_reads_only_outer_slots_and_resets_scope() -> None:
+    artifact = registry_of({
+        "Arkham/Log.hs": """module Arkham.Log where
+ikeyPart k vars = LogI18n k vars
+""",
+        "Test/Narrator.hs": """module Test.Narrator where
+import Arkham.Log
+import Arkham.Log qualified as Log
+
+run who whereTo = withI18n $ scope "unrelated" do
+  let vars = ["investigator" ~> who]
+  pure $ ikeyPart "log.enter" (vars <> ["location" ~> whereTo])
+  pure $ Log.ikeyPart "log.outer" ["message" Log.~> ikeyPart "log.inner" ["name" ~> who]]
+  pure $ ikeyPart "log.nothing" []
+""",
+        "Test/Other.hs": """module Test.Other where
+ikeyPart a b = (a, b)
+other = ikeyPart "wrong" []
+""",
+    })
+    actual = {row["key"]: {v["name"] for v in row["variables"]} for row in artifact["keys"]}
+    check(actual == {
+        "log.enter": {"investigator", "location"},
+        "log.outer": {"message"},
+        "log.inner": {"name"},
+        "log.nothing": set(),
+    }, f"structured log scopes or variables were misattributed: {actual}")
+
+
+def test_narrated_arrival_binds_only_the_overridden_key() -> None:
+    modules = {
+        "Test/Helpers.hs": HELPERS,
+        "Test/Arrival.hs": """module Test.Arrival where
+import Test.Helpers
+
+arrival = EntersLocationNarratedAs $ campaignI18n $ ikey "returns"
+other = campaignI18n $ ikey "unrelated"
+""",
+    }
+    check(variable_types_of(modules, "standalone.testCampaign.returns")
+          == {"investigator": "text", "location": "text"}, "arrival log lost its references")
+    check(not variables_of(modules, "standalone.testCampaign.unrelated"), "arrival references leaked")
 
 
 def test_a_module_that_cannot_be_parsed_but_emits_keys_is_a_hard_failure() -> None:
@@ -2714,6 +2787,10 @@ TESTS = (
     test_seal_falls_back_to_text_when_to_scope_changes_single_word_transform,
     test_seal_keyvar_with_an_unproven_value_stays_text,
     test_amount_labels_are_choice_scoped_and_readers_are_ignored,
+    test_log_search_pattern_is_a_reader,
+    test_official_setup_alias_resets_an_overlay_scope,
+    test_structured_log_reads_only_outer_slots_and_resets_scope,
+    test_narrated_arrival_binds_only_the_overridden_key,
     test_a_module_that_cannot_be_parsed_but_emits_keys_is_a_hard_failure,
     test_same_named_local_scopes_do_not_share_their_call_sites,
     test_a_local_helper_is_scoped_by_its_call_site,

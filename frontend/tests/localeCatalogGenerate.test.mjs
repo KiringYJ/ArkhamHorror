@@ -250,6 +250,10 @@ test('every backend-emitted key the default locale translates renders', () => {
     assert.equal(entries.get(key)?.reason, 'unusable-variable-type', `${key} reason`)
   }
   assert.equal(built.manifest.backend.emittedKeys, emitted.length)
+  assert.deepEqual(built.manifest.backend.untranslatedKeys, [])
+  assert.deepEqual(built.manifest.backend.variableGaps, [])
+  assert.deepEqual(built.manifest.backend.unknownVariableTypes, [])
+  assert.equal(built.manifest.totals.unsupportedKeys, 0)
   assert.deepEqual(
     built.manifest.backend.untranslatedKeys,
     emitted.filter((key) => !entries.has(key)).sort(),

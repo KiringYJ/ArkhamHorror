@@ -9,7 +9,7 @@ import Arkham.Helpers.FlavorText
 import Arkham.Homebrew.ReturnToTheInnsmouthConspiracy.CardDefs.Acts qualified as HBActs
 import Arkham.Homebrew.ReturnToTheInnsmouthConspiracy.CardDefs.Assets qualified as HBAssets
 import Arkham.Homebrew.ReturnToTheInnsmouthConspiracy.CardDefs.Enemies qualified as HBEnemies
-import Arkham.Homebrew.ReturnToTheInnsmouthConspiracy.Helpers (officialSetup, scenarioI18n)
+import Arkham.Homebrew.ReturnToTheInnsmouthConspiracy.Helpers (officialSetupI18n, scenarioI18n)
 import Arkham.Homebrew.ReturnToTheInnsmouthConspiracy.Sets qualified as Sets
 import Arkham.I18n
 import Arkham.Matcher
@@ -53,7 +53,7 @@ instance RunMessage ReturnToTheVanishingOfElinaHarper where
           li.nested "gatherSets" do
             li.returnTo "replacedSets"
             li.returnTo "replacedCards"
-          officialSetup "theVanishingOfElinaHarper" do
+          officialSetupI18n "theVanishingOfElinaHarper" do
             li.nested "placeLocations" do
               li "startAt"
             li.nested "leadsDeck" do
@@ -62,7 +62,7 @@ instance RunMessage ReturnToTheVanishingOfElinaHarper where
               li "chooseRandomly"
               li "shuffleRemaining"
           li.returnTo "hybridLeads"
-          officialSetup "theVanishingOfElinaHarper" $ li "setAsideAgendaAndAct"
+          officialSetupI18n "theVanishingOfElinaHarper" $ li "setAsideAgendaAndAct"
           li.returnTo "setAsideCards"
           unscoped $ li "shuffleRemainder"
 
@@ -84,6 +84,6 @@ instance RunMessage ReturnToTheVanishingOfElinaHarper where
           prints it: the instruction, then the reward on the squared bullet. -}
           resolutionFlavor $ ul $ li.nested "extraResolution" $ li "townspeopleInsight"
           eachInvestigator \iid ->
-            gainXp iid ScenarioSource (ikey "returnToTheInnsmouthConspiracy.xp.townspeopleInsight") suspectCount
+            gainXp iid ScenarioSource (popScope $ ikey "xp.townspeopleInsight") suspectCount
         ReturnToTheVanishingOfElinaHarper <$> liftRunMessage msg inner
       _ -> ReturnToTheVanishingOfElinaHarper <$> liftRunMessage msg inner

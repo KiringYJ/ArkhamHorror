@@ -31,6 +31,16 @@
       "cultRallies": "若*教團重整旗鼓*，將 2 個毀滅標記放在密謀 1a 上。",
       "setAside": "將以下卡牌放在場外一旁：其餘每張飢餓的子嗣、應驗的預言、未應驗的預言。"
     },
+    "hungerOfThousands": {
+      "label": {
+        "chooseBrood": "選擇一張要翻面的「飢餓的子嗣」。"
+      }
+    },
+    "theProphecy": {
+      "label": {
+        "shubNiggurathAttacks": "選擇一位調查員，讓莎布·尼古拉絲攻擊該調查員。"
+      }
+    },
     "ravenousBrood": {
       "label": {
         "spawnHunterSide": "以反擊面朝上生成它",

@@ -7,6 +7,7 @@ import Arkham.Helpers.SkillTest.Lifted (parley)
 import Arkham.Homebrew.AgainstTheWendigo.CardDefs.Locations qualified as Cards
 import Arkham.Homebrew.AgainstTheWendigo.Helpers (campaignI18n, civilizedResign)
 import Arkham.Homebrew.AgainstTheWendigo.Key
+import Arkham.I18n (ikey')
 import Arkham.Location.Import.Lifted
 import Arkham.Matcher
 import Arkham.Message.Lifted.Log (record)
@@ -59,7 +60,7 @@ instance RunMessage SarceeTerritory where
         else
           chooseAmounts
             iid
-            "$againstTheWendigo.sarceeTerritory.spendResources"
+            (campaignI18n $ ikey' "sarceeTerritory.spendResources")
             (MaxAmountTarget most)
             [("Resources", (0, most))]
             attrs

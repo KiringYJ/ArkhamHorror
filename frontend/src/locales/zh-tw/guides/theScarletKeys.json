@@ -1299,6 +1299,10 @@
       }
     },
     "label": {
+      "brewingCatastrophe": {
+        "trauma": "每位倖存的調查員承受 1 點直接傷害和 1 點肉體創傷。將密謀卡翻回正面，在上面放置 10 個毀滅標記。",
+        "resign": "每位倖存的調查員立即撤退。"
+      },
       "theClaretKnight": {
         "resources": "移動最多3資源"
       },
@@ -1441,6 +1445,9 @@
       }
     },
     "label": {
+      "tinMine": {
+        "pay": "在錫礦脈集體花費 1{'{'}perPlayer{'}'} 個線索，使這次檢定自動成功"
+      },
       "elderThing": {
         "easyStandard": "你可以在影穡上放置1充能，以將本標記的修正值改為視作0",
         "hardExpert": "你可以在影穡上放置1充能，以將本標記的修正值改為視作-3"

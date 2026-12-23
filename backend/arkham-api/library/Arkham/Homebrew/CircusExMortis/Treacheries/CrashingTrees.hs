@@ -51,19 +51,16 @@ location, or take 1 damage/horror for each point you fail by"
 forestFailure
   :: ReverseQueue m
   => InvestigatorId
-  -> Scope
-  -- ^ the card's own i18n scope under @redSunrise@
-  -> Int
-  -- ^ the amount failed by
-  -> Text
-  -- ^ label key for the damage/horror option
-  -> QueueT Message m ()
+  -> (QueueT Message m () -> ChooseT m ())
+  -- ^ the card's own label for spawning the enemy
+  -> ChooseT m ()
+  -- ^ the card's own labelled damage or horror option
   -> m ()
-forestFailure iid cardScope n penalty takePenalty = do
+forestFailure iid spawnOption penalty = do
   topmost <- take 1 . filter (`cardMatch` card_ #enemy) <$> getEncounterDiscard RegularEncounterDeck
-  scenarioI18n "redSunrise" $ scope cardScope $ countVar n $ chooseOneM iid do
-    for_ topmost $ labeled "spawnEnemy" . withLocationOf iid . createEnemyAt_
-    labeled penalty takePenalty
+  chooseOneM iid do
+    for_ topmost $ spawnOption . withLocationOf iid . createEnemyAt_
+    penalty
 
 instance RunMessage CrashingTrees where
   runMessage msg t@(CrashingTrees attrs) = runQueueT $ case msg of
@@ -71,6 +68,7 @@ instance RunMessage CrashingTrees where
       forestRevelation attrs iid #agility
       pure t
     FailedThisSkillTestBy iid (isSource attrs -> True) n -> do
-      forestFailure iid "crashingTrees" n "takeDamage" (assignDamage iid attrs n)
+      scenarioI18n "redSunrise" $ scope "crashingTrees" $ countVar n do
+        forestFailure iid (labeled "spawnEnemy") $ labeled "takeDamage" (assignDamage iid attrs n)
       pure t
     _ -> CrashingTrees <$> liftRunMessage msg attrs

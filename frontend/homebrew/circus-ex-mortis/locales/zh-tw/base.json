@@ -100,6 +100,10 @@
     }
   },
   "label": {
+    "label": {
+      "physicalTrauma": "@:circusExMortis.label.physicalTrauma",
+      "mentalTrauma": "@:circusExMortis.label.mentalTrauma"
+    },
     "physicalTrauma": "承受1點肉體創傷",
     "mentalTrauma": "承受1點精神創傷",
     "sealMoonToken": "<span>從混亂袋中搜尋一個 {'{'}moon{'}'} 標記，將它封印在你的調查員卡上</span>",

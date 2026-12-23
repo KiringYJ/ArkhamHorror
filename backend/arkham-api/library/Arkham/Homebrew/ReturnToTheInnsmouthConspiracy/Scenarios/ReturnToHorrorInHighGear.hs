@@ -5,7 +5,7 @@ import Arkham.EncounterSet qualified as Set
 import Arkham.Helpers.FlavorText
 import Arkham.Helpers.Query (getPlayerCount)
 import Arkham.Homebrew.ReturnToTheInnsmouthConspiracy.CardDefs.Locations qualified as HBLocations
-import Arkham.Homebrew.ReturnToTheInnsmouthConspiracy.Helpers (officialSetup, scenarioI18n)
+import Arkham.Homebrew.ReturnToTheInnsmouthConspiracy.Helpers (officialSetupI18n, scenarioI18n)
 import Arkham.Homebrew.ReturnToTheInnsmouthConspiracy.Sets qualified as Sets
 import Arkham.Matcher hiding (assetAt)
 import Arkham.Placement
@@ -41,7 +41,7 @@ instance RunMessage ReturnToHorrorInHighGear where
           li.nested "gatherSets" do
             li.returnTo "replacedSets"
           li.returnTo "roadDeck"
-          officialSetup "horrorInHighGear" do
+          officialSetupI18n "horrorInHighGear" do
             li.nested "roadDeck" do
               li "findRoadLocations"
               li "bottomThree"

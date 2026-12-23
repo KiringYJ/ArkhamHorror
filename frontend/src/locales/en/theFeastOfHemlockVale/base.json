@@ -1,4 +1,7 @@
 {
+  "xp": {
+    "bonus": "The Bliss"
+  },
   "difficulty": {
     "Easy": "I want to dance!",
     "Standard": "I want to feast!",

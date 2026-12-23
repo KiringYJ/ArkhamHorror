@@ -131,7 +131,7 @@
         ]
       },
       "englishSha256": "211e970ca6b91c745a0f7b2b1afd8967ef2f82fad836905afaf415e799f60ef4",
-      "taiwanSha256": "8b006ca34b3e963a7d725c26a79739c7629a99052e0aa1eaa0dd6227ecbd29a3"
+      "taiwanSha256": "3e15452618e3b6ba9e8e1748850b442f89a657b7b5562678016306566bfed24a"
     },
     "campaign": {
       "default": "zh-cn",
@@ -214,13 +214,15 @@
     "circusExMortis": {
       "default": "english",
       "counts": {
-        "english": 398,
-        "literal": 2,
+        "english": 400,
+        "literal": 4,
         "zh-cn": 171
       },
       "exceptions": {
         "literal": [
           "achievements/GOAT/name",
+          "label/label/mentalTrauma",
+          "label/label/physicalTrauma",
           "specialRules/0/body"
         ],
         "zh-cn": [
@@ -397,8 +399,8 @@
           "writtenInStone/title"
         ]
       },
-      "englishSha256": "4ae195d143c4ee17b776bd10eb34e7b24a1ac99201fdd45d2bafa58f2fe18af6",
-      "taiwanSha256": "267857b791c0bc61f79662a3f5c84796d803f80be7869bccb3e3243321e0c0fc"
+      "englishSha256": "107e70ae531cd6425b0bf98696e6c70cef4efa1361663fc1475d6ea772adf6f8",
+      "taiwanSha256": "6122196118a05e7204a1301c673d4f8b701a826dbf119586f27512753cebf1de"
     },
     "consternationOnTheConstellation": {
       "default": "english",
@@ -536,12 +538,13 @@
     "edgeOfTheEarth": {
       "default": "zh-cn",
       "counts": {
-        "literal": 2,
+        "literal": 3,
         "zh": 5,
         "zh-cn": 702
       },
       "exceptions": {
         "literal": [
+          "cityOfTheElderThings/setup/v3/addElderThingToken",
           "iceAndDeath/part3/investigatorSetup/body",
           "iceAndDeath/part3/investigatorSetup/title"
         ],
@@ -553,8 +556,8 @@
           "toTheForbiddenPeaks/resolutions/noResolution/body"
         ]
       },
-      "englishSha256": "59929318b0f9c9da4042a5e6a920cfd96c92eda3baf6c69542a9015d9e026db0",
-      "taiwanSha256": "c1455efd77655566a3326d305e2a45dc601a1a77588c92d3be6bb1753f7a3213"
+      "englishSha256": "3fecc3d5ed0aa127c645314c3d6e3cd4f3ce24204a6c9e9cc5a98bfdf1d9207a",
+      "taiwanSha256": "43f642b58dfd9981d781aa66d1c352acbb105f55b6b797a06887edb60cd9c865"
     },
     "event": {
       "default": "zh-cn",
@@ -640,7 +643,7 @@
     "nightOfVespers": {
       "default": "english",
       "counts": {
-        "english": 270,
+        "english": 271,
         "zh-cn": 7
       },
       "exceptions": {
@@ -654,16 +657,20 @@
           "theTeachingsOfAradia/rules/title"
         ]
       },
-      "englishSha256": "74dab64f16a59b68e34d8a9fb28e8423b0c73f0f7072be68c3eba4c1a0f12ce1",
-      "taiwanSha256": "36ebfac694feb32c78301a0364d91cde609b181288eda4e1df197c714bd1c26c"
+      "englishSha256": "1446c69fbf9474cd496a72d5fa40737a4078b42d3314e24d2b96cfda9c853842",
+      "taiwanSha256": "b8ebf5d68b8a5e7a6df4bfa8a929c965e99771ba5f0f349150b95ec20c1aea29"
     },
     "returnToTheInnsmouthConspiracy": {
       "default": "english",
       "counts": {
         "english": 95,
+        "literal": 1,
         "zh-cn": 28
       },
       "exceptions": {
+        "literal": [
+          "returnToTheVanishingOfElinaHarper/returnToTheInnsmouthConspiracy/xp/townspeopleInsight"
+        ],
         "zh-cn": [
           "achievements/AFullBag/name",
           "achievements/AFullBag/text",
@@ -695,8 +702,8 @@
           "name"
         ]
       },
-      "englishSha256": "0c563bb6c9f2c16d84bc33f62e42df6851dcc53551e2c560c1d735248e6a5fb7",
-      "taiwanSha256": "b99c90df3dca18fa72470115663ea2ac9c15de765689b716b884e5bd1bd44eff"
+      "englishSha256": "04b794e674bddb00a8fc92450d57465f2a7630f27f3e73b6be79b44171a2c05b",
+      "taiwanSha256": "d6c87be4628530f77e40a0001b747372d17b2497493424181b11252c8fc400a5"
     },
     "scenarioComponent": {
       "default": "zh-cn",
@@ -728,7 +735,7 @@
     "standalone": {
       "default": "zh-cn",
       "counts": {
-        "english": 20,
+        "english": 21,
         "literal": 43,
         "zh": 12,
         "zh-cn": 1394
@@ -751,6 +758,7 @@
           "fortuneAndFolly/label/rank/Seven",
           "fortuneAndFolly/label/rank/Six",
           "fortuneAndFolly/label/rank/Ten",
+          "fortuneAndFolly/part2/additionalRewards/xp/additionalReward",
           "theLabyrinthsOfLunacy/chamberOfSorrows/label/takeClue",
           "theLabyrinthsOfLunacy/labyrinthineHalls/label/chooseAdditionalActions",
           "theLabyrinthsOfLunacy/labyrinthineHalls/label/chooseDrawCards",
@@ -816,8 +824,8 @@
           "murderAtTheExcelsiorHotel/specialRules/1/body"
         ]
       },
-      "englishSha256": "ed968b8698f453b8e1204bd7239f7127a48e104ddca78bd5efd18d73956329d1",
-      "taiwanSha256": "4d3aad66c7fb046107431d1f154b7cb234f257470e8741b46dd71411b6d502ab"
+      "englishSha256": "7958405fb46f6a5ce52c33f0738f9076fa01e1f022e8d21ff1003d0c653df573",
+      "taiwanSha256": "99da0903b6bd949e722c74db4de76668a3312653d9a1e7438566aa50296d6196"
     },
     "theCircleUndone": {
       "default": "zh-cn",
@@ -1020,7 +1028,7 @@
     "theFeastOfHemlockVale": {
       "default": "zh-cn",
       "counts": {
-        "english": 5,
+        "english": 6,
         "literal": 30,
         "zh-cn": 1439
       },
@@ -1030,7 +1038,8 @@
           "prelude3/codex/leahAtwood/notCrossedOut",
           "theLongestNight/codex/label/moveBarrier",
           "theLongestNight/codex/label/moveDecoy",
-          "theLongestNight/codex/label/moveTrap"
+          "theLongestNight/codex/label/moveTrap",
+          "xp/bonus"
         ],
         "literal": [
           "campaignLog/map/body",
@@ -1065,8 +1074,8 @@
           "prelude4/codex/theoPeters/header"
         ]
       },
-      "englishSha256": "4535839071b6fb8a18fa4827781df87a15722e7b2bd4708355fdb3517b02b8bd",
-      "taiwanSha256": "b837c28077c26bb1888d28b3f097de44ec79892f09eefe8a9ecb77cc4dd72fd5"
+      "englishSha256": "957bf1d8ef6f554c22d9036568213df28048fc64e52749901ad8fb209f1008f8",
+      "taiwanSha256": "79c65a33c9c1b8ae747393b3d5a2b96d0d2fb13ef959cda66973f8c17e8c4ed7"
     },
     "theForgottenAge": {
       "default": "zh-cn",
@@ -1272,11 +1281,17 @@
     "theScarletKeys": {
       "default": "zh-cn",
       "counts": {
+        "english": 3,
         "literal": 9,
         "zh": 1,
         "zh-cn": 1134
       },
       "exceptions": {
+        "english": [
+          "dogsOfWar/label/brewingCatastrophe/resign",
+          "dogsOfWar/label/brewingCatastrophe/trauma",
+          "shadesOfSuffering/label/tinMine/pay"
+        ],
         "literal": [
           "congressOfTheKeys/intro/nay/count",
           "congressOfTheKeys/intro/yea/count",
@@ -1292,8 +1307,8 @@
           "deadHeat/resolutions/resolution3/body"
         ]
       },
-      "englishSha256": "d4c15959ea964309f810a1e98b31893e8460d8a9eecb9e1e355ac96db4b02a3c",
-      "taiwanSha256": "3228c3ca0492b5ec452ea7899a30d5e9ba15292690244f49fef6e38a53746fb7"
+      "englishSha256": "ec887cf3052ec547f7006a938f179128cc7ddbdae2cb7241456bf863c954727a",
+      "taiwanSha256": "bceeec7300ef7ea1477df64dddcb01c7d7f3984dfa39525baffe031c5a09df8a"
     },
     "theStrangeCaseOfDrJekyllAndMrHyde": {
       "default": "english",
