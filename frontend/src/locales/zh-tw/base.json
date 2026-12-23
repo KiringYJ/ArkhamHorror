@@ -65,7 +65,26 @@
     "deleteAccount": "刪除帳號",
     "epicMultiplayer": "史詩多人模式",
     "customCards": "自訂卡牌",
-    "enrollInBeta": "加入測試"
+    "enrollInBeta": "加入測試",
+    "phaseTransitionNotificationsHelp": "遊戲進入新階段時顯示全螢幕通知。",
+    "spectatorsHelp": "開啟後，你建立的新遊戲會列在首頁，供所有人觀戰。建立每場遊戲時，仍可個別決定是否開放觀戰。遊戲開始後就無法變更。",
+    "betaWarning": "測試功能可能有嚴重問題，甚至導致遊戲無法復原。請只在願意提供意見時啟用。",
+    "epicMultiplayerWarning": "史詩多人模式仍在開發中，目前尚無法正常運作。請僅在測試時啟用。",
+    "dangerZoneDescription": "永久刪除你的帳號及所有相關資料，包括遊戲和牌組。",
+    "deleteConfirm": "確定要刪除嗎？你的所有遊戲、牌組和帳號資料都會永久刪除，無法復原。",
+    "confirmPermanentDelete": "是，永久刪除我的帳號",
+    "account": "帳號設定",
+    "features": "功能",
+    "experiments": "實驗性功能",
+    "betaHelp": "搶先試用即將全面開放的新功能。",
+    "experimentsWarning": "實驗性功能隨時可能變更、失效或移除，也可能造成進行中的遊戲中斷，甚至無法復原。請只在能接受這些風險且願意提供意見時啟用。",
+    "usedRevisedCoreArt": "遭遇組使用新版核心系列插畫",
+    "revisedCoreArtDescription": "為支援此功能的敵人、詭計、地點和密謀等遭遇卡顯示新版核心系列插畫。這只會更換插畫，卡牌規則和玩家卡都維持原樣。此設定只影響你的畫面，其他玩家仍會看到各自選用的插畫。",
+    "customCardsWarning": "這是實驗性功能，隨時可能失效、導致進行中的遊戲中斷，或遭到移除。自訂卡牌能否正確運作，取決於你如何定義它。編輯器甚至能設計出實體卡牌絕不會有的效果，遊戲引擎也會照樣執行。",
+    "customCardsHelp": "在選單中加入卡牌編輯器，讓你製作自己的卡牌，再從除錯選單將卡牌加入遊戲。你也可以點選牌組上的 {icon} 按鈕，或在為遊戲選擇牌組時點選牌組旁的同一個按鈕，套用牌組覆寫。你可以換上自訂調查員（原調查員的專屬卡也會一併換成新調查員的專屬卡），並增減卡牌。在牌組頁面套用的覆寫會一直保留，直到你移除為止。選擇牌組時套用的覆寫只對該場遊戲生效，原牌組和其他副本都不受影響。",
+    "openCardBuilder": "開啟卡牌編輯器",
+    "apiKeys": "API 金鑰",
+    "connections": "連線"
   },
   "create": {
     "withFriends": "與好友一起",
@@ -130,7 +149,59 @@
       "beta": "測試版",
       "betaWarning": "社群版本已開放測試，實際遊玩次數仍少於官方戰役手冊。若發現敘述有誤，請回報問題。",
       "by": "作者：{designer}"
-    }
+    },
+    "difficultyFlavor": {
+      "Easy": "我想體驗故事",
+      "Standard": "我想接受挑戰",
+      "Hard": "我想體驗真正的夢魘",
+      "Expert": "我要體驗《詭鎮奇談》"
+    },
+    "switchingPerspectivesDescription": "一人操控多位調查員時，有時必須從特定調查員的視角行動。請點選玩家分頁上的<strong>眼睛</strong>圖示，切換到該調查員的視角。",
+    "alphaWarning": "仍在開發中，很可能還無法正常運作。請暫時不要回報相關錯誤。",
+    "betaWarning": "已開放測試，但遊戲可能經常中斷。",
+    "betaWarningScenario": "此劇本已開放測試，但遊戲可能經常中斷。",
+    "allowSpectatorsDescription": "在首頁列出這場遊戲，讓所有人都能觀戰。觀戰者可以看到桌面，但不能執行任何行動。請現在決定是否開放觀戰，遊戲開始後就無法變更。",
+    "miniCampaignDescription": "<p>依你選擇的順序連續進行三場遊戲，每組各玩一場。迷你戰役與一般戰役有以下差異：</p><ul><li>依照單場劇本規則組建牌組，起始經驗值不必為 0。</li><li>玩家可在劇本之間更換調查員、牌組，或兩者都換。</li><li>劇本之間不會獲得或花費經驗值。</li><li>不使用戰役紀錄。調查員不會受到創傷，即使死亡或陷入瘋狂，仍可在其他劇本中使用。</li></ul>",
+    "tabooList": "禁忌表：{tabooList}",
+    "deckUrlPlaceholder": "ArkhamDB 或 arkham.build 的牌組網址",
+    "fullCampaignOption": {
+      "theDreamEaters": "食夢者<br><small>八部曲戰役</small>",
+      "theDreamQuest": "夢境探索<br><small>四部曲戰役</small>",
+      "theWebOfDreams": "夢之網<br><small>四部曲戰役</small>"
+    },
+    "preset": {
+      "chapter1": {
+        "name": "第一章",
+        "description": "建議用於第一章戰役。"
+      },
+      "chapter2": {
+        "name": "第二章",
+        "description": "建議用於第二章戰役。"
+      }
+    },
+    "chapter1Heading": "第一章",
+    "chapter2Heading": "第二章",
+    "homebrewHeading": "玩家自製",
+    "sideStoriesHeading": "支線劇本",
+    "challengeScenariosHeading": "挑戰劇本",
+    "asIfAtBehavior": "「視為位於」的判定方式",
+    "asIfAtChapter1": "第一章規則",
+    "asIfAtChapter1Description": "「視為位於」某個地點的效果在整張卡牌或整個能力結算期間都適用，包括其他卡牌在此期間各個時機觸發的能力。",
+    "asIfAtChapter2": "第二章規則",
+    "asIfAtChapter2Description": "「視為位於」某個地點的效果只在結算指定能力或行動時適用。其他卡牌的能力及各時機觸發的效果，都依實際遊戲狀態結算。",
+    "recommendedOption": {
+      "PlayersDoNotControlStoryAssetClues": {
+        "title": "玩家不控制劇情支援卡上的線索",
+        "description": "自《鐵杉谷盛宴》起，玩家會控制自己所控制的支援卡上的線索。這項規則在本戰役中可能與其他效果產生意外的互動，建議開啟此選項，讓劇情支援卡不受這項規則影響。"
+      },
+      "UseSwarmPlaceholders": {
+        "title": "使用代用卡作為蜂擁卡牌",
+        "description": "產生不屬於任何調查員牌組的代用卡作為蜂擁卡牌，無須從調查員隊長的牌庫取牌。"
+      }
+    },
+    "deckRequirements": "組牌要求",
+    "blobElseTitle": "吞噬萬物，連剩下的也吞了！",
+    "returnToName": "重返{name}"
   },
   "lobby": {
     "campaign": "戰役",
@@ -150,7 +221,22 @@
   },
   "choice": {
     "clues": "線索",
-    "opaque": "繼續"
+    "opaque": "繼續",
+    "actions": "行動",
+    "ammo": "子彈",
+    "breaches": "裂口",
+    "cards": "卡牌",
+    "charge": "充能",
+    "damage": "傷害",
+    "horror": "恐懼",
+    "mental": "精神",
+    "physical": "肉體",
+    "resources": "資源",
+    "secret": "秘密",
+    "supply": "補給",
+    "supplyPoints": "要獲得的補給點數",
+    "curseTokens": "{'{'}curse{'}'} 標記",
+    "evidence": "證據"
   },
   "campaignSettings": {
     "title": "戰役設定"
@@ -160,7 +246,8 @@
     "noSettings": "這個劇本沒有可調整的單場設定。",
     "submitting": "正在準備調查員選擇畫面…",
     "submitFailed": "無法完成設定。請重試以檢查存檔並繼續遊戲。",
-    "retry": "再試一次"
+    "retry": "再試一次",
+    "begin": "開始"
   },
   "questionFilter": {
     "title": "選擇一張牌",
@@ -217,7 +304,9 @@
     "readyExhaustedStep": "重整所有已消耗的卡牌。",
     "drawCardAndGainResourceStep": "每位調查員抽 1 張牌並獲得 1 點資源。",
     "checkHandSizeStep": "每位調查員檢查手牌上限。",
-    "upkeepPhaseEndsStep": "補給階段及本輪結束。"
+    "upkeepPhaseEndsStep": "補給階段及本輪結束。",
+    "investigatorsTurnEndsStep": "調查員的回合結束。若本階段仍有調查員尚未進行回合，回到 2.2。若所有調查員都已進行回合，進入 2.3。",
+    "resolveAttacksStep": "下一位調查員結算與自己交戰的敵人的攻擊。若本階段仍有調查員尚未結算敵人的攻擊，回到上一個玩家行動時機。最後一位調查員結算完與自己交戰的敵人的攻擊後，進入下一個玩家行動時機。"
   },
   "continue": "繼續",
   "doDeleteGame": "確定要刪除這場遊戲嗎？",
@@ -315,7 +404,8 @@
     "allOutcomes": "所有結局",
     "noFinishedGames": "還沒有已結束的遊戲。",
     "noGamesForOutcome": "沒有符合此結局的遊戲。",
-    "watchGames": "觀戰"
+    "watchGames": "觀戰",
+    "watchGamesAvailable": "目前有 {count} 場遊戲開放觀戰 | 目前有 {count} 場遊戲開放觀戰"
   },
   "gameRow": {
     "solo": "單人",
@@ -324,7 +414,8 @@
     "wonUncertain": "勝利……？",
     "outcomeUncertain": "結局未定",
     "watch": "觀戰",
-    "inactive": "暫停中"
+    "inactive": "暫停中",
+    "inactiveTooltip": "這場遊戲已有至少五分鐘沒有人執行行動。"
   },
   "claimSeat": {
     "goToGame": "前往遊戲 →",
@@ -335,11 +426,28 @@
     "multiplayer": "多人遊戲",
     "multiplayerDescription": "把邀請連結傳給朋友，讓他們加入並認領調查員。",
     "solo": "單人遊戲",
-    "soloDescription": "你將操控所有調查員。"
+    "soloDescription": "你將操控所有調查員。",
+    "chooseFile": "點選以選擇匯出檔…",
+    "trimmed": "匯出檔太大，無法完整上傳。已儲存的 {total} 個步驟中，只會匯入最近的 {kept} 步。遊戲仍會從上次離開的地方繼續，但無法復原到更早的步驟。",
+    "trimmedAll": "匯出檔太大，無法完整上傳。已儲存的 {total} 個步驟都不會匯入。遊戲仍會從上次離開的地方繼續，但無法復原先前的步驟。",
+    "errors": {
+      "empty": "檔案是空的，匯出檔可能還沒下載完成。",
+      "notJson": "無法將檔案讀取為 JSON，這不是《詭鎮奇談》的匯出檔。",
+      "notAnExport": "檔案的 JSON 格式正確，但沒有戰役資料，因此不是《詭鎮奇談》的遊戲匯出檔。",
+      "badGzip": "無法解壓縮這個檔案。請重新下載匯出檔後再試一次。",
+      "noDecompression": "這個瀏覽器無法解壓縮匯出檔。請改為上傳未壓縮的 .json 匯出檔。",
+      "tooLarge": "檔案大小為 {size}，超過伺服器上限，伺服器已拒絕上傳。這場遊戲儲存的歷程太長，無法匯入。請回報此問題，讓我們調高上限。",
+      "unreachable": "上傳大小為 {size} 的檔案時連線中斷。請檢查網路連線。若持續失敗，表示檔案大小超過伺服器上限。",
+      "notAuthorized": "你必須先登入才能匯入遊戲。請登入後再試一次。",
+      "maintenance": "伺服器正在維護，請過幾分鐘再試。",
+      "rejected": "伺服器無法匯入這場遊戲，原因為{reason}",
+      "statusOnly": "伺服器無法匯入這場遊戲（錯誤代碼 {status}）。請再試一次。"
+    }
   },
   "deckList": {
     "newDeck": "新增牌組",
-    "saveToDeckList": "儲存到我的牌組"
+    "saveToDeckList": "儲存到我的牌組",
+    "saveToDeckListDescription": "保留這副牌組，供日後的戰役使用"
   },
   "newDeck": {
     "save": "儲存",
@@ -352,7 +460,16 @@
     "noDecks": "沒有牌組。",
     "noMatchingDecks": "找不到符合條件的牌組。",
     "openSettings": "開啟設定",
-    "retry": "再試一次"
+    "retry": "再試一次",
+    "unimplementedError": "無法建立牌組，以下卡牌尚未實作：",
+    "requestFailed": "無法連上伺服器驗證牌組。請檢查網路連線後再試一次。",
+    "decksFailed": "無法讀取你在 arkham.build 的牌組。",
+    "notConnected": "連結你的 arkham.build 帳號，即可從該帳號儲存的牌組中挑選。",
+    "arkhamdbUnavailable": "目前無法使用 ArkhamDB，因此只列出你帳號中的牌組。",
+    "investigatorNotImplemented": "尚未實作調查員「{investigator}」，請改用其他牌組。",
+    "placeholderInvestigator": "這副牌組使用的是 arkham.build 的替身調查員，僅用來預留位置。請選擇一位調查員來取代替身。",
+    "chooseYourInvestigator": "選擇調查員…",
+    "noCustomInvestigators": "你還沒有可以套用到這副牌組的自訂調查員。請先在卡牌編輯器中建立一位。"
   },
   "deck": {
     "viewOnArkhamDb": "在 ArkhamDB 查看",
@@ -362,13 +479,20 @@
     "deckUrl": "牌組連結",
     "deleteDeck": "刪除牌組",
     "neverPlayed": "尚未遊玩",
-    "lastPlayed": "上次遊玩於 {date}"
+    "lastPlayed": "上次遊玩於 {date}",
+    "syncFailed": "無法同步這副牌組",
+    "changeUrlHelp": "輸入另一個 ArkhamDB 或 arkham.build 網址，系統會從該處重新載入牌組。若想在戰役中升級牌組後還原原本的牌組，或原網址已失效，都可以使用這項功能。",
+    "urlChanged": "已變更牌組網址",
+    "urlChangeFailed": "無法變更牌組網址"
   },
   "chooseDeck": {
     "search": "搜尋…",
     "useThisDeck": "使用這副牌組",
     "alreadyPlayedThisCampaign": "這位調查員已參加過本戰役。",
-    "investigatorAlreadyChosen": "這位調查員已有人選用。"
+    "investigatorAlreadyChosen": "這位調查員已有人選用。",
+    "investigatorInAnotherScenario": "這位調查員已在本戰役中參與另一個劇本",
+    "placeholderInvestigator": "這副牌組使用的是 arkham.build 的替身調查員。請選擇一位自己的調查員來取代替身，指定這副牌組的使用者。",
+    "randomBasicWeaknessPoolTooltip": "選擇要從哪些產品中為這副牌組隨機抽取基礎弱點。"
   },
   "headings": {
     "prologue": "序章",
@@ -383,7 +507,29 @@
     "startOfTurn": "回合開始時",
     "startOfPhase": "階段開始時",
     "startOfRound": "本輪開始時",
-    "playabilityChecks": "出牌條件檢查"
+    "playabilityChecks": "出牌條件檢查",
+    "unableToDownloadExport": "無法下載匯出檔",
+    "shortcutSection": {
+      "game": "遊戲",
+      "undo": "復原",
+      "view": "查看",
+      "hovered": "游標所指的卡牌"
+    },
+    "shortcutHover": {
+      "hint": "僅限除錯模式。按住 Shift 鍵可一次放置 5 個標記。",
+      "exhaustHovered": "消耗／重整",
+      "placeDamage": "放置傷害標記",
+      "placeHorror": "放置恐懼標記",
+      "placeDoom": "放置毀滅標記",
+      "placeClue": "放置線索",
+      "placeResource": "放置資源"
+    },
+    "undoTo": "復原至",
+    "shortcutUndoActionStart": "復原至本次行動開始時",
+    "shortcutUndoTurnStart": "復原至本回合開始時",
+    "shortcutUndoPhaseStart": "復原至本階段開始時",
+    "shortcutUndoRoundStart": "復原至本輪開始時",
+    "gameOver": "遊戲結束"
   },
   "gameBar": {
     "closeLog": "關閉戰役紀錄",
@@ -417,7 +563,114 @@
     "splitView": "分割畫面",
     "viewBonded": "查看連結卡",
     "outOfPlay": "場外",
-    "exportLog": "匯出紀錄"
+    "exportLog": "匯出紀錄",
+    "shortcutToggleDebug": "切換除錯模式",
+    "shortcutSelectInvestigator": "查看調查員面板",
+    "shortcutSwitchPerspective": "切換至該調查員的視角",
+    "viewSettingSkipTriggersTitle": "略過觸發時機",
+    "viewSettingShowOtherPlayersHandsTitle": "顯示其他玩家的手牌",
+    "settings": {
+      "customWeaknessTitle": "自訂隨機弱點",
+      "customWeaknessDescription": "隨機抽取弱點及設置牌組時，納入所選自訂系列的基礎弱點。",
+      "customWeaknessSets": "已納入的系列",
+      "customWeaknessUnsorted": "未分類的自訂卡牌",
+      "customWeaknessEmpty": "你的收藏中沒有自訂基礎弱點。",
+      "customWeaknessSelect": "選擇系列，將其中的基礎弱點加入弱點池。",
+      "customWeaknessSaveFailed": "無法儲存弱點池，請再試一次。",
+      "customWeaknessLoadFailed": "無法載入自訂弱點系列，請重新開啟設定再試一次。",
+      "tabs": {
+        "table": "桌面",
+        "pacing": "遊戲節奏",
+        "soundMotion": "音效與動畫",
+        "cards": "卡牌",
+        "shared": "共用設定"
+      },
+      "scopeLabel": "適用範圍",
+      "scopeEverywhere": "所有遊戲",
+      "scopeThisGame": "本場遊戲",
+      "scope": {
+        "you": "你",
+        "browser": "此瀏覽器",
+        "game": "本場遊戲",
+        "everyone": "所有人"
+      },
+      "default": "預設",
+      "hideInertCardsTitle": "隱藏沒有持續效果的卡牌",
+      "hideInertCards": "設置完成後，將僅在構築牌組或設置時生效的永久卡（例如「危險處境」、「適應性」和「觀測」）疊放在遊戲區旁。",
+      "keybindingsTitle": "鍵盤快速鍵",
+      "keybindings": "使用 Tabletop Simulator 的快速鍵配置。部分快速鍵僅能在除錯模式下使用。",
+      "keybindingProfile": {
+        "default": "預設"
+      },
+      "inlineModalsTitle": "置頂對話框",
+      "inlineModals": "將對話框顯示在遊戲畫面頂端，避免遮住桌面。對話框內的內容可以捲動，方便在手機上操作。",
+      "soundsTitle": "音效",
+      "sounds": "在此瀏覽器播放音效。",
+      "extraAnimationsTitle": "額外動畫",
+      "extraAnimations": "顯示地點燃燒、宇宙使者光束等裝飾效果。關閉後仍會顯示遊戲所需的所有資訊。",
+      "extraAnimationsReducedMotion": "此裝置已設定減少動態效果，因此目前不會播放額外動畫。",
+      "cosmicEmissaryTitle": "啟用宇宙使者動畫",
+      "cosmicEmissary": "在「山谷的命運」中，以動畫顯示宇宙使者的連線效果。",
+      "asIfRulingTitle": "「視為」規則裁定",
+      "asIfRuling": "當一個觸發時機內又需要檢查其他觸發時機時，選擇依第一章或第二章的規則處理「視為」效果。此設定會影響本場遊戲的所有玩家。",
+      "drawSpotlightTitle": "放大顯示抽到的牌",
+      "drawSpotlight": "從自己的牌庫抽牌時，像抽到遭遇卡一樣放大顯示該牌。",
+      "drawSpotlightOff": "關閉",
+      "drawSpotlightUpkeep": "僅限補給階段",
+      "drawSpotlightEvery": "每次抽牌"
+    },
+    "chaosBagStats": {
+      "tokens": "{count} 個標記",
+      "chanceOfSuccess": "成功率",
+      "showOdds": "顯示機率",
+      "skill": "技能值",
+      "difficulty": "難度",
+      "reset": "重設",
+      "autoFail": "自動失敗",
+      "autoSuccess": "自動成功",
+      "caveat": "以抽取 1 個標記為基準，並計入祝福、詛咒和冰霜標記觸發的額外抽取。未計入要求再揭示 1 個標記的卡牌效果、抽到 2 個冰霜標記即自動失敗的規則，以及抽取多個標記再選 1 個的效果。"
+    },
+    "bonded": "連結卡",
+    "showOutOfPlay": "場外",
+    "debug": "除錯",
+    "toggleDebug": "切換除錯模式",
+    "debugEntities": "實體",
+    "exportLogConfirm": "匯出",
+    "exportLogWorking": "正在匯出……",
+    "exportLogFailed": "無法匯出紀錄",
+    "exportLogFormatLabel": "格式",
+    "exportLogFormat": {
+      "transcript": "文字紀錄（.txt）",
+      "json": "紀錄資料（.json）",
+      "trace": "追蹤紀錄（.txt）"
+    },
+    "exportLogFormatHint": {
+      "transcript": "依照畫面顯示的內容，以你使用的語言匯出紀錄。",
+      "json": "依照伺服器儲存的原始格式匯出每筆紀錄。",
+      "trace": "匯出未翻譯的訊息鍵，供回報錯誤時使用。"
+    },
+    "exportLogSample": "範例",
+    "exportLogScenario": "劇本",
+    "exportLogScope": "範圍",
+    "exportLogWholeCampaign": "整個戰役",
+    "debugExport": "匯出除錯資料",
+    "debugExportScenario": "匯出除錯資料（劇本）",
+    "debugExportFull": "匯出除錯資料（完整）",
+    "undo": "復原",
+    "restartScenario": "重新開始劇本",
+    "fileABug": "回報錯誤",
+    "fileBugPart1": "系統會儲存目前的遊戲狀態，並預先填寫 GitHub 的問題回報表單。你需要 GitHub 帳號才能繼續。",
+    "fileBugPart2": "建立問題回報只需片刻，完成後即可繼續遊戲。",
+    "fileBugPart3": "上傳的除錯檔案只包含最近 30 個步驟。請確認問題發生在這段期間內，否則請補充說明如何重現問題。",
+    "bugTitleholder": "請簡短概述問題",
+    "bugDescriptionholder": "請描述發生的情況",
+    "bugSubmittingTitle": "正在提交錯誤回報，可能需要幾分鐘，請稍候……",
+    "bugSubmittingContent": "完成後，系統會在新視窗中開啟 GitHub，你就可以繼續遊戲。",
+    "bugSubmittingFail": "無法提交錯誤回報",
+    "toggleSidebar": "顯示或隱藏側邊欄",
+    "spectators": "觀戰者",
+    "watching": "有 1 人正在觀戰 | 有 {count} 人正在觀戰",
+    "rotateLayout": "旋轉地點配置"
   },
   "investigator": {
     "discards": "棄牌堆",
@@ -565,7 +818,41 @@
     "Lock": "鎖",
     "Whistle": "哨子",
     "Ticket": "票券",
-    "Target": "目標"
+    "Target": "目標",
+    "Aether": "乙太",
+    "Antiquity": "古物",
+    "Brilliance": "光輝",
+    "Civilian": "市民",
+    "Corruption": "腐敗",
+    "DarknessLevel": "黑暗等級",
+    "Depletion": "損壞",
+    "Dose": "劑量",
+    "Durability": "耐久",
+    "Eclipse": "日蝕",
+    "Empowerment": "賦能",
+    "Growth": "生長",
+    "Inspiration": "靈感",
+    "Kindling": "引火物",
+    "Lead": "導引",
+    "Leyline": "靈脈",
+    "LostSoul": "迷失的靈魂",
+    "Offering": "貢品",
+    "Overgrowth": "蔓生",
+    "Pillar": "石柱",
+    "Portent": "預兆",
+    "Renown": "聲望",
+    "Rumor": "謠言",
+    "ScoutingReport": "探查報告",
+    "Scrap": "廢料",
+    "Shard": "碎片",
+    "Shell": "砲彈",
+    "Study": "考察",
+    "Suspicion": "可疑",
+    "Switch": "開關",
+    "Truth": "真相",
+    "Try": "嘗試次數",
+    "Warning": "警告",
+    "Wish": "願望"
   },
   "outcomeNote": {
     "neverSeenInTheWakingWorld": "……從此在清醒世界裡再也沒有人見過他們，也沒有人聽過他們的消息。",
@@ -822,5 +1109,121 @@
       "exile": "放逐的最後通牒：單場劇本模式不能使用具有「放逐」的卡牌。"
     },
     "betaBadge": "測試版"
-  }
+  },
+  "debugGame": "遊戲除錯",
+  "cardPool": {
+    "remaining": "還需加入 1 張牌 | 還需加入 {count} 張牌",
+    "complete": "已完成",
+    "joeDiamond": {
+      "title": "直覺牌組",
+      "candidates": "你的_洞察_事件卡"
+    },
+    "underworldMarket2": {
+      "title": "市場牌堆",
+      "candidates": "你的_違法_卡牌"
+    },
+    "stickToThePlan3": {
+      "title": "原定計劃",
+      "candidates": "你的_策略_和_供給_事件卡"
+    }
+  },
+  "or2": "{0}或{1}",
+  "or3": "{0}、{1}或{2}",
+  "and": "{0}和{1}",
+  "cardsUnderneath": "下方有 1 張牌 | 下方有 {count} 張牌",
+  "objectiveBlockedByFast": "你無法觸發快速能力，因此無法花費線索來推進場景。",
+  "drew": "{iname}抽到了{name}",
+  "Done With Mulligan": "完成起始手牌重抽",
+  "handSize": "手牌張數",
+  "needsSlots": "需要空的槽位",
+  "succeededBy": "成功，超出 {amount} 點",
+  "failedBy": "失敗，差 {amount} 點",
+  "cluesPerPlayerAsGroup": "全體調查員合計花費 {total} 個線索",
+  "placeCluesOnLocationsAsGroup": "全體調查員在各自所在地點合計放置 {total} 個線索",
+  "fromInvestigatorDeck": "來自{name}的牌庫",
+  "fromInvestigatorHand": "來自{name}的手牌",
+  "fromInvestigatorDiscard": "來自{name}的棄牌堆",
+  "waitingOn": {
+    "label": "正在等待這位調查員"
+  },
+  "partnerStatus": {
+    "safe": "安全",
+    "resolute": "堅毅",
+    "eliminated": "已淘汰"
+  },
+  "treachery": {
+    "discard": "棄掉",
+    "copyOf": "這張卡牌是複製品"
+  },
+  "modifier": {
+    "cannotCommitCards": "不能投入卡牌",
+    "difficulty": "難度",
+    "cancelEffects": "取消效果",
+    "cannotPerformSkillTest": "不能進行技能檢定",
+    "result": "檢定結果",
+    "skillValue": "技能值",
+    "doubleSuccess": "成功效果結算兩次",
+    "doubleDifficulty": "難度加倍",
+    "automaticallyFailIfSucceedByAtLeast": "若成功時超出難度至少 {amount} 點，則自動失敗",
+    "mayIgnoreLocationEffects": "可忽略地點效果",
+    "returnBlessedToChaosBag": "將 {bless} 放回混亂袋",
+    "skillIconsSubtract": "技能圖示改為扣減技能值",
+    "skillTestAutomaticallySucceeds": "技能檢定自動成功",
+    "revealAnotherChaosToken": "再揭示 1 個混亂標記",
+    "cancelMatchingChaosTokens": "取消符合條件的混亂標記，再揭示 1 個混亂標記",
+    "cancelMatchingChaosTokensShort": "取消符合條件的混亂標記"
+  },
+  "modifiersTitle": "修正項",
+  "draw": {
+    "shuffleBackIn": "將棄牌洗回牌庫",
+    "selectDraw": "指定抽牌",
+    "shuffle": "洗牌"
+  },
+  "encounterDeck": {
+    "draw": "抽牌"
+  },
+  "player": {
+    "viewDeck": "查看牌庫",
+    "cannotPlay": "受某個效果影響，你不能打出這張牌",
+    "cannotPlayBecause": "受{source}影響，你不能打出這張牌",
+    "cannotCommit": "受某個效果影響，你不能投入這張牌",
+    "cannotCommitBecause": "受{source}影響，你不能投入這張牌",
+    "cannotPlayOrCommit": "受某個效果影響，你不能打出或投入這張牌",
+    "cannotPlayOrCommitBecause": "受{source}影響，你不能打出或投入這張牌",
+    "cannotDiscoverClues": "受某個效果影響，你不能發現線索",
+    "cannotDiscoverCluesBecause": "受{source}影響，你不能發現線索",
+    "cannotSpendClues": "受某個效果影響，你不能花費線索",
+    "cannotSpendCluesBecause": "受{source}影響，你不能花費線索",
+    "cannotDiscoverOrSpendClues": "受某個效果影響，你不能發現或花費線索",
+    "cannotDiscoverOrSpendCluesBecause": "受{source}影響，你不能發現或花費線索",
+    "silenceCard": "暫停提示，隱藏這張牌期間略過它的自由觸發能力與反應能力",
+    "unsilenceCard": "恢復提示，再次顯示這張牌的觸發選項"
+  },
+  "enemy": {
+    "debug": "除錯"
+  },
+  "location": {
+    "under": "下方（{count}）"
+  },
+  "resourcesAria": {
+    "assignAllHorror": "分配所有恐懼"
+  },
+  "pickSupplies": {
+    "investigatorPortrait": "調查員肖像"
+  },
+  "deckToolbar": {
+    "searchDecks": "搜尋牌組…",
+    "sortName": "排序依據：名稱",
+    "sortClass": "排序依據：職階",
+    "sortRecent": "排序依據：最近使用"
+  },
+  "phaseTransition": {
+    "CampaignPhase": "戰役階段",
+    "InvestigationPhase": "調查階段",
+    "EnemyPhase": "敵人階段",
+    "UpkeepPhase": "補給階段",
+    "MythosPhase": "神話階段"
+  },
+  "gameAbandonedTitle": "所有人都已離開",
+  "gameAbandoned": "玩家都已離開這場遊戲，觀戰結束。"
 }

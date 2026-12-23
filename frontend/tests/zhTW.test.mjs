@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import { analyze, checkPrimary, compareCoverage, editionHash, guides } from '../scripts/zh-tw.mjs'
-import { scopes, zhTWDraft } from '../scripts/zh-tw-play.mjs'
+import { fillPlayText, scopes } from '../scripts/zh-tw-play.mjs'
 
 const card = { code: '01044', pack_code: 'test', name: 'Sample', position: 44, xp: 0, text: 'Sample text' }
 const zh = { ...card, name: '既有名稱', real_name: 'Sample' }
@@ -124,14 +124,38 @@ test('guide import requires known file, unchanged English, unique key and matchi
   assert.throws(() => guides([{ ...entry, englishSha256: 'old' }], root), /source/)
 })
 
-test('dictionary stage preserves markup, placeholders, URLs and icon syntax', t => {
+test('gameplay coverage reports untranslated UI without importing other Chinese locales', t => {
   const root = temporary(t)
-  for (const name of ['STCharacters','STPhrases','TWVariants','TWVariantsPhrases']) {
-    writeFileSync(join(root, name + '.txt'), name === 'STCharacters' ? '组\t組\n' : '')
+  const locales = join(root, 'src/locales')
+  for (const scope of scopes) mkdirSync(join(locales, 'en', scope, 'scenarios'), { recursive: true })
+  mkdirSync(join(locales, 'zh-tw/guides'), { recursive: true })
+  const save = (file, data) => writeFileSync(join(locales, file + '.json'), JSON.stringify(data))
+  save('en/base', { game: { play: 'Play', investigator: 'Investigator', empty: 'Start' },
+    slashOr: '{0}/{1}', site: 'ArkhamDB', link: '@:game.play' })
+  for (const lang of ['zh', 'zh-cn']) {
+    mkdirSync(join(locales, lang))
+    save(lang + '/base', { game: { play: '遊玩' } })
   }
-  const convert = zhTWDraft(root)
-  assert.equal(convert('<b title="组">卡组</b>{n} [test] @:next.id https://a.test/组', true),
-    '<b title="组">牌組</b>{n} [test] @:next.id https://a.test/组')
+  save('zh-tw/base', { game: { investigator: '调查员', empty: '  ' } })
+  save('zh-tw/campaigns', { campaignNames: { '01': '戰役' }, scenarioNames: { '01104': '劇本' } })
+  save('en/theForgottenAge/base', { title: 'Title' })
+  const overlay = { theForgottenAge: { title: '審訂標題' } }
+  const report = fillPlayText(root, overlay, [
+    { type_code: 'scenario', code: '01104', name: '卡牌名稱' },
+    { type_code: 'scenario', code: '04205', name: '久遠腹地' },
+  ], {})
+  assert.deepEqual(report.gaps, ['game.play', 'game.empty'])
+  assert.deepEqual(report.counts.ui, { source: 6, ready: 4, missing: 2 })
+  assert.deepEqual(report.simplifiedWarnings, ['game.investigator'])
+  assert.equal(overlay.game, undefined)
+  assert.equal(overlay.slashOr, '{0}/{1}')
+  assert.equal(overlay.site, 'ArkhamDB')
+  assert.equal(overlay.link, '@:game.play')
+  assert.equal(overlay.returnToTheForgottenAge.title, '審訂標題')
+  assert.equal(overlay.catalogNames.campaigns['01'].name, '戰役')
+  assert.equal(overlay.catalogNames.scenarios['01104'].name, '劇本')
+  assert.equal(overlay.scenarioNames['04205a'], '久遠腹地，第一章')
+  assert.equal(overlay.scenarioNames['04205b'], '久遠腹地，第二章')
 })
 
 test('release gate ignores later cycles but fails on priority message or front/back rule holes', () => {

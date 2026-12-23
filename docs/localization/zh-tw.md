@@ -26,38 +26,51 @@ The paths and commands below are relative to `frontend/`.
 - The web client includes the [campaign guides](../../frontend/src/locales/zh-tw/guides/),
   [optional narrative rewrites](../../frontend/src/locales/zh-tw/narratives/olausWormius/)
   and community translations under each project's `locales/zh-tw/` directory.
-  These work without the Windows control panel or external data. The Windows
-  dictionary step supplements remaining interface prompts.
+  These work without the Windows control panel or external data.
+
+## Taiwan terminology
+
+Translate new prompts from the English message and check the control or rule
+that uses it. Keep player-facing text in the tracked locale. Use the printed
+card name for a named card and preserve icons, trait markup, placeholders and
+plural branches. For example, the English `and` message says “or”, but
+`AbilityButton.vue` uses it to join both skills in `AndAbilitySkills`.
+
+| English | Taiwan UI | Usage |
+| --- | --- | --- |
+| investigator / lead investigator | 調查員 / 調查員隊長 | Player characters |
+| campaign / scenario | 戰役 / 劇本 | Game structure |
+| act / agenda | 場景 / 密謀 | Add 卡 when referring to the card |
+| asset / story asset | 支援卡 / 劇情支援卡 | Card type |
+| basic weakness | 基礎弱點 | Random weakness pool |
+| deck / draw pile | 牌組 / 牌庫 | Deck construction vs. drawing during play |
+| commit / play | 投入 / 打出 | Skill test vs. playing a card |
+| skill test / skill value | 技能檢定 / 技能值 | Test and statistic |
+| damage / horror | 傷害 / 恐懼 | Separate types of harm |
+| round / phase / turn | 輪 / 階段 / 回合 | Timing |
+| setup / settings | 設置 / 設定 | Scenario preparation vs. preferences |
+| undo / reset | 復原 / 重設 | History vs. defaults |
 
 ## Generate and check local translations
 
-Run these commands from `frontend/` with the Node version specified in
-`package.json`. You can run the first comparison on its own. The script
-does not download files.
+Run these commands from `frontend/` with the Node version in `package.json`.
+The first command audits the tracked messages without writing an overlay.
+The last two generate and verify the optional web supplement used by the host.
 
-    node scripts/zh-tw.mjs --report translation-private/base.json
-    node scripts/zh-tw.mjs --dictionary ../../opencc --check-primary --apply --report translation-private/play.json
-    node scripts/zh-tw.mjs --dictionary ../../opencc --check
-    node --test tests/zhTW.test.mjs tests/zhTWCards.test.mjs tests/zhTWStories.test.mjs tests/localeMarkup.test.mjs
+    npm run audit:zh-tw -- --check-primary --report translation-private/play.json
+    node scripts/zh-tw.mjs --check-primary --apply
+    node scripts/zh-tw.mjs --check
 
-Point `--dictionary` at the OpenCC `data/dictionary` directory containing
-`STCharacters.txt`, `STPhrases.txt`, `TWVariants.txt` and `TWVariantsPhrases.txt`.
-Use [this OpenCC revision](https://github.com/BYVoid/OpenCC/tree/6ec93bf4313c660b3e47ae275670c28eebde6aff/data/dictionary)
-to reproduce the preview.
+The audit checks selected gameplay UI and campaigns from the core set through
+cycle six against English. Inspect `play.gaps`, `play.counts` and
+`play.simplifiedWarnings`. The warning list flags selected Simplified characters
+for review and cannot detect every mixed-script string. The script never
+converts text or fills missing prompts from another Chinese locale. The
+`ready` count includes symbols and names that need no translation. The overlay
+retains scenario titles and catalog aliases. Coverage does not establish
+that a translation conveys the rules correctly.
 
-The script fills gaps in selected UI messages and campaigns from the core set
-through cycle six. It looks for existing Chinese text first, applying dictionary
-conversion and Taiwanese terminology only where needed. Treat automatic output
-as a draft. The script leaves card text unconverted and takes scenario menu
-titles directly from Chinese scenario reference cards. It checks placeholders
-against the English messages and keeps English when they differ.
-
-Review `play.gaps`, `play.provenance` and `play.counts` in the report.
-The `ready` count includes symbols and links that need no translation.
-The `draft` count includes reused text awaiting review. Coverage alone cannot
-establish that a translation conveys the rules correctly.
-
-- `--check-primary` requires `--dictionary`. It checks names and rules text for
+- `--check-primary` checks names and rules text for
   card codes starting with `01` through `05`, plus the selected UI and campaign
   messages from the core set through cycle four. This check excludes Return to
   sets, standalone scenarios and the new Chapter Two release. Cycles seven
@@ -73,7 +86,7 @@ including `pack/`, `translations/zh/pack/` and `translations/zh/packs.json`.
 You can also use a review file alone. The following command writes a comparison
 report. Only `--apply` writes the file consumed by the build.
 
-    node scripts/zh-tw.mjs --data ../../arkhamdb-json-data --dictionary ../../opencc --review ../../my-review.json --report translation-private/compare.json
+    node scripts/zh-tw.mjs --data ../../arkhamdb-json-data --review ../../my-review.json --report translation-private/compare.json
 
 Match cards by code, edition, pack code, position, variants and reprint
 relationships. Where available, the external English name, type and experience
@@ -129,8 +142,8 @@ import. Save review inputs and their sources separately. Leave
 
 After an upstream update, compare reports using the same arguments, resolve
 conflicts manually, then add `--apply`. Replace it with `--check` to verify the
-output. Each run rebuilds the entire result, so keep the same `--review`,
-`--data` and `--dictionary` inputs throughout.
+output. Each run rebuilds the entire result, so keep the same `--review` and
+`--data` inputs throughout.
 
 Consult the [ArkhamDB API](https://arkhamdb.com/api/) and each provider's terms.
 Access alone does not grant redistribution rights for full card text, stories
@@ -300,8 +313,7 @@ HyperActros, kaixinqi, llwwbb and Jiduo Zhang, and to Matthew Mongeau and
 David Jensenius for upstream integration. See the original
 [Chinese card changes](https://github.com/halogenandtoast/ArkhamHorror/commit/16ae923eb017e2e29c7822553b2071afbb0feb03)
 and [scenario translation work](https://github.com/halogenandtoast/ArkhamHorror/commit/a42e80172dff666a28723bc96868bce4a66011af).
-The [OpenCC dictionaries and notices](../../tools/ArkhamHost/app/native/opencc/)
-are retained under their original license. The translations are AI-assisted
+The translations are AI-assisted
 drafts and have not received complete human or tabletop review.
 
 The English comparison restored abridged scene text and consequence lists,

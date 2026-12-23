@@ -36,9 +36,7 @@ latest tag.
   [pull request #1943](https://github.com/Kamalisk/arkhamdb-json-data/pull/1943).
   The pull request covers only the five Chapter Two investigator decks. Do
   not describe community data as a complete official Traditional Chinese set.
-- Local drafts use OpenCC dictionaries under the Apache License 2.0. See
-  [app/native/opencc](../app/native/opencc) for the original dictionaries and notices.
-  [OpenCC revision](https://github.com/BYVoid/OpenCC/tree/6ec93bf4313c660b3e47ae275670c28eebde6aff)
+- The interface uses tracked Taiwan messages. Priority checks run offline without a conversion dictionary.
 - You may place a review.json file and an arkhamdb folder in [app/native/local](../app/native/local)
   if you have permission to use their contents. Stop the game before updating
   them. The next launch rebuilds the site. Players receive the text, so keep

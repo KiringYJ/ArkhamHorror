@@ -14,9 +14,8 @@ COPY --from=upstream /scripts/validate-locale-catalog.py ./scripts/
 COPY zh-tw.patch /tmp/zh-tw.patch
 RUN git apply --check /tmp/zh-tw.patch && git apply /tmp/zh-tw.patch
 WORKDIR /opt/arkham/src/frontend
-COPY opencc /opt/opencc
 COPY local /opt/tw-input
-RUN set -eu; set -- --dictionary /opt/opencc; \
+RUN set -eu; set --; \
     if [ -f /opt/tw-input/review.json ]; then set -- "$@" --review /opt/tw-input/review.json; fi; \
     if [ -f /opt/tw-input/arkhamdb/translations/zh/packs.json ]; then set -- "$@" --data /opt/tw-input/arkhamdb; fi; \
     node scripts/zh-tw.mjs "$@" --check-primary --apply --report /tmp/zh-tw.json && node scripts/zh-tw.mjs "$@" --check

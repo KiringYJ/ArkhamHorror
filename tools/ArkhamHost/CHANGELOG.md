@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Replaced build-time OpenCC conversion with 333 tracked Taiwan UI translations.
+  The host checks coverage without shipping dictionaries.
+
 - Expanded the Traditional Chinese help in the host panel with setup, deck
   import, invitation and recovery instructions.
 - Split the Windows documentation into [topic guides](README.md#guides).

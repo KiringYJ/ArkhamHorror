@@ -284,7 +284,7 @@ function atomic(path, data) {
 // Scope the first playable release by printed set number. Check each face
 // with rules in the English source. Subtitles and flavor stay in the audit.
 export function checkPrimary(report) {
-  if (!report.play) throw Error('Use --dictionary to check priority gameplay messages')
+  if (!report.play) throw Error('Missing gameplay coverage report')
   const priority = report.rows.filter(row => /^0[1-5]/.test(row.code))
   for (const prefix of ['01','02','03','04','05']) {
     if (!priority.some(row => row.code.startsWith(prefix))) throw Error('Missing card set ' + prefix)
@@ -299,7 +299,7 @@ export function checkPrimary(report) {
 
 function cli() {
   const {values:v} = parseArgs({options:{
-    dictionary:{type:'string'}, data:{type:'string'}, review:{type:'string'}, report:{type:'string'},
+    data:{type:'string'}, review:{type:'string'}, report:{type:'string'},
     apply:{type:'boolean'}, check:{type:'boolean'}, 'fail-on-missing':{type:'boolean'},
     'check-primary':{type:'boolean'}, 'compare-zh':{type:'string'},
   }})
@@ -314,7 +314,7 @@ function cli() {
   const bundled = join(root,'src/locales/zh-tw-cards.json')
   const {cards,report} = analyze(english,chinese,db,review.cards,read(bundled))
   const story = guides(review.guides ?? [])
-  if (v.dictionary) report.play = fillPlayText(root,v.dictionary,story.campaigns,chinese,cards)
+  report.play = fillPlayText(root,story.campaigns,chinese,cards)
   report.guides = story.report
   report.sources = {english:dig(readFileSync(files[0])), zh:dig(readFileSync(files[1])), bundled:dig(readFileSync(bundled)),
     external:db?.hashes, matched1943:db?.attested, review:v.review ? dig(readFileSync(v.review)) : undefined}
@@ -327,21 +327,18 @@ function cli() {
   }
   if (v.report) {
     const filename = resolve(v.report)
-    const protectedDirs = ['public','src','scripts',...(v.data ? [resolve(v.data)] : []),
-      ...(v.dictionary ? [resolve(v.dictionary)] : [])].map(p=>resolve(root,p))
+    const protectedDirs = ['public','src','scripts',...(v.data ? [resolve(v.data)] : [])].map(p=>resolve(root,p))
     if (protectedDirs.some(p => filename.startsWith(join(p,'/'))) ||
         [output,...[v.review,v['compare-zh']].filter(Boolean).map(p => resolve(p))].includes(filename)) throw Error('Unsafe report path')
     atomic(filename,JSON.stringify(report,null,2)+'\n')
   }
   const {names,rules,descriptions:details,changes,pr1943} = report.counters
   console.log(JSON.stringify({total:report.total,names,rules,descriptions:details,pr1943,changes,
-    warnings:report.warnings.length,extra:report.extraExternalCodes.length,guides:report.guides.length}))
+    warnings:report.warnings.length,simplifiedWarnings:report.play.simplifiedWarnings.length,
+    extra:report.extraExternalCodes.length,guides:report.guides.length}))
   if (v['fail-on-missing'] && (names.missing || rules.missing || details.missing)) throw Error('Untranslated cards remain')
   if (v['check-primary']) checkPrimary(report)
-  if (v.apply) {
-    if (!v.dictionary && !v.review && !v.data) throw Error('No data or review input. Nothing was overwritten.')
-    atomic(output,body)
-  }
+  if (v.apply) atomic(output,body)
   if (v.check && (!existsSync(output) || clean(readFileSync(output,'utf8')) !== body)) throw Error('Outdated local translations')
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) cli()
