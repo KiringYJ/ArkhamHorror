@@ -14,6 +14,7 @@ import {
 import ArkhamBuildLogo from '@/components/icons/ArkhamBuildLogo.vue'
 import ArkhamDbDeck from '@/arkham/components/ArkhamDbDeck.vue';
 import { ArkhamDbDecklist } from '@/arkham/types/Deck';
+import { useDbCardStore } from '@/stores/dbCards'
 import { useCardStore } from '@/stores/cards'
 import { isDevBuild } from '@/arkham/displayRules'
 import { normalizeArkhamBuildDeckCodes } from '@/arkham/arkhamBuildImport'
@@ -31,6 +32,7 @@ const props = withDefaults(defineProps<{
 const emit = defineEmits(['newDeck', 'newDeckList'])
 
 const store = useCardStore()
+const dbCards = useDbCardStore()
 const investigators = ref<string[]>([])
 const { cards }  = storeToRefs(store)
 
@@ -79,7 +81,8 @@ const visibleBuildDecks = computed(() => {
   const needle = buildSearch.value.trim().toLowerCase()
   const matches = needle
     ? buildDecks.value.filter((d) => d.decklist.name.toLowerCase().includes(needle) ||
-        (d.decklist.investigator_name ?? '').toLowerCase().includes(needle))
+        (d.decklist.investigator_name ?? '').toLowerCase().includes(needle) ||
+        investigatorName(d.decklist).toLowerCase().includes(needle))
     : buildDecks.value
   return [...matches].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
 })
@@ -133,7 +136,7 @@ function validationErrorsFromResponse(err: unknown): string[] {
     if (payload && typeof payload === 'object' && 'message' in payload) {
       return [String((payload as { message: unknown }).message)]
     }
-    return ['Unable to validate deck']
+    return [t('newDeck.validationFailed')]
   }
 
   return payload.map((e) => {
@@ -142,15 +145,18 @@ function validationErrorsFromResponse(err: unknown): string[] {
       : String(e)
     const key = normalizeCode(code)
     const hit = cardByCode.value.get(key)
-    if (hit) return hit.xp ? `${hit.name.title} (${hit.xp})` : hit.name.title
+    if (hit) {
+      const name = dbCards.getDbCard(key)?.name ?? hit.name.title
+      return hit.xp ? `${name} (${hit.xp})` : name
+    }
     /* Not an official card, so try the custom library before giving up on the
      * name. The code arrives either as this app's own derived code or as the
      * arkham.build id the deck was built against, which derives to it. A def
      * stores its code with the leading `c` that `normalizeCode` strips. */
     const custom =
       libraryCard(`c${key}`) ?? libraryCard(`c${arkhamBuildCustomCardCode(key)}`)
-    if (custom) return `${custom.def.name.title} (custom)`
-    return `Unknown card: ${code}`
+    if (custom) return t('newDeck.customCard', { name: custom.def.name.title })
+    return t('newDeck.unknownCard', { code })
   })
 }
 
@@ -226,10 +232,17 @@ const resolvedInvestigatorCode = (d: ArkhamDbDecklist) => {
   return meta?.alternate_front ?? d.investigator_code
 }
 
+function investigatorName(list: ArkhamDbDecklist) {
+  return dbCards.getDbCard(normalizeCode(resolvedInvestigatorCode(list)))?.name ?? list.investigator_name ?? ''
+}
+
+const fileName = ref('')
+
 function loadDeckFromFile(e: Event) {
   valid.value = false
   const files = (e.target as HTMLInputElement).files || (e as DragEvent).dataTransfer?.files || [];
   const deck = files[0]
+  fileName.value = deck?.name ?? ''
   if (deck) {
     const reader = new FileReader()
     reader.onloadend = (e1: ProgressEvent<FileReader>) => {
@@ -250,7 +263,7 @@ function loadDeckFromFile(e: Event) {
       } else if (isArkhamBuildPlaceholder(resolvedInvestigatorCode(data))) {
         onPlaceholderInvestigator()
       } else {
-        investigatorError.value = t('newDeck.investigatorNotImplemented', { investigator: data.investigator_name })
+        investigatorError.value = t('newDeck.investigatorNotImplemented', { investigator: investigatorName(data) })
       }
       deckId.value = data.id.toString()
       deckName.value = data.name
@@ -284,7 +297,7 @@ async function loadDeck() {
   } else if (isArkhamBuildPlaceholder(invCode)) {
     await onPlaceholderInvestigator()
   } else {
-    investigatorError.value = t('newDeck.investigatorNotImplemented', { investigator: dl.investigator_name })
+    investigatorError.value = t('newDeck.investigatorNotImplemented', { investigator: investigatorName(dl) })
   }
 
   deckId.value = String(dl.id)
@@ -411,7 +424,7 @@ async function createDeck() {
                   <img class="build-portrait" :src="portraitImage(resolvedInvestigatorCode(d.decklist))" />
                   <span class="build-deck-body">
                     <span class="build-deck-name">{{ d.decklist.name }}</span>
-                    <span class="build-deck-meta">{{ d.decklist.investigator_name }}</span>
+                    <span class="build-deck-meta">{{ investigatorName(d.decklist) }}</span>
                   </span>
                   <span class="build-deck-source">{{ d.source === 'arkhamdb' ? 'ArkhamDB' : '' }}</span>
                 </button>
@@ -422,12 +435,10 @@ async function createDeck() {
 
         <ArkhamDbDeck v-else-if="source === 'link'" v-model="deckList" />
 
-        <input
-          v-else
-          type="file"
-          accept=".json,application/json"
-          @change="loadDeckFromFile"
-        />
+        <label v-else class="deck-file">
+          {{ fileName || t('newDeck.filePicker') }}
+          <input type="file" accept=".json,application/json" @change="loadDeckFromFile" />
+        </label>
         <div v-if="placeholderInvestigator" class="placeholder-investigator">
           <p class="build-note">{{ t('newDeck.placeholderInvestigator') }}</p>
           <select
@@ -473,6 +484,29 @@ async function createDeck() {
 </template>
 
 <style scoped>
+.deck-file {
+  position: relative;
+  cursor: pointer;
+  text-align: center;
+  padding: 12px;
+  overflow-wrap: anywhere;
+  border: 1px dashed currentColor;
+  border-radius: 6px;
+}
+
+.deck-file:focus-within {
+  outline: 2px solid currentColor;
+}
+
+.deck-file input[type="file"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
 .placeholder-investigator {
   display: flex;
   flex-direction: column;
@@ -497,29 +531,6 @@ async function createDeck() {
 
     &:focus {
       border-color: rgba(110, 134, 64, 0.7);
-    }
-  }
-  :deep(input[type=file]) {
-    padding: 8px 12px;
-    color: #888;
-    cursor: pointer;
-
-    &::file-selector-button {
-      background: rgba(255,255,255,0.08);
-      border: 1px solid rgba(255,255,255,0.15);
-      border-radius: 4px;
-      color: #ccc;
-      padding: 5px 12px;
-      font-size: 0.82em;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      cursor: pointer;
-      margin-right: 10px;
-      transition: background 150ms ease;
-
-      &:hover {
-        background: rgba(255,255,255,0.14);
-      }
     }
   }
   .portrait {

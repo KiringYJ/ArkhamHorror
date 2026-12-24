@@ -1,38 +1,31 @@
-import { TabooList } from '@/arkham/types/TabooList'
+import type { TabooList } from '@/arkham/types/TabooList'
 
-export function displayTabooList(taboo: TabooList): string {
-  switch (taboo) {
-    case "TabooList15": return "1.5 (Apr 23, 2019)"
-    case "TabooList16": return "1.6 (Sep 27, 2019)"
-    case "TabooList18": return "1.8 (Oct 15, 2020)"
-    case "TabooList19": return "1.9 (Jun 28, 2021)"
-    case "TabooList20": return "2.0 (Aug 26, 2022)"
-    case "TabooList21": return "2.1 (Aug 30, 2023)"
-    case "TabooList22": return "2.2 (Feb 20, 2024)"
-    case "TabooList23": return "2.3 (Oct 24, 2024)"
-    case "TabooList24": return "2.4 (Jul 11, 2025)"
-    case "TabooList25": return "2.5 (Feb 21, 2026)"
-    default: return "Unknown Taboo List"
-  }
+// The array order matches the one-based ArkhamDB taboo_id.
+const versions: [TabooList, string][] = [
+  ['TabooList15', '2019-04-23'],
+  ['TabooList16', '2019-09-27'],
+  ['TabooList18', '2020-10-15'],
+  ['TabooList19', '2021-06-28'],
+  ['TabooList20', '2022-08-26'],
+  ['TabooList21', '2023-08-30'],
+  ['TabooList22', '2024-02-20'],
+  ['TabooList23', '2024-10-24'],
+  ['TabooList24', '2025-07-11'],
+  ['TabooList25', '2026-02-21'],
+]
+
+function formatVersion(entry: [TabooList, string] | undefined, locale: string, unknown: string) {
+  if (!entry) return unknown
+  const [taboo, date] = entry
+  const version = taboo.slice(-2).split('').join('.')
+  const formatted = new Date(date).toLocaleDateString(locale, { dateStyle: 'medium', timeZone: 'UTC' })
+  return `${version} (${formatted})`
 }
 
-function tabooListIdToTabooList(tabooId: number): TabooList | null {
-  switch (tabooId) {
-    case 1: return "TabooList15"
-    case 2: return "TabooList16"
-    case 3: return "TabooList18"
-    case 4: return "TabooList19"
-    case 5: return "TabooList20"
-    case 6: return "TabooList21"
-    case 7: return "TabooList22"
-    case 8: return "TabooList23"
-    case 9: return "TabooList24"
-    case 10: return "TabooList25"
-    default: return null
-  }
+export function displayTabooList(taboo: TabooList, locale = 'en', unknown = 'Unknown Taboo List'): string {
+  return formatVersion(versions.find(([key]) => key === taboo), locale, unknown)
 }
 
-export function displayTabooId(tabooId: number): string {
-  const taboo = tabooListIdToTabooList(tabooId)
-  return taboo ? displayTabooList(taboo) : "Unknown Taboo List"
+export function displayTabooId(tabooId: number, locale = 'en', unknown = 'Unknown Taboo List'): string {
+  return formatVersion(versions[tabooId - 1], locale, unknown)
 }

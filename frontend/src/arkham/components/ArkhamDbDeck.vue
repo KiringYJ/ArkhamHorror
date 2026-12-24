@@ -30,12 +30,12 @@ async function loadDeck() {
       const data = await response.json()
       const deckData = processArkhamBuildDeck(data, deckUrl.value)
       if (Object.keys(deckData.slots).length === 0) {
-        error.value = "Is this deck empty?"
+        error.value = 'newDeck.empty'
       } else{
         model.value = deckData
       }
     } else {
-      error.value = "Could not find deck, please make sure you have created a public share."
+      error.value = 'newDeck.shareNotFound'
     }
   } else if (matches = deck.value.match(arkhamBuildDecklistRegex)) {
     deckUrl.value = `https://api.arkham.build/v1/public/share/${matches[1]}?type=decklist`
@@ -45,15 +45,15 @@ async function loadDeck() {
         const data = await response.json()
         const deckData = processArkhamBuildDeck(data, deckUrl.value)
         if (Object.keys(deckData.slots).length === 0) {
-          error.value = "Is this deck empty?"
+          error.value = 'newDeck.empty'
         } else{
           model.value = deckData
         }
       } else {
-        error.value = "Could not find decklist."
+        error.value = 'newDeck.listNotFound'
       }
     } catch {
-      error.value = "Could not find decklist."
+      error.value = 'newDeck.listNotFound'
     }
   }
 }
@@ -76,7 +76,7 @@ function pasteDeck(evt: ClipboardEvent) {
     v-bind:placeholder="$t('create.deckUrlPlaceholder')"
   />
   <div class="error" v-if="error && isArkhamBuild">
-    <p>{{ error }}</p>
+    <p>{{ $t(error) }}</p>
      <img :src="imgsrc('ui/arkham-build-public-share.jpg')" />
   </div>
 </template>

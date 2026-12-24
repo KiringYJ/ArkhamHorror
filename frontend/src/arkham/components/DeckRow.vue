@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { displayTabooId } from '@/arkham/taboo';
 import {cardImg, localizeArkhamDBBaseUrl, investigatorClass} from '@/arkham/helpers';
@@ -13,6 +14,7 @@ interface Props {
 }
 
 const props = defineProps<Props>()
+const { t, locale } = useI18n()
 const router = useRouter()
 
 function navigateToDeck() {
@@ -41,14 +43,14 @@ const hasOverlay = computed(() => !overlayIsEmpty(props.deck.overlay ?? null))
 
 const tabooList = computed(() => {
   const list = Arkham.deckPlayList(props.deck)
-  return list.taboo_id ? displayTabooId(list.taboo_id) : null
+  return list.taboo_id ? displayTabooId(list.taboo_id, locale.value, t('deck.unknownTaboo')) : null
 })
 
 // Makes the "recently used" sort legible: the row says what it is being ordered by.
 const lastPlayed = computed(() => {
   if (!props.deck.lastUsedAt) return null
   const d = new Date(props.deck.lastUsedAt)
-  return isNaN(d.getTime()) ? null : d.toLocaleDateString()
+  return isNaN(d.getTime()) ? null : d.toLocaleDateString(locale.value)
 })
 </script>
 
@@ -61,15 +63,15 @@ const lastPlayed = computed(() => {
           <span
             v-if="hasOverlay"
             class="overlay-badge"
-            title="Overlay — this deck is laid over with custom cards"
-            aria-label="Overlay"
+            :title="t('deckOverlay.tooltip')"
+            :aria-label="t('deckOverlay.title')"
           >
             <font-awesome-icon icon="layer-group" />
           </span>
           <span class="deck-name">{{ deck.name }}</span>
         </div>
         <div class="deck-badges">
-          <span v-if="tabooList" class="taboo-badge"><font-awesome-icon icon="book" /> Taboo: {{ tabooList }}</span>
+          <span v-if="tabooList" class="taboo-badge"><font-awesome-icon icon="book" /> {{ t('create.tabooList', { tabooList }) }}</span>
           <span class="last-played">
             {{ lastPlayed ? $t('deck.lastPlayed', { date: lastPlayed }) : $t('deck.neverPlayed') }}
           </span>

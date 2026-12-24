@@ -1,9 +1,10 @@
 <script lang="ts" setup>
 import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { isCustomCardCode } from '@/arkham/customCards'
 import { localizeArkhamDBBaseUrl } from '@/arkham/helpers'
 import { altFrontImage, cardBackImage, cardFrontImage, hasCardBackArt } from '@/arkham/cardArt'
-import { cardCost, cardIcons, cardSetText, cardTraits, cardType, levelText } from '@/arkham/cardDetails'
+import { cardCost, cardIcons, cardSet, cardSetText, cardTraits, cardType, levelText } from '@/arkham/cardDetails'
 import type { CardDef } from '@/arkham/types/CardDef'
 import { useUnwatermarked } from '@/arkham/unwatermark'
 
@@ -35,11 +36,20 @@ const frontDisplay = useUnwatermarked(frontSrc)
 const backDisplay = useUnwatermarked(backImage)
 
 const title = computed(() => props.unimplemented ? `#${props.card.art}` : props.card.name.title)
-const type = computed(() => props.card.cardType ? cardType(props.card) : '')
+const { t, te } = useI18n()
+const type = computed(() => {
+  const key = `customCardSets.types.${props.card.cardType}`
+  return te(key) ? t(key) : props.card.cardType ? cardType(props.card) : ''
+})
 const cost = computed(() => cardCost(props.card))
 const icons = computed(() => cardIcons(props.card))
 const traits = computed(() => cardTraits(props.card))
-const setText = computed(() => cardSetText(props.card))
+const setText = computed(() => {
+  const set = cardSet(props.card)
+  if (set) return cardSetText(props.card, t(`cardsView.packNames.${set.code}`, set.name))
+  if (!isCustomCardCode(props.card.art)) return t('deck.unknownSet')
+  return props.card.meta?.set ? cardSetText(props.card) : t('cardsView.custom')
+})
 
 // Neither site knows a card you built yourself.
 const isCustom = computed(() => isCustomCardCode(props.card.art))
@@ -118,7 +128,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
               <dt>{{ $t('cardsList.class') }}</dt>
               <dd>
                 <span v-for="(sym, i) in card.classSymbols" :key="sym" :class="`${sym.toLowerCase()}-sym`">
-                  {{ sym }}{{ i < card.classSymbols.length - 1 ? ', ' : '' }}
+                  {{ te(`classes.${sym.toLowerCase()}`) ? t(`classes.${sym.toLowerCase()}`) : sym }}{{ i < card.classSymbols.length - 1 ? ', ' : '' }}
                 </span>
               </dd>
             </template>
