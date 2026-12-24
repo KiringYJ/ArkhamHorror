@@ -65,6 +65,15 @@ reused. To switch back, stop the room and choose the release button. The
 launcher refuses a database with unknown migrations. It preserves the
 retired Third Edition migration record from older installations.
 
+After a local build starts and passes the game checks, the launcher removes
+obsolete worktree tags created by this room. It skips images referenced by
+running or stopped containers, other rooms' builds and older images without
+an ownership label. Release launches do not trigger cleanup. A cleanup
+failure leaves the game running and the next local launch retries it.
+For isolated tests, record new image IDs and the test project before
+disposing of the test directory. Remove the test project's remaining new
+tags only after checking their IDs, ownership and container references.
+
 For a standalone release, publish the matching image pair first. Update
 the revision, schema and both image references together in
 [Images.hs](../src/Images.hs). The frontend uses that same fork revision

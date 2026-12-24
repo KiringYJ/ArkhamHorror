@@ -60,9 +60,15 @@ and TypeScript client in `frontend/` serves the Living Card Game (LCG).
   `docker image rm --no-prune <tag>` after the containers exit, even if
   tests fail. First verify each tag still points to the recorded ID.
   Check for leftovers and report any that could not be removed safely.
-- Limit routine cleanup to artifacts created by the current task. Preserve
-  launcher images, pre-existing images, volumes and build caches. Never
-  use forced removal or global prune commands for routine cleanup.
+- For isolated launcher tests, record the test room ID and newly created
+  image IDs. After stopping test containers, remove only verified test-owned
+  tags, including the last test build. Preserve shared and pre-existing images.
+- The launcher may retire older worktree tags it owns after a successful
+  local launch and health checks. Verify the room, source and tag against
+  image labels, check running and stopped containers, and recheck the image
+  ID before removal. Preserve the selected set, release images, PostgreSQL,
+  unowned images, volumes and build caches. Never force removal or run a
+  global prune for routine cleanup.
 
 ## Localization and contracts
 

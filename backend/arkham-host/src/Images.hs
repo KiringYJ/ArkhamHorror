@@ -3,11 +3,11 @@
 module Images
   ( Images, web, migrate, revision, schema, sourceKey
   , loadImages, prepare, checkoutAvailable, reconnect
-  , snapshot, frontendIdentity
+  , snapshot, frontendIdentity, cleanupWorktrees
   ) where
 
 import Common (Problem (GhcrAuth), atomic, needBuild, problem, withTempDir)
-import Control.Exception (evaluate, throwIO)
+import Control.Exception (catch, evaluate, throwIO)
 import Control.Monad (foldM, forM, forM_, unless, when)
 import Crypto.Hash (Context, Digest, SHA256, hashFinalize, hashInit, hashUpdate, hashlazy)
 import Data.Aeson (FromJSON (..), eitherDecodeFileStrict, encode, object, withObject, (.:), (.=))
@@ -233,36 +233,40 @@ verify images image = do
   unless (C.unpack (C.strip actual) == intercalate "|" (map snd fields)) $
     problem "映像版本與指定的 Git 提交或資料格式不符，沒有啟動。"
 
-buildImage :: Note -> Images -> Int -> String -> [String] -> FilePath -> IO ()
-buildImage note images seconds tag args context = do
-  let metadata = concat [["--label", k ++ "=" ++ v] | (k,v) <- labels images]
+ownerLabel :: String
+ownerLabel = "io.arkhamhost.project"
+
+buildImage :: String -> Note -> Images -> Int -> String -> [String] -> FilePath -> IO ()
+buildImage owner note images seconds tag args context = do
+  let owned = [(ownerLabel, owner) | not (null (sourceKey images))]
+      metadata = concat [["--label", k ++ "=" ++ v] | (k,v) <- owned ++ labels images]
   publicImage note seconds "從原始碼建置" $
     ["buildx","build","--platform","linux/amd64","--load","--progress","plain"] ++
     args ++ metadata ++ ["--tag",tag,context]
 
-buildPair :: Note -> Images -> FilePath -> IO ()
-buildPair note images source =
+buildPair :: String -> Note -> Images -> FilePath -> IO ()
+buildPair owner note images source =
   forM_ [(migrate images,"infra/migrate.Dockerfile","資料庫工具"), (web images,"Dockerfile","遊戲")] $
     \(image, file, title) -> do
       cached <- present image
       unless cached $ do
         note $ "正在從原始碼建置" ++ title ++ "，進度可看啟動視窗。"
         let dockerfile = if null (sourceKey images) then file else source </> file
-        buildImage note images 28800 image ["--file",dockerfile] source
+        buildImage owner note images 28800 image ["--file",dockerfile] source
       verify images image
 
 localizedTag :: String -> String
 localizedTag key = "arkham-room-tw:" ++ take 24 key
 
-localize :: FilePath -> Note -> Images -> Maybe FilePath -> IO Images
-localize native note images source = do
+localize :: String -> FilePath -> Note -> Images -> Maybe FilePath -> IO Images
+localize owner native note images source = do
   key <- frontendIdentity native images
   let image = localizedTag key
   cached <- present image
   unless cached $ do
     context <- maybe (needBuild "本機繁中網頁映像已移除，請重新建置。") pure source
     note "第一次要編譯繁中遊戲網頁，可能需要幾分鐘。進度顯示在啟動視窗。"
-    buildImage note images 5400 image
+    buildImage owner note images 5400 image
       [ "--build-context", "game-source=" ++ context
       , "--build-arg", "GAME=" ++ web images
       , "--label", "io.arkhamhost.translation=" ++ key ] native
@@ -274,8 +278,8 @@ localize native note images source = do
   pure images {web = image}
 
 -- Selecting the release for one launch leaves the stored worktree intact.
-prepare :: FilePath -> FilePath -> Note -> String -> IO Images
-prepare app root note action = do
+prepare :: String -> FilePath -> FilePath -> Note -> String -> IO Images
+prepare owner app root note action = do
   pull note False postgres "資料庫"
   images <- if action == "release" then loadRelease root else loadImages root
   available <- checkoutAvailable app
@@ -286,7 +290,7 @@ prepare app root note action = do
       cached <- and <$> mapM present [web images, migrate images, localizedTag key]
       if cached then do
         mapM_ (verify images) [web images, migrate images]
-        localize native note images Nothing
+        localize owner native note images Nothing
       else if available then fromCheckout else fromRelease False
  where
   native = app </> "native"
@@ -295,15 +299,15 @@ prepare app root note action = do
     tmp <- getTemporaryDirectory
     withTempDir tmp $ \source -> do
       images <- stageCheckout (checkout app) source
-      buildPair note images source
-      ready <- localize native note images (Just source)
+      buildPair owner note images source
+      ready <- localize owner native note images (Just source)
       atomic (selection root) $ LC.unpack $ encode $ object
         ["revision" .= revision images, "schema" .= schema images, "source_key" .= sourceKey images]
       pure ready
   fromRelease build = do
     images <- if build then do
       let tags = localTags release
-      buildPair note tags releaseSource
+      buildPair owner note tags releaseSource
       atomic (built root) (revision release)
       pure tags
     else do
@@ -315,7 +319,43 @@ prepare app root note action = do
         pull note True image title
         verify pair image
       pure pair
-    localize native note images (Just releaseSource)
+    localize owner native note images (Just releaseSource)
+
+-- Several rooms can share an engine. Repository names alone do not prove ownership.
+cleanupWorktrees :: ([String] -> IO B.ByteString) -> Note -> String -> Images -> IO ()
+cleanupWorktrees run note owner current =
+  unless (null (sourceKey current)) $ bestEffort $ do
+    rows <- run ["image","ls","--no-trunc","--filter","label=" ++ ownerLabel ++ "=" ++ owner,
+                 "--format","{{.Repository}}:{{.Tag}} {{.ID}}"]
+    forM_ (lines (C.unpack rows)) $ \row -> case words row of
+      [tag, ident] | Just digest <- stripPrefix "sha256:" ident, valid digest ->
+        bestEffort (retire tag ident)
+      _ -> pure ()
+ where
+  warn = note "部分舊版映像無法安全清除，將在下次啟動本機版本時重試。"
+  bestEffort action = catchIOError (catch action (\(_ :: Problem) -> warn)) (const warn)
+  valid key = length key == 64 && hex key
+  template = intercalate "|" ("{{.Id}}" :
+    ["{{index .Config.Labels " ++ show k ++ "}}" |
+      k <- [ownerLabel, "io.arkhamhost.source", "io.arkhamhost.translation"]])
+  inspect tag = C.strip <$> run ["image","inspect","--format",template,tag]
+  retire tag ident = do
+    before <- inspect tag
+    case map C.unpack (C.split '|' before) of
+      [actual, project, key, translation]
+        | actual == ident, project == owner, valid key
+        , tag /= web current, tag /= migrate current
+        , tag /= web (localTags current)
+        , tag == "arkham-room-migrate:worktree-" ++ key ||
+          tag == "arkham-room-web:worktree-" ++ key ||
+          (valid translation && tag == localizedTag translation) -> do
+            refs <- run ["ps","--all","--quiet","--filter","ancestor=" ++ ident]
+            when (B.null (C.strip refs)) $ do
+              latest <- inspect tag
+              when (latest == before) $ do
+                _ <- run ["image","rm","--no-prune",tag]
+                pure ()
+      _ -> pure ()
 
 reconnect :: Images -> String -> IO Images
 reconnect images cid = do

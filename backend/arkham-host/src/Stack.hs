@@ -315,9 +315,10 @@ launch :: Stack -> String -> IO ()
 launch s action = do
   note s "正在檢查 Docker 和版本設定。"
   engine s
-  picked <- Images.prepare (app s) (root s) (note s) action
+  picked <- Images.prepare (identity s) (app s) (root s) (note s) action
   modifyIORef' (selected s) (\active -> active {images = picked, translation = Nothing})
   start s
+  Images.cleanupWorktrees (Docker.checked 30 False "清除舊版映像") (note s) (identity s) picked
 
 pauseWeb :: Stack -> IO ()
 pauseWeb s = void $ compose s 120 "暫停遊戲" ["stop","web"]

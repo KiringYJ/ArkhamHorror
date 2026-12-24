@@ -1,9 +1,11 @@
 {-# LANGUAGE CPP #-}
 module ImageTests (runTests) where
 
-import Common (Problem (..), withTempDir)
+import Common (Problem (..), problem, withTempDir)
 import Control.Exception (try)
 import Control.Monad (unless)
+import qualified Data.ByteString.Char8 as C
+import Data.IORef
 import Images
 import System.Directory
 import System.FilePath ((</>))
@@ -30,6 +32,7 @@ runTests = do
     check (web local == "arkham-room-web:sha-" ++ revision release) "Missing local release image"
     writeFile marker (metadata key)
     saved <- loadImages root
+    cleanupTests saved release
     check (web saved == "arkham-room-web:worktree-" ++ key &&
            migrate saved == "arkham-room-migrate:worktree-" ++ key &&
            revision saved == rev && schema saved == "0.1.99") "Saved worktree selection changed"
@@ -77,12 +80,58 @@ runTests = do
       :: IO (Either Problem Images)
     check (either (const True) (const False) linked) "Followed a symbolic link"
 
+#endif
+
+cleanupTests :: Images -> Images -> IO ()
+cleanupTests saved release = do
+  removed <- newIORef []
+  warnings <- newIORef (0 :: Int)
+  inspections <- newIORef (0 :: Int)
+  let owner = "ahroom000000000001"
+      old = replicate 64 'c'
+      ident = "sha256:" ++ replicate 64 'd'
+      client = "arkham-room-tw:" ++ take 24 old
+      activeClient = "arkham-room-tw:" ++ take 24 (sourceKey saved)
+      current = saved {web = activeClient}
+      base = "arkham-room-web:worktree-" ++ old
+      tool = "arkham-room-migrate:worktree-" ++ old
+      check tag project key translation busy moved = do
+        writeIORef inspections 0
+        let run args = case args of
+              "image":"ls":_ -> pure (C.pack (tag ++ " " ++ ident))
+              ["image","inspect","--format",_,ref] | ref == tag -> do
+                n <- readIORef inspections
+                writeIORef inspections (n + 1)
+                let actual = if moved && n > 0 then "changed" else ident
+                pure (C.pack (actual ++ "|" ++ project ++ "|" ++ key ++ "|" ++ translation))
+              ["ps","--all","--quiet","--filter",f] | f == "ancestor=" ++ ident ->
+                pure (if busy then "stopped-container" else "")
+              ["image","rm","--no-prune",ref] -> modifyIORef' removed (++ [ref]) >> pure ""
+              _ -> fail "Unexpected cleanup command"
+        cleanupWorktrees run (const (fail "Unexpected cleanup warning")) owner current
+      unused tag = check tag owner old "" False False
+  mapM_ unused [base,tool,"unrelated:latest","arkham-room-web:sha-" ++ revision saved]
+  check client owner old old False False
+  check activeClient owner (sourceKey saved) (sourceKey saved) False False
+  check client owner old "" False False
+  check base "other" old "" False False
+  check base owner old "" True False
+  check base owner old "" False True
+  check base owner (sourceKey saved) "" False False
+  mapM_ (\tag -> check tag owner (sourceKey saved) "" False False) [web saved,migrate saved]
+  cleanupWorktrees (const (fail "Release cleanup")) (const (fail "Release warning")) owner release
+  cleanupWorktrees (const (problem "Docker unavailable")) (\_ -> modifyIORef' warnings (+1)) owner saved
+  actual <- readIORef removed
+  count <- readIORef warnings
+  unless (actual == [base,tool,client] && count == 1) $ fail "Unsafe worktree image cleanup"
+
+#ifndef mingw32_HOST_OS
 -- Restrict PATH to a private fixture so the test can never call a real engine.
 cachedImages :: FilePath -> Images -> Images -> IO ()
 cachedImages root saved local = do
   path <- getEnv "PATH"
   let fake = root </> "docker"
-      run = prepare root root (const (pure ()))
+      run = prepare "ahroom000000000001" root root (const (pure ()))
       fixture images translation = do
         let source = if null (sourceKey images) then "" else "|" ++ sourceKey images
         writeFile fake $ unlines
