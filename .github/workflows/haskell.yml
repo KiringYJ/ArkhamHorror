@@ -15,6 +15,32 @@ defaults:
     working-directory: ./backend
 
 jobs:
+  host:
+    name: Arkham Host / ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: backend/arkham-host
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: haskell-actions/setup@bda9c527d4136f7759733016190c34a24c84f4f4
+        with:
+          ghc-version: '9.14.1'
+          stack-version: '3.7.1'
+      - name: Check local and offline artwork
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y nginx
+          command -v nginx
+          python3 -B -m unittest discover -s test -p test_asset_cache.py
+      - run: stack test --system-ghc
+
   build:
     name: stack / ghc ${{ matrix.ghc }}
     runs-on: ubuntu-24.04

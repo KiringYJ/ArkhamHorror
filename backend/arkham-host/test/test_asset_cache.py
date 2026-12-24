@@ -14,7 +14,7 @@ import unittest
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
-APP = Path(__file__).resolve().parents[1] / "backend" / "arkham-host" / "app"
+APP = Path(__file__).resolve().parents[1] / "app"
 NGINX = shutil.which("nginx")
 
 

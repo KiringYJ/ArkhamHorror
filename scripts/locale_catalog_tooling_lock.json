@@ -2,10 +2,10 @@
   "formatVersion": 1,
   "files": {
     ".github/workflows/contracts.yml": "9670326d1147e3766e1fa2d6a8b94a5cb5168c4e710164b799a37678eeedc2f1",
-    ".github/workflows/haskell.yml": "d9c0cffa7c4b2f70b476c71999c2afb25822f05574d25c5508f4de83a3d5de21",
+    ".github/workflows/haskell.yml": "13756b0022fa4436c5ac2d993e81f749b774ab271c0e54731868895a4c19959a",
     ".github/workflows/locale-catalog.yml": "badfdb0dbb48897d3bc91f0297215900aefc948dfbaad621320d116c625a6dbc",
     "Dockerfile": "1854bb15a7bdfa4e7dbe07cb8278c5f0d8febd668051c138dff43acb50b7bfeb",
-    "frontend/package.json": "1e213de3dafae80cd0281aa5b88face009920ffc01997ee410e3cc077ee58d0e",
+    "frontend/package.json": "c39e1c0d79cfea9a120d35a9e93628de8f350903ef5ab49e8f1257b7940b51d7",
     "mise.toml": "7332120ae9edc55c1143535984d1a7d5efde46fc857992f57a09b0534a3cab2f",
     "pyproject.toml": "6af9c332ca04e66f2f569b2cbfd676ee9d7077ad9a778f28f2760a0ddb8389d2",
     "scripts/analyze-question-presentation-gaps.py": "7a050d35de8fa46d81df698f35c4c89099f1cae0ad43a0a1978d7ab1174abf32",

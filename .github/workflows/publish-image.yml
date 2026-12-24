@@ -32,7 +32,6 @@ on:
       - "frontend/vite.host.config.js"
       - "start-host.sh"
       - "Start-Host.ps1"
-      - "scripts/test_host_asset_cache.py"
       - "**/*.md"
   workflow_dispatch:
     inputs:
@@ -433,7 +432,7 @@ jobs:
                 ':(exclude,glob)frontend/vite.host.config.js' \
                 ':(exclude,glob)start-host.sh' \
                 ':(exclude,glob)Start-Host.ps1' \
-                ':(exclude,glob)scripts/test_host_asset_cache.py' ':(exclude,glob)**/*.md'; then
+                ':(exclude,glob)**/*.md'; then
                 echo "Skipping branch tags because build inputs changed at ${current_head}."
                 exit 0
               fi
