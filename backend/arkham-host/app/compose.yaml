@@ -21,6 +21,9 @@ services:
     image: "${AH_MIGRATE:?use the host launcher}"
     platform: linux/amd64
     restart: "no"
+    # The migration client inherits PostgreSQL's data volume but stores no database.
+    tmpfs:
+      - /var/lib/postgresql/data
     depends_on:
       db: {condition: service_healthy}
     networks: [storage]
