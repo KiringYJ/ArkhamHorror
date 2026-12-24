@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 /* Every word a set's cards say, as one document.
  *
  * The text itself lives on each card -- that is the only form that reaches a
@@ -19,6 +20,7 @@ import {
 } from '@/arkham/customText'
 import { saveToLibrary, setCards, type LibraryCard } from '@/arkham/customCardLibrary'
 
+const { t } = useI18n()
 const props = defineProps<{ setId: string; disabled?: boolean }>()
 
 const language = ref(PRIMARY_LANGUAGE)
@@ -83,7 +85,7 @@ async function save() {
   const byName = new Map(cards.value.map((card) => [nameOf(card), card]))
   const unknown = Object.keys(parsed).filter((name) => !byName.has(name))
   if (unknown.length) {
-    error.value = `No card in this set is called ${unknown[0]}`
+    error.value = t('debugUi.text.notFound', { name: unknown[0] })
     return
   }
 
@@ -118,10 +120,10 @@ async function save() {
 
 <template>
   <fieldset class="set-text">
-    <legend>Text</legend>
+    <legend>{{ $t('debugUi.text.title') }}</legend>
     <div class="row">
       <label>
-        Language
+        {{ $t('debugUi.text.language') }}
         <select v-model="language">
           <option v-for="[code, name] in TEXT_LANGUAGES" :key="code" :value="code">
             {{ name }}{{ written(code) ? ' •' : '' }}
@@ -129,10 +131,10 @@ async function save() {
         </select>
       </label>
       <button type="button" :disabled="disabled || saving || !dirty" @click="save">
-        {{ saving ? 'Saving…' : 'Save text' }}
+        {{ saving ? $t('debugUi.raw.saving') : $t('debugUi.text.save') }}
       </button>
       <span v-if="error" class="bad">{{ error }}</span>
-      <span v-else-if="saved" class="good">{{ saved }} card{{ saved === 1 ? '' : 's' }} saved</span>
+      <span v-else-if="saved" class="good">{{ $t('debugUi.text.saved', saved) }}</span>
     </div>
     <textarea v-model="draft" rows="18" spellcheck="false" :disabled="disabled" @keydown.stop />
   </fieldset>

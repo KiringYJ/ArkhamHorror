@@ -8,6 +8,7 @@
  * nobody knows the key for "Add {name} to hand" until they have found it once.
  */
 import { computed, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { vFocus } from '@/arkham/components/debug/vFocus'
 import { formatContent } from '@/arkham/helpers'
 import { sharedTextCatalogue, type SharedText } from '@/arkham/customText'
@@ -25,7 +26,14 @@ const search = ref('')
  * brings Esc and a backdrop with it. */
 const box = ref<HTMLDialogElement | null>(null)
 onMounted(() => box.value?.showModal())
-const catalogue = computed<SharedText[]>(() => sharedTextCatalogue())
+const { locale } = useI18n()
+// Keep parameter names and plural rules from the source when showing a translation.
+const catalogue = computed<SharedText[]>(() => {
+  const source = sharedTextCatalogue()
+  if (locale.value === 'en') return source
+  const translations = new Map(sharedTextCatalogue(locale.value).map(entry => [entry.key, entry.text]))
+  return source.map(entry => ({ ...entry, text: translations.get(entry.key) ?? entry.text }))
+})
 
 /* Searched the way it is read, not the way it is stored: nobody looking for
  * "curse token" types the literal braces the loader wrapped the icon in. */
@@ -64,16 +72,16 @@ const take = (key?: string) => {
     <dialog ref="box" class="shared-picker" @close="emit('close')" @click.self="emit('close')">
       <section @keydown.esc="emit('close')">
         <header>
-          <h2>Shared text</h2>
-          <span class="count">{{ catalogue.length }} prompts</span>
+          <h2>{{ $t('debugUi.label.shared') }}</h2>
+          <span class="count">{{ $t('debugUi.shared.count', { count: catalogue.length }) }}</span>
           <span class="spacer" />
-          <button type="button" class="link" @click="emit('close')">Close</button>
+          <button type="button" class="link" @click="emit('close')">{{ $t('debug.common.close') }}</button>
         </header>
 
         <input
           v-model="search"
           type="search"
-          placeholder="Search by what it says — “add to hand”, “heal”, “choose”"
+          :placeholder="$t('debugUi.shared.search')"
           v-focus
           @keydown.stop
           @keydown.enter.prevent="take()"
@@ -90,7 +98,7 @@ const take = (key?: string) => {
               </span>
             </button>
           </li>
-          <li v-if="!matching.length" class="none">Nothing says that</li>
+          <li v-if="!matching.length" class="none">{{ $t('debugUi.shared.none') }}</li>
         </ul>
       </section>
     </dialog>

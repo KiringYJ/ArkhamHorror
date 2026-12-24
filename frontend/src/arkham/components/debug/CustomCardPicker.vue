@@ -4,6 +4,7 @@
  * Building and editing live on the card builder page, where there is room for
  * them; in a game you only pick a card and say where it goes. */
 import { computed, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useDebug } from '@/arkham/debug'
 import { useCardStore } from '@/stores/cards'
 import {
@@ -24,6 +25,8 @@ const emit = defineEmits<{ close: [] }>()
 
 useEscape(() => emit('close'))
 
+const { t, te } = useI18n()
+const K = 'customCardForm.'
 const debug = useDebug()
 const cardStore = useCardStore()
 
@@ -61,7 +64,7 @@ async function refresh() {
     refreshed.value = stale.length
   } catch (e) {
     console.error(e)
-    error.value = 'Could not refresh those cards.'
+    error.value = t(K + 'reloadError')
   } finally {
     busy.value = false
   }
@@ -99,7 +102,7 @@ async function add(placement: Placement) {
     emit('close')
   } catch (e) {
     console.error(e)
-    error.value = 'Could not add that card.'
+    error.value = t(K + 'addError')
   } finally {
     busy.value = false
   }
@@ -110,13 +113,13 @@ async function add(placement: Placement) {
   <div class="picker-overlay" @click.self="emit('close')">
     <div class="picker-modal">
       <header>
-        <h3>Add a custom card</h3>
-        <router-link to="/card-builder" target="_blank" class="builder-link">Open card builder</router-link>
+        <h3>{{ t(K + 'addCard') }}</h3>
+        <router-link to="/card-builder" target="_blank" class="builder-link">{{ t(K + 'open') }}</router-link>
       </header>
 
-      <p v-if="!libraryLoaded" class="muted">Loading your library…</p>
+      <p v-if="!libraryLoaded" class="muted">{{ t(K + 'loading') }}</p>
       <p v-else-if="!cards.length" class="muted">
-        Your library is empty. Build a card in the card builder and it will show up here.
+        {{ t(K + 'empty') }}
       </p>
 
       <div v-else class="grid">
@@ -129,26 +132,26 @@ async function add(placement: Placement) {
         >
           <img :src="cardArt(card)" :data-image-id="card.def.cardCode" alt="" />
           <span class="name">{{ card.def.name.title }}</span>
-          <small>{{ cardKind(card.def.cardType) }}</small>
+          <small>{{ te('customCardSets.types.' + card.def.cardType) ? t('customCardSets.types.' + card.def.cardType) : cardKind(card.def.cardType) }}</small>
         </div>
       </div>
 
       <p v-if="error" class="error">{{ error }}</p>
       <p v-else-if="refreshed !== null" class="muted">
-        Reloaded {{ refreshed }} card{{ refreshed === 1 ? '' : 's' }} from your library.
+        {{ t(K + 'reloaded', { count: refreshed }, refreshed) }}
       </p>
 
       <div class="actions">
-        <button type="button" :disabled="busy || !selectedCard" @click="add('play')">Put into play</button>
-        <button type="button" :disabled="busy || !selectedCard" @click="add('hand')">Add to hand</button>
+        <button type="button" :disabled="busy || !selectedCard" @click="add('play')">{{ t(K + 'putIntoPlay') }}</button>
+        <button type="button" :disabled="busy || !selectedCard" @click="add('hand')">{{ t(K + 'hand') }}</button>
         <button v-if="isPlayerCard" type="button" :disabled="busy" @click="add('campaignDeck')">
-          Add to deck for campaign
+          {{ t(K + 'campaignDeck') }}
         </button>
         <button v-if="selectedCard && !isPlayerCard" type="button" :disabled="busy" @click="add('encounterDeck')">
-          Shuffle into encounter deck
+          {{ t(K + 'encounterDeck') }}
         </button>
         <button type="button" class="secondary" :disabled="busy" @click="refresh">
-          Reload edited cards
+          {{ t(K + 'reload') }}
         </button>
         <button type="button" class="secondary" @click="emit('close')">{{ $t('close') }}</button>
       </div>

@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 /* A card as the server holds it, open for editing.
  *
  * The form is the way to write a card and cannot be the only way to read one:
@@ -12,6 +13,7 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { DERIVED_CARD_KEYS, SET_STAMPED_META_KEYS } from '@/arkham/customCards'
 
+const { t } = useI18n()
 const props = defineProps<{
   /** The def as stored, which is what is shown and what is compared against. */
   def: Record<string, unknown>
@@ -78,10 +80,10 @@ watch(
 const dirty = computed(() => draft.value.trim() !== pretty(shown.value).trim())
 
 const complaint = computed(() => {
-  if (!draft.value.trim()) return 'Empty'
+  if (!draft.value.trim()) return t('debugUi.raw.empty')
   try {
     const value = JSON.parse(draft.value)
-    if (!value || typeof value !== 'object' || Array.isArray(value)) return 'A card def is an object'
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return t('debugUi.raw.object')
   } catch (e) {
     return (e as Error).message
   }
@@ -156,7 +158,7 @@ const revert = () => {
       <h2>{{ title }}</h2>
       <code class="code">{{ def.cardCode }}</code>
       <span class="spacer" />
-      <button type="button" class="link" @click="emit('close')">Back to the form</button>
+      <button type="button" class="link" @click="emit('close')">{{ $t('debugUi.raw.back') }}</button>
     </header>
 
     <div class="code-box">
@@ -177,8 +179,7 @@ const revert = () => {
 
     <p v-if="complaint" class="bad">{{ complaint }}</p>
     <p v-else-if="codeChanged" class="warn">
-      The card code changed — saving writes a new card and leaves
-      <code>{{ def.cardCode }}</code> where it is.
+      {{ $t('debugUi.raw.change', { code: def.cardCode }) }}
     </p>
     <p v-else-if="error" class="bad">{{ error }}</p>
 
@@ -189,14 +190,14 @@ const revert = () => {
         :disabled="readonly || busy || !dirty || !!complaint"
         @click="save"
       >
-        {{ busy ? 'Saving…' : 'Save' }}
+        {{ busy ? $t('debugUi.raw.saving') : $t('debugUi.raw.save') }}
       </button>
-      <button type="button" class="cancel" :disabled="!dirty" @click="revert">Revert</button>
+      <button type="button" class="cancel" :disabled="!dirty" @click="revert">{{ $t('debugUi.raw.revert') }}</button>
       <span v-if="held.length" class="note">
-        Kept as they are:
+        {{ $t('debugUi.raw.kept') }}
         <code v-for="key in held" :key="key">{{ key }}</code>
       </span>
-      <span v-if="readonly" class="note">This set follows someone else's, so its cards are read-only.</span>
+      <span v-if="readonly" class="note">{{ $t('debugUi.raw.readonly') }}</span>
     </div>
   </section>
 </template>

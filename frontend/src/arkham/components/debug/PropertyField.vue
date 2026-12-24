@@ -68,7 +68,7 @@ function choose(name: string) {
       <input
         v-model="search"
         type="search"
-        :placeholder="`Search the ${entries.length} properties of ${of}`"
+        :placeholder="$t('debugUi.property.search', { count: entries.length, type: of })"
         v-focus
         @keydown.esc="open = false"
         @keydown.stop
@@ -80,7 +80,7 @@ function choose(name: string) {
             <span class="option-detail">{{ entry.type }}</span>
           </button>
         </li>
-        <li v-if="!matching.length" class="muted">Nothing matches.</li>
+        <li v-if="!matching.length" class="muted">{{ $t('debugUi.none') }}</li>
       </ul>
     </div>
 
@@ -90,10 +90,10 @@ function choose(name: string) {
           <button
             type="button"
             class="binding-name"
-            :title="chosen ? `${chosen.name} :: ${chosen.type} — click to choose another` : 'Choose a property'"
+            :title="chosen ? $t('debugUi.binding.another', { value: `${chosen.name} :: ${chosen.type}` }) : $t('debugUi.property.choose')"
             @click="open = true"
           >
-            {{ chosen ? `${chosen.label} :: ${chosen.type}` : (modelValue || 'Choose a property…') }}
+            {{ chosen ? `${chosen.label} :: ${chosen.type}` : (modelValue || $t('debugUi.property.choose') + '…') }}
           </button>
         </div>
       </div>

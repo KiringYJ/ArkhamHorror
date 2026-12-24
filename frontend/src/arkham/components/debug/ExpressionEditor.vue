@@ -33,6 +33,10 @@ import {
   windPipeline,
 } from '@/arkham/customCardExpressions'
 
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
+
 const props = withDefaults(
   defineProps<{
     modelValue: any
@@ -76,23 +80,23 @@ type Source = {
  * twice and makes the list slower to scan. */
 
 const SOURCES: Source[] = [
-  { key: '', label: 'Value', shape: 'literal' },
-  { key: 'get', label: 'Property', shape: 'prop' },
-  { key: 'skillTest', label: 'Skill test', shape: 'skillTest' },
-  { key: 'query', label: 'Query', shape: 'query' },
-  { key: 'recordSet', label: 'Campaign log set', shape: 'record' },
-  { key: 'recordCount', label: 'Campaign log count', shape: 'record' },
+  { key: '', label: 'cardEditor.value', shape: 'literal' },
+  { key: 'get', label: 'cardEditor.property', shape: 'prop' },
+  { key: 'skillTest', label: 'cardEditor.skillTest', shape: 'skillTest' },
+  { key: 'query', label: 'cardEditor.query', shape: 'query' },
+  { key: 'recordSet', label: 'cardEditor.recordSet', shape: 'record' },
+  { key: 'recordCount', label: 'cardEditor.recordCount', shape: 'record' },
 ]
 
 const PREDICATES = [
-  { key: 'eq', label: 'is' },
-  { key: 'ne', label: 'is not' },
-  { key: 'in', label: 'is one of' },
-  { key: 'notIn', label: 'is not one of' },
-  { key: 'gt', label: 'is more than' },
-  { key: 'lt', label: 'is less than' },
-  { key: 'gte', label: 'is at least' },
-  { key: 'lte', label: 'is at most' },
+  { key: 'eq', label: 'cardEditor.eq' },
+  { key: 'ne', label: 'cardEditor.ne' },
+  { key: 'in', label: 'cardEditor.in' },
+  { key: 'notIn', label: 'cardEditor.notIn' },
+  { key: 'gt', label: 'cardEditor.gt' },
+  { key: 'lt', label: 'cardEditor.lt' },
+  { key: 'gte', label: 'cardEditor.gte' },
+  { key: 'lte', label: 'cardEditor.lte' },
 ]
 
 /* The expression as a source and the transforms applied to it, which is how it
@@ -251,8 +255,13 @@ const stageOperandProblems = (at: number): string[] =>
 
 const stageIsWrong = (at: number) => !stageFits(at) || stageOperandProblems(at).length > 0
 
-const stageLabel = (at: number) =>
-  stageOptions(at).find((st) => st.name === keyAt(at))?.label ?? keyAt(at)
+const transformLabel = (option: { name: string; label: string }) =>
+  option.name === option.label ? option.name : t('cardEditor.transformLabels.' + option.name, option.label)
+
+const stageLabel = (at: number) => {
+  const selected = stageOptions(at).find((st) => st.name === keyAt(at))
+  return selected ? transformLabel(selected) : keyAt(at)
+}
 
 const stageOptions = (at: number) => {
   const all = stagesFor(pipelineTypes.value[at])
@@ -323,13 +332,13 @@ const addStage = () => {
  * be read off the type you have arrived at. */
 const noStageReason = computed(() => {
   if (source.value === null && pipeline.value.stages.length === 0) {
-    return 'Give this a value first'
+    return t('cardEditor.giveValue')
   }
   const incoming = pipelineTypes.value[pipeline.value.stages.length]
   if (stagesFor(incoming).length === 0) {
     return incoming
-      ? `Nothing can be read off ${incoming}`
-      : 'Nothing can be read off this yet'
+      ? t('cardEditor.nothingForType', { type: incoming })
+      : t('cardEditor.nothingYet')
   }
   return ''
 })
@@ -357,7 +366,7 @@ const propsFor = computed(() => propOptionsFor(source.value?.kind ?? 'card') ?? 
         :value="currentSource.key"
         @change="pickSource(($event.target as HTMLSelectElement).value)"
       >
-        <option v-for="o in SOURCES" :key="o.key" :value="o.key">{{ o.label }}</option>
+        <option v-for="o in SOURCES" :key="o.key" :value="o.key">{{ t(o.label) }}</option>
       </select>
 
       <!-- A value or a binding, never both at once: the binding picker is what
@@ -378,7 +387,7 @@ const propsFor = computed(() => propOptionsFor(source.value?.kind ?? 'card') ?? 
         <div v-else class="value-box grow">
           <input
             :value="literalText"
-            :placeholder="expect === 'Int' ? 'a number' : 'a value'"
+            :placeholder="expect === 'Int' ? t('cardEditor.numberHint') : t('cardEditor.valueHint')"
             @input="setLiteral(($event.target as HTMLInputElement).value)"
             @keydown.stop
           />
@@ -393,7 +402,7 @@ const propsFor = computed(() => propOptionsFor(source.value?.kind ?? 'card') ?? 
 
       <template v-else-if="currentSource.shape === 'prop'">
         <label>
-          Of what
+          {{ t('cardEditor.ofWhat') }}
           <select
             :value="source?.kind ?? 'card'"
             @change="patch({ kind: ($event.target as HTMLSelectElement).value })"
@@ -406,12 +415,12 @@ const propsFor = computed(() => propOptionsFor(source.value?.kind ?? 'card') ?? 
           class="grow"
           :modelValue="source?.get"
           :options="propsFor"
-          :of="`a ${source?.kind ?? 'card'}`"
+          :of="t('cardEditor.entity', { kind: source?.kind ?? 'card' })"
           :prefix="entityOf(source?.kind)"
           @update:modelValue="patch({ get: $event })"
         />
         <label v-else>
-          Field
+          {{ t('cardEditor.field') }}
           <input
             :value="source?.get"
             :placeholder="FIELD_PLACEHOLDER[source?.kind ?? ''] ?? 'SomeField'"
@@ -434,7 +443,7 @@ const propsFor = computed(() => propOptionsFor(source.value?.kind ?? 'card') ?? 
 
       <template v-else-if="currentSource.shape === 'record'">
         <label v-if="recordIsHomebrew" class="grow">
-          Key
+          {{ t('cardEditor.key') }}
           <input
             :value="recordKeyName"
             placeholder="TraitsLearned"
@@ -447,19 +456,19 @@ const propsFor = computed(() => propOptionsFor(source.value?.kind ?? 'card') ?? 
           class="grow"
           :bindings="bindings"
           type="CampaignLogKey"
-          label="Key"
+          :label="t('cardEditor.key')"
           :modelValue="source?.[currentSource.key]"
           @update:modelValue="patch({ [currentSource.key]: $event })"
         />
         <!-- Nothing can work out what a set holds: the log's generic entry is any
              JSON at all. Saying so is what lets a join be checked. -->
         <label v-if="currentSource.key === 'recordSet'">
-          of
+          {{ t('cardEditor.of') }}
           <select
             :value="source?.holds ?? ''"
             @change="patch({ holds: ($event.target as HTMLSelectElement).value || undefined })"
           >
-            <option value="">anything</option>
+            <option value="">{{ t('cardEditor.anything') }}</option>
             <option v-for="h in RECORD_HOLDS" :key="h" :value="h">{{ h }}</option>
           </select>
         </label>
@@ -472,8 +481,8 @@ const propsFor = computed(() => propOptionsFor(source.value?.kind ?? 'card') ?? 
     <p v-if="currentSource.shape === 'record'" class="record-hint">
       {{
         currentSource.key === 'recordSet'
-          ? 'The entries recorded under that key, so they can be counted or filtered. Crossed-out entries are left out.'
-          : 'The number recorded under that key — what the log counts, not how many entries the set has.'
+          ? t('cardEditor.setHint')
+          : t('cardEditor.countHint')
       }}
     </p>
 
@@ -482,21 +491,21 @@ const propsFor = computed(() => propOptionsFor(source.value?.kind ?? 'card') ?? 
          controls sharing a row with the field above. -->
     <div v-if="currentSource.shape === 'query'" class="query-block">
       <div class="phrase">
-        <span class="phrase-label">search</span>
+        <span class="phrase-label">{{ t('cardEditor.search') }}</span>
         <select
           :value="source?.query?.kind ?? 'enemy'"
           @change="patch({ query: { kind: ($event.target as HTMLSelectElement).value, matcher: null } })"
         >
           <option v-for="(_, kind) in queryKinds ?? {}" :key="kind" :value="kind">
-            {{ QUERY_NOUNS[kind] ?? kind }}
+            {{ QUERY_NOUNS[kind] ? t('cardEditor.noun.' + kind) : kind }}
           </option>
         </select>
-        <span class="phrase-label">get</span>
+        <span class="phrase-label">{{ t('cardEditor.get') }}</span>
         <select
           :value="source?.mode ?? 'all'"
           @change="patch({ mode: ($event.target as HTMLSelectElement).value })"
         >
-          <option v-for="m in QUERY_MODES" :key="m.key" :value="m.key">{{ m.label }}</option>
+          <option v-for="m in QUERY_MODES" :key="m.key" :value="m.key">{{ t('cardEditor.mode.' + m.key) }}</option>
         </select>
         <code class="stage-type" :class="{ unsure: !pipelineTypes[0] }">
           {{ pipelineTypes[0] ?? '?' }}
@@ -504,7 +513,7 @@ const propsFor = computed(() => propOptionsFor(source.value?.kind ?? 'card') ?? 
       </div>
       <ValueEditor
         :type="(queryKinds ?? {})[source?.query?.kind ?? 'enemy'] ?? 'EnemyMatcher'"
-        label="that match"
+        :label="t('cardEditor.thatMatch')"
         :bindings="bindings"
         :modelValue="source?.query?.matcher"
         @update:modelValue="patch({ query: { ...(source?.query ?? { kind: 'enemy' }), matcher: $event } })"
@@ -515,7 +524,7 @@ const propsFor = computed(() => propOptionsFor(source.value?.kind ?? 'card') ?? 
       <ExpressionEditor
         :modelValue="source?.of"
         :bindings="bindings"
-        label="of"
+        :label="t('cardEditor.of')"
         @update:modelValue="patch({ of: $event })"
       />
     </div>
@@ -552,7 +561,7 @@ const propsFor = computed(() => propOptionsFor(source.value?.kind ?? 'card') ?? 
             @change="setStage(at, ($event.target as HTMLSelectElement).value)"
           >
             <option v-for="option in stageOptions(at)" :key="option.name" :value="option.name">
-              {{ option.label }}
+              {{ transformLabel(option) }}
             </option>
           </select>
           <PropertyField
@@ -560,7 +569,7 @@ const propsFor = computed(() => propOptionsFor(source.value?.kind ?? 'card') ?? 
             class="fit"
             :modelValue="stageProp(stageAt(at))"
             :options="propOptionsFor(stageAt(at)?.kind)!"
-            :of="`a ${stageAt(at)?.kind ?? 'card'}`"
+            :of="t('cardEditor.entity', { kind: stageAt(at)?.kind ?? 'card' })"
             :prefix="entityOf(stageAt(at)?.kind)"
             @update:modelValue="setStageProp(at, $event)"
           />
@@ -579,7 +588,7 @@ const propsFor = computed(() => propOptionsFor(source.value?.kind ?? 'card') ?? 
             :value="stagePredicateKey(at)"
             @change="setStagePredicate(at, ($event.target as HTMLSelectElement).value)"
           >
-            <option v-for="p in PREDICATES" :key="p.key" :value="p.key">{{ p.label }}</option>
+            <option v-for="p in PREDICATES" :key="p.key" :value="p.key">{{ t(p.label) }}</option>
           </select>
           <!-- What this link hands to the next one. Said here rather than only at
                the foot of the chain, so a transform that narrowed the type to
@@ -590,16 +599,18 @@ const propsFor = computed(() => propOptionsFor(source.value?.kind ?? 'card') ?? 
           <button
             type="button"
             class="pipe-remove"
-            title="Remove this transform"
-            aria-label="Remove this transform"
+            :title="t('cardEditor.removeTransform')"
+            :aria-label="t('cardEditor.removeTransform')"
             @click="removeStage(at)"
           >
             ×
           </button>
         </div>
         <p v-if="!stageFits(at)" class="pipe-error">
-          <code>{{ pipelineTypes[at] }}</code> is not something “{{ stageLabel(at) }}” can be
-          asked for.
+          <i18n-t keypath="cardEditor.invalidStage" scope="global">
+            <template #type><code>{{ pipelineTypes[at] }}</code></template>
+            <template #stage>{{ stageLabel(at) }}</template>
+          </i18n-t>
         </p>
         <p v-for="problem in stageOperandProblems(at)" :key="problem" class="pipe-error">
           {{ problem }}.
@@ -613,7 +624,7 @@ const propsFor = computed(() => propOptionsFor(source.value?.kind ?? 'card') ?? 
             :bindings="bindings"
             :queryKinds="queryKinds"
             expect="Int"
-            label="how many times"
+            :label="t('cardEditor.howManyTimes')"
             @update:modelValue="setStageTimes(at, $event)"
           />
         </div>
@@ -622,17 +633,17 @@ const propsFor = computed(() => propOptionsFor(source.value?.kind ?? 'card') ?? 
           <ExpressionEditor
             :modelValue="stagePredicateOperand(at)"
             :bindings="bindings"
-            label="compared with"
+            :label="t('cardEditor.comparedWith')"
             @update:modelValue="setStagePredicateOperand(at, $event)"
           />
           <!-- What is compared. Without this the element itself is compared,
                which is no use for a list of things with a property worth
                testing: the answer wanted is the things, not the property. -->
           <label class="cap">
-            comparing
+            {{ t('cardEditor.comparing') }}
             <input
               :value="stageAt(at)?.by ?? ''"
-              placeholder="each one itself"
+              :placeholder="t('cardEditor.self')"
               @input="patchStage(at, { by: ($event.target as HTMLInputElement).value || undefined })"
               @keydown.stop
             />
@@ -656,13 +667,13 @@ const propsFor = computed(() => propOptionsFor(source.value?.kind ?? 'card') ?? 
               v-if="naryExtras(stageAt(at)).length > 1"
               type="button"
               class="remove"
-              title="Remove this value"
+              :title="t('cardEditor.removeValue')"
               @click="removeNaryExtra(at, which)"
             >
               ×
             </button>
           </div>
-          <button type="button" class="add" @click="addNaryExtra(at)">+ Value</button>
+          <button type="button" class="add" @click="addNaryExtra(at)">{{ t('cardEditor.addValue') }}</button>
         </div>
       </div>
 
@@ -670,10 +681,10 @@ const propsFor = computed(() => propOptionsFor(source.value?.kind ?? 'card') ?? 
         type="button"
         class="add-transform"
         :disabled="!!noStageReason"
-        :title="noStageReason || 'Do something to what you have'"
+        :title="noStageReason || t('cardEditor.transformHint')"
         @click="addStage"
       >
-        <span class="add-glyph" aria-hidden="true">+</span> transform
+        <span class="add-glyph" aria-hidden="true">+</span> {{ t('cardEditor.transform') }}
       </button>
     </div>
   </div>

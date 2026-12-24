@@ -20,7 +20,7 @@ defineEmits<{ toggle: [] }>()
     type="button"
     class="binding-toggle"
     :class="{ on: open, floating, chip }"
-    :title="open ? 'Back to the value' : `Use one of the ${count} bindings that fit ${type}`"
+    :title="open ? $t('debugUi.binding.back') : $t('debugUi.binding.use', { count, type })"
     @click="$emit('toggle')"
   >
     $

@@ -215,7 +215,7 @@ function rowsFor(
     const keys = realmKeys.value
     const dangling = references(placement)
       .filter(({ realm, id: ref }) => !keys[realm].has(ref))
-      .map(({ realm, id: ref }) => `${shortId(ref)} not in ${realm}`)
+      .map(({ realm, id: ref }) => t('debugUi.entity.notFound', { id: shortId(ref), realm: t(`debugUi.entity.${realm}`) }))
     const cardCode = (e.cardCode as string) ?? ''
     return {
       id,
@@ -238,16 +238,16 @@ const groups = computed(() => {
   }
   const owner = (e: Record<string, unknown>) => (e.owner as string) ?? ''
   return [
-    { label: 'Locations', rows: rowsFor(g.locations, 'location', (e) => (e.label as string) ?? '') },
-    { label: 'Enemies', rows: rowsFor(g.enemies, 'enemy') },
-    { label: 'Assets', rows: rowsFor(g.assets, 'asset', (e) => (e.controller as string) ?? (e.owner as string) ?? '') },
-    { label: 'Treacheries', rows: rowsFor(g.treacheries, 'treachery', owner, 'TreacheryTarget') },
-    { label: 'Events', rows: rowsFor(g.events, 'event', owner) },
-    { label: 'Skills', rows: rowsFor(g.skills, 'skill', owner) },
-    { label: 'Stories', rows: rowsFor(g.stories, 'story') },
-    { label: 'Acts', rows: rowsFor(g.acts, null, seq) },
-    { label: 'Agendas', rows: rowsFor(g.agendas, null, seq) },
-    { label: 'Concealed', rows: rowsFor(g.concealed, 'concealed') },
+    { label: t('debugUi.entity.locations'), rows: rowsFor(g.locations, 'location', (e) => (e.label as string) ?? '') },
+    { label: t('debugUi.entity.enemies'), rows: rowsFor(g.enemies, 'enemy') },
+    { label: t('debugUi.entity.assets'), rows: rowsFor(g.assets, 'asset', (e) => (e.controller as string) ?? (e.owner as string) ?? '') },
+    { label: t('debugUi.entity.treacheries'), rows: rowsFor(g.treacheries, 'treachery', owner, 'TreacheryTarget') },
+    { label: t('debugUi.entity.events'), rows: rowsFor(g.events, 'event', owner) },
+    { label: t('debugUi.entity.skills'), rows: rowsFor(g.skills, 'skill', owner) },
+    { label: t('debugUi.entity.stories'), rows: rowsFor(g.stories, 'story') },
+    { label: t('debugUi.entity.acts'), rows: rowsFor(g.acts, null, seq) },
+    { label: t('debugUi.entity.agendas'), rows: rowsFor(g.agendas, null, seq) },
+    { label: t('debugUi.entity.concealed'), rows: rowsFor(g.concealed, 'concealed') },
   ]
 })
 
@@ -305,24 +305,24 @@ async function copyJson() {
   <div v-show="!openPanel" class="entity-browser-overlay" @click.self="emit('close')">
     <div class="entity-browser" role="dialog" aria-modal="true" aria-labelledby="entity-browser-title">
       <header class="entity-browser-header">
-        <h2 id="entity-browser-title">Entities</h2>
+        <h2 id="entity-browser-title">{{ $t('debugUi.entity.title') }}</h2>
         <span class="entity-browser-count">
-          {{ totalCount }} in play<template v-if="danglingCount > 0">, <span class="dangling-count">{{ danglingCount }} dangling</span></template>
+          {{ $t('debugUi.entity.inPlay', { count: totalCount }) }}<template v-if="danglingCount > 0">, <span class="dangling-count">{{ $t('debugUi.entity.dangling', { count: danglingCount }) }}</span></template>
         </span>
-        <button type="button" aria-label="Close entity browser" @click="emit('close')">×</button>
+        <button type="button" :aria-label="$t('debugUi.entity.close')" @click="emit('close')">×</button>
       </header>
 
       <div class="entity-browser-controls">
-        <input v-model="filter" type="search" placeholder="Filter by id, code, name, placement…" />
+        <input v-model="filter" type="search" :placeholder="$t('debugUi.entity.search')" />
         <label class="entity-browser-toggle">
           <input v-model="danglingOnly" type="checkbox" />
-          <span>Dangling only</span>
+          <span>{{ $t('debugUi.entity.only') }}</span>
         </label>
-        <button type="button" class="entity-browser-copy" @click="copyJson">Copy JSON</button>
+        <button type="button" class="entity-browser-copy" @click="copyJson">{{ $t('debugUi.entity.copy') }}</button>
       </div>
 
       <div class="entity-browser-body">
-        <p v-if="visibleGroups.length === 0" class="entity-browser-empty">Nothing matches.</p>
+        <p v-if="visibleGroups.length === 0" class="entity-browser-empty">{{ $t('debugUi.none') }}</p>
         <section v-for="group in visibleGroups" :key="group.label">
           <h3>{{ group.label }} <span class="group-count">{{ group.visible.length }}/{{ group.rows.length }}</span></h3>
           <table>
@@ -341,13 +341,13 @@ async function copyJson() {
                     type="button"
                     class="row-debug"
                     @click="openPanel = { kind: row.panel, id: row.id }"
-                  >Debug</button>
+                  >{{ $t('debugUi.entity.debug') }}</button>
                   <button
                     v-if="row.discardTag"
                     type="button"
                     class="row-debug row-discard"
                     @click="discardRow(row)"
-                  >Discard</button>
+                  >{{ $t('debugUi.entity.discard') }}</button>
                 </td>
               </tr>
             </tbody>

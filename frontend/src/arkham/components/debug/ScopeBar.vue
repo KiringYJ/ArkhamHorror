@@ -12,21 +12,19 @@
  */
 import { jumpToBinding, type Binding } from '@/arkham/customCardBindings'
 
-withDefaults(defineProps<{ bindings: Binding[]; label?: string }>(), {
-  label: 'In scope here:',
-})
+defineProps<{ bindings: Binding[]; label?: string }>()
 </script>
 
 <template>
   <p v-if="bindings.length" class="scope-bar">
-    <span class="scope-label">{{ label }}</span>
+    <span class="scope-label">{{ label ?? $t('debugUi.binding.scope') }}</span>
     <button
       v-for="bound in bindings"
       :key="bound.name"
       type="button"
       class="scope-chip"
       :class="{ jumpable: !!bound.anchor }"
-      :title="`${bound.detail ? bound.detail + ' · ' : ''}${bound.origin}${bound.anchor ? ' — click to show' : ''}`"
+      :title="bound.anchor ? $t('debugUi.binding.show', { value: [bound.detail, bound.origin].filter(Boolean).join(' · ') }) : [bound.detail, bound.origin].filter(Boolean).join(' · ')"
       @click="jumpToBinding(bound.anchor)"
     >
       ${{ bound.name }}

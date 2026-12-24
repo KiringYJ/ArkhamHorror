@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 /* One entry in a campaign-log set.
  *
  * Stored as a `SomeRecorded`: a recordable type paired with a `Recorded` wrapping
@@ -17,6 +18,7 @@ import BindingToggle from '@/arkham/components/debug/BindingToggle.vue'
 import CardCodeField from '@/arkham/components/debug/CardCodeField.vue'
 import { bindingFits, type Binding } from '@/arkham/customCardBindings'
 
+const { t } = useI18n()
 const props = defineProps<{ modelValue: any; bindings?: Binding[] }>()
 const emit = defineEmits<{ 'update:modelValue': [v: any] }>()
 
@@ -24,21 +26,24 @@ const emit = defineEmits<{ 'update:modelValue': [v: any] }>()
  * each and are plain constructor names; the other two are what a custom card
  * records. */
 const KINDS = [
-  { tag: 'RecordableGeneric', label: 'a value', hint: 'A trait, a name, a number — anything.' },
-  { tag: 'RecordableCardCode', label: 'a card', hint: 'The log prints it by name and can hand it back as a card.' },
-  { tag: 'RecordableMemento', label: 'a memento', hint: "A Circle Undone memento, by its own name." },
-  { tag: 'RecordableMemory', label: 'a memory', hint: 'An Innsmouth memory, by its own name.' },
+  { tag: 'RecordableGeneric', label: 'debugUi.record.RecordableGeneric', hint: 'debugUi.record.RecordableGenericHint' },
+  { tag: 'RecordableCardCode', label: 'debugUi.record.RecordableCardCode', hint: 'debugUi.record.RecordableCardCodeHint' },
+  { tag: 'RecordableMemento', label: 'debugUi.record.RecordableMemento', hint: 'debugUi.record.RecordableMementoHint' },
+  { tag: 'RecordableMemory', label: 'debugUi.record.RecordableMemory', hint: 'debugUi.record.RecordableMemoryHint' },
 ] as const
 
 /* Recorded, or crossed out — the log's way of saying it is no longer true.
  * Circled is an annotation on top of either, not a third state. */
 const STATES = [
-  { tag: 'Recorded', label: 'recorded' },
-  { tag: 'CrossedOut', label: 'crossed out' },
+  { tag: 'Recorded', label: 'debugUi.record.Recorded' },
+  { tag: 'CrossedOut', label: 'debugUi.record.CrossedOut' },
 ] as const
 
 const kind = computed<string>(() => props.modelValue?.recordType ?? 'RecordableGeneric')
-const kindHint = computed(() => KINDS.find((k) => k.tag === kind.value)?.hint ?? '')
+const kindHint = computed(() => {
+  const entry = KINDS.find((k) => k.tag === kind.value)
+  return entry ? t(entry.hint) : ''
+})
 const recordVal = computed<any>(() => props.modelValue?.recordVal ?? {})
 const state = computed<string>(() => (recordVal.value.tag === 'CrossedOut' ? 'CrossedOut' : 'Recorded'))
 const circled = computed(() => recordVal.value.circled === true)
@@ -88,24 +93,24 @@ function setBinding(name: string | null) {
   <div class="recorded">
     <div class="row">
       <label>
-        Record
+        {{ $t('debugUi.record.type') }}
         <select :value="kind" @change="write({ kind: ($event.target as HTMLSelectElement).value })">
-          <option v-for="k in KINDS" :key="k.tag" :value="k.tag">{{ k.label }}</option>
+          <option v-for="k in KINDS" :key="k.tag" :value="k.tag">{{ t(k.label) }}</option>
         </select>
       </label>
       <label>
-        as
+        {{ $t('debugUi.record.state') }}
         <select :value="state" @change="write({ state: ($event.target as HTMLSelectElement).value })">
-          <option v-for="st in STATES" :key="st.tag" :value="st.tag">{{ st.label }}</option>
+          <option v-for="st in STATES" :key="st.tag" :value="st.tag">{{ t(st.label) }}</option>
         </select>
       </label>
-      <label class="check" title="A circle on an entry that is still recorded">
+      <label class="check" :title="$t('debugUi.record.circle')">
         <input
           type="checkbox"
           :checked="circled"
           @change="write({ circled: ($event.target as HTMLInputElement).checked })"
         />
-        circled
+        {{ $t('debugUi.record.circled') }}
       </label>
     </div>
 
@@ -120,20 +125,20 @@ function setBinding(name: string | null) {
       :modelValue="isBinding ? asText.trim() : null"
       :applicable="applicable"
       :inScope="bindings"
-      type="a value"
+      :type="$t('debugUi.record.RecordableGeneric')"
       @update:modelValue="setBinding($event)"
     />
     <div v-else class="value-box">
       <input
         :value="asText"
-        :placeholder="kind === 'RecordableGeneric' ? 'Tome' : 'its own name'"
+        :placeholder="kind === 'RecordableGeneric' ? 'Tome' : $t('debugUi.record.ownName')"
         @input="setText(($event.target as HTMLInputElement).value)"
         @keydown.stop
       />
       <BindingToggle
         :open="false"
         :count="applicable.length"
-        type="a value"
+        :type="$t('debugUi.record.RecordableGeneric')"
         @toggle="bindingInput = true"
       />
     </div>

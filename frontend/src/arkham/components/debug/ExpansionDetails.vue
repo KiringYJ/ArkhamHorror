@@ -288,14 +288,17 @@ function removeSlot(index: number, at: number) {
  * kind is the whole of what decides which editor a card gets, so it is worth
  * saying in words rather than offering five bare nouns. */
 const SLOT_KINDS = [
-  { kind: 'window', label: 'A window', help: 'When it happens. The card picks a timing window.' },
-  { kind: 'criterion', label: 'A condition', help: 'Something that has to be true. The card picks a criterion.' },
-  { kind: 'text', label: 'Printed text', help: 'Words, shown back to whoever reads the card. The engine never reads them.' },
-  { kind: 'steps', label: 'Steps', help: 'Things to do. Insert them with the "Whatever the card fills in" step.' },
-  { kind: 'value', label: 'Anything', help: 'Unpinned, so it is offered in every field. Narrow it if you can.' },
+  { kind: 'window', label: 'debugUi.slot.window', help: 'debugUi.slot.windowHelp' },
+  { kind: 'criterion', label: 'debugUi.slot.criterion', help: 'debugUi.slot.criterionHelp' },
+  { kind: 'text', label: 'debugUi.slot.text', help: 'debugUi.slot.textHelp' },
+  { kind: 'steps', label: 'debugUi.slot.steps', help: 'debugUi.slot.stepsHelp' },
+  { kind: 'value', label: 'debugUi.slot.value', help: 'debugUi.slot.valueHelp' },
 ]
 
-const slotKindHelp = (kind?: string) => SLOT_KINDS.find((k) => k.kind === kind)?.help ?? ''
+const slotKindHelp = (kind?: string) => {
+  const slot = SLOT_KINDS.find((k) => k.kind === kind)
+  return slot ? t(slot.help) : ''
+}
 
 /* The `$names` the behaviour refers to.
  *
@@ -559,7 +562,7 @@ const tokenChoices = computed(() => draft.value.tokens.filter((token) => token.s
                         :value="slot.kind"
                         @change="editSlot(index, at, { kind: ($event.target as HTMLSelectElement).value as any })"
                       >
-                        <option v-for="k in SLOT_KINDS" :key="k.kind" :value="k.kind">{{ k.label }}</option>
+                        <option v-for="k in SLOT_KINDS" :key="k.kind" :value="k.kind">{{ t(k.label) }}</option>
                       </select>
                     </label>
                     <label class="inline">

@@ -90,17 +90,17 @@ function take(name: string, bound: string) {
     <dialog ref="box" class="values" @close="emit('close')" @click.self="emit('close')">
       <section @keydown.esc="emit('close')">
         <header>
-          <h2>Values</h2>
+          <h2>{{ $t('debugUi.label.values') }}</h2>
           <code class="key">${{ held.key }}</code>
         </header>
 
         <p v-if="entry" class="says reads">{{ reads }}</p>
-        <p v-else class="says missing">Nothing in the app says this.</p>
+        <p v-else class="says missing">{{ $t('debugUi.shared.missing') }}</p>
         <p v-if="pending" class="says note">
-          A value in scope is filled in while the game runs, so it stands as its own name here.
+          {{ $t('debugUi.shared.pending') }}
         </p>
         <p v-if="plural" class="says note">
-          Written in more than one wording; the number in <code>count</code> picks which.
+          {{ $t('debugUi.shared.plural') }}
         </p>
 
         <ul v-if="names.length">
@@ -113,7 +113,7 @@ function take(name: string, bound: string) {
                 <input
                   class="value-part"
                   :value="held.params[name] ?? ''"
-                  :placeholder="`what ${name} is`"
+                  :placeholder="$t('debugUi.shared.what', { name })"
                   @input="set(name, ($event.target as HTMLInputElement).value)"
                   @keydown.stop
                 />
@@ -122,8 +122,8 @@ function take(name: string, bound: string) {
                   class="segment"
                   :class="{ on: openMenu === name }"
                   :disabled="!bindings?.length"
-                  v-tooltip="bindings?.length ? 'Use a name in scope' : 'Nothing is in scope here'"
-                  :aria-label="`Use a name in scope for ${name}`"
+                  v-tooltip="bindings?.length ? $t('debugUi.shared.scope') : $t('debugUi.shared.empty')"
+                  :aria-label="$t('debugUi.shared.for', { name })"
                   @click.prevent="openMenu = openMenu === name ? null : name"
                 >
                   $
@@ -142,10 +142,10 @@ function take(name: string, bound: string) {
             </div>
           </li>
         </ul>
-        <p v-else class="says">This prompt leaves nothing blank.</p>
+        <p v-else class="says">{{ $t('debugUi.shared.complete') }}</p>
 
         <div class="actions">
-          <button type="button" @click="emit('close')">Done</button>
+          <button type="button" @click="emit('close')">{{ $t('debugUi.shared.done') }}</button>
         </div>
       </section>
     </dialog>
