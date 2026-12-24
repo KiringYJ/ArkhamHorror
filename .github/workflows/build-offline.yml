@@ -6,7 +6,7 @@
 # Three-tier cache:
 #   Tier 1 (Toolchain + Downloads): The key contains a hash of the build script; it remains virtually unchanged and is reused long-term
 #   Layer 2 (Build Artifacts): Key contains a hash of frontend and backend source code; expires upon changes
-#   Layer 3 (Frontend Artifacts): Key contains a hash of package-lock.json
+#   Layer 3 (Frontend Artifacts): The build verifies restored inputs and outputs.
 # Each build step is split into an independent job step for easy progress tracking via collapsible views in the Actions UI
 # =============================================================================
 
@@ -100,9 +100,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: |
-            offline/_deps/node_modules/
+            offline/_deps/npm-cache/
             offline/_deps/frontend/
-          key: arkham-frontend-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('frontend/package-lock.json') }}
+          key: arkham-frontend-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('frontend/package*.json', 'frontend/src/**', 'frontend/scripts/**', 'frontend/public/**', 'offline/scripts/frontend_cache.py', 'offline/scripts/03-build-frontend.sh') }}
           restore-keys: |
             arkham-frontend-${{ runner.os }}-${{ runner.arch }}-
 

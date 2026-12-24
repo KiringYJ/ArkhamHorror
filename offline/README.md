@@ -77,7 +77,7 @@ Versions are aligned with `docker-compose.yml` and `Dockerfile`. PostgreSQL uses
 | --- | --- | --- | --- |
 | Backend | Haskell (GHC) | 9.14.1 | `downloads.haskell.org` bindist |
 | Build Tool | Stack | 3.7.1 | GitHub Releases prebuilt binary |
-| Frontend | Node.js + Vite | 22.12.0 LTS | `nodejs.org` prebuilt binary |
+| Frontend | Node.js + Vite | Exact `engines.node` from `frontend/package.json` | `nodejs.org` prebuilt binary |
 | Database | PostgreSQL | 14.15 | `ftp.postgresql.org` source build |
 | Proxy | Nginx | 1.26.2 | `nginx.org` source build (minimal) |
 
@@ -102,7 +102,8 @@ offline/
 │   ├── node/
 │   ├── postgres/
 │   ├── nginx/
-│   ├── node_modules/
+│   ├── npm-cache/
+│   ├── frontend/
 │   ├── stack-work/
 │   └── arkham-api
 └── _dist/                       # Distribution packages (gitignored)

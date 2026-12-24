@@ -212,14 +212,35 @@ source_ghcup_env() {
     return 0
 }
 
+frontend_node_version() {
+    python3 - "${PROJECT_ROOT}/frontend/package.json" <<'PY'
+import json, re, sys
+with open(sys.argv[1], encoding="utf-8") as package:
+    version = json.load(package)["engines"]["node"]
+if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
+    sys.exit("frontend/package.json must pin an exact Node.js version")
+print(version)
+PY
+}
+
+require_frontend_node() {
+    local expected
+    expected="$(frontend_node_version)"
+    [ "$(node --version)" = "v${expected}" ] || die "Expected Node.js ${expected}; run 01-check-project-deps.sh"
+}
+
 activate_deps_path() {
     source_ghcup_env || true
     if [ -n "${STACK_ROOT_DIR:-}" ]; then
         ensure_dir "${STACK_ROOT_DIR}"
         export STACK_ROOT="${STACK_ROOT_DIR}"
     fi
-    if [ -d "${DEPS_DIR}/node/bin" ]; then
-        export PATH="${DEPS_DIR}/node/bin:${PATH}"
+    if [ -d "${DEPS_DIR}/node" ]; then
+        local node_ver
+        node_ver="$(frontend_node_version)"
+        if [ -d "${DEPS_DIR}/node/v${node_ver}/bin" ]; then
+            export PATH="${DEPS_DIR}/node/v${node_ver}/bin:${PATH}"
+        fi
     fi
     if [ -d "${DEPS_DIR}/postgres/bin" ]; then
         export PATH="${DEPS_DIR}/postgres/bin:${PATH}"

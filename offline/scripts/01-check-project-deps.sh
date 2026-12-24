@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # =============================================================================
 # 01-check-project-deps.sh - Install project dependencies
-# Versions are kept strictly aligned with docker-compose.yml:
-#   GHC 9.14.1 / PostgreSQL 14.15 / Node.js 22 LTS / Stack latest
+#   GHC 9.14.1 / PostgreSQL 14.15 / Node.js from frontend/package.json / Stack latest
 #
 # Installation strategy:
 #   - Download prebuilt binaries for GHC / Stack / Node.js from the official sites
@@ -21,7 +20,6 @@ ARCH="$(detect_arch)"
 PLATFORM="$(detect_platform)"
 
 STAMP_GHC="${DEPS_DIR}/stamp_ghc_installed"
-STAMP_NODE="${DEPS_DIR}/stamp_node_installed"
 STAMP_PG="${DEPS_DIR}/stamp_postgres_installed"
 STAMP_NGINX="${DEPS_DIR}/stamp_nginx_installed"
 
@@ -129,22 +127,22 @@ install_ghc_and_stack() {
 }
 
 # ═════════════════════════════════════════════════════════════════════════════
-# 2. Node.js 22 LTS (prebuilt binary)
+# 2. Node.js (prebuilt binary matching the frontend engine pin)
 # ═════════════════════════════════════════════════════════════════════════════
 
 install_nodejs() {
     step "Installing Node.js"
 
-    if [ -f "$STAMP_NODE" ]; then
-        info "Node.js already installed, skipping"
-        export PATH="${DEPS_DIR}/node/bin:${PATH}"; return 0
+    local node_ver node_dir
+    node_ver="$(frontend_node_version)"
+    node_dir="${DEPS_DIR}/node/v${node_ver}"
+    export PATH="${node_dir}/bin:${PATH}"
+    if [ -x "$node_dir/bin/node" ] && [ -x "$node_dir/bin/npm" ] &&
+       [ "$("$node_dir/bin/node" --version)" = "v${node_ver}" ] &&
+       "$node_dir/bin/npm" --version >/dev/null; then
+        info "Node.js ${node_ver} and npm already installed, skipping"
+        return 0
     fi
-    if [ -x "${DEPS_DIR}/node/bin/node" ]; then
-        info "Node.js already present, skipping"
-        export PATH="${DEPS_DIR}/node/bin:${PATH}"; touch "$STAMP_NODE"; return 0
-    fi
-
-    local node_ver="22.12.0"
     local node_archive=""
     case "$PLATFORM" in
         macos-arm64)   node_archive="node-v${node_ver}-darwin-arm64.tar.gz" ;;
@@ -157,20 +155,10 @@ install_nodejs() {
     local node_url="https://nodejs.org/dist/v${node_ver}/${node_archive}"
     local node_path; node_path="$(download_cached "$node_url" "$node_archive")"
 
-    ensure_dir "${DEPS_DIR}/node"
-    extract_tgz "$node_path" "${DEPS_DIR}/node" 1
-    install_log "Node.js ${node_ver}" "${DEPS_DIR}/node/"
-
-    # Ensure the npm command is available
-    if [ ! -x "${DEPS_DIR}/node/bin/npm" ] && [ -d "${DEPS_DIR}/node/lib/node_modules/npm/bin" ]; then
-        ln -sf "../lib/node_modules/npm/bin/npm-cli.js" "${DEPS_DIR}/node/bin/npm"
-        ln -sf "../lib/node_modules/npm/bin/npx-cli.js" "${DEPS_DIR}/node/bin/npx"
-    fi
-
-    export PATH="${DEPS_DIR}/node/bin:${PATH}"
-    verify_cmd "Node.js" "node" "--version"
-    verify_cmd "npm" "npm" "--version"
-    touch "$STAMP_NODE"
+    extract_tgz "$node_path" "$node_dir" 1
+    install_log "Node.js ${node_ver}" "$node_dir/"
+    [ "$("$node_dir/bin/node" --version)" = "v${node_ver}" ] || die "Unexpected Node.js archive version"
+    "$node_dir/bin/npm" --version >/dev/null || die "Installed npm is unavailable"
     info "Node.js installation complete"
 }
 
@@ -452,4 +440,6 @@ main() {
     echo ""
 }
 
-main "$@"
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+    main "$@"
+fi

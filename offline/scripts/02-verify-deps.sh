@@ -67,6 +67,7 @@ verify_stack_functional() {
 
 # Verify Node.js: execute a simple JS snippet
 verify_node_functional() {
+    require_frontend_node
     substep "Node.js functional test: eval ..."
 
     if node -e 'console.log("node-functional-test-ok")' 2>&1 | grep -q "node-functional-test-ok"; then
