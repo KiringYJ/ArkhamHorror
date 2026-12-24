@@ -26,18 +26,29 @@ import System.Posix.Files (setFileCreationMask)
 
 main :: IO ()
 main = withSocketsDo $ do
-#ifdef mingw32_HOST_OS
-  home <- (</> "ArkhamHost") <$> getEnv "LOCALAPPDATA"
-#else
+#ifndef mingw32_HOST_OS
   void (setFileCreationMask 0o077)
-  home <- (</> ".local/share/arkham-host") <$> getHomeDirectory
 #endif
   hSetEncoding stdout utf8
   args <- getArgs
-  unless (args == [] || args == ["--no-browser"]) $ die "Usage: arkham-host [--no-browser]"
+  home <- case filter (/= "--no-browser") args of
+    [] -> defaultHome
+    ["--data-dir",path] | isAbsolute path -> pure path
+    _ -> die "Usage: arkham-host [--no-browser] [--data-dir ABSOLUTE_PATH]"
+  runPanel home ("--no-browser" `notElem` args)
+
+defaultHome :: IO FilePath
+#ifdef mingw32_HOST_OS
+defaultHome = (</> "ArkhamHost") <$> getEnv "LOCALAPPDATA"
+#else
+defaultHome = (</> ".local/share/arkham-host") <$> getHomeDirectory
+#endif
+
+runPanel :: FilePath -> Bool -> IO ()
+runPanel home openBrowser = do
   createDirectoryIfMissing True home
   let entry = home </> "control.url.txt"
-      browse url = when (null args) $ catchIOError (openPath url) (const (pure ()))
+      browse url = when openBrowser $ catchIOError (openPath url) (const (pure ()))
   withBinaryFile (home </> "instance.lock") AppendMode $ \lock -> do
     primary <- hTryLock lock ExclusiveLock
     if primary

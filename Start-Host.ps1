@@ -2,11 +2,21 @@
 $ErrorActionPreference = 'Stop'
 $rebuild = $false
 $managerArgs = @()
-foreach ($option in $args) {
+$hasDataDir = $false
+for ($i = 0; $i -lt $args.Count; $i++) {
+    $option = $args[$i]
     switch ($option) {
         '--rebuild' { $rebuild = $true }
-        '--no-browser' { $managerArgs = @('--no-browser') }
-        '--help' { Write-Output 'Usage: ./Start-Host.ps1 [--rebuild] [--no-browser]'; exit 0 }
+        '--no-browser' { $managerArgs += '--no-browser' }
+        '--data-dir' {
+            $i++
+            if ($hasDataDir -or $i -ge $args.Count -or $args[$i] -notmatch '^[a-zA-Z]:[\\/]') {
+                throw 'Supply one absolute local path after --data-dir.'
+            }
+            $hasDataDir = $true
+            $managerArgs += @('--data-dir', $args[$i])
+        }
+        '--help' { Write-Output 'Usage: ./Start-Host.ps1 [--rebuild] [--no-browser] [--data-dir ABSOLUTE_PATH]'; exit 0 }
         default { throw "Unknown option: $option. Use --help for usage." }
     }
 }

@@ -33,6 +33,22 @@ Keep `frontend/dist-host/`, `backend/arkham-host/app/` and the native
 in place when using the scripts. The root `start.sh` runs inside the
 game container. Use `start-host.sh` for the Linux host.
 
+## Isolated host checks
+
+Both launchers accept `--data-dir ABSOLUTE_PATH`. Use a newly created,
+private local directory for each test and pass the same path when checking
+a restart. The launcher stores its keys, backups, image settings and private
+control URL there. It never deletes the directory on exit. Leave the user's
+home and profile environment variables unchanged.
+
+With `--no-browser`, read the private URL from `control.url.txt` in that
+directory. Check that the panel project matches `config/room.json` before
+starting the game. Run the three-player test, back up, restore, stop the
+game, exit the panel and relaunch with the same directory. Check that the
+restored database and backups persist. Stopping retains the Docker project
+and its named volumes. Only remove resources whose ownership and identity
+you recorded for this test. Launcher images and build caches are shared.
+
 ## Build from a checkout
 
 Open the [host panel](../README.md) inside a Git checkout with Git on PATH.

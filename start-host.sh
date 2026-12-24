@@ -5,11 +5,19 @@ cd "$(dirname "$0")"
 
 rebuild=false
 browser=
-for option in "$@"; do
+data_dir=
+while [ "$#" -gt 0 ]; do
+    option=$1
+    shift
     case "$option" in
         --rebuild) rebuild=true ;;
         --no-browser) browser=--no-browser ;;
-        --help) echo 'Usage: ./start-host.sh [--rebuild] [--no-browser]'; exit 0 ;;
+        --data-dir)
+            case "$data_dir:${1-}" in
+                :/*) data_dir=$1; shift ;;
+                *) echo 'Supply one absolute path after --data-dir.' >&2; exit 2 ;;
+            esac ;;
+        --help) echo 'Usage: ./start-host.sh [--rebuild] [--no-browser] [--data-dir ABSOLUTE_PATH]'; exit 0 ;;
         *) echo "Unknown option: $option. Use --help for usage." >&2; exit 2 ;;
     esac
 done
@@ -34,4 +42,5 @@ if [ "$rebuild" = true ] || [ ! -x "$manager" ]; then
         stack build --copy-bins --local-bin-path bin
     )
 fi
-exec "$manager" ${browser:+"$browser"}
+if [ -n "$data_dir" ]; then set -- --data-dir "$data_dir"; fi
+exec "$manager" ${browser:+"$browser"} "$@"
