@@ -982,9 +982,8 @@ def run_manifest_worktree_authority_self_tests() -> None:
     finally:
         shutil.rmtree(scratch_root, ignore_errors=True)
 
-    # -- Scenario 7: a change outside the governed set (a non-governed lock
-    # file, as the locale-catalog tooling lock is) at an unchanged
-    # schemaRevision passes; nothing a client pins moved. ------------------
+    # -- Scenario 7: adding a helper outside the governed set at an unchanged
+    # schemaRevision passes because client-visible artifacts are unchanged.
     scratch_root.mkdir()
     try:
         initial_commit = _build_scratch_repo()
@@ -998,7 +997,7 @@ def run_manifest_worktree_authority_self_tests() -> None:
         commit_result = _git_scratch(["git", "commit", "-q", "-m", "scratch recorded hashes"])
         require(commit_result.returncode == 0, "Self-test setup failure: hash commit failed.")
         hashed_commit = _git_scratch(["git", "rev-parse", "HEAD"]).stdout.decode("utf-8").strip()
-        (scratch_root / "scripts" / "tooling_lock.json").write_bytes(b'{"files": {"a": "1"}}\n')
+        (scratch_root / "scripts" / "helper.py").write_bytes(b"VALUE = 1\n")
         _git_scratch(["git", "add", "-A"])
         commit_result = _git_scratch(["git", "commit", "-q", "-m", "scratch tooling-only change"])
         require(commit_result.returncode == 0, "Self-test setup failure: tooling commit failed.")
