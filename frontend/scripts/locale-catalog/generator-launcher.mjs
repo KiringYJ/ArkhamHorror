@@ -13,7 +13,7 @@
 //     generation behaviour is defined instead of six.
 //   * Drift detection. The module graph is bound at run time by Node's
 //     synchronous `module.registerHooks`, so a module that is not in the
-//     committed digest list -- or whose bytes no longer match it -- stops the
+//     committed allowlist or whose bytes changed since startup stops the
 //     run and gets reported, whatever import syntax reached for it. Comments,
 //     leading whitespace, computed specifiers and dynamic `import()` all end up
 //     at the same resolver.
@@ -23,13 +23,13 @@
 //
 // Permitted resolutions are `node:` builtins, paths under
 // `frontend/node_modules` (whose contents come from `package-lock.json`), the
-// modules listed in `generator-module-digests.json`, and this invocation's own
+// modules listed in `generator-modules.json`, and this invocation's own
 // derived build output directory, which the generator creates privately and
 // removes with an ownership check. That last root is *derived output*, not a
 // locked artifact: nothing claims `package-lock.json` authenticates it.
 
 import { createHash } from 'node:crypto'
-import { readFileSync, realpathSync } from 'node:fs'
+import { lstatSync, readFileSync, realpathSync } from 'node:fs'
 import { registerHooks } from 'node:module'
 import { dirname, join, resolve, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -52,7 +52,7 @@ const NODE_MODULES_ROOTS = [
   join(FRONTEND, 'node_modules') + sep,
   realOrSelf(join(FRONTEND, 'node_modules')) + sep,
 ]
-const DIGEST_FILE = join(HERE, 'generator-module-digests.json')
+const ALLOWLIST = join(HERE, 'generator-modules.json')
 const SELF = fileURLToPath(import.meta.url)
 
 class ModuleGraphError extends Error {}
@@ -65,33 +65,34 @@ function sha256Hex(data) {
   return createHash('sha256').update(data).digest('hex')
 }
 
-function readModuleDigests() {
-  const declared = JSON.parse(readFileSync(DIGEST_FILE, 'utf8'))
-  if (typeof declared !== 'object' || declared === null) fail('the generator module digest list is not an object')
-  const entries = new Map()
-  for (const [name, digest] of Object.entries(declared)) {
-    if (name.includes('/') || name.includes('\\') || name === '..') {
-      fail(`digest entry ${name} must be a plain file name beside the launcher`)
-    }
-    if (typeof digest !== 'string' || !/^[0-9a-f]{64}$/.test(digest)) {
-      fail(`digest entry ${name} has no exact sha256 digest`)
-    }
-    entries.set(join(HERE, name), digest)
-  }
-  if (entries.size === 0) fail('the generator module digest list is empty')
-  return entries
+function readRegularFile(path) {
+  if (!lstatSync(path).isFile()) fail(`expected a regular generator file at ${path}`)
+  return readFileSync(path)
 }
 
-/** Hash every allowed file and refuse on any mismatch. */
-function verifyModuleDigests(entries, when) {
-  for (const [path, digest] of entries) {
-    let actual
-    try {
-      actual = sha256Hex(readFileSync(path))
-    } catch (error) {
-      fail(`listed generator module ${path} is unreadable ${when}: ${error.message}`)
+function snapshotModules() {
+  const bytes = readRegularFile(ALLOWLIST)
+  const declared = JSON.parse(bytes.toString('utf8'))
+  if (!Array.isArray(declared) || !declared.length) fail('expected a nonempty generator module allowlist')
+  const entries = new Map()
+  for (const name of declared) {
+    if (typeof name !== 'string' || !/^[\w.-]+\.(mjs|json)$/.test(name)) {
+      fail(`invalid generator module name ${name}`)
     }
-    if (actual !== digest) fail(`listed generator module ${path} does not match its committed digest ${when}`)
+    const path = join(HERE, name)
+    if (path === SELF || path === ALLOWLIST || entries.has(path)) fail(`unexpected generator module ${name}`)
+    entries.set(path, sha256Hex(readRegularFile(path)))
+  }
+  return { entries, allowlistDigest: sha256Hex(bytes) }
+}
+
+function verifySnapshot(entries, allowlistDigest, updateKnownGaps) {
+  if (sha256Hex(readRegularFile(ALLOWLIST)) !== allowlistDigest) fail('generator allowlist changed during execution')
+  for (const [path, digest] of entries) {
+    const actual = sha256Hex(readRegularFile(path))
+    // Only the explicit maintenance command can rewrite this data file.
+    if (updateKnownGaps && path === join(HERE, 'known-gaps.json')) continue
+    if (actual !== digest) fail(`listed generator module ${path} changed during execution`)
   }
 }
 
@@ -131,7 +132,7 @@ function installHooks(entries) {
       if (decidePath(path, entries) === null) {
         fail(
           `refusing to import ${specifier} -> ${path}: it is neither a node: builtin, a ` +
-            'locked package, nor a generator module listed in generator-module-digests.json',
+            'locked package, nor a generator module listed in generator-modules.json',
         )
       }
       return resolved
@@ -144,7 +145,7 @@ function installHooks(entries) {
       const decision = decidePath(path, entries)
       if (decision === null) fail(`refusing to load ${path}`)
       if (decision === 'listed') {
-        const source = readFileSync(path)
+        const source = readRegularFile(path)
         if (sha256Hex(source) !== entries.get(path)) {
           fail(`listed generator module ${path} changed between verification and load`)
         }
@@ -158,10 +159,9 @@ function installHooks(entries) {
 async function main() {
   const [entryName, ...forwarded] = process.argv.slice(2)
   if (!entryName) fail('expected the name of a governed generator entry module')
-  const entries = readModuleDigests()
+  const { entries, allowlistDigest } = snapshotModules()
   const entryPath = join(HERE, entryName)
   if (!entries.has(entryPath)) fail(`${entryName} is not a listed generator entry module`)
-  verifyModuleDigests(entries, 'before the generator ran')
   installHooks(entries)
 
   // The entry module decides it is the entry by comparing `process.argv[1]`
@@ -170,7 +170,7 @@ async function main() {
   try {
     await import(pathToFileURL(entryPath).href)
   } finally {
-    verifyModuleDigests(entries, 'after the generator ran')
+    verifySnapshot(entries, allowlistDigest, entryName === 'generate.mjs' && forwarded.includes('--update-known-gaps'))
   }
 }
 

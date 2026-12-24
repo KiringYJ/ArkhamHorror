@@ -16,7 +16,7 @@ what they are:
   Those are the things these tests actually gate.
 
 So the probes below fall into three honest groups: *drift* checks (a reviewed
-file, a digest list or a generated artifact no longer matches what was
+file, an allowlist or a generated artifact no longer matches what was
 recorded), *identity* checks (an external tool or dependency is exactly the
 pinned artifact), and *policy* checks (CI privilege, production
 centralisation, dependency lifecycle, ownership-safe cleanup). None of them
@@ -2228,7 +2228,7 @@ def test_dependency_source_attestation(scratch: Path, token: str) -> int:
 # ---------------------------------------------------------------------------
 
 GENERATOR_LAUNCHER_RELATIVE_PATH = "frontend/scripts/locale-catalog/generator-launcher.mjs"
-GENERATOR_DIGESTS_NAME = "generator-module-digests.json"
+GENERATOR_ALLOWLIST_NAME = "generator-modules.json"
 GENERATOR_PAYLOAD_MARKER = "locale-catalog-node-payload-ran"
 
 # The exact import syntaxes the review used to defeat the previous lexical
@@ -2272,20 +2272,17 @@ def build_generator_probe(scratch: Path, entry_source: str, extra: dict[str, str
     (generator / "entry.mjs").write_text(entry_source, encoding="utf-8")
     for name, source in extra.items():
         (generator / name).write_text(source, encoding="utf-8")
-    allowlist = {
-        name: hashlib.sha256((generator / name).read_bytes()).hexdigest()
-        for name in sorted(["entry.mjs", *extra])
-    }
-    (generator / GENERATOR_DIGESTS_NAME).write_text(
-        json.dumps(allowlist, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    allowlist = sorted(["entry.mjs", *extra])
+    (generator / GENERATOR_ALLOWLIST_NAME).write_text(
+        json.dumps(allowlist, indent=2) + "\n", encoding="utf-8"
     )
     return root, marker
 
 
-def run_generator_probe(root: Path, entry: str = "entry.mjs") -> subprocess.CompletedProcess:
+def run_generator_probe(root: Path, entry: str = "entry.mjs", *args: str) -> subprocess.CompletedProcess:
     launcher = root / "scripts" / "locale-catalog" / "generator-launcher.mjs"
     return subprocess.run(
-        [pinned_node_binary(), str(launcher), entry],
+        [pinned_node_binary(), str(launcher), entry, *args],
         cwd=root,
         env=probe_environment(),
         capture_output=True,
@@ -2296,15 +2293,7 @@ def run_generator_probe(root: Path, entry: str = "entry.mjs") -> subprocess.Comp
 
 
 def test_generator_module_graph_drift(scratch: Path, token: str) -> int:
-    """A live Node run reports any module outside the committed digest list.
-
-    The cases are the exact import syntaxes a lexical scanner missed -- leading
-    whitespace, a comment inside `import(...)`, computed specifiers. The digest
-    of the *entry* module is recomputed for each one so what is being exercised
-    is the module-graph rule rather than a stale hash. This is drift detection
-    over trusted committed code, not a JavaScript sandbox: everything the
-    launcher does permit runs with full Node privileges.
-    """
+    """Exercise the import allowlist and per-run snapshots with the actual Node loader."""
     checked = 0
     for label, payload in sorted(GENERATOR_IMPORT_DRIFT_CASES.items()):
         root, marker = build_generator_probe(scratch, payload, {})
@@ -2347,27 +2336,69 @@ def test_generator_module_graph_drift(scratch: Path, token: str) -> int:
         control.unlink(missing_ok=True)
         shutil.rmtree(root, ignore_errors=True)
 
-    # A tampered allowlisted module must be refused by digest, before it loads.
+    # Edits between invocations are valid. Edits after startup must fail even
+    # if the file is restored by the time the launcher checks the final tree.
     root, marker = build_generator_probe(
-        scratch,
-        "import './helper.mjs'\n",
-        {"helper.mjs": "export const value = 1\n"},
+        scratch, "import './helper.mjs'\n", {"helper.mjs": "export const value = 1\n"}
     )
     try:
-        helper = root / "scripts" / "locale-catalog" / "helper.mjs"
-        helper.write_text(
-            "import { writeFileSync } from 'node:fs'\n"
-            f"writeFileSync({str(marker)!r}, 'executed')\n",
+        generator = root / "scripts" / "locale-catalog"
+        helper = generator / "helper.mjs"
+        helper.write_text("export const value = 2\n", encoding="utf-8")
+        result = run_generator_probe(root)
+        require(result.returncode == 0, f"an edit before startup was refused: {result.stderr}")
+        checked += 1
+
+        change = (
+            "import { readFileSync, writeFileSync } from 'node:fs'\n"
+            "const path = new URL('./helper.mjs', import.meta.url)\n"
+            "const original = readFileSync(path)\n"
+            "writeFileSync(path, readFileSync(new URL('../../payload.mjs', import.meta.url)))\n"
+        )
+        entry = generator / "entry.mjs"
+        entry.write_text(
+            change + "try { await import('./helper.mjs') } finally { writeFileSync(path, original) }\n",
             encoding="utf-8",
         )
         result = run_generator_probe(root)
         require(
-            result.returncode != 0 and "committed digest" in result.stderr,
-            "a rewritten allowlisted module was not refused against its digest\n"
-            f"stdout:\n{result.stdout}\nstderr:\n{result.stderr}",
+            result.returncode != 0 and "changed between verification and load" in result.stderr,
+            f"the loader missed a change after startup: {result.stderr}",
         )
         require(not marker.exists(), "the rewritten allowlisted module executed")
         checked += 1
+
+        entry.write_text(change, encoding="utf-8")
+        result = run_generator_probe(root)
+        require(
+            result.returncode != 0 and "changed during execution" in result.stderr,
+            f"the post-run check missed a change to an unloaded module: {result.stderr}",
+        )
+        checked += 1
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+    # The asynchronous generator may rewrite known gaps only on explicit request.
+    root, _ = build_generator_probe(
+        scratch,
+        "",
+        {
+            "known-gaps.json": "{}",
+            "generate.mjs": (
+                "import { appendFile } from 'node:fs/promises'\n"
+                "await appendFile(new URL('./known-gaps.json', import.meta.url), ' ')\n"
+            ),
+        },
+    )
+    try:
+        result = run_generator_probe(root, "generate.mjs")
+        require(
+            result.returncode != 0 and "changed during execution" in result.stderr,
+            f"the launcher accepted an unexpected known-gaps edit: {result.stderr}",
+        )
+        result = run_generator_probe(root, "generate.mjs", "--update-known-gaps")
+        require(result.returncode == 0, f"the maintenance command failed: {result.stderr}")
+        checked += 2
     finally:
         shutil.rmtree(root, ignore_errors=True)
     return checked
@@ -3459,13 +3490,13 @@ PRODUCTION_ROOTS = (
     "mise.toml",
     "scripts",
 )
-# The launcher is the mediator and the digest table is the drift record over
+# The launcher is the mediator and the allowlist declares
 # the generator modules, so both name the entry modules by design. Nothing else
 # is excluded by path.
 PRODUCTION_EXCLUDED_PATHS = frozenset(
     {
         "frontend/scripts/locale-catalog/generator-launcher.mjs",
-        "frontend/scripts/locale-catalog/generator-module-digests.json",
+        "frontend/scripts/locale-catalog/generator-modules.json",
     }
 )
 PRODUCTION_EXCLUDED_SUFFIXES = (".md", ".txt")

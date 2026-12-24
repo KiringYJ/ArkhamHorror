@@ -895,6 +895,8 @@ export async function buildCatalog({ frontendDir = FRONTEND_DIR, ...options } = 
     unknownVariableTypes,
   }
   enforceKnownGaps(gaps, options.updateKnownGaps === true)
+  // The maintenance command writes an input to the catalog revision.
+  if (options.updateKnownGaps) provenance.generator.sources = generatorSourceDigests()
 
   // Phase 1: the catalog's content, with no revision and no URLs in it yet.
   const bodies = []
@@ -1275,7 +1277,8 @@ async function main(argv) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  main(process.argv.slice(2)).catch((error) => {
+  // Keep the launcher's import pending until the asynchronous build finishes.
+  await main(process.argv.slice(2)).catch((error) => {
     console.error(error instanceof GenerationError ? error.message : error)
     process.exitCode = 1
   })

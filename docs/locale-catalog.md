@@ -468,7 +468,7 @@ actually gates.
 **What it does not guarantee.** The Python capability lint is a conservative
 review aid and defence in depth — it is not a security boundary or a proof, and
 its completeness is not a release invariant (see its `KNOWN_INCOMPLETE`
-section). The Node generator launcher and its digest list enforce
+section). The Node generator launcher and its module allowlist enforce
 production-entry centralisation, module-graph drift detection and exact input
 identity for provenance; they are not a JavaScript sandbox, and the generator
 and locale code they start run with full Node privileges. Neither is a defence
@@ -747,7 +747,7 @@ an injected or edited stdlib module, a zip or extension import candidate in the
 interpreter prefix, a non-canonical toolchain root, startup hooks, shadow
 bytecode, an added import or widened capability grant, an unsafe deserializer,
 a PEP 517 build backend, a redirected or unhashed dependency source, and a
-generator module graph that no longer matches its committed digests.
+generator module outside the allowlist or changed during execution.
 
 **Node module graph, enforced at run time.** The JavaScript side is bound by a
 loader, not by reading source text. Every governed Node entry point starts
@@ -757,8 +757,11 @@ importing the entry module. A resolution is permitted only if it is a `node:`
 builtin, a path under `frontend/node_modules` (bound by `package-lock.json`,
 which the preflight hashes, and where the generator's own invocation-owned Vite
 output lives), or a generator module listed in the committed allowlist beside
-the launcher — and an allowlisted module is served from bytes that still hash
-to its committed digest. Everything else is refused: a repository file outside
+the launcher (`generator-modules.json`). At startup the launcher snapshots
+the list and each module's digest. It checks the bytes it loads against that
+snapshot, then checks the list and modules again at completion. Only the
+explicit `--update-known-gaps` command may rewrite `known-gaps.json`.
+The loader rejects a repository file outside
 the allowlist, an absolute path, a `data:` URL, an unsupported scheme.
 
 That replaces an earlier lexical scan, which a leading space, a comment inside
@@ -773,9 +776,9 @@ the whole closure — generator sources, launcher, allowlist, `package.json`,
 `package-lock.json` and the Node binary — before Node starts and again after it
 returns. The generator hashes the same directory into the catalog's own
 `provenance` record, so the bytes validated are the bytes provenance describes.
-That is drift detection over trusted, reviewed code — a coordinated-change
-requirement and a provenance record, not an authorization root and not a
-JavaScript sandbox. The generator and every module it is allowed to load run
+This detects drift during generation. Editing a listed module between runs
+does not require updating a committed digest list. The generator and every
+module it is allowed to load run
 with full Node privileges.
 
 **One route, everywhere.** `locale-catalog:generate`, the catalog validator,

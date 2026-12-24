@@ -13,6 +13,20 @@ WebSocket envelopes. It does not claim full player-facing API coverage yet.
 Expand the schemas alongside golden fixtures captured from the Haskell encoders;
 do not infer wire shapes independently in each client.
 
+## Campaign catalog revisions
+
+Run `mise run contracts:campaign-catalog-write` when campaign data changes.
+The deployed catalog records file digests for JSON data and a digest of the
+values extracted from each mixed-purpose source. For `scenarios.ts` these
+are the ordered scenario paths, for `deckRestrictions.ts` the investigator
+codes by scenario, and for each Return To module the campaign ID and title.
+The generator hashes those projections as canonical JSON. The source list
+and aggregate digest use the same inputs.
+
+The revision binds the rendered catalog body, schema, source digests and
+generator identity (`name@version`). A change to served data invalidates the
+HTTP ETag even when the inputs and generator version stay the same.
+
 ## Contents
 
 - `openapi.yaml`: REST operations and stable response models.
@@ -2293,7 +2307,7 @@ does *not* control -- externally produced tool and dependency artifacts,
 environment and input data, cache contents and generated output -- and for
 catching accidental drift in reviewed code before it merges. The Python
 capability lint is a review aid and defence in depth, not a proof; the Node
-generator launcher and its digest list centralise production generation, detect
+generator launcher and its module allowlist centralise production generation, detect
 module-graph drift and bind exact input identity for provenance, and are not a
 JavaScript sandbox.
 
@@ -2301,7 +2315,9 @@ Governed Node entry points are started only through
 `frontend/scripts/locale-catalog/generator-launcher.mjs`, which installs Node
 resolve/load hooks before importing the entry module and permits `node:`
 builtins, locked `node_modules` paths, this invocation's own derived build
-output, and the generator modules listed in `generator-module-digests.json`.
+output, and the generator modules listed in `generator-modules.json`.
+The launcher hashes those modules at startup and checks the bytes at load
+and completion. Editing a listed module between runs requires no digest update.
 Every production path -- the mise task, the catalog validator, the serving gate,
 npm's `prebuild`, the container build and the offline installer -- goes through
 it, and a policy test fails on any direct invocation.
