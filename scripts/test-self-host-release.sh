@@ -3,8 +3,22 @@ set -euo pipefail
 
 export REPO_ROOT
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-scratch="$(mktemp -d)"
-trap 'rm -rf -- "$scratch"' EXIT
+scratch_parent="$(cd -- "${TMPDIR:-/tmp}" && pwd -P)"
+scratch="$(mktemp -d "$scratch_parent/arkham-release.XXXXXX")"
+directory_identity() {
+  stat -c '%d:%i' -- "$1" 2>/dev/null || stat -f '%d:%i' "$1"
+}
+scratch_identity="$(directory_identity "$scratch")"
+cleanup() {
+  if [[ "$scratch" == "$scratch_parent"/arkham-release.* && -d "$scratch" && ! -L "$scratch" ]] &&
+    [ "$(cd -- "$scratch" && pwd -P)" = "$scratch" ] &&
+    [ "$(directory_identity "$scratch")" = "$scratch_identity" ]; then
+    rm -rf -- "$scratch"
+  else
+    printf 'Preserving test directory because its identity could not be verified: %s\n' "$scratch" >&2
+  fi
+}
+trap cleanup EXIT
 mkdir "$scratch/bin"
 export PATH="$scratch/bin:$PATH"
 export COMMAND_LOG="$scratch/commands"
@@ -24,12 +38,33 @@ cat > "$scratch/bin/docker" <<'SH'
 #!/usr/bin/env bash
 set -eu
 printf 'docker %s\n' "$*" >> "$COMMAND_LOG"
+if [[ "${1:-}" == compose && "${2:-}" == --project-directory ]]; then
+  [ "$3" = "$PWD" ] && [ "$4" = -f ] &&
+    cmp -s "$REPO_ROOT/docker-compose.yml" "$5" ||
+    { printf 'Docker Compose did not load the expected file from the install directory.\n' >&2; exit 2; }
+  config_file="$5"
+  shift 5
+  case "$*" in
+    'pull db web migrate')
+      [[ "$config_file" == "$PWD"/.arkham-compose.* ]]
+      exit 0
+      ;;
+    'config --images web migrate')
+      [[ "$config_file" == "$PWD"/.arkham-compose.* ]]
+      tag="${ARKHAM_IMAGE_TAG:-zh-tw-windows-v1.2.1}"
+      printf '%s\n' "postgres:14.6-alpine" "ghcr.io/kiringyj/arkham-horror:$tag" "ghcr.io/kiringyj/arkham-horror:migrate-$tag"
+      exit 0
+      ;;
+    'up -d --no-build --pull never'|'--profile fetch-images run --rm -T fetch-images en')
+      [ "$config_file" = "$PWD/docker-compose.yml" ]
+      exit 0
+      ;;
+  esac
+  printf 'Unexpected Docker Compose invocation with explicit file: %s\n' "$*" >&2
+  exit 2
+fi
 case "$*" in
-  'info'|'compose pull db web migrate'|'compose up -d --no-build --pull never') ;;
-  'compose config --images web migrate')
-    tag="${ARKHAM_IMAGE_TAG:-zh-tw-windows-v1.2.1}"
-    printf '%s\n' "postgres:14.6-alpine" "ghcr.io/kiringyj/arkham-horror:$tag" "ghcr.io/kiringyj/arkham-horror:migrate-$tag"
-    ;;
+  'info') ;;
   'compose config --services') printf '%s\n' db migrate web ;;
   'compose build migrate'|'compose run --pull never --rm -T migrate') ;;
   'image inspect --format '*)
@@ -64,7 +99,7 @@ fail() { printf '%s\n' "$*" >&2; exit 1; }
 )
 grep -Fx 'download https://raw.githubusercontent.com/KiringYJ/ArkhamHorror/zh-tw-windows-v1.2.1/upgrade.sh' "$COMMAND_LOG"
 grep -F 'ghcr.io/kiringyj/arkham-horror:zh-tw-windows-v1.2.1' "$COMMAND_LOG"
-grep -Fx 'docker compose up -d --no-build --pull never' "$COMMAND_LOG"
+grep -Fx "docker compose --project-directory $scratch/standalone -f $scratch/standalone/docker-compose.yml up -d --no-build --pull never" "$COMMAND_LOG"
 secret="$scratch/standalone/config/postgres_password.txt"
 [ -s "$secret" ]
 original_secret="$(cksum < "$secret")"
@@ -77,6 +112,12 @@ original_secret="$(cksum < "$secret")"
 grep -Fx 'download https://raw.githubusercontent.com/KiringYJ/ArkhamHorror/abc123/docker-compose.yml' "$COMMAND_LOG"
 grep -F 'ghcr.io/kiringyj/arkham-horror:migrate-sha-abc123' "$COMMAND_LOG"
 [ "$(cksum < "$secret")" = "$original_secret" ]
+
+# Distinguish the current files from the downloaded replacements.
+printf '\n# Existing local Compose settings\n' >> "$scratch/standalone/docker-compose.yml"
+printf '\n# Existing local asset settings\n' >> "$scratch/standalone/scripts/fetch-assets.sh"
+cp "$scratch/standalone/docker-compose.yml" "$scratch/original-compose.yml"
+cp "$scratch/standalone/scripts/fetch-assets.sh" "$scratch/original-fetch-assets.sh"
 
 for mismatch in revision schema source tag; do
   : > "$COMMAND_LOG"
@@ -92,9 +133,15 @@ for mismatch in revision schema source tag; do
   ); then
     fail "Upgrade with a mismatched $mismatch unexpectedly succeeded."
   fi
-  if grep -Fq 'docker compose up' "$COMMAND_LOG"; then
+  if grep -Fq ' up -d --no-build --pull never' "$COMMAND_LOG"; then
     fail "The services started after a $mismatch mismatch."
   fi
+  cmp -s "$scratch/original-compose.yml" "$scratch/standalone/docker-compose.yml" ||
+    fail "The installed Compose file changed after a $mismatch mismatch."
+  cmp -s "$scratch/original-fetch-assets.sh" "$scratch/standalone/scripts/fetch-assets.sh" ||
+    fail "The installed asset script changed after a $mismatch mismatch."
+  [ ! -e "$scratch/standalone/docker-compose.yml.bak" ] ||
+    fail "A Compose backup was created after a $mismatch mismatch."
 done
 
 printf '\n# Preserved on download failure\n' >> "$scratch/standalone/docker-compose.yml"
@@ -110,11 +157,17 @@ grep -Fx '# Preserved on download failure' "$scratch/standalone/docker-compose.y
 mkdir "$scratch/checkout"
 cp "$REPO_ROOT/upgrade.sh" "$REPO_ROOT/Dockerfile" "$scratch/checkout/"
 mv "$scratch/standalone" "$scratch/checkout/standalone"
+standalone="$scratch/checkout/standalone"
+: > "$standalone/frontend/public/img/local-artwork"
+printf 'services: {}\n' > "$standalone/compose.override.yml"
 (
-  cd "$scratch/checkout/standalone"
-  CHECKOUT_ROOT="$scratch/checkout" bash ./upgrade.sh
+  cd "$standalone"
+  CHECKOUT_ROOT="$scratch/checkout" COMPOSE_FILE=compose.override.yml bash ./upgrade.sh
 )
-grep -Fx 'docker compose up -d --no-build --pull never' "$COMMAND_LOG"
+grep -Fx "docker compose --project-directory $standalone -f $standalone/docker-compose.yml up -d --no-build --pull never" "$COMMAND_LOG"
+grep -Fx "docker compose --project-directory $standalone -f $standalone/docker-compose.yml --profile fetch-images run --rm -T fetch-images en" "$COMMAND_LOG"
+cmp "$REPO_ROOT/docker-compose.yml" "$standalone/docker-compose.yml"
+cmp "$REPO_ROOT/scripts/fetch-assets.sh" "$standalone/scripts/fetch-assets.sh"
 if grep -q '^git pull ' "$COMMAND_LOG"; then
   fail "An installed copy inside a Git checkout upgraded that checkout."
 fi

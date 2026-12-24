@@ -176,7 +176,7 @@ apply_migrations() {
 verify_release_images() {
   local images web migrate web_labels migrate_labels
   local labels='{{index .Config.Labels "org.opencontainers.image.revision"}}|{{index .Config.Labels "io.arkhamhorror.schemaRevision"}}'
-  images="$(docker compose config --images web migrate)"
+  images="$("$@" config --images web migrate)"
   web="$(grep -E '^ghcr\.io/kiringyj/arkham-horror:' <<< "$images" | grep -v ':migrate-')" ||
     die "Could not resolve the game image from Docker Compose."
   migrate="$(grep -E '^ghcr\.io/kiringyj/arkham-horror:migrate-' <<< "$images")" ||
@@ -215,7 +215,7 @@ resync_images() {
 
   info "Re-syncing local images (target: $target)..."
   if [ "$MODE" = "docker" ]; then
-    docker compose --profile fetch-images run --rm -T fetch-images "$target" </dev/null
+    "$@" --profile fetch-images run --rm -T fetch-images "$target" </dev/null
   elif [ -x scripts/fetch-assets.sh ] && command -v aws >/dev/null 2>&1; then
     ./scripts/fetch-assets.sh "$target"
   else
@@ -252,27 +252,33 @@ else
 
   info "Refreshing control files from GitHub..."
   mkdir -p scripts frontend/public/img
-  staged="$(mktemp -d .arkham-upgrade.XXXXXX)"
-  trap 'rm -rf -- "$staged"' EXIT
-  curl -fsSL "$REPO_RAW/docker-compose.yml" -o "$staged/docker-compose.yml"
-  curl -fsSL "$REPO_RAW/scripts/fetch-assets.sh" -o "$staged/fetch-assets.sh"
-  chmod +x "$staged/fetch-assets.sh"
-  if [ -f docker-compose.yml ] && ! cmp -s docker-compose.yml "$staged/docker-compose.yml"; then
+  staged_compose="$(mktemp "$PWD/.arkham-compose.XXXXXX")"
+  staged_assets=""
+  trap 'rm -f -- "$staged_compose"; if [ -n "$staged_assets" ]; then rm -f -- "$staged_assets"; fi' EXIT
+  staged_assets="$(mktemp "$PWD/scripts/.arkham-fetch-assets.XXXXXX")"
+  curl -fsSL "$REPO_RAW/docker-compose.yml" -o "$staged_compose"
+  curl -fsSL "$REPO_RAW/scripts/fetch-assets.sh" -o "$staged_assets"
+  chmod +x "$staged_assets"
+
+  info "Pulling game and migration images..."
+  # Resolve install-relative paths and the image pair from the staged Compose file.
+  compose=(docker compose --project-directory "$PWD" -f "$staged_compose")
+  "${compose[@]}" pull db web migrate
+  verify_release_images "${compose[@]}"
+
+  if [ -f docker-compose.yml ] && ! cmp -s docker-compose.yml "$staged_compose"; then
     cp docker-compose.yml docker-compose.yml.bak
     warn "docker-compose.yml changed. Your previous version is saved as docker-compose.yml.bak."
   fi
-  mv -f "$staged/docker-compose.yml" docker-compose.yml
-  mv -f "$staged/fetch-assets.sh" scripts/fetch-assets.sh
-
-  info "Pulling game and migration images..."
-  docker compose pull db web migrate
-  verify_release_images
+  mv -f "$staged_compose" docker-compose.yml
+  mv -f "$staged_assets" scripts/fetch-assets.sh
 
   info "Starting services and applying migrations..."
-  docker compose up -d --no-build --pull never
+  compose=(docker compose --project-directory "$PWD" -f "$PWD/docker-compose.yml")
+  "${compose[@]}" up -d --no-build --pull never
 
   # img is a live volume mount, so re-synced files are served without a restart.
-  if [ "${ARKHAM_INSTALL_BOOTSTRAP:-0}" != "1" ]; then resync_images; fi
+  if [ "${ARKHAM_INSTALL_BOOTSTRAP:-0}" != "1" ]; then resync_images "${compose[@]}"; fi
 
   if [ "${ARKHAM_INSTALL_BOOTSTRAP:-0}" != "1" ]; then
     echo ""
