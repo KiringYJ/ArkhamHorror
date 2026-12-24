@@ -195,7 +195,7 @@ const usesTime = computed<boolean>(() => {
 
 const minXp = computed<number>(() => {
   if(!props.campaign) return 0
-  const time = props.campaign.log.recordedCounts.find(([c, v]) => c.tag === 'TheScarletKeysKey' && c.contents === 'Time')
+  const time = props.campaign.log.recordedCounts.find(([c]) => c.tag === 'TheScarletKeysKey' && c.contents === 'Time')
   if (time) return (35 - time[1])
   return investigators.value.reduce((acc: number, investigator: Investigator) => {
     const currentXp = investigator.xp
@@ -439,7 +439,7 @@ async function applyOverlay(investigatorId: string) {
     overlayFor.value = null
   } catch (e) {
     console.error(e)
-    rosterError.value = 'Could not apply the overlay'
+    rosterError.value = t('deckOverlay.applyFailed')
   } finally {
     overlayBusy.value = false
   }
@@ -593,7 +593,7 @@ const setIcon = computed(() =>
                 class="roster-btn"
                 :class="{ 'roster-btn--on': overlayFor === investigator.id }"
                 :disabled="overlayBusy"
-                v-tooltip="'Lay custom cards over this deck'"
+                v-tooltip="t('deckOverlay.addToDeck')"
                 @click="openOverlay(investigator.id)"
               ><font-awesome-icon icon="layer-group" /></button>
               <button
@@ -624,10 +624,9 @@ const setIcon = computed(() =>
           </template>
         </InvestigatorRow>
         <div v-if="overlayFor === investigator.id" class="overlay-panel">
-          <h3 class="overlay-title">Overlay</h3>
+          <h3 class="overlay-title">{{ $t('deckOverlay.title') }}</h3>
           <p class="overlay-help">
-            Overlays allow you to add custom cards to your deck to use during the campaign.
-            If custom cards cost trauma or xp this will not be reflected in game.
+            {{ $t('deckOverlay.campaignHelp') }}
           </p>
           <OverlayEditor
             v-model="overlay"
@@ -636,7 +635,7 @@ const setIcon = computed(() =>
           />
           <div class="overlay-actions">
             <button class="roster-btn" :disabled="overlayBusy" @click="applyOverlay(investigator.id)">
-              Apply overlay
+              {{ $t('deckOverlay.apply') }}
             </button>
             <button class="roster-btn" @click="overlayFor = null">{{ t('cancel') }}</button>
           </div>

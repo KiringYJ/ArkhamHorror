@@ -12,7 +12,9 @@ import { library } from "@fortawesome/fontawesome-svg-core";
 import { faExpeditedssl } from "@fortawesome/free-brands-svg-icons";
 import { faCode, faFilter, faGear, faLayerGroup, faBan, faCircleExclamation, faGhost, faLocationDot, faSearch, faList, faImage, faAngleDown, faUndo, faTrash, faEye, faCopy, faExternalLink, faRefresh, faBook, faChevronLeft, faChevronRight, faBars, faTimes, faShieldHeart, faWrench, faPaperclip, faArrowLeft, faArrowUp, faStore, faTriangleExclamation, faShuffle, faTrophy, faDownload, faUpload, faCheckDouble, faFlask, faBug, faPen, faThumbsUp, faHourglassHalf, faCircleXmark, faCircleCheck, faClipboardCheck, faChartSimple, faRectangleList, faCircleQuestion, faBullhorn, faBoxArchive, faUserGear, faPlus, faLink, faLinkSlash, faUsers, faLock, faUnlock } from '@fortawesome/free-solid-svg-icons'
 import * as VueI18n from 'vue-i18n'
-import { loadLocaleMessages, normalizeLocale } from '@/locales/messages'
+import { normalizeLocale } from '@/locales/messages'
+import { getToken } from '@/authToken'
+import { startupMessages } from '@/startupMessages'
 import { setI18n } from '@/locales/i18n'
 import { preferredLanguage } from '@/locales/language'
 import mitt from 'mitt';
@@ -26,28 +28,37 @@ installChunkRecovery()
 async function bootstrap() {
   const language = localStorage.getItem('language')
   const naviLanguage = preferredLanguage(navigator.language || 'en')
-  const currentLanguage = language ?? naviLanguage
+  const currentLanguage = language ?? (import.meta.env.VITE_DEFAULT_LANGUAGE === 'zh-tw' ? 'zh-tw' : naviLanguage)
   const currentLocale = normalizeLocale(currentLanguage)
   if (!language) { localStorage.setItem('language', currentLanguage) }
 
-  const loadedMessages: Record<string, any> = {}
-  const fallback = await loadLocaleMessages('en')
-  loadedMessages[fallback.locale] = fallback.messages
-
-  if (currentLocale !== fallback.locale) {
-    const current = await loadLocaleMessages(currentLocale)
-    loadedMessages[current.locale] = current.messages
-  }
+  const guest = getToken() === null
+  const loadedMessages = await startupMessages(currentLocale, guest)
 
   const i18n = VueI18n.createI18n({
     locale: currentLocale, // set locale
-    fallbackLocale: 'en', // set fallback locale
+    // A previously loaded zh bundle contains Simplified text. Do not let
+    // implicit subtag fallback change zh-tw's UI after a language switch.
+    fallbackLocale: { 'zh-tw': ['en'], default: ['en'] },
     legacy: false,
     warnHtmlMessage: false,
     messages: loadedMessages
   })
 
   setI18n(i18n)
+
+  if (guest) {
+    // The auth guard redirects private links to sign-in first. Wait for all
+    // messages before entering a non-guest view, including a public deep link.
+    const removeGuard = router.beforeResolve(async to => {
+      if (to.meta.guest) return
+      const complete = await startupMessages(currentLocale, false)
+      for (const [locale, messages] of Object.entries(complete)) {
+        i18n.global.setLocaleMessage(locale, messages)
+      }
+      removeGuard()
+    })
+  }
 
   const pinia = createPinia()
   const vfm = createVfm()

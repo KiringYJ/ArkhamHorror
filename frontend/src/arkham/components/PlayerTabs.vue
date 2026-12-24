@@ -15,6 +15,7 @@ import { imgsrc, isTypingTarget } from '@/arkham/helpers';
 import { gameLocalStorageKey } from '@/arkham/localStorage';
 import { IsMobile } from '@/arkham/isMobile';
 import { useDbCardStore } from '@/stores/dbCards'
+import { useI18n } from 'vue-i18n'
 
 export interface Props {
   game: Game
@@ -45,6 +46,7 @@ const inactiveInvestigators = computed(() => props.playerOrder.filter(iid => pro
 const lead = computed(() => `url('${imgsrc(`tokens/lead-investigator.png`)}')`)
 const { isMobile } = IsMobile();
 const store = useDbCardStore()
+const { t } = useI18n()
 
 function tabClass(investigator: Investigator) {
   const pid = investigator.playerId
@@ -75,7 +77,7 @@ function hasSwitch(investigator: Investigator) {
 
 function instructions(investigator: Investigator) {
   if (investigator.playerId !== props.playerId) {
-    return "Switch to this investigator's perspective"
+    return t('tableCards.switchPlayer')
   }
 
   return null

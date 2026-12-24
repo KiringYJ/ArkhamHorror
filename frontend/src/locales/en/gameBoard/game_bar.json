@@ -142,6 +142,8 @@
     "fileBugPart1": "This will store the current game state, and fill in a GitHub issue. You will need a GitHub account in order to proceed.",
     "fileBugPart2": "It should only take a moment to create the bug and you can resume playing once done.",
     "fileBugPart3": "The uploaded debug file will only include the last 30 steps so please ensure your issue is within that scope or provide additional information for recreating the issue.",
+    "bugReportGitHub": "Your title and description will fill in a GitHub issue. You will need a GitHub account to submit it.",
+    "bugReportReviewExport": "You can download a scenario export separately. Check your description and any files for private information before posting.",
     "bugTitleholder": "A brief title for the bug",
     "bugDescriptionholder": "A description of what happened",
     "bugSubmittingTitle": "Submitting bug, this may take several minutes, please wait...",

@@ -5,6 +5,7 @@
  * so the page can drive it for both new cards and edits without threading the
  * whole form through props. */
 import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import * as Api from '@/arkham/api'
 import {
   ARKHAM_BUILD_ID_KEY,
@@ -37,6 +38,9 @@ import {
 } from '@/arkham/customText'
 import KeywordEffectEditor from '@/arkham/components/debug/KeywordEffectEditor.vue'
 import type { CustomSetKeyword, CustomSetToken } from '@/arkham/api'
+
+const { t } = useI18n()
+const K = 'customCardForm.'
 
 /* What the set this card belongs to declares. A card prints one of its set's
  * keywords, so the list of them has to come from outside the card: the set is
@@ -303,12 +307,12 @@ type ArtSlot = { key: string; label: string; shape: 'card' | 'sideways' | 'portr
 const ART_SLOTS = computed<ArtSlot[]>(() =>
   form.cardType === 'InvestigatorType'
     ? [
-        { key: 'art', label: 'Card front', shape: 'sideways' },
-        { key: 'backArt', label: 'Card back', shape: 'sideways' },
-        { key: 'portrait', label: 'Portrait', shape: 'portrait' },
-        { key: 'portraitBack', label: 'Portrait back', shape: 'portrait' },
+        { key: 'art', label: t(K + 'front'), shape: 'sideways' },
+        { key: 'backArt', label: t(K + 'back'), shape: 'sideways' },
+        { key: 'portrait', label: t(K + 'portrait'), shape: 'portrait' },
+        { key: 'portraitBack', label: t(K + 'portraitBack'), shape: 'portrait' },
       ]
-    : [{ key: 'art', label: 'Card art', shape: 'card' }],
+    : [{ key: 'art', label: t(K + 'art'), shape: 'card' }],
 )
 
 /* An investigator is unique, so start it that way rather than making everyone
@@ -365,8 +369,6 @@ const keywordChoices = computed(() =>
         ...props.setKeywords.map((keyword) => ({ name: keyword.name, fromSet: true })),
       ],
 )
-
-const setKeywordNames = computed(() => props.setKeywords.map((k) => k.name))
 
 const hasKeyword = (keyword: { name: string; fromSet: boolean }) =>
   keyword.fromSet
@@ -426,13 +428,13 @@ const hasRevelationPlacement = computed(
 const REVELATION_PLACEMENTS = computed(() =>
   isTreachery.value
     ? [
-        { value: 'none', label: 'Discarded once it resolves' },
-        { value: 'threatArea', label: 'Your threat area' },
+        { value: 'none', label: t(K + 'discarded') },
+        { value: 'threatArea', label: t(K + 'threatArea') },
       ]
     : [
-        { value: 'none', label: 'Nowhere — the steps place it' },
-        { value: 'threatArea', label: 'Your threat area' },
-        { value: 'playArea', label: 'Your play area' },
+        { value: 'none', label: t(K + 'stepsPlace') },
+        { value: 'threatArea', label: t(K + 'threatArea') },
+        { value: 'playArea', label: t(K + 'playArea') },
       ],
 )
 
@@ -792,7 +794,7 @@ async function takeImage(slot: string, file: File | undefined) {
     if (previousPreview) artPreviews[slot] = previousPreview
     else delete artPreviews[slot]
     console.error(e)
-    error.value = e?.response?.data?.message ?? e?.message ?? 'Could not upload that image.'
+    error.value = e?.response?.data?.message ?? e?.message ?? t(K + 'uploadError')
   } finally {
     uploading.value = null
   }
@@ -1056,95 +1058,95 @@ defineExpose({
         >
           <img v-if="slotPreview(slot.key)" :src="slotPreview(slot.key)!" alt="" />
           <div v-else class="art-empty"></div>
-          <span class="art-hint">{{ uploading === slot.key ? 'Uploading…' : 'Drop an image' }}</span>
+          <span class="art-hint">{{ uploading === slot.key ? t(K + 'uploading') : t(K + 'drop') }}</span>
         </div>
         <label class="file-pick">
-          Choose an image
+          {{ t(K + 'chooseImage') }}
           <input type="file" accept="image/*" @change="onFile(slot.key, $event)" />
         </label>
         <label>
-          …or a URL, or a card code to reuse that card's art
+          {{ t(K + 'imageHint') }}
           <input
             v-model="form.artUrls[slot.key]"
             type="text"
-            placeholder="https://… or 01004"
+            :placeholder="t(K + 'imageExample')"
             @keydown.stop
           />
         </label>
-        <button v-if="artFor(slot.key)" type="button" class="link" @click="clearArt(slot.key)">Clear</button>
+        <button v-if="artFor(slot.key)" type="button" class="link" @click="clearArt(slot.key)">{{ t(K + 'clear') }}</button>
       </div>
       <p v-if="error" class="custom-card-error">{{ error }}</p>
     </div>
 
         <div class="custom-card-form">
           <div v-if="!form.cardType" class="type-picker">
-            <p class="type-prompt">What kind of card is this?</p>
+            <p class="type-prompt">{{ t(K + 'pickType') }}</p>
             <div class="type-grid">
               <button
-                v-for="t in CARD_TYPES"
-                :key="t.value"
+                v-for="type in CARD_TYPES"
+                :key="type.value"
                 type="button"
-                @click="chooseType(t.value)"
+                @click="chooseType(type.value)"
               >
-                {{ t.label }}
+                {{ t(K + 'types.' + type.value) }}
               </button>
             </div>
           </div>
 
           <template v-else>
           <div class="chosen-type">
-            <strong>{{ CARD_TYPES.find((t) => t.value === form.cardType)?.label }}</strong>
-            <button type="button" class="link" @click="form.cardType = ''">Change type</button>
+            <strong>{{ t(K + 'types.' + form.cardType) }}</strong>
+            <button type="button" class="link" @click="form.cardType = ''">{{ t(K + 'changeType') }}</button>
           </div>
 
           <div class="row">
             <label>
-              Title
+              {{ t(K + 'title') }}
               <input v-model="form.title" type="text" autofocus @keydown.stop />
             </label>
             <label>
-              Subtitle
+              {{ t(K + 'subtitle') }}
               <input v-model="form.subtitle" type="text" @keydown.stop />
             </label>
           </div>
 
           <div class="row">
             <label v-if="canBeWeakness">
-              Weakness
+              {{ t(K + 'weakness') }}
               <select v-model="form.weaknessKind">
-                <option v-if="weaknessOptional" value="">Not a weakness</option>
-                <option value="Weakness">Weakness</option>
-                <option value="BasicWeakness">Basic weakness</option>
+                <option v-if="weaknessOptional" value="">{{ t(K + 'notWeakness') }}</option>
+                <option value="Weakness">{{ t(K + 'weakness') }}</option>
+                <option value="BasicWeakness">{{ t(K + 'basicWeakness') }}</option>
               </select>
             </label>
             <label v-if="hasClass">
-              Class
+              {{ t('cardsList.class') }}
               <select v-model="form.classSymbol">
-                <option v-for="c in CLASSES" :key="c" :value="c">{{ c }}</option>
+                <option v-for="c in CLASSES" :key="c" :value="c">{{ t('classes.' + c.toLowerCase()) }}</option>
               </select>
             </label>
           </div>
 
           <div class="row">
             <label v-if="hasCost">
-              Cost
+              {{ t('cardsList.cost') }}
               <input v-model="form.cost" type="number" @keydown.stop />
             </label>
             <label v-if="hasLevel">
-              Level
+              {{ t('questionFilter.level') }}
               <input v-model="form.level" type="number" @keydown.stop />
             </label>
             <label v-if="!isInvestigator">
-              Victory
+              {{ t(K + 'victory') }}
               <input v-model="form.victory" type="number" @keydown.stop />
             </label>
             <BoolField
-              label="Unique"
+              :label="t(K + 'unique')"
               v-model="form.unique"
             />
             <BoolField
               v-if="isPlayerCard"
-              label="Permanent"
+              :label="t(K + 'permanent')"
               :modelValue="form.permanent"
               @update:modelValue="setPermanent"
             />
@@ -1152,7 +1154,7 @@ defineExpose({
 
           <div v-if="!isInvestigator && signatureOwner" class="row">
             <label>
-              Signature of
+              {{ t(K + 'signatureOwner') }}
               <router-link
                 class="owner-pill"
                 :to="{ name: 'CardBuilder', query: { card: signatureOwner.def.cardCode } }"
@@ -1162,20 +1164,21 @@ defineExpose({
             </label>
           </div>
           <p v-if="!isInvestigator && signatureOwner" class="hint">
-            Only they can take it, and their id is bound as <code>$investigator</code> for this
-            card's abilities. The link lives on their signatures, so add or remove it there.
+            <i18n-t :keypath="K + 'signatureHint'" scope="global">
+              <template #id><code>$investigator</code></template>
+            </i18n-t>
           </p>
 
           <div class="row">
             <label>
-              Card number
+              {{ t(K + 'number') }}
               <input v-model="form.cardNumber" type="text" placeholder="1" @keydown.stop />
             </label>
             <!-- The note is about the id, so it stays in the id's column rather
                  than running under the card number as well. -->
             <div v-if="canClaimArkhamBuildId" class="with-note">
               <label>
-                arkham.build card id
+                {{ t(K + 'arkhamBuildId') }}
                 <input
                   v-model="form.arkhamBuildId"
                   type="text"
@@ -1186,20 +1189,18 @@ defineExpose({
               </label>
               <p class="hint" :class="{ bad: badArkhamBuildId }">
                 <template v-if="badArkhamBuildId">
-                  Not an arkham.build id — a uuid, or the 32- or 8-character form a pack's cards
-                  come through with. Left out until it is one.
+                  {{ t(K + 'badId') }}
                 </template>
                 <template v-else>
-                  Optional. If this same card is published on arkham.build, paste its id and a deck
-                  built there will find this copy instead of failing as an unimplemented card.
+                  {{ t(K + 'idHint') }}
                 </template>
               </p>
             </div>
           </div>
 
           <label>
-            Traits
-            <input v-model="form.traits" type="text" placeholder="Monster. Elite. Ancient One." @keydown.stop />
+            {{ t('cardsList.traits') }}
+            <input v-model="form.traits" type="text" :placeholder="t(K + 'traitExample')" @keydown.stop />
           </label>
           <p v-if="parsedTraits.length" class="trait-preview">
             <span
@@ -1207,14 +1208,14 @@ defineExpose({
               :key="trait.name"
               class="trait"
               :class="{ custom: trait.custom }"
-              :title="trait.custom ? 'Not a known trait — added as a custom trait' : trait.name"
+              :title="trait.custom ? t(K + 'customTrait') : trait.name"
             >{{ trait.raw }}.</span>
           </p>
 
           <fieldset v-if="hasSkillIcons">
-            <legend>Skill icons</legend>
+            <legend>{{ t(K + 'icons') }}</legend>
             <div class="icon-steppers">
-              <div v-for="icon in ICONS" :key="icon.value" class="icon-stepper" :title="icon.label">
+              <div v-for="icon in ICONS" :key="icon.value" class="icon-stepper" :title="t(K + 'skill.' + icon.label)">
                 <button type="button" :disabled="!iconCount(icon.value)" @click="removeIcon(icon.value)">−</button>
                 <span :class="icon.icon" />
                 <span class="icon-count">{{ iconCount(icon.value) }}</span>
@@ -1224,7 +1225,7 @@ defineExpose({
           </fieldset>
 
           <fieldset v-if="keywordChoices.length">
-            <legend>Keywords</legend>
+            <legend>{{ t(K + 'keywords') }}</legend>
             <div class="chips">
               <button
                 v-for="keyword in keywordChoices"
@@ -1232,16 +1233,14 @@ defineExpose({
                 type="button"
                 class="chip"
                 :class="{ on: hasKeyword(keyword), 'from-set': keyword.fromSet }"
-                :title="keyword.fromSet ? 'Declared by this card set' : undefined"
+                :title="keyword.fromSet ? t(K + 'fromSet') : undefined"
                 @click="toggleKeyword(keyword)"
               >
-                {{ keyword.name }}
+                {{ keyword.fromSet ? keyword.name : t(K + 'keyword.' + keyword.name) }}
               </button>
             </div>
             <p v-if="isHidden" class="hint">
-              Drawing this secretly puts it into your hand instead of resolving it, and only an
-              ability used "In your hand" can get it out again — nothing discards a hidden card.
-              An enemy's draw is still announced to the table unless it also prints Peril.
+              {{ t(K + 'hiddenHint') }}
             </p>
           </fieldset>
 
@@ -1249,7 +1248,7 @@ defineExpose({
                one is on: the chip above says it is printed, this says what it
                says on this card. -->
           <fieldset v-if="keywordsNeedingInput.length">
-            <legend>Keyword details</legend>
+            <legend>{{ t(K + 'keywordDetails') }}</legend>
             <KeywordEffectEditor
               :setKeywords="props.setKeywords"
               :setTokens="props.setTokens"
@@ -1260,9 +1259,9 @@ defineExpose({
           </fieldset>
 
           <fieldset v-if="isInvestigator">
-            <legend>Investigator</legend>
+            <legend>{{ t('customCardSets.types.InvestigatorType') }}</legend>
             <div class="icon-steppers">
-              <div v-for="stat in STATS" :key="stat.key" class="icon-stepper" :title="stat.label">
+              <div v-for="stat in STATS" :key="stat.key" class="icon-stepper" :title="t(K + 'skill.' + stat.label)">
                 <button type="button" :disabled="statValue(stat.key) <= 0" @click="stepStat(stat.key, -1)">−</button>
                 <span :class="stat.icon" />
                 <span class="icon-count">{{ statValue(stat.key) }}</span>
@@ -1270,13 +1269,13 @@ defineExpose({
               </div>
             </div>
             <div class="row">
-              <label>Health<input v-model="form.investigatorHealth" type="number" @keydown.stop /></label>
-              <label>Sanity<input v-model="form.investigatorSanity" type="number" @keydown.stop /></label>
+              <label>{{ t(K + 'health') }}<input v-model="form.investigatorHealth" type="number" @keydown.stop /></label>
+              <label>{{ t(K + 'sanity') }}<input v-model="form.investigatorSanity" type="number" @keydown.stop /></label>
             </div>
           </fieldset>
 
           <fieldset v-if="form.cardType === 'EventType' || form.cardType === 'EncounterEventType'">
-            <legend>Actions</legend>
+            <legend>{{ t('choice.actions') }}</legend>
             <div class="chips">
               <button
                 v-for="action in ACTIONS"
@@ -1286,15 +1285,15 @@ defineExpose({
                 :class="{ on: form.actions.includes(action) }"
                 @click="toggle(form.actions, action)"
               >
-                {{ action }}
+                {{ t(K + 'action.' + action) }}
               </button>
             </div>
             <BoolField
               v-if="form.actions.length > 1"
-              label="Any one of them, rather than all of them"
+              :label="t(K + 'anyAction')"
               v-model="form.actionsOr"
             />
-            <p class="hint">What happens when it is played:</p>
+            <p class="hint">{{ t(K + 'onPlay') }}</p>
             <StepsEditor
               :queryKinds="QUERY_KINDS"
               :bindings="[...cardBindings(form.cardType), ...remembered]"
@@ -1305,9 +1304,9 @@ defineExpose({
           </fieldset>
 
           <fieldset v-if="isInvestigator">
-            <legend>Signature cards</legend>
+            <legend>{{ t(K + 'signatures') }}</legend>
             <p v-if="!signatureChoices.length" class="hint">
-              Build the cards first and they will be listed here to pick from.
+              {{ t(K + 'buildFirst') }}
             </p>
             <template v-else>
               <div class="chips">
@@ -1321,7 +1320,7 @@ defineExpose({
                 v-if="addingSignature"
                 @change="addSignature(($event.target as HTMLSelectElement).value)"
               >
-                <option value="">Choose a card…</option>
+                <option value="">{{ t(K + 'chooseCard') }}</option>
                 <option
                   v-for="card in signatureChoices.filter((c) => !isSignature(c.def.cardCode))"
                   :key="card.def.cardCode"
@@ -1334,54 +1333,57 @@ defineExpose({
           </fieldset>
 
           <fieldset v-if="isEnemy">
-            <legend>Enemy — leave a stat blank for a dash</legend>
+            <legend>{{ t(K + 'enemyStats') }}</legend>
             <div class="row">
-              <label>Fight<input v-model="form.fight" type="number" placeholder="—" @keydown.stop /></label>
-              <label>Health<input v-model="form.health" type="number" placeholder="—" @keydown.stop /></label>
-              <label>Evade<input v-model="form.evade" type="number" placeholder="—" @keydown.stop /></label>
+              <label>{{ t(K + 'fight') }}<input v-model="form.fight" type="number" placeholder="—" @keydown.stop /></label>
+              <label>{{ t(K + 'health') }}<input v-model="form.health" type="number" placeholder="—" @keydown.stop /></label>
+              <label>{{ t(K + 'evade') }}<input v-model="form.evade" type="number" placeholder="—" @keydown.stop /></label>
             </div>
             <div class="row">
-              <label>Damage<input v-model="form.damage" type="number" placeholder="—" @keydown.stop /></label>
-              <label>Horror<input v-model="form.horror" type="number" placeholder="—" @keydown.stop /></label>
+              <label>{{ t('token.Damage') }}<input v-model="form.damage" type="number" placeholder="—" @keydown.stop /></label>
+              <label>{{ t('token.Horror') }}<input v-model="form.horror" type="number" placeholder="—" @keydown.stop /></label>
               <BoolField
-                label="Health per investigator"
+                :label="t(K + 'healthPerInvestigator')"
                 v-model="form.healthPerPlayer"
               />
             </div>
             <ValueEditor
               type="PreyMatcher"
               :bindings="defBindings(!!signatureOwner)"
-              label="Prey (defaults to anyone)"
+              :label="t(K + 'prey')"
               :modelValue="form.prey"
               @update:modelValue="form.prey = $event"
             />
             <ValueEditor
               type="SpawnAt"
               :bindings="defBindings(!!signatureOwner)"
-              label="Spawn (defaults to the usual rules)"
+              :label="t(K + 'spawn')"
               :modelValue="form.spawnAt"
               @update:modelValue="form.spawnAt = $event"
             />
             <p v-if="signatureOwner" class="hint">
-              <code>$investigator</code> is their id, so "Prey — them only" is
-              <code>OnlyPrey</code> of <code>InvestigatorWithId</code> <code>$investigator</code>.
+              <i18n-t :keypath="K + 'preyHint'" scope="global">
+                <template #id><code>$investigator</code></template>
+                <template #only><code>OnlyPrey</code></template>
+                <template #withId><code>InvestigatorWithId</code></template>
+              </i18n-t>
             </p>
           </fieldset>
 
           <fieldset v-if="isLocation">
-            <legend>Location</legend>
+            <legend>{{ t('customCardSets.types.LocationType') }}</legend>
             <div class="row">
-              <label>Shroud<input v-model="form.shroud" type="number" @keydown.stop /></label>
-              <label>Clues<input v-model="form.clues" type="number" @keydown.stop /></label>
+              <label>{{ t(K + 'shroud') }}<input v-model="form.shroud" type="number" @keydown.stop /></label>
+              <label>{{ t('choice.clues') }}<input v-model="form.clues" type="number" @keydown.stop /></label>
               <BoolField
-                label="Clues per investigator"
+                :label="t(K + 'cluesPerInvestigator')"
                 v-model="form.cluesPerPlayer"
               />
             </div>
           </fieldset>
 
           <fieldset v-if="isAsset">
-            <legend>Asset</legend>
+            <legend>{{ t('customCardSets.types.AssetType') }}</legend>
             <div class="chips">
               <!-- A slot is a list, not a flag: a two-handed weapon takes the
                    hand slot twice. So the pill is in two parts -- the slot, and
@@ -1393,14 +1395,14 @@ defineExpose({
                 :class="{ on: slotCount(slot) > 0 }"
               >
                 <button type="button" class="seg" @click="toggleSlot(slot)">
-                  {{ slot.replace('Slot', '') }}
+                  {{ t('slot.' + slot.replace('Slot', '').toLowerCase()) }}
                 </button>
                 <button
                   v-if="slotCount(slot) > 0"
                   type="button"
                   class="seg double"
                   :class="{ on: slotCount(slot) > 1 }"
-                  :title="slotCount(slot) > 1 ? 'Takes one of these' : 'Takes two of these'"
+                  :title="slotCount(slot) > 1 ? t(K + 'oneSlot') : t(K + 'twoSlots')"
                   @click="toggleDoubleSlot(slot)"
                 >
                   ×2
@@ -1408,23 +1410,23 @@ defineExpose({
               </span>
             </div>
             <div class="row">
-              <label>Health<input v-model="form.assetHealth" type="number" placeholder="—" @keydown.stop /></label>
-              <label>Sanity<input v-model="form.assetSanity" type="number" placeholder="—" @keydown.stop /></label>
+              <label>{{ t(K + 'health') }}<input v-model="form.assetHealth" type="number" placeholder="—" @keydown.stop /></label>
+              <label>{{ t(K + 'sanity') }}<input v-model="form.assetSanity" type="number" placeholder="—" @keydown.stop /></label>
             </div>
             <div class="row">
               <label>
-                Uses
+                {{ t(K + 'uses') }}
                 <select v-model="form.useType">
-                  <option value="">None</option>
-                  <option v-for="u in USE_TYPES" :key="u" :value="u">{{ u }}</option>
+                  <option value="">{{ t(K + 'none') }}</option>
+                  <option v-for="u in USE_TYPES" :key="u" :value="u">{{ t('token.' + u) }}</option>
                 </select>
               </label>
               <label v-if="form.useType">
-                Amount
+                {{ t(K + 'amount') }}
                 <input v-model="form.useCount" type="number" @keydown.stop />
               </label>
               <label v-if="form.useType">
-                Limit
+                {{ t(K + 'limit') }}
                 <input v-model="form.useLimit" type="number" placeholder="—" @keydown.stop />
               </label>
             </div>
@@ -1432,15 +1434,14 @@ defineExpose({
 
           <!-- An investigator is never played, so none of this applies to one. -->
           <fieldset v-if="!isInvestigator">
-            <legend>Playing it</legend>
+            <legend>{{ t(K + 'playing') }}</legend>
             <p class="hint">
-              What the card makes you do beyond paying its cost, checked and taken as part of
-              playing it — spend an action, add curse tokens, shuffle bonded cards into your deck.
+              {{ t(K + 'costHint') }}
             </p>
             <ValueEditor
               optional
               type="Cost"
-              label="Additional cost (optional)"
+              :label="t(K + 'additionalCost')"
               :bindings="defBindings(!!signatureOwner)"
               :modelValue="form.additionalCost"
               @update:modelValue="form.additionalCost = $event"
@@ -1448,23 +1449,22 @@ defineExpose({
 
             <ValueEditor
               type="[DeckRestriction]"
-              label="Deck restrictions (optional)"
+              :label="t(K + 'restrictions')"
               :bindings="defBindings(!!signatureOwner)"
               :modelValue="form.deckRestrictions"
               @update:modelValue="form.deckRestrictions = $event ?? []"
             />
 
             <p class="hint">
-              Bonded cards start outside the deck and come with this one. A cost that searches
-              your bonded cards is what puts them in.
+              {{ t(K + 'bondHint') }}
             </p>
             <div v-for="(b, at) in form.bonded" :key="at" class="row">
               <label>
-                How many
+                {{ t(K + 'count') }}
                 <input v-model="b.count" type="number" min="1" @keydown.stop />
               </label>
               <div class="grow">
-                <CardCodeField v-model="b.cardCode" placeholder="Which card" />
+                <CardCodeField v-model="b.cardCode" :placeholder="t(K + 'bondedCard')" />
               </div>
               <button type="button" class="chip-remove" @click="form.bonded.splice(at, 1)">×</button>
             </div>
@@ -1473,12 +1473,12 @@ defineExpose({
               class="add"
               @click="form.bonded.push({ count: '1', cardCode: '' })"
             >
-              + Bonded card
+              {{ t(K + 'addBond') }}
             </button>
           </fieldset>
 
           <fieldset>
-            <legend>Abilities</legend>
+            <legend>{{ t(K + 'abilities') }}</legend>
             <AbilityEditor
               :cardType="form.cardType"
               :extraBindings="remembered"
@@ -1504,9 +1504,9 @@ defineExpose({
           <!-- What the card's own labels say. The keys come from the card:
                every `$.name` it writes is a line here. -->
           <fieldset v-if="textKeys.length" class="card-text">
-            <legend>Text</legend>
+            <legend>{{ t(K + 'text') }}</legend>
             <label class="text-language">
-              Language
+              {{ t('language') }}
               <select v-model="textLanguage">
                 <option v-for="[code, name] in TEXT_LANGUAGES" :key="code" :value="code">
                   {{ name }}{{ written(code) ? ' •' : '' }}
@@ -1517,7 +1517,7 @@ defineExpose({
               <code>$.{{ key }}</code>
               <input
                 :value="textFor(key)"
-                placeholder="What it says"
+                :placeholder="t(K + 'content')"
                 @input="writeText(key, ($event.target as HTMLInputElement).value)"
                 @keydown.stop
               />

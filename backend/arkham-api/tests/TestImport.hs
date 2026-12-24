@@ -83,8 +83,10 @@ import Arkham.Keyword qualified as Keyword
 import Arkham.Location.CardDefs.NightOfTheZealot.TheGathering qualified as Cards
 import Arkham.Location.CardDefs.NightOfTheZealot.TheMidnightMasks qualified as Cards
 import Arkham.Location.Types
+import Arkham.GameEnv qualified as GameEnv
 import Arkham.LocationSymbol
 import Arkham.Matcher hiding (DuringTurn, FastPlayerWindow)
+import Arkham.Message qualified as Msg
 import Arkham.Name
 import Arkham.Phase
 import Arkham.Projection
@@ -96,13 +98,17 @@ import Arkham.SkillTest.Type
 import Arkham.Timing qualified as Timing
 import Arkham.Token
 import Arkham.Trait (Trait (Elite))
+import Control.Concurrent qualified as Concurrent
 import Control.Monad.Catch (MonadCatch, MonadMask, MonadThrow)
 import Control.Monad.State
+import Data.Aeson qualified as Aeson
+import Data.ByteString.Lazy qualified as BL
 import Data.IntMap.Strict qualified as IntMap
 import Data.Map.Strict qualified as Map
 import Data.Text qualified as T
 import GHC.OverloadedLabels
 import GHC.TypeLits
+import System.Environment qualified as Environment
 import System.Random (StdGen, mkStdGen)
 
 runMessages :: TestAppT ()
@@ -239,8 +245,53 @@ instance CardGen TestAppT where
     ref <- gets game
     atomicModifyIORef' ref $ \g -> (g {gameCards = filterMap (not . isEncounterCard) (gameCards g)}, ())
 
+-- Deliver one real event against the current snapshot. Return the resulting
+-- batch before the next question or EndOfScenario can change the board.
+-- Keep messages already waiting on the test queue out of this observation.
+dispatchReplay :: RunMessage a => a -> Message -> TestAppT [Message]
+dispatchReplay subject input = do
+  env <- get
+  saved <- withQueue ([],)
+  runReaderT (GameEnv.runWithEnv $ void $ runMessage input subject) env
+  withQueue (saved,)
+
+-- Retain the engine output and the overlay used to interpret its keys.
+traceI18n :: Aeson.ToJSON a => a -> TestAppT ()
+traceI18n = traceOutput "game"
+
+traceNarrative :: Aeson.ToJSON a => a -> TestAppT ()
+traceNarrative = traceOutput "olausWormius"
+
+traceOutput :: Aeson.ToJSON a => Text -> a -> TestAppT ()
+traceOutput origin payload = liftIO do
+  traceDir <- Environment.lookupEnv "ARKHAM_TEST_I18N_DIR"
+  for_ traceDir \dir -> appendReplay dir $ Aeson.object
+    ["i18nReplay" Aeson..= origin, "output" Aeson..= payload]
+
+-- Hspec runs examples in parallel. Each worker owns its output file.
+appendReplay :: Aeson.ToJSON a => FilePath -> a -> IO ()
+appendReplay dir payload = do
+  tid <- Concurrent.myThreadId
+  BL.appendFile (dir </> (show tid <> ".jsonl")) (Aeson.encode payload <> "\n")
+
 runTestApp :: TestApp -> TestAppT a -> IO a
-runTestApp testApp = flip evalStateT testApp . unTestAppT
+runTestApp testApp action = do
+  traceDir <- Environment.lookupEnv "ARKHAM_TEST_I18N_DIR"
+  let
+    -- Only synthetic questions from the test harness. Keep any existing
+    -- observers, including message checkers installed by individual specs.
+    observe dir msg = do
+      for_ (testLogger testApp) ($ msg)
+      case msg of
+        Msg.Ask _ q -> appendReplay dir q
+        Msg.WindowAsk _ _ q -> appendReplay dir q
+        Msg.AskMap qs -> traverse_ (appendReplay dir) qs
+        Msg.ReportXp breakdown -> appendReplay dir breakdown
+        _ -> pure ()
+    app = case traceDir of
+      Nothing -> testApp
+      Just dir -> testApp {testLogger = Just (observe dir)}
+  evalStateT (unTestAppT action) app
 
 instance HasMaybeEpic TestApp where
   getMaybeEpicEnv _ = Nothing

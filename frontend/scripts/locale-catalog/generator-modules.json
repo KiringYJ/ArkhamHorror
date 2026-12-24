@@ -1,0 +1,11 @@
+[
+  "canonical.mjs",
+  "card-names.mjs",
+  "generate.mjs",
+  "inventory.mjs",
+  "known-gaps.json",
+  "normalize.mjs",
+  "owned-build-dir.mjs",
+  "sources.mjs",
+  "verify-dist.mjs"
+]

@@ -1,0 +1,331 @@
+{
+  "name": "歲月逆流",
+  "interludes": {
+    "1": "神祕恩人"
+  },
+  "headings": {
+    "interludes": {
+      "1": "幕間劇 I"
+    }
+  },
+  "intro": {
+    "title": "歲月的代價",
+    "body": "<p>&ldquo;我與米爾沃普相交多年，彼此十分熟稔。可我對這個人的記憶，竟莫名其妙地日漸模糊，彷彿一面蒙霧的鏡子裡映出的影像。他那陰沉、半似異類的性情，他對神祕學的癡迷，他對東方生活與傳說的淵博見識，我如今回想起來，竟像是要追回一場夢，既費力又依稀難辨。有時我甚至懷疑，世上究竟有沒有過這麼一個人。萬事萬物本就會逐漸湮沒，彷彿有某種神祕的力量加快了這一過程，要把這個人和一切與他有關的事物，從人類的紀錄中抹去。&rdquo;</p><p class='right'>&ndash; 克拉克·艾希頓·史密斯，&ldquo;阿弗戈蒙之鏈&rdquo;</p>"
+  },
+  "additionalRulesAndClarifications": {
+    "title": "補充規則與說明",
+    "alert": {
+      "title": "警戒",
+      "body": "<p class='basic'>每當調查員在試圖躲避一名帶有警戒關鍵詞的敵人時技能檢定失敗，在結算該技能檢定帶來的所有後果之後，該敵人對進行躲避的調查員執行一次攻擊。敵人執行警戒攻擊後不被消耗。不論該敵人是否與進行躲避的調查員交戰，此類攻擊均會發生。</p>"
+    },
+    "storyCards": {
+      "title": "劇情卡",
+      "body": "<p class='basic'>劇情卡牌通常只出現在一張冒險卡的背面，用於補充劇情敘述。在你收到指示要結算一張劇情卡時，閱讀該卡上的劇情文本然後結算其遊戲文本。</p>"
+    },
+    "swarming": {
+      "title": "蜂擁 X",
+      "body": "<p class='basic'>帶有「蜂擁 X」關鍵詞的敵人，其實是一群行動一致的敵人。你將帶有「蜂擁 X」關鍵詞的敵人放入場上後，從自己的牌組頂拿取 X 張牌，不查看牌面，直接面朝下放在該敵人下方，作為蜂擁卡牌。這些卡牌上方的敵人稱為&ldquo;頭領敵人&rdquo;。有些劇本卡效果也會指示玩家為敵人增加蜂擁卡牌，依相同步驟處理。</p><ul><li>若無法確定該由哪位調查員增加蜂擁卡牌，由調查員隊長執行。</li><li>在大部分情況下，頭領敵人下方的每張蜂擁卡牌都視為一名獨立的同名敵人。每張蜂擁卡牌的數值和文字均與其頭領卡牌相同。<i>（例如，若一位調查員與一名下方有 2 張蜂擁卡牌的頭領敵人交戰，該調查員總共與 3 名敵人交戰。）</i></li><li>敵人階段中，敵人進行攻擊時，每張蜂擁卡牌都會單獨攻擊。在此步驟中，頭領敵人與其所有蜂擁卡牌都攻擊過後，將它們一併消耗。</li><li>每張蜂擁卡牌都可以單獨成為攻擊目標或受到傷害，但只要頭領敵人下方仍有蜂擁卡牌，頭領敵人就不能被擊敗。蜂擁卡牌被擊敗時，多餘的傷害可以轉移給同一頭領敵人下方的另一張蜂擁卡牌，或該頭領敵人本身。<i>（例如，托尼·摩爾根用芝加哥機關槍攻擊帶有 2 張蜂擁卡牌的萬象紳士。此次攻擊造成 3 點傷害。前 2 點傷害擊敗了其中 1 張蜂擁卡牌（原有 2 張），因此可以將多餘的那點傷害轉移給另一張蜂擁卡牌，使它受傷，但還不足以將它擊敗。）</i></li><li>每當一張蜂擁卡牌離場，將它放在持有者的牌組底。若不確定蜂擁卡牌的持有者是誰，你可以查看牌面以確認。</li><li>頭領敵人和其所有蜂擁卡牌視為一個整體，一同移動、交戰與消耗。<i>（例如，若有人成功躲避頭領敵人或其任一張蜂擁卡牌，它們就會全部消耗並解除交戰。）</i></li></ul>"
+    },
+    "soloPlay": {
+      "title": "單人遊戲調整",
+      "body": "<p class='basic'>《歲月逆流》中有些效果會指示你與另一位調查員的牌組互動。若你獨自一人只操控一位調查員，請用下列卡牌組成一副模擬牌組，藉此模擬這類互動：</p><ul><li><b>守衛者：</b>.45自動手槍、巡警、緊急救援、追獵行動、致命打擊</li><li><b>探求者：</b>鷹眼摺疊相機、智慧古書、屏障、串聯線索、推理</li><li><b>流浪者：</b>夜盜、撬鎖工具、僥倖逃脫、偷襲、思維敏捷</li><li><b>潛修者：</b>禮尋術、皺縮術、黑暗預言、飛蛾撲火、無所畏懼</li><li><b>生存者：</b>挖墓人的鏟子、幸運兔腳、藏身地點、搜刮補給、隨機應變</li></ul><p class='basic'>從這副牌組移除所有與你同職階的卡牌，以及你自己的牌組中已有至少一張的卡牌。清單中若有你未收藏的牌，請從收藏中挑選適當的牌替代。<i>（每個職階各有 2 張支援卡、2 張事件卡和 1 張技能卡，代表該職階的核心特色。請避開像「孤狼」這種非帶不可或總能派上用場的卡牌。）</i></p><p class='basic'>每當你收到指示，要與另一位調查員的牌組互動時，改為與模擬牌組互動。模擬牌組的卡牌將要離場時，改為將它洗回模擬牌組。</p>"
+    }
+  },
+  "prologue": {
+    "title": "引導故事",
+    "body": "<p>夜裡的寒氣穿透了你身上一層層保暖的衣物，沁入骨髓，沉進靈魂深處。你的雙眼早已適應黯淡的月光，荒涼的街道上卻連一點動靜也看不見。午夜早過了。這會兒想必已經是凌晨 1 點多。</p><p>那通電話原就大有蹊蹺。電話那頭的聲音含糊失真，懇求你午夜前來碰面，說全世界的命運就繫於此。是很荒唐，沒錯，可是來電的人知道你的一些事，一些幾乎無人知曉的事。那倒不盡是要脅，聽來更像是要向你保證，這人值得信賴。保證一切很快就會有個解釋。</p><p>你拖著沉重的步子回家，覺得自己有點傻。像是給人狠狠捉弄了一場。也許你壓根兒不該赴約，可不知怎麼的，你就是想相信電話那頭的聲音。真傻。</p><p>一片閃爍的強光刺得你幾乎睜不開眼。你急促地眨了幾下眼睛，等到雙眼適應，那片耀目的色彩終於顯出真貌，一派烈火狂焰。你家燒起來了。火勢如此猛烈，熱浪如此逼人，這場火<i>不可能</i>不是有人蓄意放的。有人想殺你？可為什麼？</p><p>要是這場火當真是衝著你的命來的，那麼今晚稍早接到的那通怪電話，又該怎麼解釋？</p><p class='basic'>在戰役紀錄的_奇異的援助_下做 1 個記號。剛才有人救了你一命。</p><p class='basic right'>前往_劇本 I：火海之夜_。</p>"
+  },
+  "epilogue": {
+    "title": "尾聲故事",
+    "instructions": "<p>查看戰役紀錄。只有在調查員贏得這場戰役，且戰役紀錄中有對應的紀錄時，才依序閱讀下列各段。</p>",
+    "waning": {
+      "condition": "僅在至少一位調查員的存在正逐漸消逝時閱讀下文：",
+      "body": "<p>你累了。這倒一點也不奇怪，畢竟你才剛和一尊神交過手。可是，當你在清晨的阿卡姆街頭穿行時，腳步卻輕盈得出奇 &mdash; 倦意把你往下拉，這股輕盈感又把你往上托，直到你幾乎飄了起來。你還在走，意識卻漸漸飄遠，墜入一場安適、永無止境的沉眠&hellip;</p>",
+      "effect": "<p class='basic'>每位*存在正逐漸消逝*的調查員都從現實中被抹去了。盡可能徹底地擦掉戰役紀錄中該調查員的條目，因為這位調查員從來就沒有存在過。</p>"
+    },
+    "marked": {
+      "condition": "僅在至少一位倖存的調查員仍帶有阿弗戈蒙的印記時閱讀下文：",
+      "body": "<p>此後數年，你依舊深深著迷於時間。畢竟，論起對時空的瞭解，當世或許無人能出你之右。你試著把自己的發現公諸於世，試了幾回，每一回，旁人都說你的理論荒誕無稽、毫無根據，一口便否決了。你有那麼多東西可以教給世人 &mdash; 憑你所知，足以讓物理學一口氣向前邁進幾十年 &mdash; 偏偏沒人肯聽。</p><p>與阿弗戈蒙最後一次交鋒的四年後，你來到阿卡姆郊外一座典雅的莊園，在正門上敲了三下。管家默不作聲地領你走進一間臥房。厚重的天鵝絨窗簾擋住了所有光線，空氣中瀰漫著濃重的死亡氣息。房裡的人微微動了一下。</p><p>&ldquo;你肯接受我的邀請，我真是、真是太高興了。&rdquo;那聲音細得幾乎聽不見。眼前這副枯槁的身軀，正是萬象紳士約瑟夫·巴克斯特，看上去至少有一百歲了。他朝你一笑，那抹獵食者的笑容掛在老人臉上，說不出的不協調。&ldquo;我們有好些事得做。&rdquo;</p>"
+    },
+    "silverTwilight": {
+      "condition": "僅在你推進了銀暮秘社的陰謀時閱讀下文：",
+      "body": "<p>&ldquo;那麼，我們確定這是真的了？&rdquo;卡爾·桑福德的目光落在面前那個坐立不安的瘦小男子身上。桑福德先生即便心情再好也叫人望而生畏，此刻他盯著送信人，目光之銳利，讓那人恨不得縮到連影子都不剩。</p><p>&ldquo;是、是的，先生，&rdquo;他好不容易擠出幾個字，&ldquo;試驗結果確鑿無疑。我們現在只缺一樣東西&mdash;&rdquo;</p><p>&ldquo;不盡然。我們的新朋友連這個忙也幫了。&rdquo;桑福德眼裡閃著光，從書桌裡取出一疊散亂的紙，紙邊都燒焦了。&ldquo;我們有個人幫著搗毀巴克斯特的據點之後，搶救出了一部分他的研究資料。該有的東西都齊了。</p><p>&ldquo;開始這項偉業吧。&rdquo;</p>"
+    }
+  },
+  "aforgomonsBlade": {
+    "label": {
+      "spendChargeForAction": "花費 1 點充能並消耗阿弗戈蒙之刃",
+      "doNotSpendCharge": "不花費充能"
+    }
+  },
+  "monasticTraining": {
+    "label": {
+      "discardToReturn": "棄掉一張牌，將修道院訓練加入手牌"
+    }
+  },
+  "key": {
+    "yourHuntersFoundANewQuarry": "追殺你的人找到了新獵物。",
+    "theInvestigatorsSurvivedTheNightOfFire": "調查員熬過了火海之夜。",
+    "theInvestigatorsSlewTheirStrangeObserver": "調查員殺死了暗中監視他們的怪物。",
+    "theInvestigatorsEscapedTheNightOfFire": "調查員逃過了火海之夜。",
+    "theInvestigatorsDeclinedAnOfferOfHelp": "調查員婉拒了別人的援助。",
+    "theInvestigatorsAcceptedAnOfferOfHelp": "調查員接受了別人的援助。",
+    "theInvestigatorsLearntOfTheMyriadsRitual": "調查員得知了萬象會的儀式。",
+    "theInvestigatorsFledTheGentlemansManor": "調查員逃離了紳士的莊園。",
+    "theBoundaryIsBroken": "界線已破。",
+    "theInvestigatorsUsedTheSchoolsFrontDoor": "調查員從學校正門進入。",
+    "theInvestigatorsFellToTheMyriad": "調查員敗給了萬象會。",
+    "theInvestigatorsSteppedIntoThePast": "調查員踏入了過去。",
+    "theInvestigatorsSteppedIntoTheFuture": "調查員踏入了未來。",
+    "theInvestigatorsEliminatedTheHighPriest": "調查員除掉了大祭司。",
+    "theTimelineWasWeakened": "時間線受損。",
+    "allTimesAreOne": "萬般時刻合而為一。",
+    "theRitualIsNigh": "儀式即將開始。",
+    "returnedToArkhamLate": "遲了一步才回到阿卡姆。",
+    "theInvestigatorsViolatedCausality": "調查員違反了因果律。",
+    "theMyriadSolvedTheRiddleOfTheSphinx": "萬象會解開了獅身人面像的謎題。",
+    "theMyriadHarnessedThePowerOfAnotherRealm": "萬象會駕馭了另一個世界的力量。",
+    "theMyriadTookControlOfAColourOutOfSpace": "萬象會控制了一團星之彩。",
+    "theMyriadRaisedAPowerfulWarding": "萬象會設下了強大的結界。",
+    "theMyriadRecruitedACruelSorcerer": "萬象會招攬了一名殘酷的巫師。",
+    "theMyriadWeavedADreadCurse": "萬象會編織了一道可怕的詛咒。",
+    "disappearedUnexpectedly": "意外失蹤了。",
+    "theInvestigatorsUnleashedChaos": "調查員釋放了混沌。",
+    "theInvestigatorsBoundAforgomonInAPrisonOfTime": "調查員將阿弗戈蒙囚禁於時間的牢獄中。",
+    "stillBearsAforgomonsMark": "仍帶有阿弗戈蒙的印記。",
+    "existenceIsWaning": "的存在正逐漸消逝。",
+    "youHaveAdvancedTheSchemesOfTheSilverTwilightLodge": "你推進了銀暮秘社的陰謀。",
+    "strangeAssistance": "奇異的援助",
+    "recordedTimes": "記錄的時間",
+    "mustReplayAWorldTornDown": "調查員必須再次面對《崩毀的世界》。",
+    "mustReplayTimeRunsOut": "調查員必須再次面對《時間耗盡》。",
+    "theInvestigatorsSnuckIntoTheBackOfTheSchool": "調查員從學校後方潛入。",
+    "theInvestigatorsRepelledTheHoundOfUnmaking": "調查員擊退了湮滅獵犬。",
+    "theInvestigatorsPutDownTheHoundOfUnmaking": "調查員殺死了湮滅獵犬。",
+    "theInvestigatorsDispelledTheWard": "調查員驅散了結界。",
+    "theInvestigatorsBrokeTheFirstCircle": "調查員破壞了第一座法陣。",
+    "damageOnTheHoundOfUnmaking": "湮滅獵犬身上的傷害",
+    "youSolvedTheRiddleOfTheSphinx": "你解開了獅身人面像的謎題。",
+    "youTookTeaWithTheRulerOfAStrangeDimension": "你與一個奇異維度的統治者共飲下午茶。"
+  },
+  "recordedTimes": {
+    "agenda": "密謀",
+    "doom": "毀滅標記",
+    "saveFailed": "無法儲存時間。請再試一次。",
+    "tooltip": "密謀 {agenda}，其上有 {doom} 個毀滅標記"
+  },
+  "label": {
+    "gainActions": "獲得 1 次行動 | 獲得 {count} 次行動",
+    "aspectsOfInfinity": {
+      "loseSurge": "此卡失去湧動"
+    },
+    "riggedToBlow": {
+      "moveOne": "將你所在地點的一位調查員移至一個相連地點",
+      "moveEach": "將你所在地點的每位調查員移至一個相連地點"
+    },
+    "unevenAcceleration": {
+      "gainActionAndDraw": "獲得一次行動。抽取遭遇牌組頂的牌"
+    },
+    "houndOfUnmaking": {
+      "discardAsset": "棄掉你控制的一張支援卡",
+      "takeExtraDamage": "此次攻擊對你造成的傷害 +2"
+    },
+    "timeLoop": {
+      "fight": "戰鬥",
+      "move": "移動",
+      "evade": "躲避",
+      "investigate": "調查",
+      "play": "打出",
+      "draw": "抽牌",
+      "resource": "資源"
+    },
+    "timeReshaped": {
+      "loseActionForSkill": "失去 1 次行動。直到本輪結束，你在技能檢定中的技能值 +1",
+      "gainActionForSkill": "獲得 1 次行動。直到本輪結束，你在技能檢定中的技能值 –1"
+    },
+    "timesEbb": {
+      "doNotChoose": "不選擇調查員。失去一次行動"
+    },
+    "contactingTheLodge": {
+      "extraActions": "花費額外的行動次數"
+    },
+    "schemeOfTheMyriad": {
+      "investigate": "駕馭現實裂隙，取代發現線索"
+    },
+    "bookHeist": {
+      "steal": "靜候時機，然後飛身上前一把奪下",
+      "notWorthTheRisk": "實在不值得冒這個險"
+    },
+    "answers": {
+      "knowledge": "「知識。」抽牌直到手牌張數達到手牌上限",
+      "power": "「力量。」將合計 5 個補給、彈藥、充能或祕密分配給你控制的支援卡",
+      "wealth": "「財富。」獲得 10 個資源",
+      "aid": "「援助。」移動到任意地點，並對該處一名敵人造成 3 點傷害",
+      "supply": "放置 1 個補給",
+      "ammo": "放置 1 個彈藥",
+      "charge": "放置 1 個充能",
+      "secret": "放置 1 個祕密"
+    },
+    "windowOfOpportunity": {
+      "retreat": "你趁還能抽身時撤退",
+      "digSite": "你朝發掘現場走去，下定決心要把這東西封回它來的地方"
+    },
+    "agencyStrikeTeam": {
+      "damageEachEnemy": "對所選地點的每名敵人造成 3 點傷害",
+      "discoverClues": "在所選地點發現 3 個線索"
+    },
+    "aLongAndLonelyYear": {
+      "moveToArkham": "移動至麻薩諸塞州阿卡姆"
+    },
+    "aMultitudeOfPlots": {
+      "placeDoom": "在當前密謀卡上放置 1 個毀滅標記。此卡獲得湧動並移出遊戲",
+      "addToVictory": "將此卡加入勝利牌區，推進萬象會的計畫"
+    },
+    "childrensPlayground": {
+      "spendActions": "花費行動次數，降低兒童遊樂場在此次調查中的隱藏值"
+    },
+    "assistanceFromTheLodge": {
+      "dealDamage": "「遠處的黑暗裡有什麼動了一下，眼前的敵人應聲倒地。」對一名敵人造成 2 點傷害",
+      "discoverClue": "「口袋裡多了張紙條，你不記得有誰塞進去過。」在你所在地點或一個相連地點發現一個線索",
+      "healDamage": "「一陣刺痛，纏上繃帶，痛楚漸消。」治療 2 點傷害"
+    }
+  },
+  "tooltips": {
+    "distantEntity": {
+      "test": "檢定 {willpower} (3)。若你成功，在遙遠的存在上放置一個資源",
+      "flip": "若遙遠的存在上有 3 個資源：將其翻面並結算其文字效果"
+    },
+    "onTheLam": {
+      "move": "移動到一個新的阿卡姆街道地點"
+    },
+    "gettingYourBearings": {
+      "move": "移動到一個新的阿卡姆街道地點"
+    },
+    "frontHallway": {
+      "haunted": "若湮滅獵犬在場且未受傷，在其上放置 1 點傷害"
+    },
+    "cafeteria": {
+      "haunted": "失去所有剩餘行動並結束你的回合",
+      "investigate": "調查。若你失敗，不觸發此地點的鬧鬼能力"
+    },
+    "classroomRitualSupplies": {
+      "haunted": "結束你的回合"
+    },
+    "classroomGuardedSecrets": {
+      "haunted": "在遭遇牌組和遭遇棄牌堆中搜尋一名罪犯敵人，並抽取該敵人"
+    },
+    "classroomEnergisedAndUnstable": {
+      "haunted": "你每剩下一次標準行動，就失去 1 次行動或承受 1 點直接傷害"
+    },
+    "principalsOffice": {
+      "haunted": "你本回合每完成一次行動，就承受 1 點恐懼或選擇並棄掉一張手牌"
+    },
+    "ritualCircleAHarnessedFuture": {
+      "haunted": "暫停你目前的回合，並將你的調查員移出遊戲。下一個調查階段開始時，將你的調查員放回此地點，繼續目前的回合"
+    },
+    "ritualCircleGatewayToThePast": {
+      "haunted": "移動到正門"
+    },
+    "schemeOfTheMyriad": {
+      "investigate": "調查。若你成功，改為將萬象會的陰謀翻面並結算其文字效果，不發現線索"
+    },
+    "arkhamMassachusetts": {
+      "helpingYourself": "此地點的調查員共同花費每位調查員 2 個線索：從「自助」上移除 1 個資源",
+      "move": "移動到倫敦或巴黎",
+      "resign": "撤退。你回到阿卡姆，準備迎接即將到來的一切"
+    },
+    "sanFrancisco": {
+      "move": "移動到上海或雪梨"
+    },
+    "mexicoCity": {
+      "gainClues": "棄掉你控制的一張道具支援卡：從標記供應堆獲得 2 個線索"
+    },
+    "london": {
+      "move": "移動到麻薩諸塞州阿卡姆"
+    },
+    "paris": {
+      "move": "移動到麻薩諸塞州阿卡姆"
+    },
+    "istanbul": {
+      "heal": "花費 2 個資源：治療 1 點傷害和 1 點恐懼",
+      "move": "花費 2 個資源：移動到一個相連地點"
+    },
+    "cairo": {
+      "search": "在你牌組頂的 3 張牌中搜尋一張牌並抽取它"
+    },
+    "shanghai": {
+      "move": "移動到舊金山或雪梨",
+      "gainClue": "花費 3 個資源：從標記供應堆獲得 1 個線索"
+    },
+    "sydney": {
+      "move": "移動到舊金山或上海",
+      "replenish": "在雪梨放置 4 個線索。抽 2 張牌，獲得 2 個資源。移動到任意其他地點"
+    },
+    "displacedLegion": {
+      "parley": "談判。檢定 {intellect} (4)，嘗試與士兵溝通。若你成功，直到本輪結束，錯置時空的軍團失去巨型並獲得冷漠",
+      "portal": "檢定 {willpower} (4)，嘗試開啟穿越時間的傳送門。若你成功，將錯置時空的軍團加入勝利牌區"
+    },
+    "theLongGame": {
+      "drawTask": "調查員共同花費每位調查員 1 個線索：將任務牌組頂的卡牌放入場上，置於場景牌組旁，並結算其揭示效果"
+    },
+    "ritualCircleThePresentFractured": {
+      "haunted": "<b>鬧鬼</b> – 承受 1 點傷害和 1 點恐懼。將你的 1 個線索放在儀式法陣上。獲得一次行動，僅能用來調查儀式法陣。"
+    }
+  },
+  "ritualCircleThePresentFractured": {
+    "additionalAction": "儀式法陣"
+  },
+  "ritualCircleAHarnessedFuture": {
+    "removed": "法陣在 {investigator} 身上閉合，這位調查員從這一刻徹底消失。",
+    "returns": "{investigator} 在 {location} 踏出法陣，回到了當初離開的那一刻。"
+  },
+  "logEditor": {
+    "title": "戰役紀錄項目",
+    "entry": "項目／結果",
+    "state": "狀態",
+    "time": "記錄的時間",
+    "none": "未記錄",
+    "recorded": "已記錄",
+    "crossedOut": "已劃掉",
+    "conflict": "已記錄的結果互相衝突。請選擇其中一項來解除衝突。",
+    "saveFailed": "無法儲存紀錄項目。請再試一次。",
+    "counts": "計數",
+    "investigators": "調查員紀錄",
+    "enemies": "意外失蹤的敵人",
+    "addEnemy": "新增敵人",
+    "remove": "移除",
+    "agenda": "密謀",
+    "doom": "毀滅標記",
+    "saveTime": "儲存時間",
+    "clearTime": "清除時間",
+    "hint": "請一併編輯相關結果，再儲存變更。儲存前必須先修正無效的組合。其他項目會立即儲存。",
+    "outcomes": "結果",
+    "search": "搜尋紀錄項目……",
+    "saving": "儲存中……",
+    "saved": "已儲存變更",
+    "noMatches": "沒有符合搜尋條件的項目。",
+    "noEnemies": "這裡尚未記錄任何敵人。",
+    "outcomesTab": "結果",
+    "countsTab": "計數",
+    "investigatorsTab": "調查員",
+    "enemiesTab": "敵人",
+    "invalidTitle": "戰役歷程無效",
+    "invalidHint": "這些紀錄互相衝突。儲存前請先變更或移除反白標示的結果。",
+    "showInvalid": "顯示受影響的結果",
+    "saveOutcomesFirst": "編輯其他項目前，請先儲存或重設對結果所做的變更。",
+    "unsavedOutcomes": "結果的變更尚未儲存。",
+    "outcomesSaved": "結果與已儲存的戰役紀錄相符。",
+    "saveOutcomes": "儲存結果",
+    "resetOutcomes": "重設變更",
+    "validation": {
+      "exclusive": "這些結果只能記錄其中一項。",
+      "backPast": "後門通往「受控的未來」，無法從這條路線踏入過去。",
+      "frontFuture": "正門通往「通往過去之門」，無法從這條路線踏入未來。",
+      "backHound": "獵犬的結果僅適用於正門路線，與後門路線不符。",
+      "futureHound": "獵犬路線通往「通往過去之門」，無法從這條路線踏入未來。",
+      "frontWard": "驅散結界僅適用於後門路線，與正門路線不符。",
+      "pastWard": "驅散結界後會通往「受控的未來」，無法踏入過去。",
+      "houndWard": "遭遇獵犬與驅散結界這兩項結果分屬穿越學校的不同路線。"
+    }
+  }
+}

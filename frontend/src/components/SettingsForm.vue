@@ -8,7 +8,8 @@ import { useDbCardStore } from '@/stores/dbCards'
 import { useSettings } from '@/stores/settings'
 import { checkImageExists } from '@/arkham/helpers'
 import { isDevBuild } from '@/arkham/displayRules'
-import { loadLocaleMessages, normalizeLocale } from '@/locales/messages'
+import { normalizeLocale } from '@/locales/messages'
+import { loadWebLocaleMessages as loadLocaleMessages } from '@/arkham/zhTW'
 import ApiKeys from '@/components/ApiKeys.vue'
 import ArkhamBuildConnection from '@/components/ArkhamBuildConnection.vue'
 
@@ -154,7 +155,7 @@ const updateLanguage = async (a: Event) => {
         <section class="box column">
           <h3>{{ $t('language') }}</h3>
           <p>{{ $t('settingsForm.languageHelp') }}</p>
-          <select :value="language" @change="updateLanguage">
+          <select :aria-label="$t('language')" :value="language" @change="updateLanguage">
             <option value="de">Deutsch/German</option>
             <option value="en">English</option>
             <option value="es">Español/Spanish</option>
@@ -165,6 +166,7 @@ const updateLanguage = async (a: Event) => {
             <option value="po">Português/Portuguese</option>
             <option value="ru">Русский/Russian</option>
             <option value="uk">українська/Ukrainian</option>
+            <option value="zh-tw">繁體中文/Traditional Chinese</option>
             <option value="zh-cn">简体中文/Simplified Chinese</option>
             <option value="zh">中文/Chinese</option>
           </select>

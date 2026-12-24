@@ -147,6 +147,7 @@
       "startAt": "每位调查员从左上角的地点开始游戏。",
       "adjacency": "本剧本中的地点与每个相邻的地点相连。",
       "keys": "从收藏中取出以下每种标记各两个（*不要从混乱袋中取*）：{'{'}skull{'}'}、{'{'}cultist{'}'}、{'{'}tablet{'}'}、{'{'}elderThing{'}'}、0、–1、–2与–3。将这十六个标记随机放置在每个城市地貌地点上。这些标记称为“钥匙”。",
+      "addElderThingToken": "@:edgeOfTheEarth.cityOfTheElderThings.setup.v1.addElderThingToken",
       "removals": "将星辰的恐怖敌人以及重新觉醒的远古之物敌人的全部三个副本移出游戏。"
     },
     "removeUnearnedWeaknesses": "将在序章中没有获得的每张冻伤与附身弱点移出游戏。",

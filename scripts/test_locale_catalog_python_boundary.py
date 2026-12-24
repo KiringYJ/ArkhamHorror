@@ -16,7 +16,7 @@ what they are:
   Those are the things these tests actually gate.
 
 So the probes below fall into three honest groups: *drift* checks (a reviewed
-file, a digest list or a generated artifact no longer matches what was
+file, an allowlist or a generated artifact no longer matches what was
 recorded), *identity* checks (an external tool or dependency is exactly the
 pinned artifact), and *policy* checks (CI privilege, production
 centralisation, dependency lifecycle, ownership-safe cleanup). None of them
@@ -56,7 +56,6 @@ ROOT = Path(__file__).resolve().parents[1]
 LAUNCHER_RELATIVE_PATH = "scripts/run-locale-catalog-python.sh"
 BOUNDARY_TEST_RELATIVE_PATH = "scripts/test_locale_catalog_python_boundary.py"
 RUNTIME_PROFILE_RELATIVE_PATH = "scripts/locale_catalog_python_runtime.json"
-TOOLING_LOCK_RELATIVE_PATH = "scripts/locale_catalog_tooling_lock.json"
 FIXTURE_ENTRY = "scripts/build-locale-catalog-fixture.py"
 HELPER_SOURCE = "scripts/json_schema_subset.py"
 GRANTED_SOURCE = "scripts/strict_json.py"
@@ -95,7 +94,6 @@ CANONICAL_WITNESS_PATHS = (
     "scripts/locale_catalog_python_boundary.py",
     "scripts/locale_catalog_runtime.py",
     "scripts/locale_catalog_python_runtime.json",
-    "scripts/locale_catalog_tooling_lock.json",
     "scripts/run-locale-catalog-python.sh",
     "scripts/locale-catalog-python-sealed.sh",
     "scripts/generate-locale-catalog.py",
@@ -639,43 +637,9 @@ ANALYZER_CONTROLS: dict[str, bytes] = {
 
 
 TAMPER_TARGETS = (
-    "scripts/build-locale-catalog-fixture.py",
     "scripts/locale-catalog-python-sealed.sh",
-    "scripts/strict_json.py",
-    "scripts/json_schema_subset.py",
     "scripts/locale_catalog_python_boundary.py",
-    "scripts/locale_catalog_python_runtime.json",
     "frontend/schemas/locale-catalog/v1/manifest.schema.json",
-    TOOLING_LOCK_RELATIVE_PATH,
-    ".github/workflows/contracts.yml",
-    ".github/workflows/locale-catalog.yml",
-    ".github/workflows/haskell.yml",
-    "mise.toml",
-    "Dockerfile",
-    "frontend/package.json",
-    "pyproject.toml",
-    "uv.lock",
-)
-
-# Tampering with these must fail *because of* the tooling lock: they are
-# pinned by no governed contract hash and by no earlier runtime refusal, so the
-# lock is their only pin and the refusal has to name it.
-LOCK_PINNED_TAMPER_TARGETS = frozenset(
-    {
-        "scripts/build-locale-catalog-fixture.py",
-        "scripts/strict_json.py",
-        "scripts/json_schema_subset.py",
-        "scripts/locale_catalog_python_runtime.json",
-        TOOLING_LOCK_RELATIVE_PATH,
-        ".github/workflows/contracts.yml",
-        ".github/workflows/locale-catalog.yml",
-        ".github/workflows/haskell.yml",
-        "mise.toml",
-        "Dockerfile",
-        "frontend/package.json",
-        "pyproject.toml",
-        "uv.lock",
-    }
 )
 
 HOSTILE_EXECUTABLES = (
@@ -1060,17 +1024,8 @@ def test_source_and_schema_drift(scratch: Path, token: str) -> int:
         try:
             path = tree / relative_path
             path.write_bytes(path.read_bytes() + b"\n")
-            result = run_authoritative(tree, [FIXTURE_ENTRY, "--check"])
-            require(
-                result.returncode != 0,
-                f"tampered {relative_path} was accepted by the real authoritative command\n"
-                f"stdout:\n{result.stdout}\nstderr:\n{result.stderr}",
-            )
-            require(
-                relative_path not in LOCK_PINNED_TAMPER_TARGETS
-                or f"{TOOLING_LOCK_RELATIVE_PATH} does not match" in result.stderr,
-                f"tampered {relative_path} failed, but not through the tooling lock that is its "
-                f"only pin\nstdout:\n{result.stdout}\nstderr:\n{result.stderr}",
+            require_authoritative_failure(
+                f"tampered {relative_path}", tree, [FIXTURE_ENTRY, "--check"]
             )
             checked += 1
         finally:
@@ -1175,21 +1130,18 @@ def git_output(tree: Path, arguments: list[str]) -> str:
     return result.stdout.decode("utf-8").strip()
 
 
-def test_tooling_lock_end_to_end(scratch: Path, token: str) -> int:
-    """A tooling-only edit moves the non-governed lock, never a governed hash.
-
-    In a probe tree with history: edit only a workflow comment. The governed
-    fixture writer then rewrites contracts/ byte-identically, `--check` fails
-    naming the tooling lock, and once the lock is replaced with the bytes that
-    refusal prints, `--check` passes and the schema revision-drift gate passes
-    at the unchanged schemaRevision.
-    """
-    tree = create_probe_tree(scratch, "tooling-lock", token)
+def test_tooling_edit_preserves_contracts(scratch: Path, token: str) -> int:
+    """Harmless build edits must leave fixtures and schemaRevision unchanged."""
+    tree = create_probe_tree(scratch, "tooling-edit", token)
     try:
         base = git_output(tree, ["git", "rev-parse", "HEAD"])
-        workflow = tree / ".github" / "workflows" / "contracts.yml"
-        workflow.write_bytes(workflow.read_bytes() + b"# tooling-only probe edit\n")
+        for relative_path in (".github/workflows/contracts.yml", "Dockerfile", "frontend/package.json"):
+            path = tree / relative_path
+            path.write_bytes(path.read_bytes() + b"\n")
 
+        require_authoritative_success(
+            "a tooling-only edit before regeneration", tree, [FIXTURE_ENTRY, "--check"]
+        )
         written = run_authoritative(tree, [FIXTURE_ENTRY])
         require(
             written.returncode == 0,
@@ -1201,24 +1153,8 @@ def test_tooling_lock_end_to_end(scratch: Path, token: str) -> int:
             "a tooling-only edit changed governed contracts/ bytes",
         )
 
-        refused = run_authoritative(tree, [FIXTURE_ENTRY, "--check"])
-        marker = f"{TOOLING_LOCK_RELATIVE_PATH} does not match"
-        require(
-            refused.returncode != 0
-            and marker in refused.stderr
-            and "changed ['.github/workflows/contracts.yml'], missing [], unexpected []"
-            in refused.stderr,
-            "a tooling-only edit did not fail the tooling lock check by name\n"
-            f"stdout:\n{refused.stdout}\nstderr:\n{refused.stderr}",
-        )
-        printed = refused.stderr.split("with exactly:\n", 1)
-        require(len(printed) == 2 and "\n}\n" in printed[1], "the lock refusal printed no lock")
-        (tree / TOOLING_LOCK_RELATIVE_PATH).write_text(
-            printed[1][: printed[1].index("\n}\n") + 3], encoding="utf-8"
-        )
-
         require_authoritative_success(
-            "the updated tooling lock", tree, [FIXTURE_ENTRY, "--check"]
+            "a tooling-only edit after regeneration", tree, [FIXTURE_ENTRY, "--check"]
         )
         run_git(tree, ["git", "add", "-A"])
         run_git(tree, ["git", "commit", "-q", "-m", "tooling-only probe edit"])
@@ -2292,7 +2228,7 @@ def test_dependency_source_attestation(scratch: Path, token: str) -> int:
 # ---------------------------------------------------------------------------
 
 GENERATOR_LAUNCHER_RELATIVE_PATH = "frontend/scripts/locale-catalog/generator-launcher.mjs"
-GENERATOR_DIGESTS_NAME = "generator-module-digests.json"
+GENERATOR_ALLOWLIST_NAME = "generator-modules.json"
 GENERATOR_PAYLOAD_MARKER = "locale-catalog-node-payload-ran"
 
 # The exact import syntaxes the review used to defeat the previous lexical
@@ -2336,20 +2272,17 @@ def build_generator_probe(scratch: Path, entry_source: str, extra: dict[str, str
     (generator / "entry.mjs").write_text(entry_source, encoding="utf-8")
     for name, source in extra.items():
         (generator / name).write_text(source, encoding="utf-8")
-    allowlist = {
-        name: hashlib.sha256((generator / name).read_bytes()).hexdigest()
-        for name in sorted(["entry.mjs", *extra])
-    }
-    (generator / GENERATOR_DIGESTS_NAME).write_text(
-        json.dumps(allowlist, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    allowlist = sorted(["entry.mjs", *extra])
+    (generator / GENERATOR_ALLOWLIST_NAME).write_text(
+        json.dumps(allowlist, indent=2) + "\n", encoding="utf-8"
     )
     return root, marker
 
 
-def run_generator_probe(root: Path, entry: str = "entry.mjs") -> subprocess.CompletedProcess:
+def run_generator_probe(root: Path, entry: str = "entry.mjs", *args: str) -> subprocess.CompletedProcess:
     launcher = root / "scripts" / "locale-catalog" / "generator-launcher.mjs"
     return subprocess.run(
-        [pinned_node_binary(), str(launcher), entry],
+        [pinned_node_binary(), str(launcher), entry, *args],
         cwd=root,
         env=probe_environment(),
         capture_output=True,
@@ -2360,15 +2293,7 @@ def run_generator_probe(root: Path, entry: str = "entry.mjs") -> subprocess.Comp
 
 
 def test_generator_module_graph_drift(scratch: Path, token: str) -> int:
-    """A live Node run reports any module outside the committed digest list.
-
-    The cases are the exact import syntaxes a lexical scanner missed -- leading
-    whitespace, a comment inside `import(...)`, computed specifiers. The digest
-    of the *entry* module is recomputed for each one so what is being exercised
-    is the module-graph rule rather than a stale hash. This is drift detection
-    over trusted committed code, not a JavaScript sandbox: everything the
-    launcher does permit runs with full Node privileges.
-    """
+    """Exercise the import allowlist and per-run snapshots with the actual Node loader."""
     checked = 0
     for label, payload in sorted(GENERATOR_IMPORT_DRIFT_CASES.items()):
         root, marker = build_generator_probe(scratch, payload, {})
@@ -2411,27 +2336,69 @@ def test_generator_module_graph_drift(scratch: Path, token: str) -> int:
         control.unlink(missing_ok=True)
         shutil.rmtree(root, ignore_errors=True)
 
-    # A tampered allowlisted module must be refused by digest, before it loads.
+    # Edits between invocations are valid. Edits after startup must fail even
+    # if the file is restored by the time the launcher checks the final tree.
     root, marker = build_generator_probe(
-        scratch,
-        "import './helper.mjs'\n",
-        {"helper.mjs": "export const value = 1\n"},
+        scratch, "import './helper.mjs'\n", {"helper.mjs": "export const value = 1\n"}
     )
     try:
-        helper = root / "scripts" / "locale-catalog" / "helper.mjs"
-        helper.write_text(
-            "import { writeFileSync } from 'node:fs'\n"
-            f"writeFileSync({str(marker)!r}, 'executed')\n",
+        generator = root / "scripts" / "locale-catalog"
+        helper = generator / "helper.mjs"
+        helper.write_text("export const value = 2\n", encoding="utf-8")
+        result = run_generator_probe(root)
+        require(result.returncode == 0, f"an edit before startup was refused: {result.stderr}")
+        checked += 1
+
+        change = (
+            "import { readFileSync, writeFileSync } from 'node:fs'\n"
+            "const path = new URL('./helper.mjs', import.meta.url)\n"
+            "const original = readFileSync(path)\n"
+            "writeFileSync(path, readFileSync(new URL('../../payload.mjs', import.meta.url)))\n"
+        )
+        entry = generator / "entry.mjs"
+        entry.write_text(
+            change + "try { await import('./helper.mjs') } finally { writeFileSync(path, original) }\n",
             encoding="utf-8",
         )
         result = run_generator_probe(root)
         require(
-            result.returncode != 0 and "committed digest" in result.stderr,
-            "a rewritten allowlisted module was not refused against its digest\n"
-            f"stdout:\n{result.stdout}\nstderr:\n{result.stderr}",
+            result.returncode != 0 and "changed between verification and load" in result.stderr,
+            f"the loader missed a change after startup: {result.stderr}",
         )
         require(not marker.exists(), "the rewritten allowlisted module executed")
         checked += 1
+
+        entry.write_text(change, encoding="utf-8")
+        result = run_generator_probe(root)
+        require(
+            result.returncode != 0 and "changed during execution" in result.stderr,
+            f"the post-run check missed a change to an unloaded module: {result.stderr}",
+        )
+        checked += 1
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+    # The asynchronous generator may rewrite known gaps only on explicit request.
+    root, _ = build_generator_probe(
+        scratch,
+        "",
+        {
+            "known-gaps.json": "{}",
+            "generate.mjs": (
+                "import { appendFile } from 'node:fs/promises'\n"
+                "await appendFile(new URL('./known-gaps.json', import.meta.url), ' ')\n"
+            ),
+        },
+    )
+    try:
+        result = run_generator_probe(root, "generate.mjs")
+        require(
+            result.returncode != 0 and "changed during execution" in result.stderr,
+            f"the launcher accepted an unexpected known-gaps edit: {result.stderr}",
+        )
+        result = run_generator_probe(root, "generate.mjs", "--update-known-gaps")
+        require(result.returncode == 0, f"the maintenance command failed: {result.stderr}")
+        checked += 2
     finally:
         shutil.rmtree(root, ignore_errors=True)
     return checked
@@ -3523,13 +3490,13 @@ PRODUCTION_ROOTS = (
     "mise.toml",
     "scripts",
 )
-# The launcher is the mediator and the digest table is the drift record over
+# The launcher is the mediator and the allowlist declares
 # the generator modules, so both name the entry modules by design. Nothing else
 # is excluded by path.
 PRODUCTION_EXCLUDED_PATHS = frozenset(
     {
         "frontend/scripts/locale-catalog/generator-launcher.mjs",
-        "frontend/scripts/locale-catalog/generator-module-digests.json",
+        "frontend/scripts/locale-catalog/generator-modules.json",
     }
 )
 PRODUCTION_EXCLUDED_SUFFIXES = (".md", ".txt")
@@ -6463,7 +6430,7 @@ def main() -> None:
         totals["capability lint end to end"] = test_capability_lint_end_to_end(scratch, token)
         totals["target execution"] = test_validated_target_really_executes(scratch, token)
         totals["source and schema drift"] = test_source_and_schema_drift(scratch, token)
-        totals["tooling lock end to end"] = test_tooling_lock_end_to_end(scratch, token)
+        totals["tooling-only edits"] = test_tooling_edit_preserves_contracts(scratch, token)
         totals["fixture writer ownership"] = test_fixture_writer_ownership(scratch, token)
         totals["workflow base authority"] = test_workflow_base_authority_wiring()
         totals["toolchain identity"] = test_toolchain_roots(scratch, token)

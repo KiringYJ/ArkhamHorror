@@ -180,7 +180,7 @@ Either way the run prints which mode it is in, so a surprise is visible:
   ↹  card faces: watermarked renditions from the CDN
 ```
 
-Keys with no master -- homebrew card art, box art, portraits, 3ed -- always come
+Keys with no master -- homebrew card art, box art, portraits -- always come
 from the CDN, in both modes.
 
 The consequence worth remembering: **if you lose access to the originals bucket,

@@ -18,13 +18,7 @@ module Api.Handler.Arkham.Game.Bug (
   runHeadObjectAction,
   runPutObjectAction,
   describeBugUploadFailure,
-
-  -- * The hardened upload, shared with the third-edition bug endpoint
-  BugUploadTransport,
-  awsBugUpload,
   awsBugUploadWith,
-  uploadBugExport,
-  uploadBugExportUsing,
 ) where
 
 import Amazonka (Env, Error (..), SerializeError (..), ServiceError (..), ToBody (toBody), discover, newEnv, runResourceT, send)
@@ -236,8 +230,8 @@ newtype BugUploadError = BugUploadError {message :: Text}
 -- crosses from 'runResourceT IO' back into 'Handler' as an ordinary,
 -- already-sanitized field of 'BugUploadFailure' (see 'runBugUploadPolicy'),
 -- never via a mutable side channel, so there is nothing here to keep in
--- sync with what actually happened. The subject names what was being filed
--- (@game <id>@, @third-edition table <id>@); it never carries request data.
+-- sync with what actually happened. The subject identifies the game and never
+-- carries request data.
 describeBugUploadFailure :: Text -> BugUploadFailure -> Text
 describeBugUploadFailure subject = \case
   CredentialDiscoveryFailed -> "AWS credential discovery failed for " <> subject
@@ -255,13 +249,13 @@ type BugUploadTransport = Text -> LByteString -> IO BugUploadOutcome
 an existing object is never rewritten, only a confirmed 404 unlocks the PUT,
 and every other failure is returned already sanitized.
 -}
-awsBugUpload :: BugUploadTransport
-awsBugUpload = awsBugUploadWith (newEnv discover)
+awsBugUpload :: BucketName -> BugUploadTransport
+awsBugUpload bucket = awsBugUploadWith (newEnv discover) bucket
 
 -- | 'awsBugUpload' with the credential discovery supplied, so tests can make
 -- discovery fail without touching AWS or this machine's credentials.
-awsBugUploadWith :: IO Env -> BugUploadTransport
-awsBugUploadWith discoverEnv objectKey jsonBody =
+awsBugUploadWith :: IO Env -> BucketName -> BugUploadTransport
+awsBugUploadWith discoverEnv bucket objectKey jsonBody =
   runBugUploadWithDiscovery
     discoverEnv
     \env -> runBugUploadGuarded $ runResourceT do
@@ -271,28 +265,22 @@ awsBugUploadWith discoverEnv objectKey jsonBody =
           (runPutObjectAction (try @_ @Error (send env (newPutObject bucket key (toBody jsonBody)))))
       liftIO (evaluate result)
  where
-  bucket = "arkham-horror-bugs"
   key = ObjectKey objectKey
 
-{- | Upload a bug export as @exports/<prefix><sha256>.json@ in the bug bucket
-and return its public URL. The one hardened upload path for both the Arkham and
-the third-edition bug endpoints: the prefix says which game it came from.
-Callers authorize first. A failure is logged with only its sanitized diagnostic
-and answered with the stable 502 envelope.
+{- | Upload a bug export as @exports/<sha256>.json@ in the bug bucket
+and return its public URL. Callers authorize first. A failure is logged with
+only its sanitized diagnostic and answered with the stable 502 envelope.
 -}
 uploadBugExport :: Text -> Text -> LByteString -> Handler Text
-uploadBugExport = uploadBugExportUsing awsBugUpload
-
-uploadBugExportUsing :: BugUploadTransport -> Text -> Text -> LByteString -> Handler Text
-uploadBugExportUsing transport subject prefix jsonBody =
-  liftIO (transport ("exports/" <> filename) jsonBody) >>= \case
+uploadBugExport bucket subject jsonBody =
+  liftIO (awsBugUpload (BucketName bucket) ("exports/" <> filename) jsonBody) >>= \case
     BugUploadSucceeded ->
-      pure $ "https://arkham-horror-bugs.s3.amazonaws.com/exports/" <> filename
+      pure $ "https://" <> bucket <> ".s3.amazonaws.com/exports/" <> filename
     BugUploadFailed failure -> do
       $(logWarn) $ "bug report upload: " <> describeBugUploadFailure subject failure
       sendStatusJSON Status.status502 $ BugUploadError "Failed to upload bug report"
  where
-  filename = prefix <> decodeUtf8 (B16.encode $ SHA256.hashlazy jsonBody) <> ".json"
+  filename = decodeUtf8 (B16.encode $ SHA256.hashlazy jsonBody) <> ".json"
 
 postApiV1ArkhamGameBugR :: ArkhamGameId -> Handler Text
 postApiV1ArkhamGameBugR gameId = do
@@ -302,5 +290,8 @@ postApiV1ArkhamGameBugR gameId = do
     (isJust <$> runDB (getBy $ UniquePlayer userId gameId))
     notFound
     $ do
+      bucket <-
+        getsApp (appBugReportBucket . appSettings)
+          >>= maybe (sendStatusJSON Status.status501 $ BugUploadError "Bug report uploads are disabled") pure
       export <- generateScenarioExport gameId
-      uploadBugExport ("game " <> toPathPiece gameId) "" (encode export)
+      uploadBugExport bucket ("game " <> toPathPiece gameId) (encode export)

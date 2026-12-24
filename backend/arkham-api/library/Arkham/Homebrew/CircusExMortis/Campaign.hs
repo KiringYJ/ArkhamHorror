@@ -77,24 +77,21 @@ chooseDestinies remaining departed (iid : rest) =
   chooseOneM iid do
     questionLabeledCard iid
     questionLabeled $ if null departed then "destinyQuestion" else "destinyOrTransferQuestion"
-    for_ departed \(oldIid, word) ->
-      withInvestigatorName oldIid $ keyVar "destiny" word $ labeled "claimDestiny" do
-        transferDestiny oldIid iid
-        forfeitSeat oldIid
-        chooseDestinies remaining (filter ((/= oldIid) . fst) departed) rest
+    for_ departed \(oldIid, word) -> do
+      let claim = do
+            transferDestiny oldIid iid
+            forfeitSeat oldIid
+            chooseDestinies remaining (filter ((/= oldIid) . fst) departed) rest
+      -- The departing investigator may no longer have a live field to read.
+      -- Keep the printed name as a fallback for the client's card-code lookup.
+      let code = toCardCode oldIid
+      keyVar "destiny" word $ case lookup code allInvestigatorCards of
+        Just def -> investigatorNameVar def $ labeled "claimDestiny" claim
+        Nothing -> keyVar "iname" (unCardCode code) $ labeled "claimDestiny" claim
     for_ remaining \word ->
       labeled word do
         recordDestiny iid word
         chooseDestinies (filter (/= word) remaining) departed rest
-
-{- | 'investigatorNameVar' for an id whose investigator may no longer be at the table, so
-a 'field' read would throw. The client resolves the live name from the card code; the
-printed name is only the fallback.
--}
-withInvestigatorName :: HasI18n => InvestigatorId -> (HasI18n => a) -> a
-withInvestigatorName iid a = case lookup (toCardCode iid) allInvestigatorCards of
-  Just def -> investigatorNameVar def a
-  Nothing -> keyVar "iname" (unCardCode $ toCardCode iid) a
 
 {- | "The investigator chosen to replace them": once a departed investigator's destiny has
 been handed on, that investigator is out of the campaign for good.

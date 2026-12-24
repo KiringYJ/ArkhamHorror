@@ -68,10 +68,60 @@ const cardData = () => {
   }
 }
 
+// The card audit needs provenance and edition hashes, but the runtime only
+// needs the corrections. Emit a content-hashed data asset alongside the JS.
+const cardCorrections = {
+  name: 'card-corrections',
+  enforce: 'pre',
+  apply: 'build',
+  load(id) {
+    if (!id.endsWith('/src/locales/zh-tw-cards.json?url')) return
+    const rows = JSON.parse(fs.readFileSync(id.split('?')[0], 'utf8'))
+    const source = JSON.stringify(rows.map(({ code, fields, replaceIfContains }) => ({ code, fields, replaceIfContains })))
+    const ref = this.emitFile({ type: 'asset', name: 'zh-tw-cards.json', source })
+    return `export default import.meta.ROLLUP_FILE_URL_${ref}`
+  },
+}
+
+// Keep the board's top-level views together, separate from the shared controls
+// they import. Include Vue's generated script and style modules in the same group.
+const boardViews = new Set([
+  'Campaign', 'StandaloneScenario', 'Scenario', 'PlayerTabs', 'Player', 'Connections',
+  'SkillTest', 'ChooseDeck', 'ContinueCampaign', 'UpgradeDeck',
+])
+
+function manualChunks(id) {
+  if (id.includes('/node_modules/@fortawesome/')) return 'fontawesome'
+  if (id.includes('/node_modules/gsap/')) return 'gsap'
+  const view = id.match(/\/src\/arkham\/components\/([^/]+)\.vue(?:\?|$)/)
+  if (view && boardViews.has(view[1])) return 'game-board'
+  const community = id.match(/\/homebrew\/([^/]+)\/locales\/([^/]+)\/[^/]+\.json$/)
+  if (community) {
+    const [, campaign, locale] = community
+    const group = ['ages-unwound', 'circus-ex-mortis', 'dark-matter', 'night-of-vespers'].includes(campaign)
+      ? 'campaigns' : 'scenarios'
+    return `${locale}-community-${group}`
+  }
+  const translation = id.match(/\/src\/locales\/([^/]+)\/(.+)\.json$/)
+  if (!translation) return
+  const [, locale, name] = translation
+  if (name === 'base' || name.startsWith('narratives/')) return
+  const [section] = name.replace(/^guides\//, '').split('/')
+  if (section === 'gameBoard' || !name.includes('/') ||
+      (name.startsWith('guides/') && !/^(the[A-Z]|nightOf|edgeOf|brethrenOf|childrenOf|standalone)/.test(section))) {
+    return `${locale}-game`
+  }
+  return `${locale}-${section}`
+}
+
 // https://vitejs.dev/config/
 export default defineConfig({
+  build: {
+    rollupOptions: { output: { manualChunks, onlyExplicitManualChunks: true } },
+  },
   plugins: [
     vue(),
+    cardCorrections,
     homebrewImages(),
     cardData(),
   ],

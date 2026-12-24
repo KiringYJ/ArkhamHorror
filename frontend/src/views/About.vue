@@ -1,12 +1,31 @@
 <script setup lang="ts">
 import { useRoute } from 'vue-router';
-import { computed } from 'vue';
+import { computed, h } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { projectRepository } from '@/projectLinks'
 
 const route = useRoute();
-const { t } = useI18n();
+const { t, tm } = useI18n();
 const isSupportPage = computed(() => route.query.support !== undefined);
 
+// Native clients resolve these linked messages as text. The web page
+// supplies the destinations, so translations cannot inject HTML or URLs.
+const links = new Map([
+  ['game', 'https://www.fantasyflightgames.com/en/products/arkham-horror-the-card-game/'],
+  ['author', 'https://github.com/halogenandtoast'],
+  ['repository', projectRepository],
+])
+
+const AboutBody = ({ message }: { message: string }) => {
+  const body: unknown = tm(message)
+  if (typeof body !== 'string') return t(message)
+  return body.split(/@:\{'about\.links\.(\w+)'\}/g).map((part, index) => {
+    if (index % 2 === 0) return part
+    const label = t(`about.links.${part}`)
+    const href = links.get(part)
+    return href ? h('a', { href }, label) : label
+  })
+}
 </script>
 <template>
   <div class="page-container">
@@ -24,7 +43,7 @@ const isSupportPage = computed(() => route.query.support !== undefined);
       <section class="column">
         <h2 class="title">{{ t('about.copyrightTitle') }}</h2>
         <div class="box column">
-          <p v-html="t('about.copyrightBody')"></p>
+          <p><AboutBody message="about.copyrightBody" /></p>
 
           <p>{{ t('about.copyrightArtwork') }}</p>
         </div>
@@ -32,7 +51,7 @@ const isSupportPage = computed(() => route.query.support !== undefined);
       <section class="column">
         <h2 class="title">{{ t('about.projectTitle') }}</h2>
 
-        <div class="box" v-html="t('about.projectBody')"></div>
+        <div class="box"><AboutBody message="about.projectBody" /></div>
       </section>
     </div>
   </div>

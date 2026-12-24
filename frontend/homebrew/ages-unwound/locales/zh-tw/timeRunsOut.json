@@ -1,0 +1,99 @@
+{
+  "timeRunsOut": {
+    "heading": "冒險VII",
+    "name": "時間耗盡",
+    "intro": {
+      "title": "劇本 VII：時間耗盡",
+      "body": "<p>時間在你眼前鋪展開來，無數重現實綿延無盡。</p><p>哪怕此刻重任在身，你還是忍不住駐足，瞠目而望。過去曾有的一切，未來將有、可能有的一切，全都在這裡，宛如一頁頁書卷，攤開在你眼前。那浩瀚的知識，那無窮的機會，還有這一切純然的美&hellip;一時間實在叫人難以消受。</p><p>然而這一刻終究過去了，一道凌駕其上的無形存在也為這片美景蒙上陰影。阿弗戈蒙，掌管分秒與輪迴的神祇。這深不可測的存在所圖的，正是要將你眼前的一切悉數化為烏有。霍利奧克山那場遭到干擾的儀式，就是阿弗戈蒙得以將手伸進你所在宇宙的支點。</p><p>而橫亙在這股宇宙之力與祂一心想要毀滅的宇宙之間的&hellip;是你。你頓時覺得自己好渺小，好渺小。</p>"
+    },
+    "setup": {
+      "gatherSets": "收集以下遭遇組的所有卡牌：*時間耗盡*、*阿弗戈蒙的爪牙*、*悖論*和*歲月瓦解*。這些遭遇組的圖示如下：<section class='encounter-sets'><img src='{imgPath}/homebrew/ages-unwound/sets/time-runs-out.png' /><img src='{imgPath}/homebrew/ages-unwound/sets/agents-of-aforgomon.png' /><img src='{imgPath}/homebrew/ages-unwound/sets/paradox.png' /><img src='{imgPath}/homebrew/ages-unwound/sets/unravelling-years.png' /></section>",
+      "checkCampaignLog": "查看戰役紀錄。若*調查員釋放了混沌*，一併收集*失控的混沌*遭遇組，其圖示如下：<section class='encounter-sets'><img src='{imgPath}/homebrew/ages-unwound/sets/unleashed-chaos.png' /></section>",
+      "placeLocations": "下列每個地點各有兩個版本，分別隨機選擇其中一個版本，以已揭示面朝上放入場上：可能性的支點、從未有過的日子、久被遺忘的祕密、千百次的今天、可能之事、絕無可能之事、宇宙之初，以及萬物之終。",
+      "removeOtherVersions": "將上述每個地點的另一個版本移出遊戲。",
+      "startAt": "每位調查員從可能性的支點開始遊戲。",
+      "setAside": "將過去、現在、未來，以及你自己放在一旁，置於場外。"
+    },
+    "rules": {
+      "locationsOutsideOfTime": {
+        "title": "時間之外的地點",
+        "body": "<p class='basic'>本劇本中的許多地點沒有未揭示面，因此以已揭示面朝上入場。為了獲得最佳遊戲體驗，除非有效果指示你這麼做，否則請勿查看這些卡牌的背面。</p><p class='basic'>本劇本有時會指示你隨機選擇一個地點。此時，將遊戲設置時移出遊戲的 8 張地點卡（即場上各地點目前未使用的版本）混洗，隨機抽取 1 張。</p><p class='basic'>若指示要求你隨機選擇符合某項條件的地點，持續抽取地點卡，直到抽到符合該效果要求的地點為止。</p>"
+      }
+    },
+    "resolutions": {
+      "noResolution": {
+        "title": "未達成任何結局",
+        "body": "<p class='basic'>_若未達成任何結局（每位調查員都被擊敗）_：閱讀_結局 1_。</p>"
+      },
+      "resolution1": {
+        "title": "結局1",
+        "body": "<p>_結局 1_：時間的盡頭，是你從未有過的體驗。一切都將靜止，任何關於運動或因果的感知早已消失。曾經存在、可能存在，或從未存在的一切，都將在此刻發生，倘若&lsquo;此刻&rsquo;在這裡還有任何意義的話。</p><p>萬般時刻合而為一。一切都將是此刻。而你當時就困在這裡，本該在這裡被織進現實那幅永不改變的掛毯，成為其中的一部分。你可能、理應、曾經、正在、也將永遠受困於此。前提是，永遠依然存在。</p><ul><li>在戰役紀錄中記下*萬般時刻合而為一*。</li><li>每位調查員都陷入_瘋狂_。</li><li>調查員輸掉這場戰役。</li></ul>"
+      },
+      "resolution2": {
+        "title": "結局2",
+        "body": "<p>_結局 2_：不知過了多久，你發現自己躺在一片平滑的表面上。你全身上下每一寸肌膚都渴望沉入地板，和大地融為一體。你就這樣躺了很久，很久。</p><p>終於，一股煙味讓你撐起身子。你人在霍利奧克山小學的體育館裡。異教徒和幫派分子似乎早已離去，只留下沉寂的符文和丟棄的文獻。煙從後門飄進來，於是你從前門出去。</p><p>不知在什麼時候，天亮了。或許還亮過不只一次。總之，你挺過來了，現實也挺過來了。或許現在，你可以回去過幾分像樣的日子。沒錯，那樣的生活你已經有一年沒過了，可如今這個當下只剩你一個你了。你得另找個住處才行&hellip;</p><p>你看著整座校舍被熊熊烈火吞沒，思緒飄得老遠。這場大火想必是儀式反噬引起的。這一切始於一場火，如今也以一場火告終，倒是再恰當不過了。</p><ul><li>在戰役紀錄中記下*調查員將阿弗戈蒙囚禁於時間的牢獄中*。</li><li>每位在遊戲結束時手中有至少 1 張「難以言喻的誓言」弱點卡的調查員，都要在戰役紀錄中記下*[investigator name]仍帶有阿弗戈蒙的印記*。</li><li>在戰役紀錄中記下每位「存在正逐漸消逝」的調查員的姓名。</li><li>調查員贏得這場戰役！</li></ul>"
+      },
+      "resolution3": {
+        "title": "結局3",
+        "body": "<p>_結局 3_：時間飛旋翻騰，當你站在時間之外，這種感受格外奇異。你牢牢攥住手中操縱的時間之流，一點一點拆解你和阿弗戈蒙各自的作為，直到&hellip;</p><p>時間在你眼前鋪展開來，無數重現實綿延無盡。過去曾有的一切，未來將有、可能有的一切，全都在這裡，宛如一頁頁書卷，攤開在你眼前，恢復成這場戰鬥開始之前的模樣。阿弗戈蒙那褻瀆神聖的身影再度籠罩在你頭頂，你長長吐出一口氣，準備迎接第二回合。</p><p class='basic'>調查員必須重玩劇本 VII：時間耗盡。玩家不得更動牌組，即使牌組已不符合構築規則也一樣，也不得移除本劇本中加入的任何弱點。調查員死亡或陷入瘋狂的玩家遭到淘汰，不得選擇新的調查員繼續遊戲。</p><ul><li>將 1 個 {elderThing} 標記加入混亂袋。若無法如此做，改為每位調查員受到 1 點精神創傷。</li><li>調查員必須重玩_劇本 VII：時間耗盡_。依照本劇本的遊戲設置重新開始遊戲。除了上一場遊戲受到的創傷外，不要在戰役紀錄中記下任何其他事項。上一場遊戲不獲得任何經驗值。玩家不得更動牌組，即使牌組已不符合構築規則也一樣，也不得移除本劇本中加入的任何弱點。調查員死亡或陷入瘋狂的玩家遭到淘汰，不得選擇新的調查員繼續遊戲。</li></ul>"
+      }
+    },
+    "elderThing": {
+      "label": {
+        "exileACard": "放逐一張手牌",
+        "placeDoomOnYourLocation": "在你所在地點放置 1 個毀滅標記"
+      }
+    },
+    "fulcrumOfPossibility": {
+      "label": {
+        "moveToAnotherLocation": "移動至任意其他地點",
+        "moveAnotherInvestigatorHere": "將另一位調查員移至此地點"
+      }
+    },
+    "daysThatNeverWere": {
+      "label": {
+        "takeDirectHorror": "承受 {count} 點直接恐懼",
+        "exileACard": "放逐一張等級 1 或以上的手牌"
+      }
+    },
+    "secretsLongForgotten": {
+      "label": {
+        "drawACard": "抽一張牌",
+        "searchForASkill": "承受 1 點恐懼，並從你的收藏中搜尋一張等級 0 的技能卡"
+      }
+    },
+    "dawnOfTheUniverse": {
+      "label": {
+        "takeDamage": "承受 {count} 點傷害",
+        "takeHorror": "承受 {count} 點恐懼"
+      }
+    },
+    "erasure": {
+      "label": {
+        "testWillpower": "檢定 {willpower} (3)",
+        "testIntellect": "檢定 {intellect} (3)",
+        "testCombat": "檢定 {combat} (3)",
+        "testAgility": "檢定 {agility} (3)"
+      }
+    },
+    "shatteringParadox": {
+      "label": {
+        "placeDoom": "在目前的密謀上放置 1 個毀滅標記",
+        "shelveWardedLocation": "隨機選擇場上一個設有結界的地點，放在密謀牌組下方",
+        "takeHorror": "承受 6 點恐懼"
+      }
+    },
+    "unwrittenExistence": {
+      "label": {
+        "putIntoPlay": "將未曾寫下的存在放入你的威脅區",
+        "removeFromGame": "將未曾寫下的存在移出遊戲，並在目前的密謀上放置 2 個毀滅標記"
+      }
+    },
+    "watchYouBreak": {
+      "label": {
+        "placeDoom": "在目前的密謀上放置 1 個毀滅標記",
+        "drawAWeakness": "從你的收藏中隨機搜尋一張_契約_或_瘋狂_基礎弱點並抽取它"
+      }
+    }
+  }
+}

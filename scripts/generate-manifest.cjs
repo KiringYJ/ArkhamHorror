@@ -1,17 +1,13 @@
 #!/usr/bin/env node
 //
-// Generates a manifest of all image asset paths (relative to each app's public/).
-// These manifests are committed to the repo so that contributors and Docker
+// Generates a manifest of all image asset paths relative to frontend/public/.
+// The manifest is committed to the repo so that contributors and Docker
 // Compose users can download images from the CDN without needing AWS credentials.
-//
-// One manifest per frontend: frontend/ and the third edition's frontend-3ed/.
 //
 // Usage: node scripts/generate-manifest.cjs
 //
 const fs = require('fs');
 const path = require('path');
-
-const APPS = ['frontend', 'frontend-3ed'];
 
 function walkDir(dir, excluded) {
   const results = [];
@@ -31,10 +27,11 @@ function walkDir(dir, excluded) {
   return results;
 }
 
-function generate(app) {
-  const publicDir = path.join(__dirname, '..', app, 'public');
+function generate() {
+  const frontendDir = path.join(__dirname, '..', 'frontend');
+  const publicDir = path.join(frontendDir, 'public');
   const imgDir = path.join(publicDir, 'img');
-  const outputFile = path.join(__dirname, '..', app, 'image-manifest.json');
+  const outputFile = path.join(frontendDir, 'image-manifest.json');
 
   // Directories under img/ that are never synced to the CDN. img/custom holds
   // custom card art written by the dev server; it is local-only and gitignored.
@@ -65,4 +62,4 @@ function generate(app) {
   console.log(`Wrote ${totalCount} files across ${Object.keys(sortedManifest).length} directories to ${outputFile}`);
 }
 
-for (const app of APPS) generate(app);
+generate();

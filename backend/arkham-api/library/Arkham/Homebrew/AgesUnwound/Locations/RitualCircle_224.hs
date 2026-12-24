@@ -88,8 +88,8 @@ entry; it is handed the same @investigator@ and @location@ variables the
 default line uses. Through 'campaignI18n' rather than written out as a literal
 path, so the campaign's scope stays in one place.
 -}
-returnNarration :: Text
-returnNarration = campaignI18n $ ikey "ritualCircleAHarnessedFuture.returns"
+returnNarration :: ModifierType
+returnNarration = EntersLocationNarratedAs $ campaignI18n $ ikey "ritualCircleAHarnessedFuture.returns"
 
 {- | The colour the circle takes you in, and gives you back in.
 
@@ -172,7 +172,7 @@ instance HasModifiersFor RitualCircle_224 where
         a
         s.investigator
         [ ResumesSuspendedTurn
-        , EntersLocationNarratedAs returnNarration
+        , returnNarration
         , CannotDrawCards
         , CannotDrawEncounterCards
         , CannotGainResources

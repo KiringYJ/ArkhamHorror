@@ -21,7 +21,6 @@ const join = (parts: string[], separator: string): string =>
 // space-separated `name=type:value` params) and resolved via the shared helper.
 const resolveLabel = (label: string, t: Translate): string => {
   if (!label.startsWith('$')) return label
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return handleEmbeddedI18n(label, t as (key: string, params: { [key: string]: any }) => string)
 }
 

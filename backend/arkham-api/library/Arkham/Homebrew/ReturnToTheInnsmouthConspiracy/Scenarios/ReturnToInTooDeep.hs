@@ -5,7 +5,7 @@ import Arkham.EncounterSet qualified as Set
 import Arkham.Helpers.FlavorText
 import Arkham.Homebrew.ReturnToTheInnsmouthConspiracy.CardDefs.Acts qualified as HBActs
 import Arkham.Homebrew.ReturnToTheInnsmouthConspiracy.CardDefs.Treacheries qualified as HBTreacheries
-import Arkham.Homebrew.ReturnToTheInnsmouthConspiracy.Helpers (officialSetup, scenarioI18n)
+import Arkham.Homebrew.ReturnToTheInnsmouthConspiracy.Helpers (officialSetupI18n, scenarioI18n)
 import Arkham.Homebrew.ReturnToTheInnsmouthConspiracy.Sets qualified as Sets
 import Arkham.Scenario.Import.Lifted
 import Arkham.Scenario.Scenarios.TheInnsmouthConspiracy.InTooDeep
@@ -38,7 +38,7 @@ instance RunMessage ReturnToInTooDeep where
           li.nested "gatherSets" do
             li.returnTo "replacedSets"
             li.returnTo "replacedCards"
-          officialSetup "inTooDeep" do
+          officialSetupI18n "inTooDeep" do
             li.nested "placeLocations" do
               li "barriers"
               li "startAt"
@@ -48,7 +48,7 @@ instance RunMessage ReturnToInTooDeep where
             li "outForBlood"
           li.returnTo "setAsideCards"
           li.returnTo "setAsideInnsmouthInfluence"
-          officialSetup "inTooDeep" do
+          officialSetupI18n "inTooDeep" do
             li "angryMob"
             li.nested "floodTokens" do
               li "increaseFloodLevel"

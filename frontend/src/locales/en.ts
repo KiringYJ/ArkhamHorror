@@ -50,7 +50,7 @@ export default
   , theDrownedCity
   , brethrenOfAsh
   , childrenOfBlood
-  , ...homebrewMessages()
+  , ...homebrewMessages(import.meta.glob('@homebrew/*/locales/en/*.json', { eager: true, import: 'default' }))
   , standalone
   , theLabyrinthsOfLunacy: theLabyrinthsOfLunacyLog
   }

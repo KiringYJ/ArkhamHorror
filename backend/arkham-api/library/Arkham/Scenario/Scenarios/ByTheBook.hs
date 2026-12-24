@@ -158,7 +158,7 @@ instance RunMessage ByTheBook where
           push $ if rolandResigned then R1 else R2
         Resolution 1 -> do
           (rolandXp, otherXp) <- gainByTheBookXp (toSource attrs)
-          withVars ["rolandXp" .= rolandXp, "otherXp" .= otherXp] $ resolution "resolution1"
+          numberVar "rolandXp" rolandXp $ numberVar "otherXp" otherXp $ resolution "resolution1"
           mRoland <- selectOne $ IncludeEliminated rolandBanks
           n <- selectCount victoryDisplayCultists
           let bonus
@@ -194,7 +194,7 @@ instance RunMessage ByTheBook where
           endOfScenario
         Resolution 2 -> do
           (rolandXp, otherXp) <- gainByTheBookXp (toSource attrs)
-          withVars ["rolandXp" .= rolandXp, "otherXp" .= otherXp] $ resolution "resolution2"
+          numberVar "rolandXp" rolandXp $ numberVar "otherXp" otherXp $ resolution "resolution2"
           mRoland <- selectOne $ IncludeEliminated rolandBanks
           for_ mRoland \roland -> do
             hasCoverUp <- hasDeckCard roland Treacheries.coverUp

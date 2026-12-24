@@ -29,6 +29,10 @@ import ScopeBar from '@/arkham/components/debug/ScopeBar.vue'
 import ValueEditor from '@/arkham/components/debug/ValueEditor.vue'
 import { expressionType } from '@/arkham/customCardExpressions'
 
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
+
 const props = defineProps<{
   abilities: any[]
   handlers: any[]
@@ -212,12 +216,12 @@ function abilityWindow(ability: any): string {
  * with that constructor; the editor below is still there, so it can be changed
  * to any of the others afterwards. `Other…` starts with nothing chosen, which is
  * how every ability used to start. */
-const ABILITY_KINDS: { label: string; tags: string[]; icon?: string }[] = [
+const ABILITY_KINDS: { key: string; label: string; tags: string[]; icon?: string }[] = [
   // Forced is a word printed on the card, not a symbol, so it has no glyph.
-  { label: 'Forced', tags: ['ForcedAbility'] },
-  { label: 'Reaction', tags: ['ReactionAbility'], icon: 'reaction-icon' },
-  { label: 'Free trigger', tags: ["FastAbility'", 'FastAbility'], icon: 'fast-icon' },
-  { label: 'Action', tags: ['ActionAbility'], icon: 'action-icon' },
+  { key: 'Forced', label: 'cardEditor.forced', tags: ['ForcedAbility'] },
+  { key: 'Reaction', label: 'cardEditor.reaction', tags: ['ReactionAbility'], icon: 'reaction-icon' },
+  { key: 'Free trigger', label: 'cardEditor.freeTrigger', tags: ["FastAbility'", 'FastAbility'], icon: 'fast-icon' },
+  { key: 'Action', label: 'cardEditor.action', tags: ['ActionAbility'], icon: 'action-icon' },
 ]
 
 function blankAbilityType(tags: string[]) {
@@ -234,9 +238,9 @@ const abilityKind = (ability: any) =>
 
 function abilityLabel(ability: any) {
   const named = abilityKind(ability)
-  if (named) return named.label
+  if (named) return t(named.label)
   const tag = ability?.type?.tag
-  return typeof tag === 'string' && tag ? tag : 'Ability'
+  return typeof tag === 'string' && tag ? tag : t('cardEditor.ability')
 }
 
 const abilities = computed(() => props.abilities ?? [])
@@ -265,27 +269,27 @@ const hasElderSign = computed(
 const ELDER_SIGN_PARTS = [
   {
     key: 'reveal',
-    label: 'Reveal',
+    label: 'cardEditor.reveal',
     path: 'elderSignReveal',
-    hint: "What happens the moment it is drawn, before anything can react to the reveal \u2014 where a flag this card's own abilities read has to be set.",
+    hint: 'cardEditor.revealHint',
   },
   {
     key: 'resolve',
-    label: 'Resolve',
+    label: 'cardEditor.resolve',
     path: 'elderSign',
-    hint: 'What it does when it resolves, beyond the modifier.',
+    hint: 'cardEditor.resolveHint',
   },
   {
     key: 'success',
-    label: 'Success',
+    label: 'cardEditor.success',
     path: 'elderSignSuccess',
-    hint: 'What it does only if you then succeed \u2014 success is not known when the token resolves, so these run when the test is passed.',
+    hint: 'cardEditor.successHint',
   },
   {
     key: 'failure',
-    label: 'Failure',
+    label: 'cardEditor.failure',
     path: 'elderSignFailure',
-    hint: 'And what it does if that test is failed instead, offered the same way.',
+    hint: 'cardEditor.failureHint',
   },
 ] as const
 
@@ -342,7 +346,7 @@ type Entry = {
 const entries = computed<Entry[]>(() => {
   const out: Entry[] = []
   modifiers.value.forEach((_, index) =>
-    out.push({ key: `constant:${index}`, label: 'Constant', kind: 'constant', index, fixed: false }),
+    out.push({ key: `constant:${index}`, label: t('cardEditor.constant'), kind: 'constant', index, fixed: false }),
   )
   abilities.value.forEach((ability, index) =>
     out.push({
@@ -357,7 +361,7 @@ const entries = computed<Entry[]>(() => {
   if (hasRevelation.value) {
     out.push({
       key: 'revelation',
-      label: 'Revelation',
+      label: t('cardEditor.revelation'),
       kind: 'revelation',
       index: 0,
       fixed: !!props.revelationImplied,
@@ -366,7 +370,7 @@ const entries = computed<Entry[]>(() => {
   if (hasElderSign.value) {
     out.push({
       key: 'elderSign',
-      label: 'Elder sign',
+      label: t('cardEditor.elderSign'),
       kind: 'elderSign',
       index: 0,
       fixed: false,
@@ -380,7 +384,7 @@ const entries = computed<Entry[]>(() => {
   handlers.value.forEach((handler, index) =>
     out.push({
       key: `listener:${index}`,
-      label: handler.on?.trim() || 'Listener',
+      label: handler.on?.trim() || t('cardEditor.listener'),
       kind: 'listener',
       index,
       fixed: false,
@@ -464,13 +468,13 @@ const adding = ref(false)
 type Addable = { key: string; label: string; icon?: string }
 
 const addable = computed<Addable[]>(() => {
-  const out: Addable[] = ABILITY_KINDS.map((k) => ({ key: `type:${k.label}`, label: k.label, icon: k.icon }))
-  out.push({ key: 'type:other', label: 'Other…' })
-  if (props.canRevelation && !hasRevelation.value) out.push({ key: 'revelation', label: 'Revelation' })
+  const out: Addable[] = ABILITY_KINDS.map((k) => ({ key: `type:${k.key}`, label: t(k.label), icon: k.icon }))
+  out.push({ key: 'type:other', label: t('cardEditor.other') })
+  if (props.canRevelation && !hasRevelation.value) out.push({ key: 'revelation', label: t('cardEditor.revelation') })
   if (props.isInvestigator && !hasElderSign.value)
-    out.push({ key: 'elderSign', label: 'Elder sign', icon: 'elder-sign' })
-  out.push({ key: 'constant', label: 'Constant' })
-  out.push({ key: 'listener', label: 'Listener' })
+    out.push({ key: 'elderSign', label: t('cardEditor.elderSign'), icon: 'elder-sign' })
+  out.push({ key: 'constant', label: t('cardEditor.constant') })
+  out.push({ key: 'listener', label: t('cardEditor.listener') })
   return out
 })
 
@@ -509,7 +513,7 @@ function add(key: string) {
     emit('update:modifiers', [...modifiers.value, { kind: 'enemy', matcher: null, modifiers: [] }])
     return
   }
-  const kind = ABILITY_KINDS.find((k) => `type:${k.label}` === key)
+  const kind = ABILITY_KINDS.find((k) => `type:${k.key}` === key)
   openKey.value = `ability:${abilities.value.length}`
   emit('update:abilities', [
     ...abilities.value,
@@ -615,17 +619,17 @@ const modifierScope = (modifier: any): Binding[] => {
     const type = expressionType(bound?.be, scope)
     scope.push({
       name,
-      detail: type ? `an expression :: ${type}` : 'an expression',
+      detail: type ? `${t('cardEditor.expression')} :: ${type}` : t('cardEditor.expression'),
       type,
-      origin: "this constant's let",
+      origin: t('cardEditor.letOrigin'),
     })
   }
   // `each` repeats the modifiers once per thing found, binding each under this name.
   if (modifier?.each) {
     scope.push({
       name: String(modifier.eachBind ?? 'each').trim() || 'each',
-      detail: 'one of what was found',
-      origin: "this constant's each",
+      detail: t('cardEditor.eachMatch'),
+      origin: t('cardEditor.eachOrigin'),
     })
   }
   return scope
@@ -639,7 +643,7 @@ const letScope = (modifier: any, at: number): Binding[] => {
     .slice(0, at)
     .forEach((bound: any) => {
       const name = String(bound?.name ?? '').trim()
-      if (name) scope.push({ name, detail: 'an expression', origin: "this constant's let" })
+      if (name) scope.push({ name, detail: t('cardEditor.expression'), origin: t('cardEditor.letOrigin') })
     })
   return scope
 }
@@ -679,11 +683,11 @@ const removeModifierRequirement = (index: number, at: number) =>
  * only built as an entity when its def asks for it, so naming a zone here also
  * puts the card in that zone's entity list. */
 const ZONES: Record<string, string> = {
-  '': 'In play',
-  hand: 'In your hand',
-  discard: 'In your discard',
-  search: 'While searching',
-  topOfDeck: 'On top of your deck',
+  '': 'cardEditor.play',
+  hand: 'cardEditor.hand',
+  discard: 'cardEditor.discard',
+  search: 'cardEditor.searching',
+  topOfDeck: 'cardEditor.deckTop',
 }
 
 const stepsOf = (item: any): any[] => item.steps ?? []
@@ -723,12 +727,12 @@ function handlerScope(handler: any, index: number): Binding[] {
 
 <template>
   <div class="ability-editor">
-    <p v-if="!schemaLoaded" class="loading">Loading type schema…</p>
+    <p v-if="!schemaLoaded" class="loading">{{ t('cardEditor.loadingSchema') }}</p>
 
     <template v-else>
       <!-- Sits on top of the open panel, joined to it: the active tab has no
            bottom edge, so the two read as one box with a tab row. -->
-      <div class="entry-tabs" role="tablist" aria-label="What this card does">
+      <div class="entry-tabs" role="tablist" :aria-label="t('cardEditor.cardEffects')">
         <button
           v-for="entry in entries"
           :key="entry.key"
@@ -757,7 +761,7 @@ function handlerScope(handler: any, index: number): Binding[] {
           :aria-expanded="adding"
           @click="adding = !adding"
         >
-          + Add
+          {{ t('cardEditor.addItem') }}
         </button>
       </div>
 
@@ -771,9 +775,9 @@ function handlerScope(handler: any, index: number): Binding[] {
         >
           <section @keydown.esc="adding = false">
             <header>
-              <h2>Add</h2>
+              <h2>{{ t('cardEditor.add') }}</h2>
               <span class="spacer" />
-              <button type="button" class="link" @click="adding = false">Close</button>
+              <button type="button" class="link" @click="adding = false">{{ t('close') }}</button>
             </header>
             <ul>
               <li v-for="choice in addable" :key="choice.key">
@@ -787,7 +791,7 @@ function handlerScope(handler: any, index: number): Binding[] {
       </Teleport>
 
       <p v-if="!entries.length" class="hint muted">
-        Nothing yet. A card with no abilities, no modifiers and no revelation just sits there.
+        {{ t('cardEditor.empty') }}
       </p>
 
       <div
@@ -802,7 +806,7 @@ function handlerScope(handler: any, index: number): Binding[] {
               abilityLabel(ability)
             }}</strong
           >
-          <button type="button" @click="removeAbility(index)">Remove</button>
+          <button type="button" @click="removeAbility(index)">{{ t('cardEditor.remove') }}</button>
         </div>
         <!-- Said once, at the top, because the ability's own fields can use these
              too -- a criteria naming $controller, not only the steps below. -->
@@ -810,7 +814,7 @@ function handlerScope(handler: any, index: number): Binding[] {
 
         <ValueEditor
           type="AbilityType"
-          label="When / how it is used"
+          :label="t('cardEditor.usage')"
           :bindings="abilityScope(ability, index)"
           :modelValue="ability.type"
           @update:modelValue="setAbility(index, { type: $event })"
@@ -818,7 +822,7 @@ function handlerScope(handler: any, index: number): Binding[] {
         <ValueEditor
           optional
           type="Criterion"
-          label="Criteria (optional) — gates whether the ability is available"
+          :label="t('cardEditor.criteria')"
           :bindings="abilityScope(ability, index)"
           :modelValue="ability.criteria"
           @update:modelValue="setAbility(index, { criteria: $event })"
@@ -826,25 +830,25 @@ function handlerScope(handler: any, index: number): Binding[] {
         <ValueEditor
           optional
           type="AbilityLimit"
-          label="Limit (optional)"
+          :label="t('cardEditor.limit')"
           :bindings="abilityScope(ability, index)"
           :modelValue="ability.limit"
           @update:modelValue="setAbility(index, { limit: $event })"
         />
         <label class="zone">
-          Active
+          {{ t('cardEditor.active') }}
           <select
             :value="ability.zone ?? ''"
             @change="setAbility(index, { zone: ($event.target as HTMLSelectElement).value || undefined })"
           >
-            <option v-for="(text, zone) in ZONES" :key="zone" :value="zone">{{ text }}</option>
+            <option v-for="(text, zone) in ZONES" :key="zone" :value="zone">{{ t(text) }}</option>
           </select>
         </label>
         <label>
-          Tooltip (optional)
+          {{ t('cardEditor.tooltip') }}
           <input
             :value="ability.tooltip ?? ''"
-            placeholder="Forced - When you suffer any number of horror…"
+            :placeholder="t('cardEditor.forcedExample')"
             @input="setAbility(index, { tooltip: ($event.target as HTMLInputElement).value || undefined })"
             @keydown.stop
           />
@@ -852,16 +856,16 @@ function handlerScope(handler: any, index: number): Binding[] {
 
         <template v-if="abilityWindowMatcher(ability)">
           <label :id="abilityAnchor(index)" :class="{ needed: !windowSettled(ability) }">
-            Triggers on window
+            {{ t('cardEditor.triggerWindow') }}
             <select
               :value="ability.windowHint === NO_WINDOW ? NO_WINDOW : abilityWindow(ability)"
               :class="{ needed: !windowSettled(ability) }"
               @change="setAbility(index, { windowHint: ($event.target as HTMLSelectElement).value })"
             >
               <option v-if="!windowSettled(ability)" value="">
-                — pick one: $w bindings stay unnamed until you do —
+                {{ t('cardEditor.pickWindow') }}
               </option>
-              <option :value="NO_WINDOW">— never fires on a window —</option>
+              <option :value="NO_WINDOW">{{ t('cardEditor.neverFires') }}</option>
               <option
                 v-for="name in windowCandidates(abilityWindowMatcher(ability))"
                 :key="name"
@@ -872,24 +876,28 @@ function handlerScope(handler: any, index: number): Binding[] {
             </select>
           </label>
           <ul v-if="abilityWindow(ability)" class="bindings">
-            <li><code>$window</code> the whole window</li>
+            <li><code>$window</code> {{ t('cardEditor.wholeWindow') }}</li>
             <li v-for="(field, at) in windowFields(abilityWindow(ability))" :key="at">
               <code>$w{{ at }}</code> {{ field.name ? `${field.name} ::` : '::' }} {{ field.type }}
             </li>
           </ul>
           <p v-if="windowSettled(ability) && !abilityWindow(ability)" class="hint muted">
-            <code>{{ abilityWindowMatcher(ability) }}</code> never fires on its own, so there are
-            no <code>$w</code> bindings. The ability is reached another way — an elder sign, or
-            another card's Use an ability step.
+            <i18n-t keypath="cardEditor.noWindowHint" scope="global">
+              <template #matcher><code>{{ abilityWindowMatcher(ability) }}</code></template>
+              <template #binding><code>$w</code></template>
+            </i18n-t>
           </p>
           <p v-else-if="!abilityWindow(ability)" class="hint needed">
             <code>{{ abilityWindowMatcher(ability) }}</code>
             <template v-if="windowsFor(abilityWindowMatcher(ability)).length > 1">
-              fires on more than one window, so which fields <code>$w0</code>… are depends on
-              which. Its own are listed first.
+              <i18n-t keypath="cardEditor.manyWindowsHint" scope="global">
+                <template #binding><code>$w0</code></template>
+              </i18n-t>
             </template>
             <template v-else>
-              fires on no window of its own, so there are no <code>$wN</code> to describe.
+              <i18n-t keypath="cardEditor.noOwnWindowHint" scope="global">
+                <template #binding><code>$wN</code></template>
+              </i18n-t>
             </template>
           </p>
         </template>
@@ -912,8 +920,8 @@ function handlerScope(handler: any, index: number): Binding[] {
         class="block"
       >
         <div class="block-head">
-          <strong>Constant — gives modifiers to</strong>
-          <button type="button" @click="removeModifier(index)">Remove</button>
+          <strong>{{ t('cardEditor.constantTarget') }}</strong>
+          <button type="button" @click="removeModifier(index)">{{ t('cardEditor.remove') }}</button>
         </div>
         <!-- What the constant inherits. A name one of its own lets works out is
              not inherited, so it is announced at the let that binds it rather
@@ -925,7 +933,7 @@ function handlerScope(handler: any, index: number): Binding[] {
         <div v-for="(bound, at) in modifierLets(modifier)" :key="`l${at}`" class="let-row">
           <div class="row">
             <label>
-              Let
+              {{ t('cardEditor.let') }}
               <input
                 :value="bound.name"
                 placeholder="known"
@@ -933,13 +941,13 @@ function handlerScope(handler: any, index: number): Binding[] {
                 @keydown.stop
               />
             </label>
-            <button type="button" title="Remove this value" @click="removeModifierLet(index, at)">
+            <button type="button" :title="t('cardEditor.removeValue')" @click="removeModifierLet(index, at)">
               ×
             </button>
           </div>
           <ExpressionEditor
             :queryKinds="QUERY_KINDS"
-            label="be"
+            :label="t('cardEditor.be')"
             :bindings="letScope(modifier, at)"
             :modelValue="bound.be"
             @update:modelValue="setModifierLet(index, at, { be: $event })"
@@ -948,25 +956,27 @@ function handlerScope(handler: any, index: number): Binding[] {
                that exists from here down and nowhere above. -->
           <div v-if="letBinds(modifier, at)" class="let-foot">
             <span class="binds">
-              <span class="binds-label">binds</span>
+              <span class="binds-label">{{ t('cardEditor.binds') }}</span>
               <code class="binds-name"
                 >${{ letBinds(modifier, at)!.name
                 }}<span v-if="letBinds(modifier, at)!.type" class="binds-type">
                   :: {{ letBinds(modifier, at)!.type }}</span
                 ></code
               >
-              <span class="binds-scope">for the matcher, the modifiers and Only if</span>
+              <span class="binds-scope">{{ t('cardEditor.bindScope') }}</span>
             </span>
           </div>
         </div>
-        <button type="button" class="add" @click="addModifierLet(index)">+ Let</button>
+        <button type="button" class="add" @click="addModifierLet(index)">{{ t('cardEditor.addLet') }}</button>
         <p class="hint muted">
-          The same <code>let</code> the steps use, and for the same reason: a matcher is read purely
-          and cannot ask the campaign log anything, so the answer is worked out here — where the log
-          <em>can</em> be read — and used as <code>$name</code> below.
+          <i18n-t keypath="cardEditor.letHint" scope="global">
+            <template #keyword><code>let</code></template>
+            <template #can><em>{{ t('cardEditor.can') }}</em></template>
+            <template #name><code>$name</code></template>
+          </i18n-t>
         </p>
         <label>
-          What to match
+          {{ t('cardEditor.matchTarget') }}
           <select
             :value="modifier.kind"
             @change="setModifier(index, { kind: ($event.target as HTMLSelectElement).value, matcher: null })"
@@ -977,13 +987,13 @@ function handlerScope(handler: any, index: number): Binding[] {
         <ValueEditor
           :type="MODIFIER_KINDS[modifier.kind] ?? 'EnemyMatcher'"
           :bindings="modifierScope(modifier)"
-          label="Matcher"
+          :label="t('customCardSets.builder.matcher')"
           :modelValue="modifier.matcher"
           @update:modelValue="setModifier(index, { matcher: $event })"
         />
         <ValueEditor
           type="[ModifierType]"
-          label="Modifiers"
+          :label="t('cardEditor.modifiers')"
           :bindings="modifierScope(modifier)"
           :modelValue="modifier.modifiers"
           @update:modelValue="setModifier(index, { modifiers: $event })"
@@ -991,7 +1001,7 @@ function handlerScope(handler: any, index: number): Binding[] {
         <ValueEditor
           optional
           type="Criterion"
-          label="Only if (optional) — a question asked of the game"
+          :label="t('cardEditor.onlyIf')"
           :bindings="modifierScope(modifier)"
           :modelValue="modifier.if"
           @update:modelValue="setModifier(index, { if: $event })"
@@ -1000,7 +1010,7 @@ function handlerScope(handler: any, index: number): Binding[] {
 
         <div v-for="(pair, at) in modifierRequires(modifier)" :key="at" class="row">
           <label>
-            Only when
+            {{ t('cardEditor.onlyWhen') }}
             <input
               :value="requirementText(pair[0])"
               :class="{ binding: isBinding(pair[0]) }"
@@ -1010,7 +1020,7 @@ function handlerScope(handler: any, index: number): Binding[] {
             />
           </label>
           <label>
-            is
+            {{ t('cardEditor.eq') }}
             <input
               :value="requirementText(pair[1])"
               :class="{ binding: isBinding(pair[1]) }"
@@ -1022,18 +1032,18 @@ function handlerScope(handler: any, index: number): Binding[] {
           <button type="button" @click="removeModifierRequirement(index, at)">×</button>
         </div>
         <button type="button" class="add" @click="addModifierRequirement(index)">
-          + Requirement
+          {{ t('cardEditor.addRequirement') }}
         </button>
 
         <p class="hint">
-          Applies while this card is in play, to everything the matcher selects. Match
-          <strong>card</strong> rather than an entity to reach a card before it is in play — that is
-          what a keyword needs when the engine reads it at draw or spawn time.
+          <i18n-t keypath="cardEditor.constantHint" scope="global">
+            <template #card><strong>card</strong></template>
+          </i18n-t>
         </p>
         <p class="hint muted">
-          A requirement only compares bindings, so it can gate on where the card is. Use it rather
-          than <em>Only if</em> when the question would ask for modifiers while modifiers are being
-          collected.
+          <i18n-t keypath="cardEditor.bindingHint" scope="global">
+            <template #onlyIf><em>{{ t('cardEditor.onlyIfLabel') }}</em></template>
+          </i18n-t>
         </p>
       </div>
 
@@ -1041,21 +1051,21 @@ function handlerScope(handler: any, index: number): Binding[] {
            it has one, which is also how the saved card records it. -->
       <div v-if="hasRevelation" v-show="isOpen('revelation')" class="block">
         <div class="block-head">
-          <strong>Revelation</strong>
-          <button v-if="!revelationImplied" type="button" @click="removeOpen">Remove</button>
+          <strong>{{ t('cardEditor.revelation') }}</strong>
+          <button v-if="!revelationImplied" type="button" @click="removeOpen">{{ t('cardEditor.remove') }}</button>
         </div>
         <p v-if="revelationImplied" class="hint">
-          This card always resolves as it is drawn, so it always has a revelation.
+          {{ t('cardEditor.alwaysRevealed') }}
         </p>
         <label v-if="hasRevelationPlacement">
-          Where it ends up
+          {{ t('cardEditor.endsUp') }}
           <select v-model="revelationPlacement">
             <option v-for="place in revelationPlacements ?? []" :key="place.value" :value="place.value">
               {{ place.label }}
             </option>
           </select>
         </label>
-        <p class="hint">What it does when it is revealed:</p>
+        <p class="hint">{{ t('cardEditor.revealed') }}</p>
         <StepsEditor
           :slotSteps="slotSteps"
           :queryKinds="QUERY_KINDS"
@@ -1068,11 +1078,11 @@ function handlerScope(handler: any, index: number): Binding[] {
 
       <div v-if="hasElderSign" v-show="isOpen('elderSign')" class="block">
         <div class="block-head">
-          <strong><i class="elder-sign" aria-hidden="true" />Elder sign</strong>
-          <button type="button" @click="removeOpen">Remove</button>
+          <strong><i class="elder-sign" aria-hidden="true" />{{ t('cardEditor.elderSign') }}</strong>
+          <button type="button" @click="removeOpen">{{ t('cardEditor.remove') }}</button>
         </div>
         <label>
-          Modifier
+          {{ t('cardEditor.modifier') }}
           <input v-model="elderSign" type="number" @keydown.stop />
         </label>
         <!-- Four moments of the one token, each with steps of its own: a tab
@@ -1089,14 +1099,14 @@ function handlerScope(handler: any, index: number): Binding[] {
               :aria-selected="elderSignPart === part.key"
               @click="chosenElderSignPart = part.key"
             >
-              <span class="tab-name">{{ part.label }}</span>
+              <span class="tab-name">{{ t(part.label) }}</span>
               <span v-if="elderSignStepsOf(part.key).value.length" class="tab-count">
                 {{ elderSignStepsOf(part.key).value.length }}
               </span>
             </button>
           </div>
           <div v-for="part in elderSignParts" v-show="elderSignPart === part.key" :key="part.key" class="tab-panel">
-            <p class="hint">{{ part.hint }}</p>
+            <p class="hint">{{ t(part.hint) }}</p>
             <StepsEditor
               :slotSteps="slotSteps"
               :queryKinds="QUERY_KINDS"
@@ -1119,12 +1129,12 @@ function handlerScope(handler: any, index: number): Binding[] {
         class="block"
       >
         <div class="block-head">
-          <strong>{{ handler.on?.trim() || `Listener ${index + 1}` }}</strong>
-          <button type="button" @click="removeHandler(index)">Remove</button>
+          <strong>{{ handler.on?.trim() || t('cardEditor.listenerNumber', { number: index + 1 }) }}</strong>
+          <button type="button" @click="removeHandler(index)">{{ t('cardEditor.remove') }}</button>
         </div>
         <ScopeBar :bindings="handlerScope(handler, index)" />
         <label :id="handlerAnchor(index)">
-          Message tag
+          {{ t('cardEditor.messageTag') }}
           <input
             :value="handler.on"
             list="custom-message-tags"
@@ -1134,18 +1144,17 @@ function handlerScope(handler: any, index: number): Binding[] {
           />
         </label>
         <p class="hint">
-          Fires when a message with this tag mentions this card &mdash; by its target, its source
-          or its id. The whole message is <code>$message</code>.
+          <i18n-t keypath="cardEditor.messageHint" scope="global">
+            <template #message><code>$message</code></template>
+          </i18n-t>
         </p>
         <BoolField
-          label="fires for messages that do not mention this card"
+          :label="t('cardEditor.global')"
           :modelValue="!!handler.global"
           @update:modelValue="setHandler(index, { global: $event || undefined })"
         />
         <p v-if="handler.global" class="hint muted">
-          Now runs for every message with this tag, so gate it with a requirement below (an id
-          from the message compared against one of this card's, say) or it will fire for
-          everyone.
+          {{ t('cardEditor.globalHint') }}
         </p>
         <!-- A message with no fields simply lists nothing. The warning below is
              about the message not being known, which is a different thing. -->
@@ -1155,12 +1164,12 @@ function handlerScope(handler: any, index: number): Binding[] {
           </li>
         </ul>
         <p v-if="handler.on && !knownMessage(handler.on)" class="hint muted">
-          Not a message the engine sends.
+          {{ t('cardEditor.unknownMessage') }}
         </p>
 
         <div v-for="(pair, at) in requiresOf(handler)" :key="at" class="row">
           <label>
-            Only when
+            {{ t('cardEditor.onlyWhen') }}
             <input
               :value="requirementText(pair[0])"
               :class="{
@@ -1174,7 +1183,7 @@ function handlerScope(handler: any, index: number): Binding[] {
             />
           </label>
           <label>
-            is
+            {{ t('cardEditor.eq') }}
             <input
               :value="requirementText(pair[1])"
               :class="{
@@ -1192,11 +1201,9 @@ function handlerScope(handler: any, index: number): Binding[] {
         <datalist id="custom-handler-bindings">
           <option v-for="name in bindingsFor(handler.on)" :key="name" :value="name" />
         </datalist>
-        <button type="button" class="add" @click="addRequirement(index)">+ Requirement</button>
+        <button type="button" class="add" @click="addRequirement(index)">{{ t('cardEditor.addRequirement') }}</button>
         <p class="hint">
-          Mentioning this card is not the same as being about it — an enemy someone else defeated
-          still names this card if it was the target. A requirement pins down which field has to be
-          this card, the way a hand-written card matches on its source.
+          {{ t('cardEditor.requirementHint') }}
         </p>
 
         <StepsEditor

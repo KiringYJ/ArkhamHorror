@@ -26,13 +26,13 @@ help:
 	{ lastLine = $$0 }' $(MAKEFILE_LIST)
 .PHONY: help
 
-V2_IMAGE       ?= halogenandtoast/arkham-horror
+V2_IMAGE       ?= ghcr.io/kiringyj/arkham-horror
 V2_KUBECONFIG  ?= $(CURDIR)/terraform/kubeconfig
 V2_NAMESPACE   ?= arkham
 V2_DEPLOYMENT  ?= arkham-web
 V2_PLATFORM    ?= linux/amd64
-# the sign-in cookie covers every subdomain, so 3ed.arkhamhorror.app shares it
-V2_BUILD_ARGS  ?= --build-arg AUTH_COOKIE_DOMAIN=.arkhamhorror.app
+# Hosting deployments can supply their own SHARED_LOGIN_DOMAIN build argument.
+V2_BUILD_ARGS  ?=
 V2_BUILDER     ?= arkham-multiarch
 V2_BUILDKITD_CONFIG ?= $(CURDIR)/infra/buildkitd.toml
 V2_BUILDKITD_FLAGS  ?= --allow-insecure-entitlement=network.host
@@ -40,7 +40,8 @@ V2_DO_CLUSTER  ?= arkham-horror-doks
 V2_CACHE_DIR   ?= $(CURDIR)/.buildx-cache/v2
 V2_CACHE_NEXT  ?= $(V2_CACHE_DIR).new
 V2_CACHE_PREV  ?= $(V2_CACHE_DIR).prev
-V2_ASSET_BUCKET ?= arkham-horror-assets
+V2_ASSET_BUCKET ?=
+V2_CHECK_ASSETS = if [ -z "$(V2_ASSET_BUCKET)" ] && [ "$${ARKHAM_SKIP_ASSET_SYNC:-0}" != "1" ]; then echo "Set V2_ASSET_BUCKET to your bucket, or set ARKHAM_SKIP_ASSET_SYNC=1." >&2; exit 1; fi
 # A build that dies part-way leaves the .stack-work cache mounts half-written:
 # valid .hi files beside truncated .o files that GHC never notices are stale.
 # scripts/docker-build-api.sh repairs that on the next run, so one retry turns a
@@ -123,22 +124,23 @@ v2-kubeconfig-ensure:
 ## Build, push, and roll out to the DigitalOcean k8s (terraform/) cluster
 v2-deploy: v2-buildx-setup v2-kubeconfig-ensure
 	@set -e; \
-	  TAG=$$(git rev-parse --short HEAD); \
+	  $(V2_CHECK_ASSETS); \
+	  TAG=deploy-$$(git rev-parse --short HEAD); \
 	  DIRTY=$$(git status --porcelain | head -1); \
-	  if [ -n "$$DIRTY" ]; then TAG="$$TAG-dirty"; fi; \
+	  if [ -n "$$DIRTY" ]; then TAG="$$TAG-dirty-$$(date -u +%Y%m%d%H%M%S)"; fi; \
 	  $(V2_CACHE_SETUP); \
 	  echo ">> building $(V2_IMAGE):$$TAG ($(V2_PLATFORM))"; \
 	  docker buildx build --builder $(V2_BUILDER) --platform $(V2_PLATFORM) $$CACHE_ARGS $(V2_BUILD_ARGS) \
 	    --tag $(V2_IMAGE):$$TAG \
-	    --tag $(V2_IMAGE):latest \
 	    --push . ; \
 	  $(V2_CACHE_PROMOTE); \
 	  $(V2_PUBLISH_ASSETS); \
-	  echo ">> rolling $(V2_DEPLOYMENT) (image stays :latest, restart forces pull)"; \
+	  echo ">> rolling $(V2_DEPLOYMENT) to $(V2_IMAGE):$$TAG"; \
 	  KUBECONFIG=$(V2_KUBECONFIG) kubectl -n $(V2_NAMESPACE) \
-	    rollout restart deployment/$(V2_DEPLOYMENT); \
+	    set image deployment/$(V2_DEPLOYMENT) web="$(V2_IMAGE):$$TAG"; \
 	  KUBECONFIG=$(V2_KUBECONFIG) kubectl -n $(V2_NAMESPACE) \
-	    rollout status deployment/$(V2_DEPLOYMENT) --timeout=10m
+	    rollout status deployment/$(V2_DEPLOYMENT) --timeout=10m; \
+	  printf '>> Save app_image = "%s" in your Terraform variables before the next apply.\n' "$(V2_IMAGE):$$TAG"
 .PHONY: v2-deploy
 
 ## Same as v2-deploy, but build+push both linux/amd64 and linux/arm64
@@ -151,8 +153,9 @@ V2_GIT_REF ?= HEAD
 ## Build, push, and roll out from committed git contents only (ignores dirty working tree)
 v2-deploy-committed: v2-buildx-setup v2-kubeconfig-ensure
 	@set -e; \
+	  $(V2_CHECK_ASSETS); \
 	  REF="$(V2_GIT_REF)"; \
-	  TAG=$$(git rev-parse --short "$$REF"); \
+	  TAG=deploy-$$(git rev-parse --short "$$REF"); \
 	  LOG=$$(mktemp); STATUS=$$(mktemp); ATTEMPT=1; \
 	  trap 'rm -f "$$LOG" "$$STATUS"' EXIT; \
 	  while :; do \
@@ -160,7 +163,6 @@ v2-deploy-committed: v2-buildx-setup v2-kubeconfig-ensure
 	    echo ">> building $(V2_IMAGE):$$TAG ($(V2_PLATFORM)) from committed ref $$REF (attempt $$ATTEMPT)"; \
 	    ( set +e; git archive --format=tar "$$REF" | docker buildx build --builder $(V2_BUILDER) --platform $(V2_PLATFORM) $$CACHE_ARGS $(V2_BUILD_ARGS) \
 	        --tag $(V2_IMAGE):$$TAG \
-	        --tag $(V2_IMAGE):latest \
 	        --file Dockerfile \
 	        --push - ; echo $$? > "$$STATUS" ) 2>&1 | tee "$$LOG"; \
 	    if [ "$$(cat "$$STATUS")" = "0" ]; then break; fi; \
@@ -172,11 +174,12 @@ v2-deploy-committed: v2-buildx-setup v2-kubeconfig-ensure
 	  done; \
 	  $(V2_CACHE_PROMOTE); \
 	  $(V2_PUBLISH_ASSETS) "$$REF"; \
-	  echo ">> rolling $(V2_DEPLOYMENT) (image stays :latest, restart forces pull)"; \
+	  echo ">> rolling $(V2_DEPLOYMENT) to $(V2_IMAGE):$$TAG"; \
 	  KUBECONFIG=$(V2_KUBECONFIG) kubectl -n $(V2_NAMESPACE) \
-	    rollout restart deployment/$(V2_DEPLOYMENT); \
+	    set image deployment/$(V2_DEPLOYMENT) web="$(V2_IMAGE):$$TAG"; \
 	  KUBECONFIG=$(V2_KUBECONFIG) kubectl -n $(V2_NAMESPACE) \
-	    rollout status deployment/$(V2_DEPLOYMENT) --timeout=10m
+	    rollout status deployment/$(V2_DEPLOYMENT) --timeout=10m; \
+	  printf '>> Save app_image = "%s" in your Terraform variables before the next apply.\n' "$(V2_IMAGE):$$TAG"
 .PHONY: v2-deploy-committed
 
 ## Same as v2-deploy-committed, but build+push both linux/amd64 and linux/arm64
@@ -184,17 +187,16 @@ v2-deploy-committed-multiarch: V2_PLATFORM = linux/amd64,linux/arm64
 v2-deploy-committed-multiarch: v2-deploy-committed
 .PHONY: v2-deploy-committed-multiarch
 
-## Build+push linux/amd64 and linux/arm64 images to Docker Hub (no rollout)
+## Build and push linux/amd64 and linux/arm64 images to GHCR (no rollout)
 v2-push-multiarch: v2-buildx-setup
 	@set -e; \
-	  TAG=$$(git rev-parse --short HEAD); \
+	  TAG=deploy-$$(git rev-parse --short HEAD); \
 	  DIRTY=$$(git status --porcelain | head -1); \
-	  if [ -n "$$DIRTY" ]; then TAG="$$TAG-dirty"; fi; \
+	  if [ -n "$$DIRTY" ]; then TAG="$$TAG-dirty-$$(date -u +%Y%m%d%H%M%S)"; fi; \
 	  $(V2_CACHE_SETUP); \
 	  echo ">> building $(V2_IMAGE):$$TAG (linux/amd64,linux/arm64)"; \
 	  docker buildx build --builder $(V2_BUILDER) --platform linux/amd64,linux/arm64 $$CACHE_ARGS $(V2_BUILD_ARGS) \
 	    --tag $(V2_IMAGE):$$TAG \
-	    --tag $(V2_IMAGE):latest \
 	    --push . ; \
 	  $(V2_CACHE_PROMOTE)
 .PHONY: v2-push-multiarch
@@ -220,12 +222,12 @@ db-unstick-kill:
 	@./scripts/db-unstick.sh --kill
 .PHONY: db-unstick-kill
 
-## Sync local images to s3 bucket (public/ plus homebrew campaign and third edition images)
+## Sync local images to the S3 bucket (public/ plus homebrew campaign images)
 ##
 ## Card faces are split in two: the clean masters go to the PRIVATE originals
 ## bucket, and only the watermarked, resolution-capped renditions built by
 ## scripts/watermark-cards.sh reach the public bucket. Everything else (boxes,
-## sets, portraits, homebrew, 3ed) syncs from public/ as before.
+## sets, portraits, homebrew) syncs from public/ as before.
 ##
 ## No --acl public-read anywhere: CloudFront reads the bucket through its origin
 ## access identity, so objects do not need to be world-readable, and dropping it
@@ -247,15 +249,15 @@ CARD_EXCLUDES = --exclude "img/arkham/cards/*" --include "img/arkham/cards/back_
 IMAGE_CACHE_CONTROL = public, max-age=604800
 
 sync-images: watermark-cards
-	cd frontend/public && aws s3 sync . s3://arkham-horror-assets --exclude "*.DS_Store" --exclude "img/custom/*" --cache-control "$(IMAGE_CACHE_CONTROL)" $(CARD_EXCLUDES)
-	aws s3 sync frontend/.watermarked/img/arkham s3://arkham-horror-assets/img/arkham --exclude "*.DS_Store" --exclude ".build-settings" --cache-control "$(IMAGE_CACHE_CONTROL)"
-	cd frontend/public && aws s3 sync . s3://arkham-horror-originals --exclude "*" \
+	@test -n "$(V2_ASSET_BUCKET)" && test -n "$(V2_ORIGINALS_BUCKET)" && test "$(V2_ASSET_BUCKET)" != "$(V2_ORIGINALS_BUCKET)" || { echo "Set distinct V2_ASSET_BUCKET and V2_ORIGINALS_BUCKET destinations." >&2; exit 1; }
+	cd frontend/public && aws s3 sync . s3://$(V2_ASSET_BUCKET) --exclude "*.DS_Store" --exclude "img/custom/*" --cache-control "$(IMAGE_CACHE_CONTROL)" $(CARD_EXCLUDES)
+	aws s3 sync frontend/.watermarked/img/arkham s3://$(V2_ASSET_BUCKET)/img/arkham --exclude "*.DS_Store" --exclude ".build-settings" --cache-control "$(IMAGE_CACHE_CONTROL)"
+	cd frontend/public && aws s3 sync . s3://$(V2_ORIGINALS_BUCKET) --exclude "*" \
 		--include "img/arkham/cards/*" --include "img/arkham/es/cards/*" \
 		--include "img/arkham/fr/cards/*" --include "img/arkham/ita/cards/*" \
 		--include "img/arkham/ko/cards/*" --include "img/arkham/rus/cards/*" \
 		--include "img/arkham/zh/cards/*" --exclude "*.DS_Store"
-	./scripts/sync-homebrew-images.sh
-	aws s3 sync frontend-3ed/public/img/ah3e s3://arkham-horror-assets/img/ah3e --exclude "*.DS_Store" --cache-control "$(IMAGE_CACHE_CONTROL)"
+	ASSET_BUCKET="$(V2_ASSET_BUCKET)" ./scripts/sync-homebrew-images.sh
 .PHONY: sync-images
 
 ## Build the watermarked, resolution-capped card renditions (incremental)
@@ -265,7 +267,7 @@ watermark-cards:
 
 ## Backfill Cache-Control on images already in the bucket (see --canary first)
 set-cache-control:
-	./scripts/set-cache-control.sh
+	BUCKET="$(V2_ASSET_BUCKET)" ./scripts/set-cache-control.sh
 .PHONY: set-cache-control
 
 ## Fetch all images via CloudFront (requires aws + curl)
@@ -277,11 +279,6 @@ fetch-images:
 fetch-cards:
 	./scripts/fetch-assets.sh cards
 .PHONY: fetch-cards
-
-## Fetch only third edition images via CloudFront (requires aws + curl)
-fetch-images-3ed:
-	./scripts/fetch-assets.sh 3ed
-.PHONY: fetch-images-3ed
 
 ## Fetch English images via Docker (no local aws CLI required)
 fetch-images-docker:

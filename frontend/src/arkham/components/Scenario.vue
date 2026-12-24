@@ -26,7 +26,7 @@ import { type Enemy } from '@/arkham/types/Enemy';
 import { type ConcealedCard } from '@/arkham/types/ConcealedCard';
 import ConcealedCardView from '@/arkham/components/ConcealedCard.vue';
 import { type Position } from '@/arkham/types/Placement';
-import { type Card, cardId, cardImage, referenceCard } from '@/arkham/types/Card';
+import { type Card, cardId, referenceCard } from '@/arkham/types/Card';
 import { TarotCard, tarotCardImage } from '@/arkham/types/TarotCard';
 import { TokenType } from '@/arkham/types/Token';
 import { ModifierType, Hollow } from '@/arkham/types/Modifier';
@@ -88,6 +88,7 @@ import { useDebug, scenarioHasDebugOptions } from '@/arkham/debug'
 import * as DebugMove from '@/arkham/debugCardMove'
 import * as DebugInPlay from '@/arkham/debugInPlay'
 import { useCardStore } from '@/stores/cards'
+import { useQuestionLabels } from '@/arkham/useQuestionLabels'
 import { storeToRefs } from 'pinia';
 import { useI18n } from 'vue-i18n';
 import { IsMobile } from '@/arkham/isMobile';
@@ -109,6 +110,7 @@ export interface Props {
   realityAcidLightActive?: boolean
 }
 const props = defineProps<Props>()
+const { investigatorName } = useQuestionLabels(props)
 const allowCurvedPaths = computed(() => {
   const scenarioId = props.scenario.id.replace(/^c(?=:)/, '')
   return scenarioMetadata.find(metadata => metadata.id === scenarioId)?.allowCurvedPaths === true
@@ -1267,8 +1269,8 @@ const scenarioBadges = computed<ScenarioBadge[]>(() => {
     badges.push({
       key: 'foodAndDrinks',
       icon: '🚫🍔',
-      label: 'No food or drinks',
-      detail: `${Math.min(damage, 3)}/3 damage dealt to Subject 8L-08`,
+      label: t('scenarioControls.food'),
+      detail: t('scenarioControls.foodEffect', { damage: Math.min(damage, 3) }),
     })
   }
 
@@ -1276,8 +1278,8 @@ const scenarioBadges = computed<ScenarioBadge[]>(() => {
     badges.push({
       key: 'language',
       icon: '🗣️?',
-      label: 'Gibberish only',
-      detail: 'The concept of language is devoured until the end of the investigation phase.',
+      label: t('scenarioControls.language'),
+      detail: t('scenarioControls.languageEffect'),
     })
   }
 
@@ -1285,8 +1287,8 @@ const scenarioBadges = computed<ScenarioBadge[]>(() => {
     badges.push({
       key: 'friendships',
       icon: '🤝⃠',
-      label: 'No cross-commits',
-      detail: 'Friendships are devoured until the end of the round.',
+      label: t('scenarioControls.friendships'),
+      detail: t('scenarioControls.friendshipsEffect'),
     })
   }
 
@@ -1294,8 +1296,8 @@ const scenarioBadges = computed<ScenarioBadge[]>(() => {
     badges.push({
       key: 'senseOfTime',
       icon: '🚫⏱️',
-      label: 'No timekeeping',
-      detail: 'Until the agenda advances, investigators cannot use time-keeping devices, ask about the time, or trigger abilities on cards with “time,” “watch,” or “chrono” in their title.',
+      label: t('scenarioControls.time'),
+      detail: t('scenarioControls.timeEffect'),
     })
   }
 
@@ -1303,19 +1305,22 @@ const scenarioBadges = computed<ScenarioBadge[]>(() => {
     badges.push({
       key: 'discardPile',
       icon: '🗑️🫥',
-      label: 'No discard piles',
-      detail: 'Until the end of the next mythos phase, cards that would be placed in an investigator discard pile are devoured instead.',
+      label: t('scenarioControls.discard'),
+      detail: t('scenarioControls.discardEffect'),
     })
   }
 
   const voiceActive = props.scenario.meta?.voiceActive
   if (Array.isArray(voiceActive) && voiceActive.length > 0) {
-    const names = voiceActive.map((iid) => props.game.investigators[iid]?.name?.title).filter(Boolean)
+    const names = voiceActive.flatMap((iid) => {
+      const title = props.game.investigators[iid]?.name?.title
+      return title ? [investigatorName(iid, title)] : []
+    })
     badges.push({
       key: 'voice',
       icon: '🤐',
-      label: names.length === 1 ? `${names[0]} cannot speak` : 'No speaking/noise',
-      detail: names.length > 0 ? names.join(', ') : 'One or more investigators cannot speak or make noise until the end of the round.',
+      label: names.length === 1 ? t('scenarioControls.silenced', { name: names[0] }) : t('scenarioControls.quiet'),
+      detail: names.length > 0 ? names.join(', ') : t('scenarioControls.quietEffect'),
     })
   }
 
@@ -1332,8 +1337,9 @@ const hasturSpeaker = computed(() => {
   return investigators.find((i) => i.playerId === props.playerId) ?? investigators[0] ?? null
 })
 const spokenHasturTooltip = computed(() => {
-  const name = hasturSpeaker.value?.name.title ?? 'an investigator'
-  return `Record that ${name} spoke HASTUR aloud and take 1 horror.`
+  const speaker = hasturSpeaker.value
+  const name = speaker ? investigatorName(speaker.id, speaker.name.title) : t('scenarioControls.investigator')
+  return t('scenarioControls.hastur', { name })
 })
 
 /* Dark Matter's Ultimatum of the Unspeakable Oath is an honor rule -- the engine
@@ -1347,8 +1353,9 @@ const speaksTheUnspeakableOath = computed(
 )
 
 const unspeakableOathTooltip = computed(() => {
-  const name = hasturSpeaker.value?.name.title ?? 'an investigator'
-  return `Record that ${name} spoke HASTUR or TASSILDA aloud and take 1 horror.`
+  const speaker = hasturSpeaker.value
+  const name = speaker ? investigatorName(speaker.id, speaker.name.title) : t('scenarioControls.investigator')
+  return t('scenarioControls.oath', { name })
 })
 
 // Both recorders do the same thing: 1 horror, from the campaign.
@@ -1876,7 +1883,6 @@ const doShowCards = (cards: ComputedRef<Card[]>, title: string, isDiscards: bool
   revealingCards.value = revealed
 }
 const showRemovedFromPlay = () => doShowCards(removedFromPlay, t('scenario.removedFromPlay'), true)
-const showDiscards = () => doShowCards(discards, t('scenario.discards'), true)
 const hideCards = () => {
   showCards.ref = noCards
   revealingCards.value = false
@@ -2340,12 +2346,6 @@ const victoryDisplay = computed(() => props.scenario.victoryDisplay)
 
 const isMinimized_SkillTest = ref(false)
 provide('isMinimized_SkillTest', isMinimized_SkillTest)
-function minimize_SkillTest(isMinimized:boolean){
-  if (isMobile) {
-    isMinimized_SkillTest.value = isMinimized
-  }
-}
-
 const blessTokens = computed(() => props.scenario.chaosBag.chaosTokens.filter((t) => t.face === 'BlessToken'
 ).length)
 const curseTokens = computed(() => props.scenario.chaosBag.chaosTokens.filter((t) => t.face === 'CurseToken').length)
@@ -2369,7 +2369,11 @@ const homebrewNamespace = computed(() => {
 const campaignTokens = computed(() =>
   homebrewNamespace.value === null
     ? []
-    : homebrewTotalsTokens.filter((cfg) => homebrewNamespaceOf(cfg.face) === homebrewNamespace.value)
+    : homebrewTotalsTokens
+      .filter((cfg) => homebrewNamespaceOf(cfg.face) === homebrewNamespace.value)
+      .map((cfg) => cfg.face === ':circus-ex-mortis:moon'
+        ? { ...cfg, tooltip: t('scenarioControls.moon') }
+        : cfg)
 )
 
 const homebrewTotals = computed(() => {
@@ -2631,7 +2635,7 @@ async function addChaosToken(face: any){
           <aside
             v-if="resolvingCthulhuDeckStory && resolvingCthulhuDeckStoryImage"
             class="resolving-cthulhu-card"
-            aria-label="Cthulhu deck card currently resolving"
+            :aria-label="t('scenarioControls.resolving')"
           >
             <img
               class="card"
@@ -2887,28 +2891,28 @@ async function addChaosToken(face: any){
                 v-if="signOfTheGods"
                 class="signOfTheGods"
                 type="resource"
-                tooltip="Sign of the Gods"
+                :tooltip="t('scenarioControls.sign')"
                 :amount="signOfTheGods"
               />
               <PoolItem
                 v-if="cthulhuRage"
                 class="cthulhuRage"
                 type="resource"
-                tooltip="Cthulhu's Rage"
+                :tooltip="t('scenarioControls.rage')"
                 :amount="cthulhuRage"
               />
               <PoolItem
                 v-if="distortion"
                 class="distortion"
                 type="damage"
-                tooltip="Distortion"
+                :tooltip="t('scenarioControls.distortion')"
                 :amount="distortion"
               />
               <PoolItem
                 v-if="spiritualDisturbance"
                 class="spiritualDisturbance"
                 type="horror"
-                tooltip="Spiritual Disturbance"
+                :tooltip="t('scenarioControls.spiritual')"
                 :amount="spiritualDisturbance"
               />
               <div class="pool" v-if="hasPool">
@@ -2963,12 +2967,12 @@ async function addChaosToken(face: any){
             <KeyToken v-for="k in keys" :key="keyToId(k)" :keyToken="k" :game="game" :playerId="playerId" @choose="choose" />
           </div>
           <label v-if="debug.active" class="debug-difficulty">
-            <span>Difficulty</span>
+            <span>{{ $t('create.difficulty') }}</span>
             <select :value="displayedScenarioDifficulty" @change="changeScenarioDifficulty">
-              <option value="Easy">Easy</option>
-              <option value="Standard">Standard</option>
-              <option value="Hard">Hard</option>
-              <option value="Expert">Expert</option>
+              <option value="Easy">{{ $t('create.Easy') }}</option>
+              <option value="Standard">{{ $t('create.Standard') }}</option>
+              <option value="Hard">{{ $t('create.Hard') }}</option>
+              <option value="Expert">{{ $t('create.Expert') }}</option>
             </select>
           </label>
           <button
@@ -2977,7 +2981,7 @@ async function addChaosToken(face: any){
             class="scenario-debug-toggle"
             @click="showScenarioDebugOptions = true"
           >
-            Debug
+            {{ $t('enemy.debug') }}
           </button>
           <CardsUnderIndicator
             v-if="cardsUnderScenarioReference.length > 0"
@@ -3023,7 +3027,7 @@ async function addChaosToken(face: any){
         >
         </SkillTest>
 
-        <div v-if="showScenarioNotifierBar" class="scenario-badges" aria-label="Scenario reminders">
+        <div v-if="showScenarioNotifierBar" class="scenario-badges" :aria-label="t('scenarioControls.reminders')">
           <div
             v-for="badge in scenarioBadges"
             :key="badge.key"
@@ -3042,14 +3046,14 @@ async function addChaosToken(face: any){
             type="button"
             class="scenario-badge rain-switch"
             :class="{ 'rain-switch--on': rainEnabled }"
-            :title="rainEnabled ? 'Stop the rain' : 'Let it rain'"
+            :title="rainEnabled ? t('scenarioControls.stopRain') : t('scenarioControls.startRain')"
             @click="rainEnabled = !rainEnabled"
           >
             <span class="rain-switch-track" aria-hidden="true">
               <span class="rain-switch-knob"></span>
             </span>
             <span class="scenario-badge-text rain-switch-label">
-              <strong>{{ rainEnabled ? 'Rain on' : 'Rain off' }}</strong>
+              <strong>{{ rainEnabled ? t('scenarioControls.rainOn') : t('scenarioControls.rainOff') }}</strong>
             </span>
           </button>
           <span
@@ -3062,7 +3066,7 @@ async function addChaosToken(face: any){
               <span class="reality-acid-light-switch-knob"></span>
             </span>
             <span class="scenario-badge-text reality-acid-light-switch-label">
-              <strong>{{ realityAcidLightActive ? 'Lights off' : 'Lights on' }}</strong>
+              <strong>{{ realityAcidLightActive ? t('scenarioControls.dark') : t('scenarioControls.light') }}</strong>
             </span>
           </span>
           <Teleport to="body">
@@ -3077,14 +3081,14 @@ async function addChaosToken(face: any){
                 width: `${realityAcidLightRect.width}px`,
                 height: `${realityAcidLightRect.height}px`,
               }"
-              :title="realityAcidLightActive ? 'Turn the lights back on' : 'Turn the lights off'"
+              :title="realityAcidLightActive ? t('scenarioControls.turnOn') : t('scenarioControls.turnOff')"
               @click="$emit('toggleRealityAcidLight')"
             >
               <span class="reality-acid-light-switch-track" aria-hidden="true">
                 <span class="reality-acid-light-switch-knob"></span>
               </span>
               <span class="scenario-badge-text reality-acid-light-switch-label">
-                <strong>{{ realityAcidLightActive ? 'Lights off' : 'Lights on' }}</strong>
+                <strong>{{ realityAcidLightActive ? t('scenarioControls.dark') : t('scenarioControls.light') }}</strong>
               </span>
             </button>
           </Teleport>
@@ -3127,14 +3131,15 @@ async function addChaosToken(face: any){
           @dblclick.stop
         >
           <DebugTokenPanel v-if="debug.active" :game-id="game.id" />
-          <button class="zoom-btn" @pointerdown.stop="startHold(decreaseZoom)" @pointerup="stopHold" @pointerleave="stopHold">−</button>
-          <input v-model.number="locationsZoom" type="range" min="0.25" max="6" step="0.05" class="zoom-slider" />
-          <button class="zoom-btn" @pointerdown.stop="startHold(increaseZoom)" @pointerup="stopHold" @pointerleave="stopHold">+</button>
+          <button class="zoom-btn" :aria-label="t('scenarioControls.zoomOut')" @pointerdown.stop="startHold(decreaseZoom)" @pointerup="stopHold" @pointerleave="stopHold">−</button>
+          <input v-model.number="locationsZoom" type="range" min="0.25" max="6" step="0.05" :aria-label="t('scenarioControls.zoom')" class="zoom-slider" />
+          <button class="zoom-btn" :aria-label="t('scenarioControls.zoomIn')" @pointerdown.stop="startHold(increaseZoom)" @pointerup="stopHold" @pointerleave="stopHold">+</button>
           <button
             class="zoom-btn"
             :class="{ 'zoom-btn--active': locationsUnlocked }"
             @click.stop="toggleLocationsUnlocked"
-            v-tooltip="locationsUnlocked ? 'Lock locations' : 'Unlock locations to drag'"
+            v-tooltip="locationsUnlocked ? t('scenarioControls.lock') : t('scenarioControls.unlock')"
+            :aria-label="locationsUnlocked ? t('scenarioControls.lock') : t('scenarioControls.unlock')"
           >
             <LockOpenIcon v-if="locationsUnlocked" class="zoom-btn__icon" />
             <LockClosedIcon v-else class="zoom-btn__icon" />
@@ -3143,7 +3148,8 @@ async function addChaosToken(face: any){
             v-if="hasAnyOffset"
             class="zoom-btn"
             @click.stop="resetLocationsLayout"
-            v-tooltip="'Reset location positions'"
+            v-tooltip="t('scenarioControls.reset')"
+            :aria-label="t('scenarioControls.reset')"
           >
             <ArrowUturnLeftIcon class="zoom-btn__icon" />
           </button>
@@ -3151,7 +3157,8 @@ async function addChaosToken(face: any){
             class="zoom-btn"
             :class="{ 'zoom-btn--active': locationsFullscreen }"
             @click.stop="locationsFullscreen = !locationsFullscreen"
-            v-tooltip="locationsFullscreen ? 'Exit fullscreen locations (Esc)' : 'Expand locations to full screen'"
+            v-tooltip="locationsFullscreen ? t('scenarioControls.exit') : t('scenarioControls.fullscreen')"
+            :aria-label="locationsFullscreen ? t('scenarioControls.exit') : t('scenarioControls.fullscreen')"
           >
             <ArrowsPointingInIcon v-if="locationsFullscreen" class="zoom-btn__icon" />
             <ArrowsPointingOutIcon v-else class="zoom-btn__icon" />
@@ -3323,14 +3330,15 @@ async function addChaosToken(face: any){
         >
           <div v-if="!splitView" class="zoom-control">
             <DebugTokenPanel v-if="debug.active" :game-id="game.id" />
-            <button class="zoom-btn" @pointerdown.stop="startHold(decreaseZoom)" @pointerup="stopHold" @pointerleave="stopHold">−</button>
-            <input v-model.number="locationsZoom" type="range" min="0.25" max="6" step="0.05" class="zoom-slider" />
-            <button class="zoom-btn" @pointerdown.stop="startHold(increaseZoom)" @pointerup="stopHold" @pointerleave="stopHold">+</button>
+            <button class="zoom-btn" :aria-label="t('scenarioControls.zoomOut')" @pointerdown.stop="startHold(decreaseZoom)" @pointerup="stopHold" @pointerleave="stopHold">−</button>
+            <input v-model.number="locationsZoom" type="range" min="0.25" max="6" step="0.05" :aria-label="t('scenarioControls.zoom')" class="zoom-slider" />
+            <button class="zoom-btn" :aria-label="t('scenarioControls.zoomIn')" @pointerdown.stop="startHold(increaseZoom)" @pointerup="stopHold" @pointerleave="stopHold">+</button>
             <button
               class="zoom-btn"
               :class="{ 'zoom-btn--active': locationsUnlocked }"
               @click.stop="toggleLocationsUnlocked"
-              v-tooltip="locationsUnlocked ? 'Lock locations' : 'Unlock locations to drag'"
+              v-tooltip="locationsUnlocked ? t('scenarioControls.lock') : t('scenarioControls.unlock')"
+              :aria-label="locationsUnlocked ? t('scenarioControls.lock') : t('scenarioControls.unlock')"
             >
               <LockOpenIcon v-if="locationsUnlocked" class="zoom-btn__icon" />
               <LockClosedIcon v-else class="zoom-btn__icon" />
@@ -3339,7 +3347,8 @@ async function addChaosToken(face: any){
               v-if="hasAnyOffset"
               class="zoom-btn"
               @click.stop="resetLocationsLayout"
-              v-tooltip="'Reset location positions'"
+              v-tooltip="t('scenarioControls.reset')"
+              :aria-label="t('scenarioControls.reset')"
             >
               <ArrowUturnLeftIcon class="zoom-btn__icon" />
             </button>
@@ -3347,7 +3356,8 @@ async function addChaosToken(face: any){
               class="zoom-btn"
               :class="{ 'zoom-btn--active': locationsFullscreen }"
               @click.stop="locationsFullscreen = !locationsFullscreen"
-              v-tooltip="locationsFullscreen ? 'Exit fullscreen locations (Esc)' : 'Expand locations to full screen'"
+              v-tooltip="locationsFullscreen ? t('scenarioControls.exit') : t('scenarioControls.fullscreen')"
+              :aria-label="locationsFullscreen ? t('scenarioControls.exit') : t('scenarioControls.fullscreen')"
             >
               <ArrowsPointingInIcon v-if="locationsFullscreen" class="zoom-btn__icon" />
               <ArrowsPointingOutIcon v-else class="zoom-btn__icon" />
@@ -3355,13 +3365,13 @@ async function addChaosToken(face: any){
           </div>
         </PlayerTabs>
         <div id="totals">
-          <PoolItem type="doom" :amount="game.totalDoom" tooltip="Total Doom" />
-          <PoolItem type="clue" :amount="game.totalClues" tooltip="Total Spendable Clues" />
+          <PoolItem type="doom" :amount="game.totalDoom" :tooltip="t('scenarioControls.doom')" />
+          <PoolItem type="clue" :amount="game.totalClues" :tooltip="t('scenarioControls.clues')" />
           <hr v-if="hasBagTotals" class="totals-rule" />
-          <PoolItem v-if="blessTokens > 0" type="chaos-tokens/ct-bless" :amount="blessTokens" />
-          <PoolItem v-if="curseTokens > 0" type="chaos-tokens/ct-curse" :amount="curseTokens" />
-          <PoolItem v-if="frostTokens > 0" type="chaos-tokens/ct-frost" :amount="frostTokens" />
-          <PoolItem v-if="bloodTokens > 0" type="chaos-tokens/ct-blood" :amount="bloodTokens" />
+          <PoolItem v-if="blessTokens > 0" type="chaos-tokens/ct-bless" :amount="blessTokens" :tooltip="t('scenarioControls.bless')" />
+          <PoolItem v-if="curseTokens > 0" type="chaos-tokens/ct-curse" :amount="curseTokens" :tooltip="t('scenarioControls.curse')" />
+          <PoolItem v-if="frostTokens > 0" type="chaos-tokens/ct-frost" :amount="frostTokens" :tooltip="t('scenarioControls.frost')" />
+          <PoolItem v-if="bloodTokens > 0" type="chaos-tokens/ct-blood" :amount="bloodTokens" :tooltip="t('scenarioControls.blood')" />
           <PoolItem v-for="t in homebrewTotals" :key="t.face" type="custom-token" :image="t.image" :amount="t.count" :tooltip="t.tooltip" />
         </div>
       </div>

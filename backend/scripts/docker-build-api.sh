@@ -73,12 +73,14 @@ rm -f "$STAMP"
 # memory for ~1% of wall time; the Dockerfile's --ghc-options overrode the
 # stack.yaml block wholesale and silently dropped it, which matters most here,
 # where two emulated GHCs can be resident at once. -n4m matches stack.yaml too.
-JOBS="$(nproc 2>/dev/null || echo 4)"
+JOBS="${ARKHAM_BUILD_JOBS:-$(nproc 2>/dev/null || echo 4)}"
 echo ">> compiling with -j$JOBS"
 
 stack build --no-terminal --system-ghc \
+  ${ARKHAM_BUILD_JOBS:+--jobs="$JOBS"} \
   --ghc-options "-rtsopts -with-rtsopts=-V0 -j$JOBS +RTS -V0 -A128M -n4m -c -RTS"
 stack install --no-terminal --system-ghc --local-bin-path /opt/arkham/bin \
+  ${ARKHAM_BUILD_JOBS:+--jobs="$JOBS"} \
   --ghc-options "-rtsopts -with-rtsopts=-V0 -j$JOBS +RTS -V0 -A128M -n4m -c -RTS"
 
 mkdir -p "$WORK"

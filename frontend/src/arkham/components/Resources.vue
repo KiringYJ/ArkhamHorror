@@ -88,7 +88,7 @@ const resources = computed(() => props.investigator.tokens[TokenType.Resource] |
 const horror = computed(() => (props.investigator.tokens[TokenType.Horror] || 0) + props.investigator.assignedSanityDamage - props.investigator.assignedSanityHeal)
 const damage = computed(() => (props.investigator.tokens[TokenType.Damage] || 0) + props.investigator.assignedHealthDamage - props.investigator.assignedHealthHeal)
 const otherTokens = computed(() => {
-  const { Resource, Clue, Damage, Horror, ...rest } = props.investigator.tokens
+  const { Resource: _resource, Clue: _clue, Damage: _damage, Horror: _horror, ...rest } = props.investigator.tokens
   return rest
 })
 

@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "catalogRevision": "1.78fb7c320fe41270991a9ebb9c8a249e",
+  "catalogRevision": "1.99ba8fa1c54434de7fdec893243fc674",
   "endpoint": "/api/v1/arkham/campaign-catalog",
   "digestAlgorithm": "sha256",
   "campaigns": [
@@ -6961,30 +6961,30 @@
     "generator": "arkham-campaign-catalog",
     "generatorVersion": "1.0.0",
     "schemaVersion": "1.0.0",
-    "dataSourcesSha256": "ab4732b62cc56addf1cfc482f023cbb60528d193a28d1a0e4fd21050be09ea76",
-    "generatorSha256": "bc8fa53f3f692deb4b9a4eadc115a5c4d0b7b181106126f51ed82e3ccbeb6feb",
+    "dataSourcesSha256": "d61e7d54d47cd490ba187a314b4251235d55acc70e3f4a0f768dfb6e5400ff54",
+    "generatorSha256": "53661a8e2a4d8a7378d7a61a31ffcb1de0dcff5552e53a8ea9508c43ca699257",
     "schemasSha256": "276ae5c0f46dcf6ac18f2257284153e11b2fb58d3098b410207fc653be65a80c",
-    "sha256": "78fb7c320fe41270991a9ebb9c8a249e53270966e4a2f5056d0f7abf63c4c332",
+    "sha256": "99ba8fa1c54434de7fdec893243fc6749af2723eecef8af483b795a3ccb12484",
     "sources": [
       {
         "path": "backend/arkham-api/library/Arkham/Campaign/Campaigns/ReturnToNightOfTheZealot.hs",
-        "sha256": "99341788ed339258532e6129047ee6c85e3490de4e78b2b773a336e2aab9aab9"
+        "sha256": "55444785e0f99b7ee829022292f684391b192205a7fc994dcabaf69cecb776ef"
       },
       {
         "path": "backend/arkham-api/library/Arkham/Campaign/Campaigns/ReturnToTheCircleUndone.hs",
-        "sha256": "bc43be156e2a6e07fb0d9b79808ea07ef74933bbadf9a8c1e3f77beb6d8d4c4d"
+        "sha256": "47ec7f7b4e7bc3fbe5ed92f680b8a0a3258048e61cc4035c7f4fab3e37b2ae26"
       },
       {
         "path": "backend/arkham-api/library/Arkham/Campaign/Campaigns/ReturnToTheDunwichLegacy.hs",
-        "sha256": "777af91a3a243ae9839c8dfe2d7f66fe160d6fd75d9268501d2008ada6f43cca"
+        "sha256": "791ac262088f8ac05981d6f819168ac5a57a894683e617773e3a33474287c088"
       },
       {
         "path": "backend/arkham-api/library/Arkham/Campaign/Campaigns/ReturnToTheForgottenAge.hs",
-        "sha256": "3602da5cc367c941e55dcea9c8e682039a1e746111521819ede11a365dc4c2e2"
+        "sha256": "8c99123d3382e616cf2eb8d13e054c556c87320dbece5291b357d2594a735545"
       },
       {
         "path": "backend/arkham-api/library/Arkham/Campaign/Campaigns/ReturnToThePathToCarcosa.hs",
-        "sha256": "da0c4f0c4da61c0df7a13a23420d6e236ffff12b99468c2fcb324c04fc2449ff"
+        "sha256": "8123ace64e23ac4036f4ddbf43b9514eb6aa7c6febc9d03dbddace6ac1b01e1a"
       },
       {
         "path": "frontend/src/arkham/data/brethrenOfAsh.json",
@@ -7008,7 +7008,7 @@
       },
       {
         "path": "frontend/src/arkham/data/scenarios.ts",
-        "sha256": "6dd7326989385307fa0985aa3a68c55e6deb208b1f69b994c3e472b80045633d"
+        "sha256": "041418b1d20f1831da8a66680961cd7338a76072e6167ebc4931cd657abc5c7f"
       },
       {
         "path": "frontend/src/arkham/data/side-stories.json",
@@ -7052,9 +7052,9 @@
       },
       {
         "path": "frontend/src/arkham/deckRestrictions.ts",
-        "sha256": "544cd7eafbad5f4497e09b5fb3b2ed55e6e1ed27c4f20ccf891746beb2c3c702"
+        "sha256": "e65f221655b6d0b76ae0cf8b705fa7cac58a6b212a383729123f98560f12f641"
       }
     ],
-    "outputSha256": "2e21f5b5c13d699f7d22798d473fb667d4dcb8fc01d5adf9b3ed40e656a3d636"
+    "outputSha256": "867d7fb430acf81a6cf8d268a7010875a7a87907dae1cbbd411ca23fc5f239a4"
   }
 }

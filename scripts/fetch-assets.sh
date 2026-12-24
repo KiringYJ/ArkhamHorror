@@ -14,10 +14,6 @@
 #   ./scripts/fetch-assets.sh en+fr     # English/static + French translations
 #   ./scripts/fetch-assets.sh cards     # English card images + homebrew card images only (~755 MB)
 #   ./scripts/fetch-assets.sh all       # Everything (~2.9 GB)
-#   ./scripts/fetch-assets.sh 3ed       # Third edition images only (~106 MB)
-#
-# Third edition images (img/ah3e/) land in frontend-3ed/public; everything else
-# in frontend/public. en, en+<lang> and all include them.
 #
 # Card faces on the CDN carry a watermark (see docs/card-watermarking.md). The
 # clean masters live in a private bucket, so credentials that can read it switch
@@ -42,7 +38,6 @@ PARALLEL="${FETCH_PARALLEL:-8}"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 PUBLIC_DIR="$ROOT_DIR/frontend/public"
-PUBLIC_DIR_3ED="$ROOT_DIR/frontend-3ed/public"
 
 # ── Terminal ──────────────────────────────────────────────────────────────────
 
@@ -102,7 +97,6 @@ Targets:
   ko          Korean translated card images only
   zh          Chinese translated card images only
   all         Everything (~2.9 GB)
-  3ed         Third edition images only (~106 MB)
 
 Env vars:
   FETCH_S3_BUCKET=...         S3 bucket for listing (default: arkham-horror-assets)
@@ -113,7 +107,12 @@ EOF
   exit 1
 }
 
-_file_size() { stat -c%s "$1" 2>/dev/null || stat -f%z "$1"; }
+_file_size() {
+  # POSIX wc also works in minimal containers without GNU or BSD stat.
+  local bytes
+  bytes=$(wc -c < "$1") || return 1
+  printf '%s\n' "${bytes//[[:space:]]/}"
+}
 export -f _file_size
 
 # Called in parallel by xargs. Takes ONE argument, a whole listing record:
@@ -132,9 +131,7 @@ _fetch_one() {
   local record="$1"
   local src="${record%%$'\t'*}" rest="${record#*$'\t'}"
   local expected_size="${rest%%$'\t'*}" key="${rest#*$'\t'}"
-  local public="$PUBLIC_DIR"
-  case "$key" in img/ah3e/*) public="$PUBLIC_DIR_3ED" ;; esac
-  local dest="$public/$key" tmp="$public/$key.tmp"
+  local dest="$PUBLIC_DIR/$key" tmp="$PUBLIC_DIR/$key.tmp"
   local retries="${FETCH_RETRIES:-3}"
 
   # Skip if the file already exists with the correct size
@@ -183,7 +180,7 @@ _fetch_one() {
   return 1
 }
 export -f _fetch_one
-export PUBLIC_DIR PUBLIC_DIR_3ED CDN_BASE ORIGINALS_BUCKET
+export PUBLIC_DIR CDN_BASE ORIGINALS_BUCKET
 
 _list_objects() {
   aws s3api list-objects-v2 \
@@ -392,8 +389,11 @@ _other_langs_pattern() {
 
 ALL_LANG_PATTERN="img/arkham/($(IFS='|'; printf '%s' "${ALL_LANGS[*]}")/)"
 
-# Never fetched: dev-server-written custom card art, local-only and never synced.
-CUSTOM_PATTERN='img/custom/'
+# Limit the fetch to LCG image prefixes because the bucket serves multiple apps.
+_sync_lcg_images() {
+  _sync_prefix "img/arkham/" "$@"
+  _sync_prefix "img/icons/"
+}
 
 printf '\n%s=== %s ===%s\n\n' "$_BOLD" \
   "$(case "$1" in
@@ -402,7 +402,6 @@ printf '\n%s=== %s ===%s\n\n' "$_BOLD" \
     en+*)              echo "Fetching English/static + ${1#en+} translations" ;;
     fr|es|ita|ko|zh)   echo "Fetching $1 translated images only" ;;
     all)               echo 'Fetching all images' ;;
-    3ed)               echo 'Fetching third edition images' ;;
   esac)" "$_RESET"
 
 if _probe_originals; then
@@ -420,19 +419,16 @@ case "$1" in
     _sync_prefix "img/arkham/homebrew/" -E 'img/arkham/homebrew/[^/]+/cards/'
     ;;
   en)
-    _sync_prefix "img/" -vE "$ALL_LANG_PATTERN|$CUSTOM_PATTERN"
+    _sync_lcg_images -vE "$ALL_LANG_PATTERN"
     ;;
   en+fr|en+es|en+ita|en+ko|en+zh)
-    _sync_prefix "img/" -vE "$(_other_langs_pattern "${1#en+}")|$CUSTOM_PATTERN"
+    _sync_lcg_images -vE "$(_other_langs_pattern "${1#en+}")"
     ;;
   fr|es|ita|ko|zh)
     _sync_prefix "img/arkham/$1/"
     ;;
   all)
-    _sync_prefix "img/" -vE "$CUSTOM_PATTERN"
-    ;;
-  3ed)
-    _sync_prefix "img/ah3e/"
+    _sync_lcg_images
     ;;
   *)
     usage

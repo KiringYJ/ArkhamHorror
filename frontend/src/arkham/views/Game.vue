@@ -34,11 +34,11 @@ import {
   RectangleStackIcon,
   TableCellsIcon,
 } from '@heroicons/vue/20/solid'
-import { LottieAnimation } from 'lottie-web-vue'
+import ProcessingAnimation from '@/arkham/components/ProcessingAnimation.vue'
 import * as JsonDecoder from 'ts.data.json'
-import processingJSON from '@/assets/processing.json'
 import api from '@/api'
 import { setMaintenance } from '@/maintenance'
+import { bugReportUrl } from '@/projectLinks'
 import {
   fetchGame,
   buildWebsocketUrl,
@@ -2415,7 +2415,6 @@ const undoPhaseStart = () => runUndo(undoPhase)
 const undoRoundStart = () => runUndo(undoRound)
 
 const filingBug = ref(false)
-const submittingBug = ref(false)
 const bugTitle = ref('')
 const bugDescription = ref('')
 
@@ -2425,25 +2424,9 @@ function fileBugFromError() {
   filingBug.value = true
 }
 
-async function fileBug() {
-  submittingBug.value = true
+function fileBug() {
   filingBug.value = false
-  Api.fileBug(props.gameId)
-    .then((response) => {
-      const title = encodeURIComponent(bugTitle.value)
-      const body = encodeURIComponent(
-        `${bugDescription.value}\n\ngame: ${window.location.href}\nfile: ${response.data}`,
-      )
-      window.open(
-        `https://github.com/halogenandtoast/ArkhamHorror/issues/new?labels=bug&title=${title}&body=${body}&assignee=halogenandtoast&projects=halogenandtoast/2`,
-        '_blank',
-      )
-      submittingBug.value = false
-    })
-    .catch(() => {
-      alert(t('gameBar.bugSubmittingFail'))
-      submittingBug.value = false
-    })
+  window.open(bugReportUrl(bugTitle.value, bugDescription.value), '_blank', 'noopener,noreferrer')
 }
 
 const clearRevealState = () => {
@@ -2882,15 +2865,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div v-if="submittingBug" class="column page-container">
-    <div class="page-content column">
-      <h2 class="title">{{ $t('gameBar.bugSubmittingTitle') }}</h2>
-      <section class="box">
-        {{ $t('gameBar.bugSubmittingContent') }}
-      </section>
-    </div>
-  </div>
-  <div id="game" v-else-if="ready && game && playerId" :class="{ 'game--inline-modals': inlineModals }" :style="{ '--epic-bar-height': epicBarHeight + 'px' }">
+  <div id="game" v-if="ready && game && playerId" :class="{ 'game--inline-modals': inlineModals }" :style="{ '--epic-bar-height': epicBarHeight + 'px' }">
     <dialog v-if="roomAbandoned" class="error-dialog">
       <h2>{{ $t('gameAbandonedTitle') }}</h2>
       <p>{{ $t('gameAbandoned') }}</p>
@@ -2921,13 +2896,7 @@ onUnmounted(() => {
       </div>
     </Transition>
     <div v-if="showProcessing" class="processing">
-      <LottieAnimation
-        :animation-data="processingJSON"
-        :auto-play="true"
-        :loop="true"
-        :speed="1"
-        ref="anim"
-      />
+      <ProcessingAnimation />
     </div>
     <CardOverlay />
     <div
@@ -3067,9 +3036,8 @@ onUnmounted(() => {
         </header>
       </template>
       <form @submit.prevent="fileBug" class="column bug-form box">
-        <p>{{ $t('gameBar.fileBugPart1') }}</p>
-        <p class="info">{{ $t('gameBar.fileBugPart2') }}</p>
-        <p class="warning">{{ $t('gameBar.fileBugPart3') }}</p>
+        <p>{{ $t('gameBar.bugReportGitHub') }}</p>
+        <p class="warning">{{ $t('gameBar.bugReportReviewExport') }}</p>
         <input
           required
           type="text"
@@ -3083,7 +3051,8 @@ onUnmounted(() => {
         ></textarea>
         <div class="buttons">
           <button type="submit">{{ $t('submit') }}</button>
-          <button @click="filingBug = false">{{ $t('cancel') }}</button>
+          <button type="button" @click="debugExport('scenario')">{{ $t('gameBar.debugExportScenario') }}</button>
+          <button type="button" @click="filingBug = false">{{ $t('cancel') }}</button>
         </div>
       </form>
     </Draggable>
@@ -3332,10 +3301,12 @@ onUnmounted(() => {
       <div v-else class="game-main">
         <div v-if="showTheSilenceModal" class="the-silence-modal-backdrop">
           <div class="the-silence-modal" role="dialog" aria-modal="true" aria-labelledby="the-silence-modal-title">
-            <img class="the-silence-modal__agenda no-overlay" :src="imgsrc('cards/10652.avif')" alt="The Silence" />
+            <img class="the-silence-modal__agenda no-overlay" :src="imgsrc('cards/10652.avif')" :alt="t('scenarioControls.silence')" />
             <div class="the-silence-modal__body">
-              <h2 id="the-silence-modal-title">The Silence</h2>
-              <p>If you look at the Cosmic Emissary enemy for more than 15 seconds at a time, you are <strong>driven insane</strong>.</p>
+              <h2 id="the-silence-modal-title">{{ t('scenarioControls.silence') }}</h2>
+              <i18n-t keypath="scenarioControls.silenceEffect" tag="p" scope="global">
+                <template #insane><strong>{{ t('scenarioControls.insane') }}</strong></template>
+              </i18n-t>
               <div class="the-silence-modal__actions">
                 <button type="button" class="the-silence-modal__confirm" @click="continueUI">{{ $t('ok') }}</button>
               </div>
@@ -3356,7 +3327,7 @@ onUnmounted(() => {
                 :class="{ 'cthulhu-revelation-card': isCthulhuDeckReveal }"
                 :role="isCthulhuDeckReveal ? 'button' : undefined"
                 :tabindex="isCthulhuDeckReveal ? 0 : undefined"
-                :aria-label="isCthulhuDeckReveal ? `${format(gameCard.title)}. Click to enact.` : undefined"
+                :aria-label="isCthulhuDeckReveal ? t('scenarioControls.enactCard', { title: format(gameCard.title) }) : undefined"
                 @click="isCthulhuDeckReveal && continueUI()"
                 @keydown.enter="isCthulhuDeckReveal && continueUI()"
                 @keydown.space.prevent="isCthulhuDeckReveal && continueUI()"
@@ -3369,7 +3340,7 @@ onUnmounted(() => {
                 />
                 <img v-else :src="imgsrc('backs/back_encounter.jpg')" class="card back" />
               </div>
-              <span v-if="isCthulhuDeckReveal" class="cthulhu-revelation-hint">Click to enact</span>
+              <span v-if="isCthulhuDeckReveal" class="cthulhu-revelation-hint">{{ t('scenarioControls.enact') }}</span>
               <button v-else @click="continueUI">{{ $t('ok') }}</button>
             </div>
           </div>
@@ -4048,71 +4019,6 @@ onUnmounted(() => {
 header {
   display: flex;
   flex-direction: column;
-}
-
-.invite-link {
-  flex: 1;
-  input {
-    font-size: 1.3em;
-    width: 60%;
-    border-right: 0;
-    border-radius: 3px 0 0 3px;
-    padding: 5px;
-  }
-  button {
-    font-size: 1.3em;
-    border-radius: 0 3px 3px 0;
-    padding: 5px 10px;
-    position: relative;
-
-    &:before {
-      content: '';
-      display: none;
-      position: absolute;
-      z-index: var(--z-index-9998);
-      top: 35px;
-      left: 15px;
-      width: 0;
-      height: 0;
-
-      border-left: 5px solid transparent;
-      border-right: 5px solid transparent;
-      border-bottom: 5px solid rgba(0, 0, 0, 0.72);
-    }
-
-    &:after {
-      content: 'Copied!';
-      display: none;
-      position: absolute;
-      z-index: var(--z-index-9999);
-      top: var(--nav-height);
-      left: -37px;
-      width: 114px;
-      height: 36px;
-
-      color: #fff;
-      font-size: 10px;
-      line-height: 36px;
-      text-align: center;
-
-      background: rgba(0, 0, 0, 0.72);
-      border-radius: 3px;
-    }
-
-    &:active,
-    &:focus {
-      outline: none;
-
-      &:hover {
-        background-color: #eee;
-
-        &:before,
-        &:after {
-          display: block;
-        }
-      }
-    }
-  }
 }
 
 .button-link {

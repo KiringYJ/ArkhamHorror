@@ -53,7 +53,7 @@ export default
   theFeastOfHemlockVale,
   brethrenOfAsh, 
   childrenOfBlood,
-  ...homebrewMessages('zh-cn'),
+  ...homebrewMessages(import.meta.glob('@homebrew/*/locales/zh-cn/*.json', { eager: true, import: 'default' })),
   theDrownedCity,
   standalone,
   theLabyrinthsOfLunacy

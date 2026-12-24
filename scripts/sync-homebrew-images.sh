@@ -6,6 +6,7 @@
 # circus-ex-mortis) and the CDN path.
 #
 set -euo pipefail
+: "${ASSET_BUCKET:?Set the public artwork bucket.}"
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
@@ -17,6 +18,6 @@ for dir in "$HOMEBREW_DIR"/*/img; do
   [ -d "$dir" ] || continue
   campaign="$(basename "$(dirname "$dir")")"
   echo "Syncing homebrew images: $campaign -> img/arkham/homebrew/$campaign/"
-  aws s3 sync "$dir" "s3://arkham-horror-assets/img/arkham/homebrew/$campaign" \
+  aws s3 sync "$dir" "s3://$ASSET_BUCKET/img/arkham/homebrew/$campaign" \
     --exclude "*.DS_Store" --cache-control "${IMAGE_CACHE_CONTROL:-public, max-age=604800}"
 done

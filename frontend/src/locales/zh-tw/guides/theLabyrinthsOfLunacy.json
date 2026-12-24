@@ -1,0 +1,22 @@
+{
+  "key": {
+    "[groupA]": {
+      "orderKey": "a",
+      "title": "A組",
+      "theGroupEscapedTheLabyrinth": "成功逃出迷宮",
+      "theGroupPerished": "在迷宮中殞命"
+    },
+    "[groupB]": {
+      "orderKey": "b",
+      "title": "B組",
+      "theGroupEscapedTheLabyrinth": "成功逃出迷宮",
+      "theGroupPerished": "在迷宮中殞命"
+    },
+    "[groupC]": {
+      "orderKey": "c",
+      "title": "C組",
+      "theGroupEscapedTheLabyrinth": "成功逃出迷宮",
+      "theGroupPerished": "在迷宮中殞命"
+    }
+  }
+}

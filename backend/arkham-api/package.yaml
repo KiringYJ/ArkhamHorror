@@ -60,7 +60,6 @@ library:
     - aeson
     - aeson-casing
     - aeson-diff
-    - ah3e
     - amazonka
     - amazonka-core
     - amazonka-s3
@@ -223,7 +222,6 @@ tests:
     dependencies:
       - aeson
       - aeson-diff
-      - ah3e
       - amazonka
       - amazonka-core
       - arkham-api

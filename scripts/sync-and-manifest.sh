@@ -22,4 +22,4 @@ echo "=== Step 2/2: Regenerating image manifest ==="
 node "$ROOT_DIR/scripts/generate-manifest.cjs"
 echo ""
 
-echo "Done! Remember to commit the updated frontend/image-manifest.json and frontend-3ed/image-manifest.json"
+echo "Done! Remember to commit the updated frontend/image-manifest.json"

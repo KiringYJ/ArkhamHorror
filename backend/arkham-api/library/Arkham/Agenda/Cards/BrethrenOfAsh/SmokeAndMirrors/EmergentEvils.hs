@@ -14,7 +14,7 @@ emergentEvils = agenda (2, A) EmergentEvils Cards.emergentEvils (Static 8)
 
 instance HasAbilities EmergentEvils where
   getAbilities (EmergentEvils a) =
-    [scenarioI18n $ withI18nTooltip "emergentEvils.resign " $ mkAbility a 1 resignAction_ | onSide A a]
+    [scenarioI18n $ withI18nTooltip "emergentEvils.resign" $ mkAbility a 1 resignAction_ | onSide A a]
 
 instance RunMessage EmergentEvils where
   runMessage msg a@(EmergentEvils attrs) = runQueueT $ case msg of

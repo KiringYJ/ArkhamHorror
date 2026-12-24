@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { computed, ref } from 'vue'
 import Draggable from '@/components/Draggable.vue'
 import { useEscape } from '@/composable/escape'
@@ -12,6 +13,7 @@ import * as Api from '@/arkham/api'
 import * as CardT from '@/arkham/types/Card'
 import type { CardDef } from '@/arkham/types/CardDef'
 import { fullName } from '@/arkham/types/Name'
+import { useDbCardStore } from '@/stores/dbCards'
 import { useCardStore } from '@/stores/cards'
 import * as DebugMove from '@/arkham/debugCardMove'
 import { cardDropInFlight } from '@/arkham/debugCardDrop'
@@ -30,6 +32,7 @@ const deckKey = computed(() => {
 
 const deckSignifier = computed(() => ({ tag: "EncounterDeckByKey", contents: deckKey.value }))
 
+const { t } = useI18n()
 const props = defineProps<Props>()
 const choices = computed(() => ArkhamGame.choices(props.game, props.playerId))
 
@@ -80,11 +83,12 @@ const investigatorPortrait = computed(() => {
 
 const deckLabel = computed(() => {
   if (isSpectral.value) {
-    return "Spectral"
+    return t('encounterDeck.spectral')
   }
   return null
 })
 
+const dbCards = useDbCardStore()
 const cardStore = useCardStore()
 
 // null while nothing is being dragged, false when the card in flight has the
@@ -185,8 +189,14 @@ function debugCardCode(card: CardDef) {
   return card.cardCode.replace(/^c/, '')
 }
 
+function debugCardName(card: CardDef) {
+  const printed = dbCards.getDbCard(debugCardCode(card))
+  if (!printed) return fullName(card.name)
+  return printed.subname ? `${printed.name}: ${printed.subname}` : printed.name
+}
+
 function debugCardLabel(card: CardDef) {
-  return `${fullName(card.name)} [${debugCardCode(card)}]`
+  return `${debugCardName(card)} [${debugCardCode(card)}]`
 }
 
 // Every encounter card code the scenario has put anywhere on the table, used to
@@ -238,6 +248,8 @@ const filteredDebugEncounterCards = computed(() => {
       const haystack = [
         card.cardCode,
         fullName(card.name),
+        debugCardName(card),
+        dbCards.getDbCard(debugCardCode(card))?.type_name,
         card.cardType,
         card.encounterSet ?? '',
         ...card.cardTraits,
@@ -264,7 +276,7 @@ async function openDebugAddCard() {
       )
     } catch (error) {
       console.error(error)
-      debugAddCardError.value = 'Unable to load encounter cards.'
+      debugAddCardError.value = t('encounterDeck.loadFailed')
     } finally {
       debugAddCardLoading.value = false
     }
@@ -285,7 +297,7 @@ async function debugAddCardToDeck(card: CardDef) {
     showDebugAddCard.value = false
   } catch (error) {
     console.error(error)
-    debugAddCardError.value = `Unable to add ${fullName(card.name)} to the encounter deck.`
+    debugAddCardError.value = t('encounterDeck.addFailed', { name: debugCardName(card) })
   }
 }
 
@@ -296,7 +308,7 @@ async function debugAddCardToDeck(card: CardDef) {
     <template v-if="debug.active">
       <button class="debug-open" @click="debuggingDeck = true">{{ $t('enemy.debug') }}</button>
       <Draggable v-if="debuggingDeck">
-        <template #handle><h2>{{ isSpectral ? 'Spectral encounter deck' : 'Encounter deck' }}</h2></template>
+        <template #handle><h2>{{ isSpectral ? t('encounterDeck.spectralTitle') : t('encounterDeck.title') }}</h2></template>
         <div class="debug-modal debug-window deck-debug">
           <p class="deck-debug__size">{{ $t('debug.deck.size', { count: encounterDeckSize }) }}</p>
           <section class="deck-debug__section">
@@ -319,7 +331,7 @@ async function debugAddCardToDeck(card: CardDef) {
             </div>
           </section>
           <section class="deck-debug__section">
-            <button type="button" @click="debuggingDeck = false; openDebugAddCard()">+ Card to deck</button>
+            <button type="button" @click="debuggingDeck = false; openDebugAddCard()">{{ t('encounterDeck.add') }}</button>
           </section>
           <button class="debug-close" @click="debuggingDeck = false">{{ $t('debug.common.close') }}</button>
         </div>
@@ -333,22 +345,21 @@ async function debugAddCardToDeck(card: CardDef) {
         @click.self="showDebugAddCard = false"
       >
         <div class="debug-add-card-modal">
-          <h3>Shuffle an encounter card into the {{ isSpectral ? 'spectral ' : '' }}encounter deck</h3>
+          <h3>{{ isSpectral ? t('encounterDeck.shuffleIntoSpectral') : t('encounterDeck.shuffleInto') }}</h3>
           <p class="debug-add-card-warning">
-            Cards from outside the scenario's own encounter sets can reference locations,
-            enemies, or campaign state that this scenario never set up, and may break the game.
+            {{ t('encounterDeck.warning') }}
           </p>
           <label>
-            Search card
+            {{ t('tableCards.search') }}
             <input
               v-model="debugCardSearch"
               type="search"
               autofocus
-              placeholder="Name, code, type, encounter set, or trait"
+              :placeholder="t('encounterDeck.search')"
               @keydown.stop
             />
           </label>
-          <p v-if="debugAddCardLoading" class="debug-add-card-status">Loading encounter cards…</p>
+          <p v-if="debugAddCardLoading" class="debug-add-card-status">{{ t('encounterDeck.loading') }}</p>
           <p v-if="debugAddCardError" class="debug-add-card-error">{{ debugAddCardError }}</p>
           <div v-else class="debug-add-card-results">
             <button
@@ -360,9 +371,9 @@ async function debugAddCardToDeck(card: CardDef) {
             >
               <span>
                 {{ debugCardLabel(card) }}
-                <em v-if="isOutsideScenarioSets(card)" class="debug-add-card-foreign">not in this scenario</em>
+                <em v-if="isOutsideScenarioSets(card)" class="debug-add-card-foreign">{{ t('encounterDeck.outside') }}</em>
               </span>
-              <small>{{ card.cardType }} · {{ card.encounterSet }}</small>
+              <small>{{ dbCards.getDbCard(debugCardCode(card))?.type_name ?? card.cardType }} · {{ card.encounterSet }}</small>
             </button>
           </div>
           <button type="button" @click="showDebugAddCard = false">{{ $t('close') }}</button>

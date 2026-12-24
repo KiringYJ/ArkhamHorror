@@ -22,8 +22,10 @@ import Arkham.Prelude
 import Control.Exception (AsyncException (ThreadKilled), ErrorCall (..))
 import Control.Exception qualified as Base
 import Data.Text qualified as T
+import Helpers.AppSettings (loadAppSettings)
 import Network.HTTP.Client qualified as Client
 import Network.HTTP.Types.Status (Status, status403, status404, status429, status500)
+import Settings (AppSettings (appBugReportBucket))
 import System.IO.Unsafe (unsafePerformIO)
 import Test.Hspec
 
@@ -60,7 +62,7 @@ transportFailure = TransportError httpExceptionFixture
 -- 'Error' value (which would require a partial fallback for constructors
 -- that cannot occur).
 httpExceptionFixture :: Client.HttpException
-httpExceptionFixture = Client.InvalidUrlException "https://arkham-horror-bugs.s3.amazonaws.com" "connection failure"
+httpExceptionFixture = Client.InvalidUrlException "https://bug-reports.example" "connection failure"
 
 -- | Text a failed credential discovery carries that must never surface.
 discoverySecret :: String
@@ -88,6 +90,12 @@ running these actions.
 -}
 spec :: Spec
 spec = describe "bug report upload" do
+  it "requires an explicit S3 bucket for legacy uploads" do
+    (appBugReportBucket <$> loadAppSettings []) `shouldBe` Right Nothing
+    (appBugReportBucket <$> loadAppSettings [("ARKHAM_BUG_REPORT_BUCKET", "")]) `shouldBe` Right Nothing
+    (appBugReportBucket <$> loadAppSettings [("ARKHAM_BUG_REPORT_BUCKET", "fork-bug-reports")])
+      `shouldBe` Right (Just "fork-bug-reports")
+
   describe "classifyHeadObjectError" do
     it "classifies a genuine 404 as absent" do
       classifyHeadObjectError (serviceErrorWithStatus status404) `shouldBe` ObjectAbsent
@@ -164,13 +172,13 @@ spec = describe "bug report upload" do
 
     it "answers the production transport's failed credential discovery with the sanitized failure" do
       for_ discoveryFailures \failingDiscovery ->
-        awsBugUploadWith failingDiscovery "exports/fixture.json" "{}"
+        awsBugUploadWith failingDiscovery "fixture-bug-reports" "exports/fixture.json" "{}"
           `shouldReturn` BugUploadFailed CredentialDiscoveryFailed
 
     it "answers a late, non-Amazonka exception from the production send path with the sanitized failure" do
       -- discovery hands back an Env that only throws once send forces it
       let lateEnv = Base.throw (userError sendSecret) :: Env
-      outcome <- awsBugUploadWith (pure lateEnv) "exports/fixture.json" "{}"
+      outcome <- awsBugUploadWith (pure lateEnv) "fixture-bug-reports" "exports/fixture.json" "{}"
       outcome `shouldBe` BugUploadFailed UploadFailed
       let logged = case outcome of
             BugUploadFailed failure -> describeBugUploadFailure "game fixture" failure

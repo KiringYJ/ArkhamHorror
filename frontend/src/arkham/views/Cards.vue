@@ -14,14 +14,14 @@ import { shallowRef } from 'vue';
 import { useDbCardStore, ArkhamDBCard } from '@/stores/dbCards'
 import { storeToRefs } from 'pinia'
 import { filterDisplayable, isDevBuild } from '@/arkham/displayRules'
-import { homebrewCampaigns, homebrewStandaloneScenarios } from '@/arkham/homebrewData'
+import { homebrewCampaigns, homebrewCampaignScope, homebrewStandaloneScenarios } from '@/arkham/homebrewData'
 import { useSettings } from '@/stores/settings'
 import { useUserStore } from '@/stores/user'
 import { byPrintedNumber, hasLibraryCards, libraryCards, librarySets, loadLibrary } from '@/arkham/customCardLibrary'
 import { campaignSetIcon, isTypingTarget, scenarioSetIcon } from '@/arkham/helpers'
 import { cardGroupKey, groupCards } from '@/arkham/cardDetails'
 
-const { t } = useI18n()
+const { t, te, locale } = useI18n()
 
 enum View {
   Image = "IMAGE",
@@ -408,7 +408,17 @@ const showExtrasChapter = computed(() => extraGroups.value.length > 0)
 
 // Named for what is in it. A build with homebrew leads with that; a player who
 // only has cards of their own sees the chapter called what it holds for them.
-const extrasLabel = computed(() => (homebrewSets.length > 0 ? homebrewCycle.name : customCycle.name))
+const extrasLabel = computed(() => homebrewSets.length > 0 ? t('cardsView.homebrew') : t('cardsView.custom'))
+
+// Preserve set codes in filters and user-assigned names in custom sets.
+const cycleName = (cycle: CardCycle) => t(`cardsView.cycleNames.${cycle.code}`, cycle.name)
+const setName = (set: CardSet) => {
+  if (set.custom) return set.name
+  const key = set.homebrew
+    ? `${homebrewCampaignScope(set.code.slice(HOMEBREW_SET_PREFIX.length))}.name`
+    : `cardsView.packNames.${set.code}`
+  return te(key) ? t(key) : set.name
+}
 
 const setsByCycle = allSets.reduce<Map<number, CardSet[]>>((acc, set) => {
   const cycleSets = acc.get(set.cycle)
@@ -457,33 +467,21 @@ watch(() => activeChapter.value, (newChapter) => {
   }
 })
 
-watch(() => allCards.value, () => {
-  const language = localStorage.getItem('language') || 'en'
-  if (language === 'en') return
-  if (!allCards.value) return
-
-  for (const card of allCards.value) {
-    const match: ArkhamDBCard | null = store.getDbCard(dbArt(card))
-    if (!match) continue
-
-    // Name
-    card.name.title = match.name
-    if (match.subname) card.name.subtitle = match.subname
-
-    // Class
-    if (match.faction_name && card.classSymbols.length > 0) card.classSymbols[0] = match.faction_name
-    if (match.faction2_name && card.classSymbols.length > 1) {
-      card.classSymbols[1] = match.faction2_name
-      if (match.faction3_name && card.classSymbols.length > 2) card.classSymbols[2] = match.faction3_name
-    }
-
-    // Type
-    card.cardType = match.type_name
-
-    // Traits
-    if (match.traits) card.cardTraits = match.traits.split('.').filter(item => item != "" && item != " ")
+// The card database can finish loading after the engine definitions. Localize
+// the displayed rows reactively, keeping the original search and cache data.
+const displayCard = (card: Arkham.CardDef): Arkham.CardDef => {
+  if (locale.value === 'en' || customSetCodeByCard.value.has(card.cardCode)) return card
+  const match = store.getDbCard(dbArt(card))
+  if (!match) return card
+  const factions = [match.faction_name, match.faction2_name, match.faction3_name]
+  return {
+    ...card,
+    name: { ...card.name, title: match.name, subtitle: match.subname || card.name.subtitle },
+    classSymbols: card.classSymbols.map((symbol, i) => te(`classes.${symbol.toLowerCase()}`) ? symbol : factions[i] || symbol),
+    cardType: te(`customCardSets.types.${card.cardType}`) ? card.cardType : match.type_name || card.cardType,
+    cardTraits: match.traits ? match.traits.split('.').map(trait => trait.trim()).filter(Boolean) : card.cardTraits,
   }
-})
+}
 
 const chapter1Cycles = computed(() => allCycles.filter((c) => !CHAPTER_2_CYCLES.has(c.cycle) && c.cycle !== HOMEBREW_CYCLE))
 const chapter2Cycles = computed(() => allCycles.filter((c) => CHAPTER_2_CYCLES.has(c.cycle)))
@@ -583,7 +581,7 @@ const cardPoolOptions = computed(() => ([
   { value: 'both' as CardPoolMode, label: t('cardsView.bothCards'), disabled: !cardPoolAvailable('both') },
 ]))
 
-const cards = computed(() => filteredCardsIgnoringPool.value.filter((c) => cardInPool(c, cardPoolMode.value)))
+const cards = computed(() => filteredCardsIgnoringPool.value.filter((c) => cardInPool(c, cardPoolMode.value)).map(displayCard))
 
 // A stand-in for a card the engine doesn't implement yet: enough of a CardDef
 // for CardImage to show its art, and nothing else.
@@ -769,8 +767,6 @@ const cardType = (card: Arkham.CardDef) => {
   }
 }
 
-const cardSet = (card: Arkham.CardDef) => findCardSetByArt(card.art)
-
 const cycleSets = (cycle: CardCycle) => setsByCycle.get(cycle.cycle) ?? []
 
 const CYCLE_ICON_OVERRIDES: Record<number, string> = {
@@ -871,16 +867,16 @@ const stepCard = (delta: number) => {
         v-if="!sidebarCollapsed"
         class="sidebar-collapse"
         type="button"
-        aria-label="Hide card sets"
-        title="Hide card sets"
+        :aria-label="t('cardsView.hideSets')"
+        :title="t('cardsView.hideSets')"
         @click="sidebarCollapsed = true"
       >
-        <span class="collapse-glyph" aria-hidden="true" data-tooltip="Hide card sets">«</span>
+        <span class="collapse-glyph" aria-hidden="true" :data-tooltip="t('cardsView.hideSets')">«</span>
       </button>
       <div class="sidebar-content">
       <button class="sidebar-close" @click="showSidebar = false"><font-awesome-icon icon="times" /></button>
       <SegmentedToggle class="sidebar-card-pool card-pool-toggle" :model-value="cardPoolMode" :options="cardPoolOptions" :label="$t('cardsView.cardPool')" @update:model-value="setCardPoolMode" />
-      <div :class="['chapter-tabs segmented', showExtrasChapter ? 'segmented-3' : 'segmented-2']" role="radiogroup" aria-label="Card chapter">
+      <div :class="['chapter-tabs segmented', showExtrasChapter ? 'segmented-3' : 'segmented-2']" role="radiogroup" :aria-label="t('cardsView.chapter')">
         <input type="radio" :checked="activeChapter === 1" id="chapter-1" @change="activeChapter = 1" />
         <label for="chapter-1">{{ t('cardsView.chapter1') }}</label>
         <input type="radio" :checked="activeChapter === 2" id="chapter-2" @change="activeChapter = 2" />
@@ -895,7 +891,7 @@ const stepCard = (delta: number) => {
           <li v-for="group in extraGroups" :key="group.cycle.code">
             <div :class="['nav-row', 'nav-row--cycle', { active: filter.set === group.cycle.code }]">
               <font-awesome-icon class="set-icon-glyph" :icon="group.cycle.code === 'custom' ? 'flask' : 'wrench'" />
-              <a href="#" @click.prevent="setExtraGroup(group.cycle)">{{ group.cycle.name }}</a>
+              <a href="#" @click.prevent="setExtraGroup(group.cycle)">{{ group.cycle.code === 'custom' ? t('cardsView.custom') : t('cardsView.homebrew') }}</a>
             </div>
             <ol class="set-list">
               <li v-for="set in group.sets" :key="set.code">
@@ -905,9 +901,9 @@ const stepCard = (delta: number) => {
                     class="set-icon set-icon--homebrew"
                     :style="{ '--set-icon-url': `url(${setIconSrc(set)})` }"
                     role="img"
-                    :aria-label="set.name"
+                    :aria-label="setName(set)"
                   ></span>
-                  <a href="#" @click.prevent="setSet(set)">{{set.name}}</a>
+                  <a href="#" @click.prevent="setSet(set)">{{ setName(set) }}</a>
                 </div>
               </li>
             </ol>
@@ -922,9 +918,9 @@ const stepCard = (delta: number) => {
                 class="set-icon"
                 :style="{ '--set-icon-url': `url(${cycleIconSrc(cycle)})` }"
                 role="img"
-                :aria-label="cycle.name"
+                :aria-label="cycleName(cycle)"
               ></span>
-              <a href="#" @click.prevent="setCycle(cycle)">{{cycle.name}}</a>
+              <a href="#" @click.prevent="setCycle(cycle)">{{ cycleName(cycle) }}</a>
             </div>
             <ol class="set-list">
               <li v-for="set in cycleSets(cycle)" :key="set.code">
@@ -935,9 +931,9 @@ const stepCard = (delta: number) => {
                     class="set-icon"
                     :style="{ '--set-icon-url': `url(${setIconSrc(set)})` }"
                     role="img"
-                    :aria-label="set.name"
+                    :aria-label="setName(set)"
                   ></span>
-                  <a href="#" @click.prevent="setSet(set)">{{set.name}}</a>
+                  <a href="#" @click.prevent="setSet(set)">{{ setName(set) }}</a>
                 </div>
               </li>
             </ol>
@@ -952,7 +948,7 @@ const stepCard = (delta: number) => {
           v-if="sidebarCollapsed"
           class="desktop-sidebar-toggle"
           @click="sidebarCollapsed = false"
-          title="Show card sets"
+          :title="t('cardsView.showSets')"
         >
           <font-awesome-icon class="toggle-arrow" icon="chevron-right" />
           <font-awesome-icon icon="book" />

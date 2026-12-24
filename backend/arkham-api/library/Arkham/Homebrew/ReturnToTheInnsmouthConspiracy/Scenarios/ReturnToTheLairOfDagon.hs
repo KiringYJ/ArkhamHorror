@@ -11,7 +11,7 @@ import Arkham.Homebrew.ReturnToTheInnsmouthConspiracy.CardDefs.Acts qualified as
 import Arkham.Homebrew.ReturnToTheInnsmouthConspiracy.CardDefs.Locations qualified as HBLocations
 import Arkham.Homebrew.ReturnToTheInnsmouthConspiracy.CardDefs.Treacheries qualified as HBTreacheries
 import Arkham.Homebrew.ReturnToTheInnsmouthConspiracy.Helpers (
-  officialSetup,
+  officialSetupI18n,
   scenarioI18n,
  )
 import Arkham.Homebrew.ReturnToTheInnsmouthConspiracy.Sets qualified as Sets
@@ -53,7 +53,7 @@ instance RunMessage ReturnToTheLairOfDagon where
           li.nested "gatherSets" do
             li.returnTo "replacedSets"
             li.returnTo "replacedCards"
-          officialSetup "theLairOfDagon" do
+          officialSetupI18n "theLairOfDagon" do
             li.nested "placeKeys" do
               li "faceupKeys"
               li "facedownKeys"
@@ -62,9 +62,9 @@ instance RunMessage ReturnToTheLairOfDagon where
               li "setAsideOtherLocations"
           li.returnTo "tidalTunnels"
           li.returnTo "doorway"
-          officialSetup "theLairOfDagon" $ li "setAsideCards"
+          officialSetupI18n "theLairOfDagon" $ li "setAsideCards"
           li.returnTo "setAsideStirring"
-          officialSetup "theLairOfDagon" do
+          officialSetupI18n "theLairOfDagon" do
             li.nested "checkMemories" do
               li.validate (length memories <= 4) "fourOrFewer"
               li.validate (length memories >= 5 && length memories <= 7) "fiveToSeven"

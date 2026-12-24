@@ -1,0 +1,37 @@
+{
+  "name": "睡谷傳說",
+  "about": {
+    "sections": [
+      {
+        "rows": [
+          {
+            "role": "設計",
+            "names": "The Beard"
+          }
+        ],
+        "text": [
+          "《睡谷傳說》是《詭鎮奇談：卡牌版》的劇本，改編自華盛頓·歐文的經典恐怖故事。你可以將本劇本作為獨立劇本遊玩，或在任何戰役中將其作為支線故事遊玩。",
+          "本劇本得以問世，要歸功於 Matt Newman、Nate French 及 FFG 所有參與《詭鎮奇談：卡牌版》製作的人員所建立的出色設計架構。"
+        ]
+      }
+    ],
+    "notes": [
+      "本劇本為非官方的玩家創作，未獲 Fantasy Flight Games 以任何形式背書。所有美術作品的權利均歸各自的創作者所有。"
+    ]
+  },
+  "key": {
+    "theHeadlessHorsemanContinuesToHauntSleepyHollow": "無頭騎士繼續在睡谷作祟。",
+    "theInvestigatorsBanishedTheHeadlessHorseman": "調查員將無頭騎士逐出了睡谷。"
+  },
+  "remembered": {
+    "gazedIntoTheHorsemansSoul": "有調查員「凝視了騎士的靈魂」。",
+    "recoveredTheHorsemansSkull": "有調查員「找回了騎士的頭骨」。",
+    "learnedTheHorsemansName": "有調查員「得知了騎士的名字」。",
+    "studiedTheHorsemansPath": "有調查員「研究了騎士的行進路線」。",
+    "interviewedVanBruntsStaff": "有調查員「訪談了范布倫特的僕役」。",
+    "readTheHollowsHistory": "有調查員「讀過山谷的歷史」。",
+    "interrogatedAnElderWitch": "有調查員「審問了一名年長的女巫」。",
+    "listenedToAVictimsStory": "有調查員「聽了一名受害者的故事」。",
+    "performedADivinationSpell": "有調查員「施展了占卜術」。"
+  }
+}

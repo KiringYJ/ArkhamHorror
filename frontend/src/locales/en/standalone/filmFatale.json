@@ -38,6 +38,9 @@
     }
   },
   "tooltips": {
+    "clockTower": {
+      "haunted": "Choose and discard 1 card with at least 1 {'{'}agility{'}'} skill icon from your hand. If you cannot, take 2 damage."
+    },
     "rocketShip": {
       "move": "Blast off!"
     },

@@ -129,6 +129,8 @@ data AppSettings = AppSettings
     -- ^ Redis Connection Info
     , appMailtrapApiToken :: Token
     , appBugsnagApiKey :: Text
+    , appBugReportBucket :: Maybe Text
+    -- ^ S3 bucket for opt-in uploads via the legacy bug-report API.
     , appAssetHost :: Maybe Text
     , appLocaleCatalog :: Maybe LocaleCatalog
     -- ^ Optional, additive locale-catalog pointer advertised through
@@ -224,6 +226,7 @@ instance FromJSON AppSettings where
         appRedisConnectionInfo <- o .:? "redis-conn"
         appMailtrapApiToken <- o .: "mailtrap-api-token"
         appBugsnagApiKey <- o .: "bugsnag-api-token"
+        appBugReportBucket <- nonEmpty' <$> o .:? "bug-report-bucket"
         appAssetHost <- o .:? "asset-host"
         appArkhamDB <- parseArkhamDBSettings o
         mArtDir <- o .:? "custom-card-art-dir"

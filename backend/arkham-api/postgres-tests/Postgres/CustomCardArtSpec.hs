@@ -71,8 +71,7 @@ spec _harness app0 = describe "Custom card art upload on the production foundati
   uploader :: UserId
   uploader = toSqlKey 1
   failedUpload = object ["message" .= ("Failed to upload image" :: Text)]
-  -- The app with its logger writing to a file, as 'Postgres.ThirdEditionSpec'
-  -- captures everything the action logged.
+  -- Capture everything the action logs to a temporary file.
   withCapturedLog :: (App -> IO a) -> IO (a, Text)
   withCapturedLog action = do
     directory <- lookupEnv "ARKHAM_TEST_LOG_DIR" >>= maybe getTemporaryDirectory pure
@@ -84,8 +83,7 @@ spec _harness app0 = describe "Custom card art upload on the production foundati
       logged <- decodeUtf8 <$> readFileBS file
       pure (result, logged)
 
--- | 'Postgres.ThirdEditionSpec.runResponse': keeps an error response's JSON
--- body so the envelope itself is checked rather than only its status.
+-- | Capture the error response status and JSON body.
 runResponse :: App -> Handler a -> IO (Either (Status, Maybe Value) a)
 runResponse app action = unsafeHandler app $
   (Right <$> action) `Exception.catch` \case

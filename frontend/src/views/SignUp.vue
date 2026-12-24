@@ -41,6 +41,7 @@ async function register() {
         <input
           v-model="registration.username"
           type="text"
+          :aria-label="$t('username')"
           :placeholder="$t('username')"
         />
       </div>
@@ -48,6 +49,7 @@ async function register() {
         <input
           v-model="registration.email"
           type="email"
+          :aria-label="$t('email')"
           :placeholder="$t('email')"
         />
       </div>
@@ -55,6 +57,7 @@ async function register() {
         <input
           v-model="registration.password"
           type="password"
+          :aria-label="$t('password')"
           :placeholder="$t('password')"
         />
       </div>

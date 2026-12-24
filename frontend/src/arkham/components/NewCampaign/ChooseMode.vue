@@ -5,7 +5,7 @@ import { useDbCardStore } from '@/stores/dbCards'
 import { localizedScenarioName } from '@/arkham/scenarioNames'
 import { deckRequirementDescriptions } from '@/arkham/deckRestrictions'
 import { sideStoryGroup, type Scenario, type Campaign } from '@/arkham/data'
-import { imgsrc, campaignBox, scenarioBox } from '@/arkham/helpers'
+import { campaignBox, scenarioBox } from '@/arkham/helpers'
 
 const { t, te } = useI18n()
 const dbCards = useDbCardStore()

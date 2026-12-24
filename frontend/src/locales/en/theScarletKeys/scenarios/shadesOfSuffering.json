@@ -1,4 +1,9 @@
 {
+  "tooltips": {
+    "kualaLumpurStationWestWing": {
+      "resign": "\"There’s nothing more we can do here.\" You hastily book passage out of the city."
+    }
+  },
   "tokens": {
     "easyStandard": {
       "skull": "-X. X is half the number of charges on The Shade Reaper, rounded up (X cannot be greater than 6).",
@@ -14,6 +19,9 @@
     }
   },
   "label": {
+    "tinMine": {
+      "pay": "As a group, spend 1{'{'}perPlayer{'}'} clues at Tin Mine to automatically succeed"
+    },
     "elderThing": {
       "easyStandard": "Place 1 charge on The Shade Reaper to treat this token's modifier as 0 instead",
       "hardExpert": "Place 1 charge on The Shade Reaper to treat this token's modifier as -3 instead"

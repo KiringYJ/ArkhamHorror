@@ -31,7 +31,6 @@ import Postgres.Harness
 import Relude
 import Settings (AppSettings (..), compileTimeAppSettings)
 import System.Log.FastLogger (defaultBufSize, newStderrLoggerSet, rmLoggerSet)
-import ThirdEdition.Store qualified as ThirdEdition
 import UnliftIO.Exception qualified as Exception
 import Yesod.Core (makeLogger, toPathPiece)
 import Yesod.Core.Dispatch (defaultGen, getGetMaxExpires, toWaiAppYre)
@@ -47,8 +46,6 @@ withProductionApp harness action =
     appArkhamDBWriteBackExecutor <- newArkhamDBExecutor
     appGameRooms <- MVar.newMVar mempty
     appEventRooms <- MVar.newMVar mempty
-    appThirdEditionRooms <- MVar.newMVar mempty
-    appThirdEditionStore <- ThirdEdition.newPostgresStore harness.connectionPool
     appPubSubHealth <- newTVarIO =<< getCurrentTime
     appMaintenance <- newTVarIO Nothing
     let appSettings = compileTimeAppSettings

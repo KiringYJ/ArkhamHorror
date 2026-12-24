@@ -1084,7 +1084,7 @@ closeAbandonedRoom app gameId = MVar.modifyMVar_ (appGameRooms app) \rooms -> do
     tryRedis_ . join . readTVarIO $ roomUnsubscribe room
   pure $ Map.delete gameId rooms
 
-{- | Every websocket room this pod is serving, across all three kinds.
+{- | Every game and event websocket room this pod is serving.
 
 A list of actions rather than the 'App' itself because 'applyMaintenance' is
 called from the pub/sub handler, which is built in 'makeFoundation' BEFORE the
@@ -1092,18 +1092,16 @@ foundation exists -- the room maps do, so the handler closes over those.
 -}
 roomSources :: App -> [IO [Room]]
 roomSources app =
-  roomSourcesFrom (appGameRooms app) (appEventRooms app) (appThirdEditionRooms app)
+  roomSourcesFrom (appGameRooms app) (appEventRooms app)
 
 -- | 'roomSources' for 'makeFoundation', which holds the maps but no 'App' yet.
 roomSourcesFrom
   :: MVar (Map ArkhamGameId Room)
   -> MVar (Map ArkhamEpicEventId Room)
-  -> MVar (Map UUID.UUID Room)
   -> [IO [Room]]
-roomSourcesFrom games events tables =
+roomSourcesFrom games events =
   [ Map.elems <$> MVar.readMVar games
   , Map.elems <$> MVar.readMVar events
-  , Map.elems <$> MVar.readMVar tables
   ]
 
 {- | Put this pod into (or out of) maintenance mode and evict the sockets.

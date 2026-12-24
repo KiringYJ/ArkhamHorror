@@ -397,7 +397,7 @@ instance RunMessage TheTwistedHollow where
             True -> do
               let darkness = attrs.token DarknessLevel
               clues <- getSum <$> selectAgg Sum InvestigatorClues UneliminatedInvestigator
-              withVars ["darkness" .= darkness, "clues" .= clues] $ resolution "standalone"
+              numberVar "darkness" darkness $ numberVar "clues" clues $ resolution "standalone"
               endOfScenario
             False -> do
               record BertieWasLostInTheWoods

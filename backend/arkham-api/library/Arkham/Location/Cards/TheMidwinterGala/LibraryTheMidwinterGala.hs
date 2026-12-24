@@ -52,7 +52,7 @@ instance RunMessage LibraryTheMidwinterGala where
           $ placeTokens (attrs.ability 1) jewelOfSarnath #damage 1
         for_ (keys tokens) \token -> do
           countVar 1
-            $ withVar "token" (String $ tshow token)
+            $ keyVar "token" (tshow token)
             $ nameVar Assets.jewelOfSarnath
             $ labeled "removeTokensFrom"
             $ removeTokens (attrs.ability 1) jewelOfSarnath token 1

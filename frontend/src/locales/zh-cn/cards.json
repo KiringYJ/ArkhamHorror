@@ -1367,6 +1367,68 @@
       "playCard": "打出卡牌"
     }
   },
+  "combatTraining1": {
+    "tooltips": {
+      "spendForAgility": "@:cards.tooltips.combatTraining1.spendForAgility",
+      "spendForCombat": "@:cards.tooltips.combatTraining1.spendForCombat"
+    }
+  },
+  "holySpear5": {
+    "tooltips": {
+      "fightWithReleaseBless": "@:cards.tooltips.holySpear5.fightWithReleaseBless",
+      "fightWithSealBless": "@:cards.tooltips.holySpear5.fightWithSealBless"
+    }
+  },
+  "joeyTheRatVigil3": {
+    "tooltips": {
+      "discardForResources": "@:cards.tooltips.joeyTheRatVigil3.discardForResources",
+      "spendForItem": "@:cards.tooltips.joeyTheRatVigil3.spendForItem"
+    }
+  },
+  "moxie1": {
+    "tooltips": {
+      "spendForAgility": "@:cards.tooltips.moxie1.spendForAgility",
+      "spendForWillpower": "@:cards.tooltips.moxie1.spendForWillpower"
+    }
+  },
+  "oldHuntingRifle3": {
+    "tooltips": {
+      "clearJam": "@:cards.tooltips.oldHuntingRifle3.clearJam"
+    }
+  },
+  "ornateBow3": {
+    "tooltips": {
+      "nockArrow": "@:cards.tooltips.ornateBow3.nockArrow"
+    }
+  },
+  "ravenousMyconidNurturingStrain4": {
+    "tooltips": {
+      "healOrMoveDamageHorror": "@:cards.tooltips.ravenousMyconidNurturingStrain4.healOrMoveDamageHorror",
+      "searchForUncannyGrowth": "@:cards.tooltips.ravenousMyconidNurturingStrain4.searchForUncannyGrowth"
+    }
+  },
+  "ravenousMyconidUnidentified": {
+    "tooltips": {
+      "classifyNewSpecies": "@:cards.tooltips.ravenousMyconidUnidentified.classifyNewSpecies",
+      "searchForUncannyGrowth": "@:cards.tooltips.ravenousMyconidUnidentified.searchForUncannyGrowth"
+    }
+  },
+  "scientificTheory1": {
+    "tooltips": {
+      "spendForCombat": "@:cards.tooltips.scientificTheory1.spendForCombat",
+      "spendForIntellect": "@:cards.tooltips.scientificTheory1.spendForIntellect"
+    }
+  },
+  "thirdTimesACharm2": {
+    "tooltips": {
+      "cancelAndReveal": "@:cards.tooltips.thirdTimesACharm2.cancelAndReveal"
+    }
+  },
+  "transmogrify": {
+    "tooltips": {
+      "discoverClue": "@:cards.tooltips.transmogrify.discoverClue"
+    }
+  },
   "tooltips": {
     "aethericCurrentYuggoth": {
       "exhaustEnemyAndMove": "横置该敌人并将其移动到任意地点",

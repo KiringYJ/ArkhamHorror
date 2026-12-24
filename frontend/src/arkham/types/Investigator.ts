@@ -3,7 +3,6 @@ import { v2Optional, withDefault } from '@/arkham/parser';
 import { LogContents, logContentsDecoder } from '@/arkham/types/Log';
 import { ChaosToken, chaosTokenDecoder } from '@/arkham/types/ChaosToken';
 import { Name, nameDecoder } from '@/arkham/types/Name';
-import { Target, targetDecoder } from '@/arkham/types/Target';
 import { Modifier, modifierDecoder } from '@/arkham/types/Modifier';
 import { LogRef, logRefDecoder } from '@/arkham/types/GameLog';
 import { ArkhamKey, arkhamKeyDecoder } from '@/arkham/types/Key';

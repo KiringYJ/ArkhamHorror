@@ -61,7 +61,16 @@ function reloadedRecently(): boolean {
 /* Returns whether the error was handled, so a caller can stop treating it as
  * its own problem. */
 export function reloadIfStaleChunk(error: unknown): boolean {
-  if (!isStaleChunkError(error) || reloadedRecently()) return false
+  return isStaleChunkError(error) && reloadOnce()
+}
+
+// Hashed JSON assets are fetched outside Vite's dynamic import helper.
+export function reloadIfMissingAsset(status: number): boolean {
+  return (status === 404 || status === 410) && reloadOnce()
+}
+
+function reloadOnce(): boolean {
+  if (reloadedRecently()) return false
 
   try {
     sessionStorage.setItem(RELOAD_MARKER, String(Date.now()))

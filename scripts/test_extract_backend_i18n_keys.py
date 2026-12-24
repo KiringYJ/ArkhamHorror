@@ -1092,6 +1092,34 @@ run = withI18n $ skillIconVar #wild $ labeled' "discardCardsWithMatchingIcons"
     )
 
 
+def test_full_skill_icon_vocabulary_preserves_the_narrower_literal_discard_type() -> None:
+    artifact = registry_of(
+        {
+            "Arkham/I18n.hs": SKILL_I18N,
+            "Arkham/SkillType.hs": SKILL_TYPE_I18N,
+            "Test/Labels.hs": """module Test.Labels where
+
+import Arkham.I18n
+
+choose icon = withI18n $ skillIconVar icon $ labeled' "chooseSkillIcon"
+discard = withI18n $ skillIconVar #wild $ labeled' "discardCardsWithMatchingIcons"
+""",
+        },
+        icon_tags=set(extractor.SKILL_ICON_FACE_VALUES),
+    )
+    labels = {row["key"]: row["variables"] for row in artifact["keys"]}
+    check(
+        labels["label.chooseSkillIcon"] == [{"name": "skillIcon", "type": extractor.SKILL_ICON_FACE_TYPE}],
+        f"the open selector lost its full icon type: {labels}",
+    )
+    check(
+        labels[extractor.SKILL_ICON_DISCARD_KEY]
+        == [{"name": "skillIcon", "type": extractor.SKILL_ICON_DISCARD_TYPE}]
+        and artifact["variableTypes"][extractor.SKILL_ICON_DISCARD_TYPE]["values"] == ["wild"],
+        f"the literal discard sites must retain their own domain: {labels}",
+    )
+
+
 def test_discard_matching_icons_is_typed_from_a_qualified_skill_icon_var_call_site() -> None:
     variables = variable_types_of(
         {
@@ -1733,12 +1761,85 @@ def test_amount_labels_are_choice_scoped_and_readers_are_ignored() -> None:
 
 run iid n = do
   chooseAmounts iid "prompt" (TotalAmountTarget n) [("$widgets", (0, n))]
+  chooseAmountI18n iid "clues" "$clues" 0 n target
   push $ ResolveAmounts iid (updateAmounts "$widgets") target
 """
         }
     )
     check("choice.widgets" in keys, f"amount label not scoped under choice.: {sorted(keys)}")
     check("widgets" not in keys, "an amount identifier was published as a root key")
+    check("choice.clues" in keys and "clues" not in keys, f"single amount label mis-scoped: {keys}")
+
+
+def test_log_search_pattern_is_a_reader() -> None:
+    keys = keys_of({"Test/Query.hs": """module Test.Query where
+query e = where_ $ e.body `like` (val "$log.scenarioBegins" ++. (%))
+ordinary = val "$example"
+"""})
+    check(keys == {"example"}, f"query parameter confused with an emitted key: {keys}")
+
+
+def test_official_setup_alias_resets_an_overlay_scope() -> None:
+    keys = keys_of({
+        "Test/Helpers.hs": HELPERS + """
+originalI18n scenario body = unscoped $ scope "base" $ scope scenario body
+originalSetupI18n scenario body = originalI18n scenario $ scope "setup" body
+""",
+        "Test/Return.hs": """module Test.Return where
+import Test.Helpers
+
+run = campaignI18n $ scope "overlay" do
+  originalSetupI18n "island" $ li "start"
+  originalI18n "epilogue" $ p "read"
+  li "extra"
+""",
+    })
+    check(keys == {"base.island.setup.start", "base.epilogue.read", "standalone.testCampaign.overlay.extra"},
+          f"overlay and original keys were mixed: {keys}")
+
+
+def test_structured_log_reads_only_outer_slots_and_resets_scope() -> None:
+    artifact = registry_of({
+        "Arkham/Log.hs": """module Arkham.Log where
+ikeyPart k vars = LogI18n k vars
+""",
+        "Test/Narrator.hs": """module Test.Narrator where
+import Arkham.Log
+import Arkham.Log qualified as Log
+
+run who whereTo = withI18n $ scope "unrelated" do
+  let vars = ["investigator" ~> who]
+  pure $ ikeyPart "log.enter" (vars <> ["location" ~> whereTo])
+  pure $ Log.ikeyPart "log.outer" ["message" Log.~> ikeyPart "log.inner" ["name" ~> who]]
+  pure $ ikeyPart "log.nothing" []
+""",
+        "Test/Other.hs": """module Test.Other where
+ikeyPart a b = (a, b)
+other = ikeyPart "wrong" []
+""",
+    })
+    actual = {row["key"]: {v["name"] for v in row["variables"]} for row in artifact["keys"]}
+    check(actual == {
+        "log.enter": {"investigator", "location"},
+        "log.outer": {"message"},
+        "log.inner": {"name"},
+        "log.nothing": set(),
+    }, f"structured log scopes or variables were misattributed: {actual}")
+
+
+def test_narrated_arrival_binds_only_the_overridden_key() -> None:
+    modules = {
+        "Test/Helpers.hs": HELPERS,
+        "Test/Arrival.hs": """module Test.Arrival where
+import Test.Helpers
+
+arrival = EntersLocationNarratedAs $ campaignI18n $ ikey "returns"
+other = campaignI18n $ ikey "unrelated"
+""",
+    }
+    check(variable_types_of(modules, "standalone.testCampaign.returns")
+          == {"investigator": "text", "location": "text"}, "arrival log lost its references")
+    check(not variables_of(modules, "standalone.testCampaign.unrelated"), "arrival references leaked")
 
 
 def test_a_module_that_cannot_be_parsed_but_emits_keys_is_a_hard_failure() -> None:
@@ -2658,6 +2759,7 @@ TESTS = (
     test_seal_falls_back_to_text_for_a_let_bound_to_scope_shadow,
     test_seal_falls_back_to_text_for_a_where_bound_tshow_shadow,
     test_discard_matching_icons_is_typed_from_literal_skill_icon_call_sites,
+    test_full_skill_icon_vocabulary_preserves_the_narrower_literal_discard_type,
     test_discard_matching_icons_is_typed_from_a_qualified_skill_icon_var_call_site,
     test_discard_matching_icons_falls_back_to_text_for_a_variable_skill_icon,
     test_discard_matching_icons_falls_back_to_text_without_a_glyph_for_a_literal_site,
@@ -2685,6 +2787,10 @@ TESTS = (
     test_seal_falls_back_to_text_when_to_scope_changes_single_word_transform,
     test_seal_keyvar_with_an_unproven_value_stays_text,
     test_amount_labels_are_choice_scoped_and_readers_are_ignored,
+    test_log_search_pattern_is_a_reader,
+    test_official_setup_alias_resets_an_overlay_scope,
+    test_structured_log_reads_only_outer_slots_and_resets_scope,
+    test_narrated_arrival_binds_only_the_overridden_key,
     test_a_module_that_cannot_be_parsed_but_emits_keys_is_a_hard_failure,
     test_same_named_local_scopes_do_not_share_their_call_sites,
     test_a_local_helper_is_scoped_by_its_call_site,

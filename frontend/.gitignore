@@ -4,6 +4,8 @@ dist/*
 !dist/.gitkeep
 public/cards/
 public/locale-catalog/
+# Generated web translations and local review data are never PR inputs.
+/translation-private/
 
 
 # local env files
@@ -27,3 +29,4 @@ pnpm-debug.log*
 
 # The offline packager and the custom-output-directory CI step build here
 dist-custom/
+dist-host/

@@ -16,3 +16,5 @@
 backend/foo
 backend/tags
 backend/hls.log
+backend/arkham-host
+frontend/dist-host

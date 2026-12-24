@@ -242,15 +242,15 @@ instance RunMessage TheLastKing where
             assignXp :: ReverseQueue m => Int -> InvestigatorId -> m ()
             assignXp amount iid =
               resolutionModifier attrs iid
-                $ XPModifier ("$" <> ikey "xp.bonus") amount
+                $ XPModifier (scenarioI18n $ ikey' "resolutions.xp.bonus") amount
           for_ investigators (assignXp assignedXp)
 
-          when (remainingXp > 0) $ popScope do
+          when (remainingXp > 0) $ scenarioI18n do
             lead <- getLead
             chooseNM lead remainingXp do
               for_ investigators \iid -> do
                 name <- field InvestigatorName iid
-                withVar "name" (String $ display name) $ labeled "gainAdditionalXp" $ assignXp 1 iid
+                keyVar "name" (display name) $ labeled "gainAdditionalXp" $ assignXp 1 iid
 
           -- Assign XP now that the modifiers exist
           doStep 1 msg'

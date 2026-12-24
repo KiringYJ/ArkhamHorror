@@ -33,6 +33,7 @@ const toast = useToast()
         <input
           v-model="reset.email"
           type="email"
+          :aria-label="$t('email')"
           :placeholder="$t('email')"
         />
       </div>
@@ -42,7 +43,7 @@ const toast = useToast()
     </section>
   </form>
   <div v-else class="container box">
-    <p>Check your email inbox (and spam folder) for instructions on how to reset your password.</p>
+    <p>{{ t('chrome.resetInstructions') }}</p>
   </div>
 </template>
 

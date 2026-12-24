@@ -100,7 +100,7 @@ function cardNamesChunk(locale) {
 test('every catalog locale publishes the names resolved from its own card file', () => {
   // The UI locales plus the card-only ones; pt reads the web's cards_po.json.
   const cardFiles = {
-    de: 'de', en: 'en', es: 'es', fr: 'fr', it: 'it', ko: 'ko', pl: 'pl', pt: 'po', ru: 'ru', uk: 'uk', zh: 'zh', 'zh-cn': 'zh-cn',
+    de: 'de', en: 'en', es: 'es', fr: 'fr', it: 'it', ko: 'ko', pl: 'pl', pt: 'po', ru: 'ru', uk: 'uk', zh: 'zh', 'zh-cn': 'zh-cn', 'zh-tw': 'zh',
   }
   assert.deepEqual(manifest.locales.map((entry) => entry.locale.toLowerCase()).sort(), Object.keys(cardFiles).sort())
   for (const [source, file] of Object.entries(cardFiles)) {

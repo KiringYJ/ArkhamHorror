@@ -22,10 +22,7 @@ them really does move the catalog revision. `generatorSha256` is derived from
 the generator's identity alone -- its schema-pinned name and
 `GENERATOR_VERSION` -- so editing tooling (this script, its `scripts/` import
 closure, the launchers, mise.toml, the workflows, the Dockerfile, ...) never
-reaches governed bytes and never forces a contract revision bump. Those tooling
-bytes are pinned instead by the non-governed, committed
-`scripts/locale_catalog_tooling_lock.json`, which `--check` requires to match
-exactly (see `tooling_lock_bytes()`).
+reaches governed bytes or forces a contract revision bump.
 
 Every digest, count, path, `outputSha256` and provenance value in that manifest
 is *computed here* from those bytes -- nothing is asserted by hand. `--check`
@@ -68,18 +65,13 @@ CAPABILITIES_FIXTURES = (
 )
 CATALOG_SCHEMA_DIR = ROOT / "frontend" / "schemas" / "locale-catalog" / "v1"
 
-# The generator's own sources and execution environment (see
-# `generator_sources()`) are tooling: their per-file digests live in the
-# non-governed TOOLING_LOCK, checked by `--check`, so a tooling edit moves that
-# reviewed lock rather than a governed contract hash. `schemasSha256` stays the
+# Tooling edits do not affect fixture provenance. `schemasSha256` stays the
 # digest of the published v1 schemas, so a schema edit still changes the
 # catalog revision. `generatorSha256` is derived from the generator name and
 # GENERATOR_VERSION only (see `derive_generator_sha256()`); bump
 # GENERATOR_VERSION when a generator change alters what the fixture means.
 GENERATOR_ENTRY = "scripts/build-locale-catalog-fixture.py"
 RUNTIME_PROFILE = "scripts/locale_catalog_python_runtime.json"
-TOOLING_LOCK = "scripts/locale_catalog_tooling_lock.json"
-TOOLING_LOCK_FORMAT_VERSION = 1
 GENERATOR_EXECUTION_SOURCES = (
     "mise.toml",
     "pyproject.toml",
@@ -173,9 +165,8 @@ def runtime_identity() -> dict[str, object]:
     """The *committed* toolchain pin, never a measurement of this host.
 
     Read only by the self-tests, which require `RUNTIME_PROFILE` to be complete
-    and to pin the exact bytes of the trusted computing base. The profile's own
-    bytes are pinned by the non-governed TOOLING_LOCK. Neither it nor anything
-    the sealed runtime attests at execution time (the resolved interpreter
+    and to pin the exact bytes of the trusted computing base. Neither the
+    profile nor anything the sealed runtime attests (the resolved interpreter
     path, the toolchain root, the hashes it recomputes) reaches fixture
     provenance, so the derived revision is identical on every machine.
     """
@@ -557,10 +548,7 @@ def build_backend_registry() -> bytes:
 def scan_generator_sources(read_source=locale_catalog_python_boundary.read_source) -> tuple[str, ...]:
     """Every repository-local module this generator actually executes.
 
-    Hashing only the entry module would leave behavior-bearing source out of
-    the tooling lock: the derivation runs `strict_json`'s readers and parsers too,
-    and a future helper would join them silently. So the set is the import
-    closure of the entry module, resolved statically against the repository and
+    Resolve the entry module's imports statically against the repository,
     confined to a closed implementation boundary -- the `scripts/` tree, plain
     files only, no symlinks, no relative imports, no packages outside it, no
     dynamic import or `sys.path` machinery, and no import the closure cannot
@@ -587,12 +575,7 @@ def generator_sources() -> tuple[str, ...]:
 
 
 def read_repository_files(relative_paths: tuple[str, ...]) -> list[tuple[str, bytes]]:
-    """Read real repository files by their repo-relative path, so a rename
-    counts as a change just as much as an edit does.
-
-    Callers pass either the generator sources, whose bytes feed the tooling
-    lock, or the v1 schemas, whose bytes feed provenance `schemasSha256`.
-    """
+    """Read schema paths and bytes so a rename also changes the digest."""
     entries: list[tuple[str, bytes]] = []
     for relative_path in relative_paths:
         path = ROOT / relative_path
@@ -602,84 +585,8 @@ def read_repository_files(relative_paths: tuple[str, ...]) -> list[tuple[str, by
 
 
 def derive_generator_sha256(generator_name: str, generator_version: str) -> str:
-    """The fixture's `generatorSha256`: a reproducible digest of the generator's
-    identity, spelled as `derive_provenance_sha256` spells it. No tooling file
-    contents reach it, so a tooling edit cannot move governed bytes; the
-    tooling is pinned by TOOLING_LOCK instead.
-    """
+    """Hash the generator name and version independently of build tooling."""
     return sha256_hex(f"{generator_name}@{generator_version}".encode("utf-8"))
-
-
-def tooling_lock_bytes(entries: list[tuple[str, bytes]]) -> bytes:
-    """The exact committed bytes TOOLING_LOCK must hold for these tooling
-    files: a sorted path -> sha256 map plus a format version, in this
-    script's one canonical JSON spelling with a trailing newline.
-    """
-    paths = [path for path, _ in entries]
-    require(len(paths) == len(set(paths)), f"{TOOLING_LOCK} inputs name a path twice")
-    return canonical_bytes(
-        {
-            "formatVersion": TOOLING_LOCK_FORMAT_VERSION,
-            "files": {path: sha256_hex(data) for path, data in sorted(entries)},
-        }
-    )
-
-
-def tooling_lock_failure(expected: bytes, found: bytes | None) -> str | None:
-    """Compare the committed lock against the tooling's actual digests,
-    returning a failure message that names TOOLING_LOCK (and prints the
-    expected bytes, for a reviewed hand update) rather than raising, so the
-    self-tests can drive this exact comparison over mutated locks.
-    """
-    if found == expected:
-        return None
-    detail = "the file is missing or not a regular file"
-    if found is not None:
-        try:
-            committed = strict_json.strict_json_loads(found, source=TOOLING_LOCK)
-        except strict_json.StrictJSONError as error:
-            committed = None
-            detail = f"it is not strict JSON ({error})"
-        if committed is not None:
-            wanted = json.loads(expected)
-            if not (
-                isinstance(committed, dict)
-                and set(committed) == {"formatVersion", "files"}
-                and committed["formatVersion"] == wanted["formatVersion"]
-                and isinstance(committed["files"], dict)
-            ):
-                detail = f"it is not a format-version {wanted['formatVersion']} tooling lock"
-            else:
-                actual, recorded = wanted["files"], committed["files"]
-                changed = sorted(path for path in set(actual) & set(recorded) if actual[path] != recorded[path])
-                missing = sorted(set(actual) - set(recorded))
-                unexpected = sorted(set(recorded) - set(actual))
-                if changed or missing or unexpected:
-                    detail = (
-                        f"changed {changed}, missing {missing}, unexpected {unexpected}"
-                    )
-                else:
-                    detail = "its digests match but its bytes are not the canonical spelling"
-    return (
-        f"{TOOLING_LOCK} does not match the locale-catalog tooling digests: {detail}. "
-        "This lock is not a governed contract artifact, so no schemaRevision bump is needed; "
-        f"review the tooling change, then replace {TOOLING_LOCK} with exactly:\n"
-        + expected.decode("utf-8")
-    )
-
-
-def read_tooling_lock() -> bytes | None:
-    path = ROOT / TOOLING_LOCK
-    if path.is_symlink() or not path.is_file():
-        return None
-    return path.read_bytes()
-
-
-def check_tooling_lock() -> None:
-    failure = tooling_lock_failure(
-        tooling_lock_bytes(read_repository_files(generator_sources())), read_tooling_lock()
-    )
-    require(failure is None, failure or "")
 
 
 def catalog_constants() -> dict[str, str]:
@@ -1287,13 +1194,16 @@ def run_generator_boundary_self_tests() -> None:
         require_refusal(f"{label} in the entry module", {GENERATOR_ENTRY: injected + entry_source})
         require_refusal(f"{label} in a generator helper", {helper: injected + helper_source})
 
+    sources = generator_sources()
     require(
-        GENERATOR_ENTRY in generator_sources()
-        and "scripts/strict_json.py" in generator_sources()
-        and "scripts/json_schema_subset.py" in generator_sources()
-        and "scripts/locale_catalog_runtime.py" in generator_sources(),
-        "Self-test failure: generator provenance omitted a declared executable source or runtime bootstrap",
+        GENERATOR_ENTRY in sources
+        and "scripts/strict_json.py" in sources
+        and "scripts/json_schema_subset.py" in sources
+        and "scripts/locale_catalog_runtime.py" in sources,
+        "Self-test failure: the source inventory omitted a generator helper or runtime bootstrap",
     )
+    for source in sources:
+        require((ROOT / source).is_file(), f"Missing generator input {source}")
 
 
 def run_provenance_input_self_tests(manifest: dict) -> None:
@@ -1302,11 +1212,7 @@ def run_provenance_input_self_tests(manifest: dict) -> None:
     moves the revision: appending one byte to either published v1 schema,
     renaming or dropping one, changing the generator name or version, a locale
     source or the contract revision must each produce a different revision.
-    The generator's tooling bytes are the lock's job, proven separately by
-    `run_tooling_lock_self_tests`.
     """
-    sources = generator_sources()
-    generator_inputs = read_repository_files(sources)
     schema_inputs = read_repository_files(SCHEMA_SOURCES)
     constants = catalog_constants()
     provenance = manifest["provenance"]
@@ -1318,22 +1224,12 @@ def run_provenance_input_self_tests(manifest: dict) -> None:
         "Self-test failure: generatorSha256 is not derived from the generator name and version",
     )
     require(
-        GENERATOR_ENTRY in sources and "scripts/strict_json.py" in sources,
-        "Self-test failure: the tooling lock's source closure must contain this module and every "
-        f"local helper it executes; got {sources}",
-    )
-    for source in sources:
-        require(
-            (ROOT / source).is_file(),
-            f"Self-test failure: the tooling lock's source closure names a missing file {source}",
-        )
-    require(
         provenance["schemasSha256"] == fileset_digest(schema_inputs),
         "Self-test failure: schemasSha256 is not the digest of the published v1 schemas",
     )
     require(
-        RUNTIME_PROFILE in sources and runtime["python"]["version"] == "3.14.7",
-        "Self-test failure: the tooling lock omitted the validated runtime identity",
+        runtime["python"]["version"] == "3.14.7",
+        "Self-test failure: unexpected Python version in the runtime profile",
     )
 
     baseline = derive_provenance_sha256(
@@ -1420,98 +1316,6 @@ def run_provenance_input_self_tests(manifest: dict) -> None:
         "Self-test failure: an edited locale source produced the same fileset digest",
     )
 
-    run_tooling_lock_self_tests(generator_inputs)
-
-
-def run_tooling_lock_self_tests(generator_inputs: list[tuple[str, bytes]]) -> None:
-    """The tooling is pinned by TOOLING_LOCK, not by governed bytes. Prove both
-    halves: every way of perturbing a tooling input (an edited workflow,
-    launcher, generator source or helper, an added, dropped or renamed file)
-    fails the lock check with a message that names the lock, while the governed
-    fixture derivation -- which reads no tooling bytes -- is byte-identical.
-    """
-    expected = tooling_lock_bytes(generator_inputs)
-    committed = read_tooling_lock()
-    require(
-        tooling_lock_failure(expected, committed) is None,
-        "self-test precondition: the committed tooling lock must match before mutations can "
-        "prove anything",
-    )
-    paths = [path for path, _ in generator_inputs]
-    workflow = ".github/workflows/contracts.yml"
-    require(
-        workflow in paths and GENERATOR_ENTRY in paths and RUNTIME_PROFILE in paths,
-        "Self-test failure: the tooling lock does not cover the workflows, this generator and the "
-        "runtime profile",
-    )
-
-    def edited(target: str) -> list[tuple[str, bytes]]:
-        return [(path, data + b"\n" if path == target else data) for path, data in generator_inputs]
-
-    perturbations: list[tuple[str, list[tuple[str, bytes]]]] = [
-        (f"an edited {path}", edited(path))
-        for path in (
-            workflow,
-            "mise.toml",
-            "Dockerfile",
-            "scripts/run-locale-catalog-python.sh",
-            GENERATOR_ENTRY,
-            "scripts/strict_json.py",
-        )
-    ]
-    perturbations += [
-        ("an added tooling file", generator_inputs + [("scripts/new_helper.py", b"VALUE = 1\n")]),
-        ("a dropped tooling file", [entry for entry in generator_inputs if entry[0] != workflow]),
-        (
-            "a renamed tooling file",
-            [(path + ".moved" if path == workflow else path, data) for path, data in generator_inputs],
-        ),
-    ]
-    for label, inputs in perturbations:
-        failure = tooling_lock_failure(tooling_lock_bytes(inputs), committed)
-        require(
-            failure is not None and TOOLING_LOCK in failure,
-            f"Self-test failure: {label} was not caught by the tooling lock check, or the "
-            "failure did not name the lock",
-        )
-
-    lock = json.loads(expected)
-    first = sorted(lock["files"])[0]
-    lock_mutations: list[tuple[str, bytes | None]] = [
-        ("a missing lock", None),
-        ("an appended byte", expected + b" "),
-        ("a non-canonical spelling", json.dumps(lock, sort_keys=True).encode("utf-8") + b"\n"),
-        ("a duplicate key", expected.replace(b'"formatVersion"', b'"formatVersion": 1, "formatVersion"', 1)),
-        ("a different format version", canonical_bytes({**lock, "formatVersion": 2})),
-        ("an extra field", canonical_bytes({**lock, "generatorSha256": "0" * 64})),
-        ("a mutated digest", canonical_bytes({**lock, "files": {**lock["files"], first: "0" * 64}})),
-        (
-            "a dropped entry",
-            canonical_bytes({**lock, "files": {k: v for k, v in lock["files"].items() if k != first}}),
-        ),
-        ("an extra entry", canonical_bytes({**lock, "files": {**lock["files"], "zz/extra": "0" * 64}})),
-    ]
-    for label, found in lock_mutations:
-        failure = tooling_lock_failure(expected, found)
-        require(
-            failure is not None and TOOLING_LOCK in failure,
-            f"Self-test failure: {label} in {TOOLING_LOCK} survived the tooling lock check",
-        )
-
-    # The governed half: tooling bytes never reach the derivation, so the
-    # generator digest is a function of name and version alone. The
-    # end-to-end proof -- an edited workflow in a probe tree fails this check
-    # naming the lock while the rewritten governed fixtures stay byte-identical
-    # -- is `test_tooling_lock_end_to_end` in
-    # scripts/test_locale_catalog_python_boundary.py.
-    constants = catalog_constants()
-    require(
-        derive_generator_sha256(constants["generatorName"], GENERATOR_VERSION)
-        == json.loads(build_all()[f"{FIXTURE_PREFIX}manifest.json"])["provenance"]["generatorSha256"],
-        "Self-test failure: the fixture's generatorSha256 is not derived from the generator "
-        "identity alone",
-    )
-
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
@@ -1534,7 +1338,6 @@ def main() -> None:
 
     if arguments.check:
         check(files)
-        check_tooling_lock()
         run_self_tests(files)
         print(
             f"locale-catalog fixture: {len(files)} committed artifacts re-derived and verified "

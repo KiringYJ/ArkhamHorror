@@ -3,7 +3,7 @@ import { computed, ref } from 'vue';
 import { useStorage } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
 import type { Game } from '@/arkham/types/Game';
-import type { History, SkillTestResult, DefeatedEnemy, PlayedCard } from '@/arkham/types/History';
+import type { History, SkillTestResult, PlayedCard } from '@/arkham/types/History';
 import Card from '@/arkham/components/Card.vue';
 import { useDbCardStore } from '@/stores/dbCards';
 import { cardImg, imgsrc } from '@/arkham/helpers';

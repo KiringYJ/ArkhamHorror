@@ -42,6 +42,27 @@ const withStore = async (t, cards) => {
   return store
 }
 
+test('a new zh-tw session revalidates the shared Chinese file once', async (t) => {
+  const store = await withStore(t, [])
+  const requests = []
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
+  t.after(() => {
+    if (previous === undefined) delete globalThis.localStorage
+    else Object.defineProperty(globalThis, 'localStorage', previous)
+  })
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true, value: { getItem: () => 'zh-tw' },
+  })
+  globalThis.fetch = (path, options) => {
+    requests.push([path, options?.cache])
+    return respondWith([{ code: 'sample', name: '測試' }])()
+  }
+  await store.initDbCards()
+  await store.initDbCards()
+  assert.deepEqual(requests, [['cards/cards_zh.json', 'no-cache']])
+  assert.equal(store.getDbCard('sample').name, '測試')
+})
+
 test('unsuffixed runtime codes resolve split-card front translations', async (t) => {
   const dagonFront = { code: '07330a', name: '达贡', real_name: 'Dagon' }
   const dagonBack = { code: '07330b', name: '达贡', real_name: 'Dagon' }
@@ -54,6 +75,9 @@ test('unsuffixed runtime codes resolve split-card front translations', async (t)
   assert.equal(store.getDbCard('07330b')?.code, dagonBack.code)
   assert.equal(store.getDbCard('07331')?.code, hydraFront.code)
   assert.equal(store.getDbCard('07331b')?.code, hydraBack.code)
+  assert.equal(store.getDbCardFace('07330').needBack, false)
+  assert.equal(store.getDbCardFace('07330a').needBack, false)
+  assert.equal(store.getDbCardFace('07330b').needBack, false)
 })
 
 test('a record filed under a "b" code wins its own key whatever the file order', async (t) => {
@@ -74,6 +98,7 @@ test('the alias still describes a double-sided card\'s back', async (t) => {
   const store = await withStore(t, [scenario])
 
   assert.equal(store.getDbCard('51020b')?.code, '51020')
+  assert.equal(store.getDbCardFace('51020b').needBack, true)
 })
 
 test('a Masked Carnevale-Goer never resolves to the enemy it hides', async (t) => {

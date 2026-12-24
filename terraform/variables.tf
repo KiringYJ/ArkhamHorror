@@ -49,7 +49,7 @@ variable "redis_version" {
 variable "app_image" {
   description = "Container image for the arkham-horror app, including tag"
   type        = string
-  default     = "halogenandtoast/arkham-horror:latest"
+  default     = "ghcr.io/kiringyj/arkham-horror:zh-tw-windows-v1.2.1"
 }
 
 variable "app_replicas" {
@@ -169,9 +169,12 @@ variable "app_memory_target_utilization" {
 }
 
 variable "domain" {
-  description = "Public hostname. Leave empty to skip cert-manager/ingress hostname routing."
+  description = "Public hostname controlled by this deployment."
   type        = string
-  default     = "arkhamhorror.app"
+  validation {
+    condition     = length(trimspace(var.domain)) > 0
+    error_message = "Set the public hostname for this deployment."
+  }
 }
 
 variable "acme_email" {
@@ -212,7 +215,7 @@ variable "http3_enabled" {
 }
 
 variable "tls_domains" {
-  description = "Domains for the LE cert. Defaults to [domain, www.<domain>, 3ed.<domain>] if left empty. Domains MUST be hosted on DigitalOcean DNS for LE issuance to succeed."
+  description = "Domains for the LE cert. Defaults to [domain, www.<domain>] if left empty. Domains MUST be hosted on DigitalOcean DNS for LE issuance to succeed."
   type        = list(string)
   default     = []
 }
@@ -253,9 +256,9 @@ variable "app_secrets" {
 }
 
 variable "registry_server" {
-  description = "Container registry server (e.g. https://index.docker.io/v1/)"
+  description = "Container registry server used for private image pulls"
   type        = string
-  default     = "https://index.docker.io/v1/"
+  default     = "ghcr.io"
 }
 
 variable "registry_username" {

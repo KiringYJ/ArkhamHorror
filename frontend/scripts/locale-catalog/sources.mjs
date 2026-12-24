@@ -80,7 +80,7 @@ export function collectSourceFiles(frontendDir, cardLocales = []) {
   for (const directory of SOURCE_DIRECTORIES) files.push(...walkFiles(join(frontendDir, directory)))
   files.push(...homebrewSourceFiles(frontendDir))
   for (const source of SEMANTIC_SOURCES) files.push(join(frontendDir, source))
-  for (const locale of cardLocales) files.push(join(frontendDir, cardSourcePath(locale)))
+  for (const file of new Set(cardLocales.map(cardSourcePath))) files.push(join(frontendDir, file))
 
   return files
     .map((file) => {
@@ -194,7 +194,7 @@ function ownershipTagger(root) {
     enforce: 'post',
     transform(code, id) {
       const [path] = id.split('?')
-      if (!path.endsWith('.json') || !path.startsWith(root)) return null
+      if (!path.endsWith('.json') || !toPosix(path).startsWith(toPosix(root) + '/')) return null
 
       // Vite's JSON plugin may emit named exports alongside the default, so
       // the original module is kept intact and only its default is wrapped.

@@ -59,7 +59,7 @@ export interface Props {
 const props = defineProps<Props>()
 const emit = defineEmits<{ refresh: [] }>()
 const store = useDbCardStore()
-const { t, tm } = useI18n()
+const { t, tm, te, locale } = useI18n()
 
 type LogTab = 'log' | 'investigators' | 'rules' | 'achievements' | 'about' | `additional:${number}`
 const activeTab = ref<LogTab>('log')
@@ -174,13 +174,14 @@ const mainLog = computed<LogContents>(() => props.game.campaign?.log || props.ga
 const dreamModeTitle = computed(() => {
   const mode = props.game.campaign?.meta?.currentCampaignMode
   if (!mode) return null
-  return mode === 'TheDreamQuest' ? 'The Dream-Quest' : 'The Web of Dreams'
+  return mode === 'TheDreamQuest' ? t('theDreamEaters.label.theDreamQuest') : t('theDreamEaters.label.theWebOfDreams')
 })
 
 const otherModeTitle = computed(() => {
   const title = dreamModeTitle.value
   if (!title) return null
-  return title === 'The Dream-Quest' ? 'The Web of Dreams' : 'The Dream-Quest'
+  return props.game.campaign?.meta?.currentCampaignMode === 'TheDreamQuest'
+    ? t('theDreamEaters.label.theWebOfDreams') : t('theDreamEaters.label.theDreamQuest')
 })
 
 // The mini-campaign being played, when only one half is in play (null = show all).
@@ -242,7 +243,7 @@ const logMap = computed<Record<string, LogContents>>(() => {
       [other]: otherLog.value ?? EMPTY_LOG,
     }
   }
-  const singleTitle = props.game.name || 'Campaign Log'
+  const singleTitle = props.game.name || t('tableCards.campaignLog')
   return { [singleTitle]: mainLog.value }
 })
 
@@ -270,7 +271,7 @@ const remembered = computed(() => {
   const prefix = scenarioToI18n(props.game.scenario)
   const toKey = (s: string) => (s.charAt(0).toLowerCase() + s.slice(1)).replace(/'/g, '')
   return log.map((record: Remembered) => {
-    if (record.tag == 'YouOweBiancaResources') return `You owe Bianca resources (${record.contents})`
+    if (record.tag == 'YouOweBiancaResources') return t('tableCards.owed', { count: record.contents })
     /* A homebrew key names its own campaign scope (`circusExMortis.AViceForOpulence`),
      * so it reads from the campaign rather than from whichever scenario is showing --
      * the same split `formatKey` makes for the campaign log. A key written without one
@@ -486,8 +487,8 @@ const about = computed(() => {
   if (!hasBlurb && sections.length === 0 && notes.length === 0) return null
   const narrative = narrativeEntry(narrativeOf(props.game))
   return {
-    title: homebrewBoxEntry.value?.name
-      ?? (narrative ? narrativeTitle(narrative, props.game.campaign?.id) : null)
+    title: (homebrewBoxEntry.value && te(`${scope}.name`) ? t(`${scope}.name`) : homebrewBoxEntry.value?.name)
+      ?? (narrative ? narrativeTitle(narrative, props.game.campaign?.id, locale.value) : null)
       ?? t(`${scope}.name`),
     designer: homebrewBoxEntry.value?.designer ?? narrative?.designer,
     beta: !!narrative?.beta,
@@ -946,9 +947,9 @@ const cardCodeToTitle = (cardCode: string): string => {
   }
 
   if (card) return fullName(card.name)
-  if (cardCode === 'c01121b') return 'The Masked Hunter'
+  if (cardCode === 'c01121b') return t('tableCards.maskedHunter')
   if (cardCode === 'c50026b') return 'Narōgath'
-  return 'unknown'
+  return t('tableCards.unknown')
 }
 
 

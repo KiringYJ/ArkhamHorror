@@ -377,14 +377,14 @@ instance RunMessage TheMidwinterGala where
               | talliedScore >= 10 = 1
               | otherwise = 0
 
-          withVars
-            [ "bonus1" .= String (if bonus == 1 then "valid" else "invalid")
-            , "bonus2" .= String (if bonus == 2 then "valid" else "invalid")
-            , "bonus3" .= String (if bonus == 3 then "valid" else "invalid")
-            , "bonus4" .= String (if bonus == 4 then "valid" else "invalid")
-            , "bonus5" .= String (if bonus == 5 then "valid" else "invalid")
-            , "score" .= toJSON talliedScore
-            ]
+          let bonusClass :: Int -> Text
+              bonusClass n = if bonus == n then "valid" else "invalid"
+          numberVar "score" talliedScore
+            $ keyVar "bonus1" (bonusClass 1)
+            $ keyVar "bonus2" (bonusClass 2)
+            $ keyVar "bonus3" (bonusClass 3)
+            $ keyVar "bonus4" (bonusClass 4)
+            $ keyVar "bonus5" (bonusClass 5)
             $ resolutionWithXp "resolution7"
             $ allGainXpWithBonus' attrs (toBonus "bonus.score" bonus)
 

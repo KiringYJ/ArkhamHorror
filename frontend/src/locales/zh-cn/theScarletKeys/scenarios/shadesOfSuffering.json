@@ -1,4 +1,9 @@
 {
+  "tooltips": {
+    "kualaLumpurStationWestWing": {
+      "resign": "“留在这里也无能为力了。”你匆忙订票离开这座城市。"
+    }
+  },
   "tokens": {
     "easyStandard": {
       "skull": "-X。X为影穑上充能数的一半，向上取整(X不能大于6)。",
@@ -14,6 +19,9 @@
     }
   },
   "label": {
+    "tinMine": {
+      "pay": "在锡矿脉共同花费1{'{'}perPlayer{'}'}个线索，使本次检定自动成功"
+    },
     "elderThing": {
       "easyStandard": "你可以在影穑上放置1充能，以将本标记的修正值改为视作0",
       "hardExpert": "你可以在影穑上放置1充能，以将本标记的修正值改为视作-3"

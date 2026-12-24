@@ -45,7 +45,7 @@ import Arkham.Trait hiding (Dunwich)
 import Arkham.Treachery
 import Arkham.Treachery.Cards qualified as Treacheries
 import Control.Monad.Random.Lazy hiding (mapM_)
-import Control.Monad.Validate
+import Control.Monad.Trans.Writer.Strict (WriterT, execWriterT, tell)
 import Data.Aeson
 import Data.Text qualified as T
 import GHC.Stack
@@ -348,19 +348,19 @@ ignoreCardCode x = T.isPrefixOf "x" (unCardCode x) || x `elem` ignoredCardCodes
 
 runValidations :: Map CardCode CardJson -> IO ()
 runValidations cards = do
-  results <- getValidationResults cards
-  case results of
-    Right _ -> putStrLn "All good!"
-    Left errs -> mapM_ (print @SomeException) errs
+  errors <- getValidationResults cards
+  case errors of
+    [] -> putStrLn "All good!"
+    errs -> mapM_ print errs
 
-invariant :: (MonadValidate [SomeException] m, Exception e) => e -> m ()
-invariant = dispute . pure . SomeException
+invariant :: Exception e => e -> WriterT [SomeException] IO ()
+invariant e = tell [SomeException e]
 
-invariantWhen :: (MonadValidate [SomeException] m, Exception e) => Bool -> e -> m ()
+invariantWhen :: Exception e => Bool -> e -> WriterT [SomeException] IO ()
 invariantWhen invariantPred e = when invariantPred (invariant e)
 
-getValidationResults :: Map CardCode CardJson -> IO (Either [SomeException] ())
-getValidationResults cards = runValidateT $ do
+getValidationResults :: Map CardCode CardJson -> IO [SomeException]
+getValidationResults cards = execWriterT $ do
   -- validate card defs
   for_ (mapToList allCards) $ \(ccode', card) -> do
     let ccode = normalizeCardCode ccode'

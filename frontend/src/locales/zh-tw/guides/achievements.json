@@ -1,0 +1,1043 @@
+{
+  "toastTitle": "解鎖成就！",
+  "tabTitle": "成就",
+  "tabs": {
+    "official": "官方",
+    "homebrew": "自制"
+  },
+  "pageTitle": "成就",
+  "gameDeleted": "（遊戲已刪除）",
+  "viewGame": "查看遊戲",
+  "settingsToggleTitle": "成就追蹤",
+  "settingsToggleDescription": "遊玩時追蹤本戰役的官方成就。解鎖記錄會保存到你的賬號中，並顯示在戰役紀錄裡。",
+  "noneEarnedYet": "尚未獲得任何成就。",
+  "progressLabel": "已獲得{earned}/{total}項成就",
+  "campaigns": {
+    "10": "鐵杉谷盛宴",
+    "11": "沉沒之城",
+    "13": "子女之血",
+    "50": "重返狂熱之夜",
+    "51": "重返敦威治遺產",
+    "52": "重返卡爾克薩之路",
+    "53": "重返失落的時代",
+    "54": "重返萬象無終",
+    "06": "食夢者",
+    "07": "印斯茅斯暗潮",
+    "08": "地球邊緣",
+    "09": "緋紅密鑰"
+  },
+  "entries": {
+    "TheZealotsRevenge": {
+      "name": "狂信徒的復仇",
+      "text": "讓麗塔·錢德勒的反應能力對食屍鬼祭司造成致命一擊。"
+    },
+    "IDontTrustHer": {
+      "name": "我不信任她",
+      "text": "當被問到是否要將麗塔·錢德勒加入你的牌組時，拒絕這麼做。"
+    },
+    "InsuranceDoesntCoverGhouls": {
+      "name": "保險不賠食屍鬼",
+      "text": "在《聚集於此》中將你的房子付之一炬。"
+    },
+    "ButDoIHaveTo": {
+      "name": "……但我非得這樣做不可嗎？",
+      "text": "在《午夜假面》中，讓每位調查員在前三輪都留在你的房子裡。"
+    },
+    "ConspiracyOfSilence": {
+      "name": "沉默的陰謀",
+      "text": "在《午夜假面》中找到並審問全部六名不同的邪教徒。"
+    },
+    "TourOfArkham": {
+      "name": "阿卡姆一遊",
+      "text": "在《午夜假面》中，觸發場上所有地點的每一個“每局遊戲一次”能力。"
+    },
+    "DoYouGetItNow": {
+      "name": "現在明白了嗎？",
+      "text": "在比利·庫伯所在的地點擊敗食屍鬼祭司，以觸發比利·庫伯的強制能力。"
+    },
+    "PinchHitter": {
+      "name": "替補擊球手",
+      "text": "用球棒擊敗三個食屍鬼敵人，且球棒不會損壞。"
+    },
+    "EvenDeathMayDie": {
+      "name": "死亡也會死去",
+      "text": "在凡塵終隕之墟附著於烏默爾多斯時將其擊敗。"
+    },
+    "BreakTheCircle": {
+      "name": "打破圓圈",
+      "text": "在烏默爾多斯未出現的情況下完成《地底噬魔》。"
+    },
+    "TheyreJustMisunderstood": {
+      "name": "他們只是被誤解了",
+      "text": "在未擊敗任何一名獨有邪教徒敵人的情況下贏得《狂熱之夜》戰役。"
+    },
+    "UmordhothsFavor": {
+      "name": "烏默爾多斯的眷顧",
+      "text": "在未擊敗任何一個食屍鬼敵人的情況下贏得《狂熱之夜》戰役。"
+    },
+    "ZealotLineInTheSand": {
+      "name": "沙上一線",
+      "text": "在至少有三張生效的最後通牒的情況下贏得《狂熱之夜》戰役。"
+    },
+    "ArkhamExpertise": {
+      "name": "阿卡姆專家",
+      "text": "在專家難度下贏得《狂熱之夜》戰役。"
+    },
+    "WhatIsThisStuffAnyway": {
+      "name": "這些東西到底是什麼？",
+      "text": "在《課外活動》中使用鍊金試劑擊敗“實驗體”。"
+    },
+    "NoVoidForYou": {
+      "name": "沒有虛空屬於你",
+      "text": "在從未擊敗追獵恐魔的情況下完成《博物館之夜》。"
+    },
+    "FirstRuleOfArkham": {
+      "name": "阿卡姆第一守則",
+      "text": "在《博物館之夜》中焚燬《死靈之書》。"
+    },
+    "AllAboard": {
+      "name": "全員登車",
+      "text": "在沒有任何無助的旅客離開場外的情況下完成《瘋狂列車》。"
+    },
+    "TheGangsAllHere": {
+      "name": "人都到齊了",
+      "text": "在《倖存者》中，讓以下角色在《敦威治遺產》中全部存活：",
+      "items": {
+        "DrHenryArmitage": "亨利·阿米蒂奇博士",
+        "ZebulonWhateley": "西布倫·沃特雷",
+        "DrFrancisMorgan": "佛朗西斯·摩爾根博士",
+        "EarlSawyer": "厄爾·索耶",
+        "ProfessorWarrenRice": "沃倫·萊斯教授"
+      }
+    },
+    "NoBroodLeftBehind": {
+      "name": "一個幼體也不留",
+      "text": "在《無維無形》中，不讓任何猶格·索托斯的幼體逃入荒野。"
+    },
+    "RemindMeNotToPissHerOff": {
+      "name": "提醒我別惹她生氣",
+      "text": "在內奧米·歐巴尼恩由你控制時，擊敗任一版本的賽斯·畢曉普。"
+    },
+    "Eureka": {
+      "name": "我找到了！",
+      "text": "辨認出奇怪的溶液。"
+    },
+    "BeyondWhatVeil": {
+      "name": "帷幕彼端是什麼？",
+      "text": "在未被擊敗的情況下，從帷幕彼端承受10點傷害。"
+    },
+    "HereWeGoAgain": {
+      "name": "又來了",
+      "text": "讓亨利·阿米蒂奇博士、佛朗西斯·摩爾根博士與沃倫·萊斯教授同時在場上。"
+    },
+    "BirdHunting": {
+      "name": "獵鳥",
+      "text": "在一個回合內擊敗3只夜鷹。"
+    },
+    "TheyArentGettingAwayWithThis": {
+      "name": "他們不會就這樣逍遙法外",
+      "text": "以“煙罐”皮特的身份贏得《敦威治遺產》戰役，並且公爵被列在“獻祭給猶格·索托斯”之下。"
+    },
+    "TabulaRasa": {
+      "name": "白板",
+      "text": "贏得《敦威治遺產》戰役時，混亂袋中沒有石板或遠古之物標記。"
+    },
+    "DunwichLineInTheSand": {
+      "name": "沙上一線",
+      "text": "在至少有三張生效的最後通牒的情況下贏得《敦威治遺產》戰役。"
+    },
+    "DunwichExpertise": {
+      "name": "敦威治專家",
+      "text": "在專家難度下贏得《敦威治遺產》戰役。"
+    },
+    "FairWarning": {
+      "name": "事先警告",
+      "text": "在一次完整遊玩《謝幕》的過程中，擊敗皇家密使三次。"
+    },
+    "FirstSteps": {
+      "name": "第一步",
+      "text": "在《最後的王者》中審問以下要人：",
+      "items": {
+        "ConstanceDumaine": "康斯坦絲·杜梅因",
+        "SebastienMoreau": "塞巴斯蒂安·莫羅",
+        "JordanPerry": "喬丹·佩裡",
+        "AshleighClarke": "阿什莉·克拉克",
+        "IshimaruHaruko": "石丸春子"
+      }
+    },
+    "CrashingTheParty": {
+      "name": "不請自來",
+      "text": "在《最後的王者》中擊敗瘋狂版本的黛安娜·迪瓦恩。"
+    },
+    "ForPryingEyes": {
+      "name": "窺探者",
+      "text": "在《往事回聲》中，將隱藏的圖書館加入勝利牌區。"
+    },
+    "TheCuckoosNest": {
+      "name": "布穀鳥的巢",
+      "text": "在《邪穢誓約》中，讓丹尼爾·契斯特菲爾德在某位調查員控制之下時撤退。"
+    },
+    "TakeALookAtThis": {
+      "name": "來看看這個！",
+      "text": "在《邪穢誓約》中與瘋狂之主談判。"
+    },
+    "ThePathOfDeath": {
+      "name": "死亡之路",
+      "text": "在《蒼白麵具》中，使用你的黑瑪瑙釦環找到一條捷徑。"
+    },
+    "GuessingGame": {
+      "name": "猜謎遊戲",
+      "text": "在《黑星升起》中，先將其中一副密謀牌組推進到最後一張密謀，再推進另一副密謀牌組的第一張密謀。"
+    },
+    "HasturMadeMeDoIt": {
+      "name": "都是哈斯塔的錯",
+      "text": "在你手中有一張附身詭計時，於《卡城幽影》中擊敗哈斯塔。"
+    },
+    "SayMyName": {
+      "name": "叫我的名字",
+      "text": "在你聽從丹尼爾的警告後，於同一個劇本（或其準備階段）中大聲念出“哈斯塔”的名字七次或以上。"
+    },
+    "GetBackHere": {
+      "name": "給我回來",
+      "text": "贏得《卡爾克薩之路》戰役，且從未在蒼白麵具下的男子在場時結束一個劇本。"
+    },
+    "ThePathIsFalse": {
+      "name": "道路是虛假的",
+      "text": "以8點懷疑贏得《卡爾克薩之路》戰役。"
+    },
+    "ThePathIsReal": {
+      "name": "道路是真實的",
+      "text": "以8點確信贏得《卡爾克薩之路》戰役。"
+    },
+    "ThePathIsMine": {
+      "name": "道路是我的",
+      "text": "以懷疑與確信總和少於2點贏得《卡爾克薩之路》戰役。"
+    },
+    "CarcosaLineInTheSand": {
+      "name": "沙上一線",
+      "text": "在至少有三張生效的最後通牒的情況下贏得《卡爾克薩之路》戰役。"
+    },
+    "CarcosaExpertise": {
+      "name": "卡爾克薩專家",
+      "text": "在專家難度下贏得《卡爾克薩之路》戰役。"
+    },
+    "WhyDidItHaveToBeSnakes": {
+      "name": "為什麼偏偏是蛇？",
+      "text": "在《失落的時代》戰役中擊敗二十個蛇類敵人。"
+    },
+    "WatchThemUnravel": {
+      "name": "看著他們土崩瓦解",
+      "text": "在一次完整遊玩《命運之線》的過程中，完成全部四副場景牌組。"
+    },
+    "HopeForHumanity": {
+      "name": "人類的希望",
+      "text": "在《界限彼端》中，恢復伊塔卡對人類的信心。"
+    },
+    "Scenario5What": {
+      "name": "第五劇本？什麼？",
+      "text": "跳過《久遠腹地》第一部分。"
+    },
+    "BeyondPerfection": {
+      "name": "超越完美",
+      "text": "在一次完整遊玩中，完成《天機之城》第二場景的全部八項任務。"
+    },
+    "IRememberEverything": {
+      "name": "我記得一切！",
+      "text": "在《天機之城》中恢復亞歷山德羅的記憶。"
+    },
+    "Patricide": {
+      "name": "弒父",
+      "text": "在《幽嘶深淵》中擊敗伊格。"
+    },
+    "HesGotAPoint": {
+      "name": "他說得有道理",
+      "text": "在《破碎永世》中站在亞歷山德羅一邊。"
+    },
+    "ValusiaSoundsGreat": {
+      "name": "瓦盧西亞聽起來不錯",
+      "text": "在《破碎永世》中站在伊塔卡一邊。"
+    },
+    "IveBuiltUpAnImmunity": {
+      "name": "我已經產生了免疫",
+      "text": "在從未中毒的情況下贏得《失落的時代》戰役。"
+    },
+    "WeHaveAnUnderstanding": {
+      "name": "我們達成了一致",
+      "text": "在從未對瓦盧西亞的預示者造成任何傷害的情況下贏得《失落的時代》戰役。"
+    },
+    "WhoNeedsAnyOfThisJunk": {
+      "name": "誰需要這些破爛？",
+      "text": "在未購買任何補給的情況下贏得《失落的時代》戰役。"
+    },
+    "DontTreadOnMe": {
+      "name": "別踩我",
+      "text": "在你的戰役紀錄中，“伊格之怒”下沒有任何計數記錄的情況下贏得《失落的時代》戰役。"
+    },
+    "BaneOfYig": {
+      "name": "伊格的禍根",
+      "text": "在你的戰役紀錄中，“伊格之怒”下記錄了25個或以上計數的情況下贏得《失落的時代》戰役。"
+    },
+    "IfICouldTurnBackTime": {
+      "name": "如果我能倒轉時間",
+      "text": "開闢你自己的道路，解鎖第九劇本，並贏得《失落的時代》戰役。"
+    },
+    "YothExpertise": {
+      "name": "幽嘶專家",
+      "text": "在專家難度下贏得《失落的時代》戰役。"
+    },
+    "WhoYouGonnaCall": {
+      "name": "你要找誰？",
+      "text": "在整個戰役中擊敗13個幽靈或靈體敵人。被棄掉或加入勝利牌區的敵人不計入。"
+    },
+    "SaviorOfHumanity": {
+      "name": "人類的救世主",
+      "text": "救出《死亡門前》中出現的每一個銀暮祕社敵人。"
+    },
+    "TenOutOfTenWouldReadAgain": {
+      "name": "十分滿分，還會再讀",
+      "text": "在整個戰役中，使用《黑書》的能力累計承受10點恐懼。"
+    },
+    "CarlShmarl": {
+      "name": "卡爾·沙馬爾",
+      "text": "成為銀暮祕社核心圈的一員，然後在《聚合幻滅》中背叛他們。"
+    },
+    "TheThreefoldRule": {
+      "name": "三重法則",
+      "text": "與艾琳聯手，並在《聚合幻滅》中背叛她的集會。"
+    },
+    "NewWorldOrder": {
+      "name": "世界新秩序",
+      "text": "協助銀暮祕社贏得《萬象無終》戰役。"
+    },
+    "ImmortalitySoundsNice": {
+      "name": "永生聽起來不錯",
+      "text": "協助安妮特的集會贏得《萬象無終》戰役。"
+    },
+    "MoreLikeExcursion": {
+      "name": "更像是遠足",
+      "text": "在沒有發生任何一次入侵的情況下完成《混沌魔掌》。"
+    },
+    "MemberThese": {
+      "name": "還記得這些嗎？",
+      "text": "發現以下紀念品：",
+      "items": {
+        "MesmerizingFlute": "迷人的長笛",
+        "KeziahsFormulae": "基希亞的配方",
+        "RitualComponents": "儀式材料",
+        "WornCrucifix": "磨損的十字架",
+        "ScrapOfTornShadow": "撕裂之影的碎片",
+        "WispOfSpectralMist": "幽靈迷霧的一縷",
+        "StrangeIncantation": "奇異的咒語",
+        "CornHuskDoll": "玉米殼娃娃",
+        "GilmansJournal": "吉爾曼的日誌",
+        "BloodyTreeCarvings": "血跡斑斑的樹刻"
+      }
+    },
+    "CaseClosed": {
+      "name": "案件了結",
+      "text": "將以下每個角色從可怕的命運中救出：",
+      "items": {
+        "ValentinoRivas": "瓦倫蒂諾·裡瓦斯",
+        "GavriellaMizrah": "加弗瑞拉·米茲拉克",
+        "PennyWhite": "佩妮·懷特",
+        "JeromeDavids": "傑羅姆·戴維斯"
+      }
+    },
+    "MusicOfTheOuterGods": {
+      "name": "外神之歌",
+      "text": "接受你的命運，加入阿撒托斯的吹笛人，以此贏得《萬象無終》戰役。"
+    },
+    "WeaverOfShadowAndMist": {
+      "name": "織影繪霧者",
+      "text": "拒絕你的命運，通過製作一個用以封印阿撒托斯的法術，贏得《萬象無終》戰役。"
+    },
+    "FinePrint": {
+      "name": "附加條款",
+      "text": "在《阿撒托斯的黑書》上籤下你的名字，以此贏得《萬象無終》戰役。"
+    },
+    "SpeakTheWordsAloud": {
+      "name": "大聲念出咒語",
+      "text": "通過發現並逆轉一段古老的咒語，贏得《萬象無終》戰役。"
+    },
+    "CircleExpertise": {
+      "name": "萬象專家",
+      "text": "在專家難度下贏得《萬象無終》戰役。"
+    },
+    "OneFirstLastJob": {
+      "name": "金盆洗手",
+      "text": "在任意難度下完整通關一次《沉沒之城》戰役。"
+    },
+    "SeasonTwo": {
+      "name": "第二季",
+      "text": "在困難或專家模式下，用來自四個不同先前戰役的四名調查員完成戰役。目前無法獲得：這需要尚未實現的史詩戰役模式。"
+    },
+    "CliffDiver": {
+      "name": "跳崖者",
+      "text": "在整個戰役中從未帶上潛水服。"
+    },
+    "ThisIsACoup": {
+      "name": "這是一場政變",
+      "text": "在《金盆洗手》中，只使用第三場景 a 的談判能力，就擊敗內奧米·歐巴尼恩和薩迪·謝爾頓。"
+    },
+    "ThoroughSearch": {
+      "name": "徹底搜查",
+      "text": "在所有地點都已翻開的情況下結束《西牆》。"
+    },
+    "TidalFlipMinigame": {
+      "name": "潮汐翻轉小遊戲",
+      "text": "在每個地點都已翻開且沒有被淹沒的情況下完成《淹沒城區》。"
+    },
+    "NoAcolyteLeftBehind": {
+      "name": "一個祭司也不留",
+      "text": "在《養育場》中救出5名邪教徒。"
+    },
+    "KillTheAdds": {
+      "name": "先殺小怪",
+      "text": "在《養育場》中，僅使用母親的強制效果擊敗她。"
+    },
+    "InTheDeepEnd": {
+      "name": "深處之境",
+      "text": "在每個地點都已完全被淹沒後，攜帶潮汐碑匾逃離《大祕庫》。"
+    },
+    "SorryDidntSeeYouThere": {
+      "name": "抱歉，沒看見你",
+      "text": "在巨型暴君出現後，未移動大升降機即擊敗《古代議庭》。"
+    },
+    "SkyRider": {
+      "name": "天空騎士",
+      "text": "在一局《黑曜石峽谷》中，至少5次在露天天空中結束你的回合。"
+    },
+    "SkipToTheEnd": {
+      "name": "直接跳到結局",
+      "text": "在《沉睡者墓穴》中擊敗克蘇魯。"
+    },
+    "AlienSchoolDropout": {
+      "name": "外星學校輟學生",
+      "text": "在完成戰役的過程中，一個外星字符也不翻譯。"
+    },
+    "AlienSchoolGraduate": {
+      "name": "外星學校畢業生",
+      "text": "在一次完整遊玩《沉沒之城》戰役的過程中，翻譯全部26個外星字符。"
+    },
+    "EmptyHanded": {
+      "name": "空手而歸",
+      "text": "從拉萊耶歸來，且沒有收集任何“神器”故事支援。"
+    },
+    "WhyWontYouStayDead": {
+      "name": "為什麼你就是不肯死？！",
+      "text": "在一個戰役中，將窮途異魔至少加入勝利牌區20次。"
+    },
+    "DrownedCityLineInTheSand": {
+      "name": "沙上一線",
+      "text": "在至少有三張生效的最後通牒的情況下贏得《沉沒之城》戰役。"
+    },
+    "RlyehExpertise": {
+      "name": "拉萊耶專家",
+      "text": "在專家難度下贏得《沉沒之城》戰役。"
+    },
+    "WithYourPowersCombined": {
+      "name": "合眾之力……",
+      "text": "在獲得以下神器的情況下完成《沉沒之城》戰役：",
+      "items": {
+        "BarrierNode": "屏障節點",
+        "GrislyMask": "駭人“面具”",
+        "ObsidianClaw": "黑曜石之爪",
+        "TidalTablet": "潮汐碑匾",
+        "ShardOfYchlecht": "伊奇萊特的碎片",
+        "HorrorInClay": "黏土恐怖"
+      }
+    },
+    "Obligations": {
+      "name": "義務",
+      "text": "在完成以下任務的情況下完成《沉沒之城》戰役：",
+      "items": {
+        "WalkInFaith": "信仰之行",
+        "DreamsOfDestruction": "毀滅之夢",
+        "ToeTheLine": "堅守底線",
+        "DoNoHarm": "不傷害他人",
+        "GoodMoney": "好錢",
+        "NoPlaceLikeHome": "沒有比家更好的地方",
+        "ProveYourWorth": "證明你的價值",
+        "PlumbTheDepths": "探究深淵"
+      }
+    },
+    "DoYouAlwaysFollowOrders": {
+      "name": "你總是服從命令嗎？",
+      "text": "在《睡夢之門外》中不偏離道路。"
+    },
+    "AwwButTheyreSoCute": {
+      "name": "哎呀，但它們太可愛了",
+      "text": "在《睡夢之門外》中不擊敗任何一個祖格敵人。"
+    },
+    "LosingMyReligion": {
+      "name": "失去我的信仰",
+      "text": "在一次完整遊玩中，於《尋覓卡達斯》中找到並揭示全部10個眾神之印。"
+    },
+    "FantasyFlightGamesDoesNotCondoneAccomplishingThisAchievement": {
+      "name": "Fantasy Flight Games（®）不認可達成此成就",
+      "text": "在《尋覓卡達斯》中違反烏撒的律法。"
+    },
+    "TacticalEspionageAction": {
+      "name": "戰術間諜行動",
+      "text": "在每位調查員的警戒等級都為零的情況下完成《月之暗面》。"
+    },
+    "MoonLizardsIDontBelieveTheyExist": {
+      "name": "月蜥？我不相信它們存在",
+      "text": "在《月之暗面》中擊敗月蜥。"
+    },
+    "BarkhamHorrorEnthusiast": {
+      "name": "巴克姆恐怖愛好者",
+      "text": "使用貓類盟友或狗類盟友的攻擊能力，擊敗一個或多個土星貓。"
+    },
+    "OnlyWayToBeSure": {
+      "name": "這是確保的唯一方法",
+      "text": "在《神居之所》中將不可描述的高階祭司的剩餘生命值降至1，然後仍將其推入井中。"
+    },
+    "GiveThemSomethingToTalkAbout": {
+      "name": "給他們一些談資",
+      "text": "在《神居之所》的同一個回合中，將奈亞拉托提普的每一種隱藏形態都加入勝利牌區。"
+    },
+    "ThisIsntEvenMyFinalForm": {
+      "name": "這甚至還不是我的最終形態！",
+      "text": "在《神居之所》中揭露並擊敗奈亞拉托提普的真實形態。"
+    },
+    "DontTellAnyoneBut": {
+      "name": "別告訴任何人，但是……",
+      "text": "在《神居之所》中，使用大禮堂的能力，將6張不同的隱藏卡牌交給另一位調查員。"
+    },
+    "DreamQuestLineInTheSand": {
+      "name": "沙上一線",
+      "text": "在至少有三張生效的最後通牒的情況下贏得《夢境探索》戰役。"
+    },
+    "DreamlandsExpertise": {
+      "name": "夢境之地專家",
+      "text": "在專家難度下贏得《夢境探索》戰役。"
+    },
+    "BewareTheBlackCat": {
+      "name": "小心黑貓",
+      "text": "以“好吧，好吧，就依你所說”的結局完成《食夢者》戰役，並記錄在你的戰役紀錄中。"
+    },
+    "ReunitedAndItFeelsSoGood": {
+      "name": "重聚，感覺真好",
+      "text": "將《食夢者》作為一個相互連接的八部分戰役贏得，並讓兩組人在尾聲中重聚。"
+    },
+    "EveryonesAFeministUntilThereIsASpiderAround": {
+      "name": "一旦有蜘蛛出現，人人都是女權主義者",
+      "text": "擊敗20個蜘蛛敵人。（蟲群卡牌不計入。）"
+    },
+    "TheCarterMethod": {
+      "name": "卡特療法",
+      "text": "讓每個地點都被感染，然後在《清醒噩夢》中將它們全部封印。"
+    },
+    "TheDoctorIsIn": {
+      "name": "醫生在此",
+      "text": "帶上瑪拉·辛哈醫生，並在《清醒噩夢》中不讓她承受任何傷害或恐懼。"
+    },
+    "DejaVu": {
+      "name": "似曾相識",
+      "text": "在《千形萬相的恐怖》中，結算每個地點上的每一個免費觸發能力（不包括第二場景中的神祕階梯）。"
+    },
+    "TheCasaLomaManeuver": {
+      "name": "卡薩洛馬戰術",
+      "text": "在《千形萬相的恐怖》中，讓不可名狀之物位於最高層樓梯，並藉此逃離無盡的階梯。"
+    },
+    "IRememberThisPlace": {
+      "name": "我記得這個地方",
+      "text": "在《無歸之地》中找到走出冥界的路。"
+    },
+    "BadAdvice": {
+      "name": "糟糕的建議",
+      "text": "在《無歸之地》中至少將每個地點翻開一次。"
+    },
+    "MarchOfTheGhouls": {
+      "name": "食屍鬼的進軍",
+      "text": "在《無歸之地》中，讓4個食屍鬼敵人附著於理查德·厄普頓·皮克曼。"
+    },
+    "TheIshimuraFlex": {
+      "name": "石丸的炫耀",
+      "text": "在同一個回合中，於《編織宇宙》中擊敗阿特拉克·納克亞的全部4條腿。"
+    },
+    "YouSpinMeRightRound": {
+      "name": "你把我轉得團團轉",
+      "text": "在《編織宇宙》中，確保阿特拉克·納克亞在同一個階段內旋轉完整的360度。"
+    },
+    "MasterOfUnlocking": {
+      "name": "開鎖大師",
+      "text": "在一個劇本的過程中，使用銀鑰匙累計取消至少10點恐懼。"
+    },
+    "WebOfDreamsLineInTheSand": {
+      "name": "沙上一線",
+      "text": "在至少有三張生效的最後通牒的情況下贏得《夢之網》戰役。"
+    },
+    "UnderworldExpertise": {
+      "name": "冥界專家",
+      "text": "在專家難度下贏得《夢之網》戰役。"
+    },
+    "WouldYouJustDieAlready": {
+      "name": "你就不能死掉嗎",
+      "text": "在《絕望深坑》中擊敗混生畸物5次或以上。"
+    },
+    "ElementaryDearDawson": {
+      "name": "簡單得很，親愛的道森",
+      "text": "在《艾蓮娜·哈珀失蹤案》中同時猜中正確的嫌疑人與藏身處。"
+    },
+    "AintNothinGonnaBreakMyStride": {
+      "name": "沒有什麼能打斷我的步伐",
+      "text": "在《深陷危局》中摧毀每一個屏障。"
+    },
+    "SpeedingTicket": {
+      "name": "超速罰單",
+      "text": "在《全速恐懼》中，不主動停下任何載具、不下車，也不進入任何一份《蜿蜒長路》，即抵達獵鷹岬通路。"
+    },
+    "YoureLockedInHereWithMe": {
+      "name": "你和我一起被困在這裡",
+      "text": "在沒有任何調查員被俘獲的情況下完成《霧中之光》。"
+    },
+    "FishOutOfWater": {
+      "name": "離水之魚",
+      "text": "在每位調查員仍穿著潛水服的情況下完成《暗潮之下》。"
+    },
+    "DontWakeDaddy": {
+      "name": "別吵醒爸爸",
+      "text": "在不吵醒達貢或海德拉的情況下，同時完成《達貢巢穴》與《暗潮之下》。"
+    },
+    "GoneFishing": {
+      "name": "去釣魚了",
+      "text": "擊敗20個深潛者敵人。"
+    },
+    "FullBuild": {
+      "name": "全套裝備",
+      "text": "同時裝備“浪蝕偶像”、“覺醒斗篷”和“伊哈·恩斯雷的頭冠”。"
+    },
+    "YouWakeUpInARoom": {
+      "name": "“你在一個房間裡醒來……”",
+      "text": "在整個《印斯茅斯暗潮》戰役中恢復以下每段記憶：",
+      "items": {
+        "AMeetingWithThomasDawson": "與托馬斯·道森的一次會面。",
+        "ABattleWithAHorrifyingDevil": "與一個可怕惡魔的一場戰鬥。",
+        "ADecisionToStickTogether": "一個團結在一起的決定。",
+        "AnEncounterWithASecretCult": "與一個祕密邪教的一次遭遇。",
+        "ADealWithJoeSargent": "與喬·薩金特的一筆交易。",
+        "AFollowedLead": "一條被追查的線索。",
+        "AnIntervention": "一次干預。",
+        "AJailbreak": "一次越獄。",
+        "DiscoveryOfAStrangeIdol": "發現一尊奇異的神像。",
+        "DiscoveryOfAnUnholyMantle": "發現一件邪惡的斗篷。",
+        "DiscoveryOfAMysticalRelic": "發現一件神祕的遺物。",
+        "AConversationWithMrMoore": "與摩爾先生的一次談話。",
+        "TheLifecycleOfADeepOne": "一個“深潛者”的生命週期。",
+        "AStingingBetrayal": "一次刺痛的背叛。",
+        "TheHorribleTruth": "可怕的真相。"
+      }
+    },
+    "BiggerFishToFry": {
+      "name": "還有更大的魚要炸",
+      "text": "在未擊敗任何一個深潛者敵人的情況下完成《印斯茅斯暗潮》戰役。"
+    },
+    "InnsmouthLineInTheSand": {
+      "name": "沙上一線",
+      "text": "在至少有三張生效的最後通牒的情況下贏得《印斯茅斯暗潮》戰役。"
+    },
+    "InnsmouthExpertise": {
+      "name": "印斯茅斯專家",
+      "text": "在專家難度下贏得《印斯茅斯暗潮》戰役。"
+    },
+    "SafeBet": {
+      "name": "穩妥之選",
+      "text": "在《亡命冰原》第一部分中，於掩蔽值為8的地點扎營。"
+    },
+    "LookAtAllThisStuff": {
+      "name": "看看這些東西！",
+      "text": "在《亡命冰原》中取得全部七件補給，並在《失落之峰》中將它們全部帶到山頂。"
+    },
+    "InYourHead": {
+      "name": "在你腦海中",
+      "text": "以勝利牌區中有九張故事牌結束《致命幻景》。"
+    },
+    "ChaosChaos": {
+      "name": "混亂混亂",
+      "text": "在《遠古者之城》中，累計收集並花費10把或以上的鑰匙。"
+    },
+    "KnockKnock": {
+      "name": "咚咚咚",
+      "text": "在《瘋狂之心》第一部分中，收集、激活並放置全部五枚封印。"
+    },
+    "MadWithPower": {
+      "name": "權力使人瘋狂",
+      "text": "在《瘋狂之心》第二部分中，同時橫置15張無名瘋狂。"
+    },
+    "ConstructAdditionalPylons": {
+      "name": "建造更多高塔",
+      "text": "在《瘋狂之心》第二部分中，使全部五座迷霧高塔倒塌，並保住性命逃離。"
+    },
+    "TheSoundOfMadness": {
+      "name": "瘋狂之聲",
+      "text": "在一局遊戲中抽到10張“忒咳哩-哩！”。"
+    },
+    "SorryImAllOutOfDogPuns": {
+      "name": "抱歉，我的狗狗雙關語用完了",
+      "text": "同時讓安雨與另外四張或以上標題中含有“狗”字的支援在場上。"
+    },
+    "KindOfAHatOnAHat": {
+      "name": "帽子上的帽子",
+      "text": "從背包中打出一把木製雪撬，然後立即使用其能力，將一個背包附著到它上面。"
+    },
+    "ThisWasYourIdea": {
+      "name": "這是你的主意",
+      "text": "在一個劇本中，使用威廉·戴爾教授的能力，從丹佛斯身上治療至少4點恐懼。"
+    },
+    "NoRespectForTheDead": {
+      "name": "對死者毫無敬意",
+      "text": "同時控制至少五張來自“失蹤者紀念”遭遇牌組的支援。"
+    },
+    "WukWukBoom": {
+      "name": "嗚嗚砰",
+      "text": "使用炸藥，同時擊敗兩隻巨型白化企鵝。"
+    },
+    "TheColdNeverBotheredMeAnyway": {
+      "name": "寒冷本來也從沒困擾過我",
+      "text": "在戰役結束時，混亂袋中有8個霜凍標記的情況下贏得《地球邊緣》戰役。"
+    },
+    "HellFrozeOver": {
+      "name": "地獄結冰了",
+      "text": "在戰役結束時，混亂袋中沒有霜凍標記的情況下贏得《地球邊緣》戰役。"
+    },
+    "AbandonedAndAlone": {
+      "name": "被拋棄的孤單",
+      "text": "在劇本中從未攜帶任何夥伴支援的情況下贏得《地球邊緣》戰役。"
+    },
+    "FriendsForever": {
+      "name": "永遠的朋友",
+      "text": "在每個劇本中都帶上同一位夥伴，確保其已直面心魔，並在其存活的情況下贏得《地球邊緣》戰役。"
+    },
+    "ThereAndBackAgain": {
+      "name": "去而復返",
+      "text": "與以下每位倖存者一起贏得《地球邊緣》戰役：",
+      "items": {
+        "DrAmyKensler": "艾米·肯斯勒博士",
+        "ProfWilliamDyer": "威廉·戴爾教授",
+        "Danforth": "丹佛斯",
+        "JamesCookieFredericks": "詹姆斯“餅乾”弗雷德里克斯",
+        "EliyahAshevak": "伊里亞·阿什瓦克",
+        "DrMalaSinha": "瑪拉·辛哈醫生",
+        "TakadaHiroko": "高田弘子",
+        "AveryClaypool": "艾弗裡·克萊普爾",
+        "RoaldEllsworth": "羅爾德·埃爾斯沃思"
+      }
+    },
+    "SnowLineInTheSand": {
+      "name": "雪上一線",
+      "text": "在至少有三張生效的最後通牒的情況下贏得《地球邊緣》戰役。"
+    },
+    "AntarcticExpertise": {
+      "name": "南極專家",
+      "text": "在專家難度下贏得《地球邊緣》戰役。"
+    },
+    "CluedIn": {
+      "name": "線索滿滿",
+      "text": "在《謎雨》中，不通過詭計牌花費或棄掉任何一個線索。"
+    },
+    "TakeThatGhulat": {
+      "name": "吃我一記，食屍鬼",
+      "text": "在《死亡酷暑》中確保沒有任何一名平民被殺。"
+    },
+    "WhatsInAName": {
+      "name": "名字裡有什麼？",
+      "text": "在《死亡酷暑》中告訴莧她的真名。"
+    },
+    "PorqueNoLosDos": {
+      "name": "為什麼不兩個都要？",
+      "text": "在《瘋星亂舞》中同時擊敗兩個德西的副本。"
+    },
+    "LostAndFound": {
+      "name": "失而復得",
+      "text": "在《暗中交易》中，於“揭露的線索”上沒有任何線索的情況下，取得扭曲反稜鏡的控制權。"
+    },
+    "ILikeTowerDefenseGames": {
+      "name": "我喜歡塔防遊戲",
+      "text": "在《戰爭瘡痍 I》中防守“猩紅紅衣騎士”，且沒有任何鑰匙節點被摧毀。"
+    },
+    "PlayWithYourFood": {
+      "name": "玩弄你的食物",
+      "text": "在《戰爭瘡痍 II》或《戰爭瘡痍 III》中，當紅衣騎士或謝幕的惡獸僅剩1點生命值時，從其身上奪取“法羅斯之光”。"
+    },
+    "MoreLikeDestroyedChimera": {
+      "name": "更像是“摧毀”的奇美拉",
+      "text": "在一次《如履薄冰》的遊戲中，擊敗虛空奇美拉的全部五種形態。"
+    },
+    "WhoWatchesTheWatcher": {
+      "name": "誰監視監視者？",
+      "text": "在《血色陰影》中解鎖一個隱藏的最終場景。"
+    },
+    "UnderMyUmbrella": {
+      "name": "在我的傘下",
+      "text": "在《苦痛之影》中，不讓朱三娘吞噬任何一個幽靈敵人。"
+    },
+    "AllHollow": {
+      "name": "全然空虛",
+      "text": "瞭解外神棲居之地，並前往那裡以解鎖《無痕跡》。"
+    },
+    "RedLooksGoodOnMe": {
+      "name": "紅色很適合我",
+      "text": "在《鑰匙議會》中加入紅色集會。"
+    },
+    "BloodyRedRevolution": {
+      "name": "血紅革命",
+      "text": "在《鑰匙議會》中推翻紅色集會。"
+    },
+    "ScarletWithYourPowersCombined": {
+      "name": "合眾之力……",
+      "text": "在一個回合內轉換5把鑰匙。"
+    },
+    "GiftOfGab": {
+      "name": "能說會道的天賦",
+      "text": "在一個戰役中，確保泰勒專員在你身上下達“說話”的命令3次。"
+    },
+    "ImJustHereForTheLocalCuisine": {
+      "name": "“我只是來嚐嚐當地美食”",
+      "text": "在一個戰役中，品嚐以下地點的美食，和/或光顧那裡的酒吧或咖啡館：馬拉喀什、哈瓦那、布宜諾斯艾利斯、東京與吉隆坡。"
+    },
+    "SpeedDemon": {
+      "name": "速度惡魔",
+      "text": "在時間僅過去17或更少的情況下贏得《緋紅密鑰》戰役。"
+    },
+    "TrustNobody": {
+      "name": "誰也不信",
+      "text": "在混亂袋中有4個遠古之物標記，且從未移除任何遠古之物標記的情況下贏得《緋紅密鑰》戰役。"
+    },
+    "TrustEverybody": {
+      "name": "誰都相信",
+      "text": "在混亂袋中有4個石板標記，且從未移除任何石板標記的情況下贏得《緋紅密鑰》戰役。"
+    },
+    "HereIsYourBadge": {
+      "name": "這是你的徽章",
+      "text": "贏得《緋紅密鑰》戰役，並在基金會中獲得永久職位。"
+    },
+    "KeyToMyHeart": {
+      "name": "我心的鑰匙",
+      "text": "在整個《緋紅密鑰》戰役中收集以下每一把鑰匙：",
+      "items": {
+        "TheEyeOfRavens": "渡鴉之眼",
+        "TheLastBlossom": "末綻之花",
+        "TheLightOfPharos": "法羅斯之光",
+        "TheSableGlass": "玄喪之鏡",
+        "TheWeepingLady": "慟哭女士",
+        "TheTwistedAntiprism": "扭曲反稜鏡",
+        "TheShadeReaper": "影穡",
+        "TheMirroringBlade": "鏡刃",
+        "TheBaleEngine": "災禍引擎",
+        "TheRuinousChime": "災毀之鐘",
+        "TheWellspringOfFortune": "時運泉源"
+      }
+    },
+    "ScarletLineInTheSand": {
+      "name": "沙上一線",
+      "text": "在至少有三張生效的最後通牒的情況下贏得《緋紅密鑰》戰役。"
+    },
+    "GlobalExpertise": {
+      "name": "全球專家",
+      "text": "在專家難度下贏得《緋紅密鑰》戰役。"
+    },
+    "Aperitif": {
+      "name": "開胃酒",
+      "text": "在任意難度下完整通關一次《鐵杉谷盛宴》戰役。"
+    },
+    "Unshattered": {
+      "name": "未曾破碎",
+      "text": "在本戰役中達成每一種結局。",
+      "items": {
+        "MarquezSacrificedHerself": "馬爾克斯博士為山谷犧牲了自己",
+        "TheInvestigatorsSacrificedThemselves": "調查員們為山谷犧牲了自己",
+        "TheValeWasSaved": "山谷得救了",
+        "TheValeBurned": "山谷燃燒了",
+        "BarelySurvivedTheFeast": "調查員們勉強在盛宴中活了下來",
+        "BecameTheTrueFeast": "調查員們成為了真正的盛宴"
+      }
+    },
+    "AStrongSilentType": {
+      "name": "沉默寡言的強者",
+      "text": "在未主動觸發任何典籍條目的情況下完成《鐵杉谷盛宴》戰役。"
+    },
+    "ColourOutsideTheLines": {
+      "name": "出格上色",
+      "text": "在一次完整遊玩中，跳過《扭曲空洞》與《最長一夜》。"
+    },
+    "LifeOfTheParty": {
+      "name": "派對之魂",
+      "text": "在每位居民的關係等級都達到2或以上的情況下完成《鐵杉谷盛宴》戰役。"
+    },
+    "DancingQueen": {
+      "name": "跳舞皇后",
+      "text": "在《第二個夜晚》序幕中，與4位不同的居民共舞。"
+    },
+    "AudreyIII": {
+      "name": "奧黛麗三世",
+      "text": "在與一株擁有10或更多過度生長的毒花交戰的情況下完成一個劇本。"
+    },
+    "HoldOnToYourPotatoes": {
+      "name": "抓緊你的土豆！",
+      "text": "在你控制一名居民和稜柱碎片支援的情況下，完成《巖間密語》。"
+    },
+    "DreamHomeBreakover": {
+      "name": "夢中之家的崩壞",
+      "text": "在勝利牌區中有10個地點的情況下完成《漢洛克莊園》。"
+    },
+    "SettlingTheScore": {
+      "name": "清算舊賬",
+      "text": "在《深沼之物》中擊敗深沼之物。"
+    },
+    "HereCrabbyCrabby": {
+      "name": "“過來，螃蟹寶寶！”",
+      "text": "在《失落的姐妹》中，讓鱟類雜種至少翻面8次。"
+    },
+    "ADifferentKindOfStingOps": {
+      "name": "另一種刺探行動",
+      "text": "在未召喚族群蟲後的情況下完成《寂靜荒野》。"
+    },
+    "WaitTheresNoShroudedShrine": {
+      "name": "等等，沒有蒙紗神龕嗎？",
+      "text": "在單獨模式下存活《扭曲空洞》，直至黑暗等級達到至少10。"
+    },
+    "BearNecessities": {
+      "name": "熊的必需品",
+      "text": "僅使用劇本牌的效果，在《最長一夜》中擊敗類熊混種。"
+    },
+    "LetsDoTheTimeWarp": {
+      "name": "來做時間曲折吧！",
+      "text": "在《序幕：最後的夜晚》中完成“送去屠宰的羔羊”結算。"
+    },
+    "OblivionShmoblivion": {
+      "name": "遺忘，什麼遺忘",
+      "text": "在勝利牌區中有每個宇宙使者敵人的情況下贏得《山谷的命運》。"
+    },
+    "HighDive": {
+      "name": "高空跳水",
+      "text": "在《山谷的命運》中為山谷犧牲自己。"
+    },
+    "BestFriendsForever": {
+      "name": "永遠的好朋友！",
+      "text": "與以下居民的關係等級達到6：",
+      "items": {
+        "LeahAtwood": "莉亞．阿特伍德",
+        "SimeonAtwood": "西緬．阿特伍德",
+        "RiverHawthorne": "瑞弗．霍桑",
+        "GideonMizrah": "基甸·米茲拉克",
+        "WilliamHemlock": "威廉·漢洛克"
+      }
+    },
+    "KnowYourPlace": {
+      "name": "認清你的位置",
+      "text": "在蕾切爾嬤嬤的關係等級為3或以上的情況下贏得《鐵杉谷盛宴》戰役。"
+    },
+    "HeartOfSteel": {
+      "name": "鋼鐵之心",
+      "text": "在朱迪斯·帕克的關係等級為7的情況下贏得《鐵杉谷盛宴》戰役。"
+    },
+    "HoldingOutForAHimbo": {
+      "name": "在等一個猛男",
+      "text": "在希奧·彼得斯的關係等級為7的情況下贏得《鐵杉谷盛宴》戰役。"
+    },
+    "CaptivatingScream": {
+      "name": "迷人的尖叫",
+      "text": "以帕特里斯·海瑟薇的身份贏得《鐵杉谷盛宴》戰役。"
+    },
+    "HemlockLineInTheSand": {
+      "name": "沙上一線",
+      "text": "在至少有三張生效的最後通牒的情況下贏得《鐵杉谷盛宴》戰役。"
+    },
+    "HemlockExpertise": {
+      "name": "鐵杉谷專家",
+      "text": "在專家難度下贏得《鐵杉谷盛宴》戰役。"
+    },
+    "HideAndSeek": {
+      "name": "捉迷藏",
+      "text": "在《血之河》中，於議程 2a 推進之前擊敗朱莉婭·斯特恩。"
+    },
+    "FriendlyNeighborhoodInvestigator": {
+      "name": "友善的街坊調查員",
+      "text": "在《血之河》中，不讓任何一個平民敵人被擊敗。"
+    },
+    "TrophyCollector": {
+      "name": "獎盃收藏家",
+      "text": "將澤布拉莫阿拉的獠牙加入任意調查員的牌組。"
+    },
+    "NoMeatSlabUnhooked": {
+      "name": "沒有肉塊被摘下",
+      "text": "在所有地點都已翻開、且地點上沒有剩餘線索的情況下完成《新地平線》。"
+    },
+    "FilingPaperwork": {
+      "name": "歸檔文件",
+      "text": "將偽造許可或血歌加入任意調查員的牌組。"
+    },
+    "ThatLlLearnHim": {
+      "name": "這會給他一個教訓",
+      "text": "在《新地平線》中，使用澤布拉莫阿拉的巢穴能力，由你擊敗澤布拉莫阿拉。"
+    },
+    "SafetyInspector": {
+      "name": "安全檢查員",
+      "text": "在《新地平線》中，不讓任何一個平民敵人被擊敗。"
+    },
+    "ThanksForYourVote": {
+      "name": "感謝你的支持",
+      "text": "將查理·凱恩加入任意調查員的牌組。"
+    },
+    "HellHathNoFury": {
+      "name": "地獄沒有比憤怒更可怕的東西",
+      "text": "在《血金》中，讓朱莉婭·斯特恩由她親手擊敗霍華德·威爾克斯。"
+    },
+    "LookOutBelow": {
+      "name": "下面小心",
+      "text": "在《血金》中，使用陽臺地點的能力擊敗霍華德·威爾克斯。"
+    },
+    "APartyEveryoneCanEnjoy": {
+      "name": "一場人人都能享受的派對",
+      "text": "在《血金》中，不讓任何一個平民敵人被擊敗。"
+    },
+    "IfYouCantBeatThem": {
+      "name": "如果你無法打敗他們……",
+      "text": "在勝利牌區中放有每一張可用的可疑賓客副本的情況下完成《血金》劇本。"
+    },
+    "YouGotRedOnYou": {
+      "name": "你身上沾了紅色",
+      "text": "在同一個回合內，在你的調查員身上封印3個{blood}標記。"
+    },
+    "DontForgetYourPPE": {
+      "name": "別忘了你的個人防護裝備",
+      "text": "在混亂袋中有0個{blood}標記的情況下完成《子女之血》。"
+    },
+    "BathedInBlood": {
+      "name": "沐浴在血中",
+      "text": "在混亂袋中有12個{blood}標記的情況下完成《子女之血》。"
+    },
+    "AndAllIGotWereTheseBloodyFangs": {
+      "name": "我得到的只有這些血腥的獠牙",
+      "text": "解鎖“澤布拉莫阿拉的選民”戰役獎勵卡。"
+    },
+    "ItsPartOfMyBackstory": {
+      "name": "這是我背景故事的一部分",
+      "text": "與以下調查員一起完成《子女之血》：",
+      "items": {
+        "DanielaReyes": "丹妮拉·雷耶絲",
+        "MigueldelaCruz": "米格爾·德·拉·克魯茲"
+      }
+    },
+    "WaterfrontWetWork": {
+      "name": "濱水區的溼活",
+      "text": "在以下難度下完成《子女之血》戰役：",
+      "items": {
+        "Easy": "簡單",
+        "Standard": "標準",
+        "Hard": "困難",
+        "Expert": "專家"
+      }
+    }
+  },
+  "clearCampaign": "清除戰役",
+  "clearOne": "清除此成就",
+  "clearCampaignConfirm": "清除{campaign}中所有已獲得的成就？此操作無法撤銷。",
+  "clearOneConfirm": "清除成就“{name}”？此操作無法撤銷。",
+  "parts": {
+    "theDreamQuest": "夢境探索",
+    "theWebOfDreams": "夢之網"
+  }
+}

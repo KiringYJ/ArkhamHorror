@@ -1,0 +1,1947 @@
+{
+  "addCardToDeck": "將{name}加入牌組",
+  "doNotAddCardToDeck": "不將{name}加入牌組",
+  "addCurseTokens": "向混亂袋中添加1個{'{'}curse{'}'}標記 | 向混亂袋中添加{count}個{'{'}curse{'}'}標記",
+  "addSupply": "增加補給",
+  "addToHand": "將{name}加入手牌",
+  "addToHandSimple": "加入手牌",
+  "anyInvestigatorTests": "任意調查員檢定{'{'}{skill}{'}'}({count})",
+  "applyResults": "應用結果",
+  "assets": "支援",
+  "attacksYou": "{name}攻擊你",
+  "thisEnemyAttacksYou": "此敵人攻擊你",
+  "automaticallyEvade": "自動躲避{name}",
+  "automaticallyEvadeAnotherEnemy": "自動躲避另一個敵人",
+  "automaticallyEvadeThatEnemy": "自動躲避那個敵人",
+  "automaticallyFailToDraw": "自動失敗以抽取{count}",
+  "automaticallyHandleAll": "自動處理所有",
+  "automaticallySucceed": "自動成功",
+  "cancelDamage": "取消1點傷害 | 取消{count}點傷害",
+  "cancelEffect": "取消效果",
+  "cancelHorror": "取消1點恐懼 | 取消{count}點恐懼",
+  "cancelHorrorAndDamage": "取消恐懼和傷害",
+  "cancelRevelationEffect": "取消揭示效果",
+  "cancelMove": "取消移動效果",
+  "changeSlot": "將{name}的槽位改為@:{slot}槽位",
+  "changeEmptySlot": "將空的@:{fromSlot}槽位改為@:{slot}槽位",
+  "chaosTokenRemoveToPool": "移至供應堆",
+  "chaosTokenReturnToBag": "放回混亂袋",
+  "chooseAfterSkillTestEffect": "選擇技能檢定後的效果來結算",
+  "chooseAgility": "選擇敏捷",
+  "chooseCommitOrder": "多張提交的卡牌有提交時效果，選擇結算順序",
+  "chooseCombat": "選擇戰鬥",
+  "chooseCultist": "選擇{'{'}cultist{'}'}",
+  "chooseElderThing": "選擇{'{'}elderThing{'}'}",
+  "chooseIntellect": "選擇知識",
+  "chooseNextInTurnOrder": "按回合順序選擇下一個",
+  "choosePlayerToTakeTurn": "選擇調查階段開始的調查員",
+  "chooseSkull": "選擇{'{'}skull{'}'}",
+  "chooseTablet": "選擇{'{'}tablet{'}'}",
+  "chooseTarotReadingType": "選擇塔羅解讀類型",
+  "chooseWillpower": "選擇意志",
+  "chooseTrauma": "分配創傷",
+  "chooseInvestigatorToTakeControlOf": "選擇調查員控制{name}",
+  "chooseTwoCardsToRotate": "選擇兩張卡牌旋轉",
+  "clues": "線索",
+  "cluesToPlace": "放置線索",
+  "cluesToMove": "移動線索",
+  "commitToSkillTest": "投入技能檢定",
+  "continue": "繼續",
+  "continueHavingDiscarded": "在棄掉1張卡牌後繼續 | 在棄掉{count}張卡牌後繼續",
+  "damageEnemy": "對敵人造成傷害",
+  "dealDamage": "造成{count}點傷害",
+  "dealDirectDamage": "造成{count}點直接傷害",
+  "dealHorror": "造成{count}點恐懼",
+  "dealAdditionalDamage": "造成+{count}點傷害",
+  "dealDirectDamageAndHorror": "造成{damage}點直接傷害和{horror}點直接恐懼",
+  "discard": "棄牌",
+  "dontShuffle": "不要",
+  "discardAssets": "丟棄你控制的1張支援 | 丟棄你控制的{count}張支援",
+  "discardAllyAssetFromPlay": "從場上棄掉1張你控制的盟友支援",
+  "discardAllyAssetsFromHand": "從你的手牌中棄掉所有盟友支援",
+  "discardATerror": "棄掉1張恐懼卡",
+  "addCardToHandQuestion": "將1張卡牌加入手牌？",
+  "discardCardQuestion": "棄掉1張卡牌？",
+  "discardName": "棄掉{name}",
+  "discardThatAsset": "丟棄那張支援",
+  "discardCards": "丟棄1張手牌 | 丟棄{count}張手牌",
+  "discardCardsWithMatchingIcons": "棄掉至少包含1個{'{'}{skillIcon}{'}'}圖標的卡牌 | 棄掉總計至少包含{count}個{'{'}{skillIcon}{'}'}圖標的卡牌",
+  "discardFromHand": "從手牌中棄牌",
+  "discardAllCardsFromHand": "棄掉你的所有手牌",
+  "discardCardsFromHand": "從你的手牌中選擇並棄掉1張牌 | 從你的手牌中選擇並棄掉{count}張牌",
+  "discardCardsFromHandUpTo": "從你的手牌中選擇並棄掉至多1張牌 | 從你的手牌中選擇並棄掉至多{count}張牌",
+  "discardRandomCardsFromHand": "從你的手牌中隨機棄掉1張牌 | 從你的手牌中隨機棄掉{count}張牌",
+  "discardFromPlay": "從遊戲區域內棄牌",
+  "discardTopOfYourDeck": "棄掉你抽牌堆頂的牌 | 棄掉你抽牌堆頂的{count}張牌",
+  "discardTopOfEncounterDeck": "棄掉遭遇牌組頂的牌 | 棄掉遭遇牌組頂的{count}張牌",
+  "discoverAdditionalClues": "額外發現1個線索 | 額外發現{count}個線索",
+  "discoverAtYourLocation": "發現你所在地點的1個線索 | 發現你所在地點的{count}個線索",
+  "discoverClueAt": "在{name}發現線索",
+  "discoverClueAtThisLocation": "在此地點發現1個線索",
+  "discoverCluesAtConnecting": "在一個相連地點發現1個線索 | 在一個相連地點發現{count}個線索",
+  "discoverNormally": "正常發現",
+  "disengageAll": "解除所有交戰狀態",
+  "disengageAndMove": "脫離與每個敵人的交戰狀態並移動到一個相連地點",
+  "disengageOtherEnemies": "解除與其他每個敵人的交戰狀態",
+  "doNothing": "什麼都不做",
+  "doNotAddCardsToHand": "不將任何卡牌加入手牌",
+  "doNotAddStartingCard": "不將起始卡牌加入手牌",
+  "doNotAddToHand": "不加入手牌",
+  "doNotApplyDamageToConcealed": "不對隱蔽卡應用傷害",
+  "doNotChooseOtherLocation": "不選擇其他地點",
+  "doNotChooseDifferentLocation": "不選擇不同的地點",
+  "doNotCommitAnyCards": "不投入任何卡牌",
+  "doNotDamageAnyEnemies": "不對任何敵人造成傷害",
+  "doNotDoubleSkillIcons": "不使技能圖標翻倍",
+  "doNotDamageEnemy": "不對敵人造成傷害",
+  "doNotDealExcessDamage": "不造成過量傷害",
+  "doNotDiscard": "不棄掉",
+  "doNotDiscoverClue": "不發現線索",
+  "doNotDraw": "不抽牌",
+  "doNotEngageEnemy": "不與敵人交戰",
+  "doNotEvadeAnotherEnemy": "不躲避另一個敵人",
+  "doNotExile": "不放逐",
+  "doNotHeal": "不治癒",
+  "doNotIgnore": "不忽略",
+  "doNotIgnoreEffect": "不忽略效果",
+  "doNotExposeConcealed": "不揭露隱蔽卡牌",
+  "doNotModify": "不修改",
+  "doNotMove": "不移動",
+  "doNotMoveEnemy": "不移動敵人",
+  "doNotPlayAlly": "不打出盟友",
+  "doNotPlayUpgrade": "不打出升級",
+  "doNotResolveAbility": "不結算能力",
+  "doNotTriggerAbility": "不觸發能力",
+  "doNotUseAbility": "不使用能力",
+  "doNotRemoveLeyline": "不移除地脈",
+  "exposeConcealed": "揭示隱蔽卡牌",
+  "removeLeyline": "移除地脈",
+  "doNotMoveAnInsight": "不移動1個洞察",
+  "doNotMoveAnyDamageHorror": "不移動任何傷害和/或恐懼",
+  "doNotMoveClue": "不移動線索",
+  "doNotMoveToConnecting": "不移動到相連地點",
+  "doNotPay": "不支付",
+  "doNotPlaceDoom": "不放置毀滅標記",
+  "doNotPlaceDoomOn": "不在{name}上放置毀滅標記",
+  "doNotPlayAsset": "不打出支援",
+  "doNotPlayCard": "不打出卡牌",
+  "doNotPlayName": "不打出{name}",
+  "doNotRelease": "不釋放{'{'}{token}{'}'}標記",
+  "doNotRemove": "不移除",
+  "doNotFightAgain": "不再次攻擊",
+  "doNotReturn": "不返回",
+  "charge": "充能",
+  "doneChoosingOptions": "選擇選項完畢",
+  "doneMoving": "移動完畢",
+  "donePlacingTokens": "放置標記完畢",
+  "donePlayingItems": "打出物品完畢",
+  "secret": "祕密",
+  "fightAgain": "再次攻擊",
+  "doNotReturnCardToHand": "不將卡牌返回手牌",
+  "doNotSpendUse": "不花費使用次數",
+  "doNotUseElderSign": "不使用遠古印記能力",
+  "shuffleBottomOfDiscardBackIntoDeck": "將你棄牌堆底部的卡牌洗回你的牌組 | 將你棄牌堆底部的{count}張卡牌洗回你的牌組",
+  "shuffleJewelOfSarnath": "你可以將薩納斯之寶洗入遭遇牌組。",
+  "shuffleIn": "將薩納斯之寶洗入遭遇牌組",
+  "skipAdditionalDamageName": "跳過額外的{name}傷害",
+  "doNotRemoveTrauma": "不移除創傷",
+  "doNotDisengage": "不解除交戰",
+  "doNotPlay": "不打出",
+  "doNotSpendClues": "不花費1個線索 | 不花費{count}個線索",
+  "doNotTakeDamage": "不受到傷害",
+  "doNotTakeResources": "不獲取資源",
+  "doneCommitting": "投入完畢",
+  "doneDiscarding": "棄牌完畢",
+  "done": "結束",
+  "doneMovingDamageHorror": "移動傷害/恐懼完畢",
+  "doneMovingInvestigators": "結束調查員移動",
+  "doneTrading": "交易完畢",
+  "doneWithMulligan": "結束選牌",
+  "doubleSkillIcons": "技能圖標翻倍",
+  "drawAnotherToken": "額外抽取1個",
+  "drawAsNormal": "正常抽取",
+  "drawCards": "抽取1張牌 | 抽取{count}張牌",
+  "drawIt": "抽取它",
+  "drawNormally": "正常抽取",
+  "drawTheCard": "抽取該卡牌",
+  "drawTopCardOfEncounterDeck": "抽取遭遇牌組頂的牌 | 抽取遭遇牌組頂的{count}張牌",
+  "evade": "躲避",
+  "engageEnemyFirst": "先與一個敵人交戰",
+  "evadeAnotherEnemy": "躲避另一個敵人",
+  "evadeEnemies": "躲避1個敵人 | 躲避{count}個敵人",
+  "evadeEnemyAtThisLocation": "躲避此地點的1個敵人",
+  "evadeOtherEnemies": "躲避其他所有敵人",
+  "even": "偶數",
+  "events": "事件",
+  "exile": "放逐",
+  "exileNameToAutoSucceed": "放逐{name}以自動成功",
+  "exposeConcealedCard": "揭露隱蔽卡牌",
+  "fight": "攻擊",
+  "flipThisOver": "翻至反面",
+  "flipThisBackOver": "翻至正面",
+  "gainClues": "從指示物庫中獲得1個線索 | 從指示物庫中獲得{count}個線索",
+  "gainResources": "獲得1資源 | 獲得{count}資源",
+  "resources": "資源",
+  "horror": "恐懼",
+  "gainSurge": "獲得湧動",
+  "putOnTopOfEncounterDeck": "放到遭遇牌組頂",
+  "putOnBottomOfEncounterDeck": "放到遭遇牌組底",
+  "healDamageAndHorror": "治癒{damage}點傷害和{horror}點恐懼",
+  "healDamageFromInvestigatorOrAlly": "從你所在地點的一名調查員或盟友支援上治癒{count}點傷害",
+  "healHorror": "治癒{count}點恐懼",
+  "healHorrorFromName": "從{name}上治癒1點恐懼 | 從{name}上治癒{count}點恐懼",
+  "healDamage": "治癒{count}點傷害",
+  "healName": "治癒{name}",
+  "healMentalTrauma": "治癒1點精神創傷 | 治癒{count}點精神創傷",
+  "healPhysicalTrauma": "治癒1點肉體創傷 | 治癒{count}點肉體創傷",
+  "healRemainingDamageNormally": "正常治癒剩餘的傷害",
+  "healRemainingHorrorNormally": "正常治癒剩餘的恐懼",
+  "ignoreAttackOfOpportunity": "忽略藉機攻擊",
+  "increaseFloodLevelOfYourLocation": "增加你所在地點被淹沒的等級",
+  "chooseInvestigatorForKey": "選擇一名調查員獲得{color}鑰匙的控制權",
+  "whoWillDrive": "誰來駕駛{name}？",
+  "chooseNewDriverFor": "為{name}選擇新駕駛員",
+  "takeKey": "拿取{key}鑰匙",
+  "placeKey": "放置{key}鑰匙",
+  "chooseX": "選擇X",
+  "leaveCardOnTop": "將卡牌留在頂部",
+  "leaveVehicleNoReentry": "離開載具。在本輪剩餘時間內你無法進入該載具",
+  "lookAtBottom": "查看底部",
+  "lookAtTop": "查看頂部",
+  "ignoreEffect": "忽略效果",
+  "investigate": "調查",
+  "loseActions": "失去1個行動 | 失去{count}個行動",
+  "loseResources": "失去1資源 | 失去{count}資源",
+  "loseClues": "失去1個線索 | 失去{count}個線索",
+  "loseAllResources": "失去所有資源",
+  "minusToYourNextSkillTestThisRound": "本輪你的下一次技能檢定獲得-{count}",
+  "move": "移動",
+  "moveDamage": "移動1點傷害 | 移動{count}點傷害",
+  "moveDoom": "移動1個毀滅標記 | 移動{count}個毀滅標記",
+  "moveHorror": "移動1點恐懼 | 移動{count}點恐懼",
+  "moveTo": "移動至{name}",
+  "moveToConnecting": "移動到一個相連地點",
+  "moveToEnemyLocation": "移動至敵人地點",
+  "moveToo": "也移動",
+  "moveToThisLocation": "移動至此地點",
+  "name": "{name}",
+  "nearestInsectEnemyAttacks": "距離最近的昆蟲敵人橫置，移動到你所在的地點，與你交戰，並立即進行攻擊",
+  "neither": "兩者都不",
+  "noCardsFound": "未找到卡牌。",
+  "noEnemiesFound": "未找到敵人。",
+  "noEvasion": "不躲避",
+  "noMatchesFound": "未找到匹配項",
+  "noMatchingTokens": "沒有匹配的標記",
+  "odd": "奇數",
+  "placeAgendaDoom": "在當前密謀上放置1個毀滅標記 | 在當前密謀卡上放置{count}個毀滅標記",
+  "placeAgendaDoomCanAdvance": "在當前密謀上放置1個毀滅標記。本效果可以導致當前密謀推進。 | 在當前密謀上放置{count}個毀滅標記。本效果可以導致當前密謀推進。",
+  "eachInvestigatorDiscardsCardsFromHand": "每位調查員從手牌中棄掉1張牌 | 每位調查員從手牌中棄掉{count}張牌",
+  "eachInvestigatorLosesActions": "每位調查員失去1個行動 | 每位調查員失去{count}個行動",
+  "placeCluesOnNearestEnemy": "將你的1個線索放到最近的敵人上 | 將你的{count}個線索放到最近的敵人上",
+  "placeCluesOnYourLocation": "將你的1個線索放到你所在地點 | 將你的{count}個線索放到你所在地點",
+  "placeDamageOn": "在{name}上放置1點傷害 | 在{name}上放置{count}點傷害",
+  "placeDoom": "放置1個毀滅標記 | 放置{count}個毀滅標記",
+  "placeDoomOn": "在{name}上放置1個毀滅標記 | 在{name}上放置{count}個毀滅標記",
+  "placeHorror": "放置1點恐懼 | 放置{count}點恐懼",
+  "placeOnBottom": "放置在底部",
+  "placeOnBottomOfDeck": "放置在牌組底部",
+  "placeOnBottomOfEncounterDeck": "放置在遭遇牌組底部",
+  "placeOnTop": "放置在頂部",
+  "placeOnTopOfDeck": "放置在牌組頂部",
+  "placeOnTopOfEncounterDeck": "放置在遭遇牌組頂部",
+  "placeToken": "放置 1個@:{token} | 放置{count}個@:{token}",
+  "passOnAdditionalAction": "放棄額外行動",
+  "payResourceToName": "向{name}支付1資源",
+  "play": "打出",
+  "playAtConnectingLocation": "在相連地點打出",
+  "playAtCurrentLocation": "在當前地點打出",
+  "playCard": "打出卡牌",
+  "playName": "打出{name}",
+  "putIntoPlay": "將{name}放置入場",
+  "playIt": "打出它",
+  "placeUnderneath": "放置在{name}下方",
+  "playNoCards": "不打出卡牌",
+  "proceedToSetup": "繼續_準備_",
+  "raiseAlarmLevel": "將你的警報等級提高1 | 將你的警報等級提高{count}",
+  "releaseToken": "釋放1個{'{'}{token}{'}'}標記",
+  "removeMentalTrauma": "移除1點精神創傷",
+  "removePhysicalTrauma": "移除1點肉體創傷",
+  "resolveAdditionalTarget": "結算搜索的1個額外目標",
+  "resolveAsElderSign": "作為{'{'}elderSign{'}'}結算",
+  "resolveAnAdditionalTime": "額外結算一次",
+  "resolveAsSkull": "作為{'{'}skull{'}'}結算",
+  "resolveNormally": "正常結算",
+  "returnToHandSimple": "返回手牌",
+  "returnNameToHand": "將{name}返回手牌",
+  "ready": "重整{name}",
+  "readyAsset": "重整",
+  "removeTokensFrom": "從{name}上移除1個{token} | 從{name}上移除{count}個{token}",
+  "removeAgendaDoom": "從當前密謀上移除1個毀滅標記 | 從當前密謀上移除{count}個毀滅標記",
+  "removeDoom": "移除1個毀滅標記 | 移除{count}毀滅標記",
+  "removeDoomFromPlayerCard": "從你所在地點的一張玩家卡牌上移除1個毀滅標記",
+  "removeTokenForRemainderOfCampaign": "選擇要從混亂袋中移除直到劇本結束的標記",
+  "passByLess": "通過時少於1點 | 通過時少於{count}點",
+  "passByMore": "通過時高於1點 | 通過時高於{count}點",
+  "putBackInAnyOrder": "以任意順序放回",
+  "putBackOnTopInAnyOrder": "以任意順序放回頂部",
+  "shuffleThemIn": "將它們洗入",
+  "search": "搜索",
+  "shuffleBackIn": "洗回",
+  "searchAdditionalCards": "額外搜索1張卡牌 | 額外搜索{count}張卡牌",
+  "searchDeck": "搜索牌組",
+  "searchDiscard": "搜索棄牌堆",
+  "secretlyAddToHand": "將{name}祕密加入你的手牌",
+  "skills": "技能",
+  "skip": "跳過",
+  "spendActions": "花費1個行動 | 花費{count}個行動",
+  "spendClues": "花費1個線索 | 花費{count}個線索",
+  "spendCluesToSucceed": "花費線索以自動成功",
+  "spendResources": "花費1資源 | 花費{count}資源",
+  "spendUseToEmpower": "花費1次使用次數以強化",
+  "spendX": "花費 X",
+  "startAsSlot": "作為 @:{slot}槽位開始",
+  "stop": "停止",
+  "sufferPhysicalTrauma": "受到1點肉體創傷 | 受到{count}點肉體創傷",
+  "sufferMentalTrauma": "受到1點精神創傷 | 受到{count}點精神創傷",
+  "takeAdditionalAction": "執行額外行動",
+  "takeAdditionalActionThisTurn": "本回合執行1個額外行動",
+  "takeResources": "獲得1資源 | 獲得{count}資源",
+  "ultimatumsAndBoons": {
+    "returnWeakness": "選擇一張要放回收藏的弱點"
+  },
+  "useCharge": "充能",
+  "useNewLocationShroud": "使用新地點的隱蔽值",
+  "useOriginalLocationsShroud": "使用原地點的隱蔽值",
+  "useSecret": "祕密",
+  "tarotBalance": "平衡",
+  "tarotChaos": "混亂",
+  "tarotChoice": "選擇",
+  "yourDeckIsEmptyTakeHorror": "你的牌組為空，受到1點恐懼",
+  "takeControlOfKey": "控制鑰匙",
+  "takeControlOfSpecificKey": "控制{name}鑰匙",
+  "takeControlOf": "控制{name}",
+  "takeDamage": "受到{count}點傷害",
+  "takeEvadeAction": "執行躲避行動",
+  "addBloodToken": "向混亂袋中加入1個{'{'}blood{'}'}",
+  "drawEncounterCard": "抽取遭遇牌組頂的1張牌",
+  "searchEncounterDeckAndDiscard": "搜索遭遇牌組與棄牌堆",
+  "takeFightAction": "執行攻擊行動",
+  "takeInvestigateAction": "執行調查行動",
+  "takeNoMoreActions": "不再執行任何行動",
+  "takeDamageAndHorror": "受到{damage}點傷害和{horror}點恐懼",
+  "takeDirectDamage": "受到{count}點直接傷害",
+  "takeDirectDamageAndHorror": "受到{damage}點直接傷害和{horror}點直接恐懼",
+  "takeDirectHorror": "受到{count}點直接恐懼",
+  "takeHorrorAndDamage": "受到{horror}點恐懼和{damage}點傷害",
+  "takeHorror": "受到{count}點恐懼",
+  "takeHorrorForEachPointOfFailure": "你每低於難度1點，受到1點恐懼 | 你每低於難度1點，受到{count}點恐懼",
+  "takeHorrorUpTo": "最多受到{count}點恐懼",
+  "test": "檢定{'{'}{skill}{'}'}({count})",
+  "testX": "檢定{'{'}{skill}{'}'}(X)",
+  "useSkill": "使用{'{'}{skill}{'}'}",
+  "yes": "是",
+  "no": "否",
+  "cost": {
+    "action": "{count}個行動 | {count}個行動",
+    "additionalAction": "額外行動",
+    "addCurseTokens": "向混亂袋中加入{count}個{'{'}curse{'}'}",
+    "addCurseTokensEqualToShroud": "向混亂袋中加入與此地點隱蔽值相同數量的{'{'}curse{'}'}",
+    "addCurseTokensEqualToTestDifficulty": "向混亂袋中加入與此次檢定難度相同數量的{'{'}curse{'}'}",
+    "addFrostTokens": "向混亂袋中加入{count}個{'{'}frost{'}'}",
+    "addToken": "向混亂袋中加入{count}個{token}",
+    "atLeastOne": "至少一個：{inner}",
+    "calculated": "計算所得的代價",
+    "calculatedHandDiscard": "從你的手牌中棄牌",
+    "calculatedResource": "花費資源",
+    "chooseCard": "選擇一張卡牌",
+    "revealChosenCard": "翻開一張卡牌",
+    "chooseTrait": "選擇一個特性",
+    "chooseEnemy": "選擇一個敵人",
+    "clue": "花費1個線索 | 花費{count}個線索",
+    "clueX": "花費X個線索",
+    "concealedX": "隱蔽X",
+    "costToEnterUnrevealed": "{inner}（進入未翻開狀態時）",
+    "damage": "{count}點傷害",
+    "directDamage": "{count}點直接傷害",
+    "directDamageAndHorror": "承受{damage}點直接傷害和{horror}點直接恐懼",
+    "directHorror": "{count}點直接恐懼",
+    "discard": "棄掉目標",
+    "discardAsset": "棄掉匹配的支援",
+    "discardCard": "棄掉卡牌",
+    "discardCombined": "棄掉總費用為{count}的卡牌",
+    "discardDrawnCard": "棄掉抽取的卡牌",
+    "discardFrom": "棄掉{count}張卡牌",
+    "discardHand": "棄掉你的所有手牌",
+    "discardHandCount": "從你的手牌中棄掉{count}張卡牌",
+    "discardHandAny": "從你的手牌中棄掉任意數量的卡牌",
+    "discardRandomCard": "隨機棄掉卡牌",
+    "discardTopOfDeck": "棄掉你牌庫頂的{count}張卡牌",
+    "discardUnderneath": "棄掉一張卡牌（從底部）",
+    "discardEncounterUntilFirst": "從遭遇牌組頂開始棄牌，直到棄掉一張符合條件的卡牌",
+    "discoveredClues": "花費已發現的線索",
+    "doom": "{count}個毀滅標記 | {count}個毀滅標記",
+    "drawEncounterCards": "抽取{count}張遭遇牌",
+    "dynamicUses": "花費{useType}",
+    "enemyAttack": "承受一次藉機攻擊",
+    "assetDoom": "在你控制的一張卡牌上放置{count}個毀滅標記",
+    "enemyDoom": "在一個敵人上放置{count}個毀滅標記",
+    "eventUses": "花費{count}個{useType}",
+    "exhaust": "消耗",
+    "exhaustAsset": "消耗匹配的支援",
+    "exhaustXAsset": "橫置X個支援",
+    "exile": "放逐",
+    "fieldResource": "花費資源",
+    "flipScarletKey": "翻面一把緋紅密鑰",
+    "free": "免費",
+    "groupClue": "共同花費{count}個線索",
+    "groupCluePerPlayer": "共同花費{count}個{'{'}perPlayer{'}'}線索",
+    "groupClueX": "共同花費X個線索",
+    "groupClueRange": "共同花費{min}至{max}個線索",
+    "groupDiscard": "共同棄掉{count}張卡牌",
+    "groupResource": "共同花費{count}點資源",
+    "groupPlaceClueOnLocation": "共同在其所在地點放置{count}個線索 | 共同在其所在地點放置{count}個線索",
+    "groupPlaceClueOnLocationPerPlayer": "共同在其所在地點放置{count}個{'{'}perPlayer{'}'}線索",
+    "groupResourcePerPlayer": "共同花費{count}個{'{'}perPlayer{'}'}資源",
+    "groupSpendKey": "共同花費一把鑰匙",
+    "horror": "{count}點恐懼",
+    "horrorX": "受到X點恐懼",
+    "increaseCostOfThis": "使此卡牌的代價增加{count}",
+    "or": "或",
+    "optional": "可選：{inner}",
+    "pay": "支付{cost}",
+    "placeClueOnLocation": "在此地點放置{count}個線索 | 在此地點放置{count}個線索",
+    "cluePerPlayer": "花費{count}個{'{'}perPlayer{'}'}線索 | 花費{count}個{'{'}perPlayer{'}'}線索",
+    "placeClueOnLocationPerPlayer": "在此地點放置{count}個{'{'}perPlayer{'}'}線索 | 在此地點放置{count}個{'{'}perPlayer{'}'}線索",
+    "placeKey": "放置一把鑰匙",
+    "remove": "移出遊戲",
+    "removeEnemyDamage": "移除一個敵人身上的傷害",
+    "resolveHaunted": "結算每個鬧鬼能力",
+    "resource": "{count}資源 | {count}資源",
+    "resourceFromCard": "花費{name}上的{count}點資源 | 花費{name}上的{count}點資源",
+    "resourceFromPool": "花費你資源庫中的{count}點資源 | 花費你資源庫中的{count}點資源",
+    "returnAssetToHand": "將匹配的支援返回手牌",
+    "returnChaosTokenToPool": "將混亂標記放回指示物庫",
+    "returnChaosTokensToPool": "將{count}個混亂標記放回指示物庫",
+    "returnEventToHand": "將事件返回手牌",
+    "reveal": "揭示此牌",
+    "releaseChaosToken": "釋放一個混亂標記",
+    "releaseChaosTokens": "釋放{count}個混亂標記",
+    "sameLocationGroupClue": "共同花費你所在地點的{count}個線索",
+    "sameLocationGroupCluePerPlayer": "共同花費你所在地點的{count}個{'{'}perPlayer{'}'}線索",
+    "sameSkillIcon": "投入{count}張帶有相同技能圖標的卡牌",
+    "scenarioResource": "從冒險參考卡牌上拿取{count}資源 | 從冒險參考卡牌上拿取{count}資源",
+    "seal": "封印指示物",
+    "sealToken": "封印標記",
+    "sealMulti": "封印{count}個指示物",
+    "separator": ", ",
+    "shuffleAttachedIntoDeck": "將附著的卡牌洗入牌庫",
+    "shuffleBonded": "將{count}張羈絆卡牌洗入牌庫",
+    "shuffleDiscard": "將棄牌堆中的{count}張卡牌洗入牌庫",
+    "shuffleIntoDeck": "洗入牌庫",
+    "shuffleTopOfScenarioDeck": "將劇本牌庫頂的{count}張卡牌洗入你的牌庫",
+    "skillIcon": "投入{count}張帶有相同技能圖標的卡牌",
+    "spendKey": "花費一把鑰匙",
+    "spendToken": "花費標記",
+    "spendTokenKey": "花費{count}個指示物（作為鑰匙）",
+    "supply": "花費一個補給",
+    "unpayable": "無法支付",
+    "upTo": "至多{inner}",
+    "use": "花費{count}個{useType}",
+    "useAll": "花費全部{useType}",
+    "useUpTo": "花費{min}至{max}個{useType}",
+    "x": "X {inner}"
+  },
+  "core2": {
+    "cosmicEvils": {
+      "option": "受到1點直接傷害和1點直接恐懼，獲得湧動"
+    },
+    "mutated": {
+      "option": "你所在地點的一名調查員受到1點恐懼"
+    }
+  },
+  "doNotExhaust": "不消耗",
+  "doNotExhaustName": "不消耗{name}",
+  "doNotDiscardCard": "不棄掉卡牌",
+  "discardThis": "棄掉{name}",
+  "exhaustName": "消耗{name}",
+  "exhaustThis": "消耗{name}",
+  "readyThis": "準備{name}",
+  "getPlus": "獲得 +{count}{'{'}{skill}{'}'}",
+  "chooseSkill": "選擇{'{'}{skill}{'}'}",
+  "discardToDealAdditionalDamage": "棄牌以造成 +{count}點附加傷害",
+  "discardCard": "棄掉卡牌",
+  "leaveCard": "保留卡牌",
+  "leaveOnTop": "留在頂部",
+  "addAccessorySlot": "作為飾品槽位開始",
+  "addHandSlot": "作為手部槽位開始",
+  "addToHandPlain": "加入手牌",
+  "automaticallyEvadeEnemy": "自動躲避該敵人",
+  "automaticallyEvadeAttackedEnemy": "自動躲避被攻擊的敵人",
+  "automaticallyFailTest": "此檢定自動失敗",
+  "cancelDamageOnly": "取消傷害",
+  "cancelHorrorOnly": "取消恐懼",
+  "dealDamageToEnemy": "對該敵人造成1點傷害",
+  "doNotDiscardAsset": "不棄掉支援",
+  "doNotEngageAnEnemy": "不與敵人交戰",
+  "doNotEvadeAnother": "不躲避另一個敵人",
+  "doNotMoveDoom": "不移動毀滅標記",
+  "doNotPlayAnotherEvent": "不再打出其他事件",
+  "doNotReturnToHand": "不將卡牌返回手牌",
+  "doNotSwap": "不交換",
+  "useElderSign": "結算你的遠古印記能力",
+  "doNotResolveElderSign": "不結算你的遠古印記能力",
+  "doneChoosingCards": "選牌完畢",
+  "doneHealing": "治癒完畢",
+  "doneSwapping": "交換完畢",
+  "drawCardOne": "抽取1張卡牌",
+  "engageAnEnemyFirst": "先與1個敵人交戰",
+  "exhaust": "消耗",
+  "doNotExposeConcealedCard": "不揭露隱蔽卡牌",
+  "gainOneResource": "獲得1個資源",
+  "gainTwoResources": "獲得 2 個資源",
+  "gainResourcePlain": "獲得資源",
+  "healOneDamage": "治癒1點傷害",
+  "healOneHorror": "治癒1點恐懼",
+  "noOnePays": "無人支付",
+  "noPlayableCardsFound": "未找到可打出的卡牌",
+  "placeOnTopOfDeckInAnyOrder": "放置在你的牌組頂部，順序任意",
+  "removeOneDoom": "移除1個毀滅標記",
+  "resolveAdditionalTime": "額外結算一次",
+  "resolveAsCurse": "作為{'{'}curse{'}'}結算",
+  "shuffleCardsBackIn": "將卡牌洗回",
+  "doNotShuffleBackIn": "不將其洗回",
+  "spendTwoResources": "花費2個資源",
+  "surge": "湧動",
+  "symbol": "符號",
+  "switchRole": "切換角色",
+  "takeAdditionalActionPlain": "執行額外行動",
+  "doNotTakeFightAction": "不執行攻擊行動",
+  "takeOneDamage": "受到1點傷害",
+  "takeOneDirectDamage": "受到1點直接傷害",
+  "takeOneDirectHorror": "受到1點直接恐懼",
+  "takeOneHorror": "受到1點恐懼",
+  "takeTwoDamage": "受到2點傷害",
+  "takeTwoHorror": "受到2點恐懼",
+  "takeOneDamageAndOneHorror": "受到1點傷害和1點恐懼",
+  "discardRandomCard": "隨機棄掉1張卡牌",
+  "discardOneTreachery": "棄掉1張背叛卡",
+  "discardOneNonEliteEnemy": "棄掉1個非精英敵人",
+  "doneDiscarding2": "棄牌完畢",
+  "doNotPerformHealing": "不執行治癒",
+  "doNotReplace": "不替換",
+  "doNotReturnCard": "不返回卡牌",
+  "doNotSpendKey": "不花費鑰匙",
+  "doNotTakeAKey": "不獲取鑰匙",
+  "doNotTakeAny": "不獲取任何",
+  "doNotTakeAPartner": "不帶上夥伴",
+  "choosePartnerForScenario": "為本劇本選擇一名夥伴",
+  "chooseTokenToRemove": "選擇要從混亂袋中移除直到劇本結束的標記",
+  "doNotTakeHealing": "不接受治癒",
+  "doNotTest": "不進行檢定",
+  "noLocationsFound": "未找到地點",
+  "placeDoomOnAgenda": "在當前密謀上放置1個毀滅標記 | 在當前密謀上放置{count}個毀滅標記",
+  "placeDoomOnThisLocation": "在此地點放置1個毀滅標記",
+  "putItIntoPlay": "將其放進場",
+  "doNotPutItIntoPlay": "不將其放進場",
+  "putSetAsideLocationIntoPlay": "將放在一邊的{name}地點放置入場。",
+  "spendCluesToTakeControl": "作為一個團隊花費1個線索以獲得封印的控制權 | 作為一個團隊花費{count}個線索以獲得封印的控制權",
+  "spendCluesToActivate": "作為一個團隊花費1個線索以激活封印 | 作為一個團隊花費{count}個線索以激活封印",
+  "addToHandLong": "加入手牌",
+  "cancelDamage1": "取消1點傷害",
+  "cancelHorror1": "取消1點恐懼",
+  "healDamage1": "治癒1點傷害",
+  "healMentalTrauma1": "治癒1點精神創傷",
+  "healPhysicalTrauma1": "治癒1點肉體創傷",
+  "healOneOfEach": "治癒1點傷害、1點恐懼和1點創傷",
+  "loseOneAction": "失去1個行動",
+  "loseAllRemainingActions": "失去所有剩餘行動",
+  "spendAdditionalAction": "花費1個額外行動",
+  "advanceCurrentAct": "推進當前冒險階段",
+  "removeOneSecretFromAsset": "從你控制的支援上移除1個祕密",
+  "drawTwoCards": "抽取2張卡牌",
+  "doNotDrawTwoCards": "不抽取2張卡牌",
+  "increaseLocationFloodLevel": "增加你所在地點被淹沒的等級",
+  "removeOneDoomFromAgenda": "從推進階段上移除1個毀滅標記",
+  "flipBackToASide": "翻回其中一面",
+  "gainResourcesAmount": "獲得{count}個資源",
+  "flipDisciplineToBroken": "將你控制的1個戒律翻至其破損面。本輪它不能被翻回來。",
+  "discardAllyAsset": "棄掉1張你控制的盟友支援",
+  "discardEachFirearmAsset": "棄掉你控制的每一張火器支援",
+  "dealDamageToGeistAtLocation": "對你所在地點的1個幽靈敵人造成{count}點傷害",
+  "dealDamageToGeistAtAnyLocation": "對任意地點的1個幽靈敵人造成{count}點傷害",
+  "ignoreUseSkillTypeInsteadOf": "忽略“使用{'{'}{skill}{'}'}替代{'{'}{replacedSkill}{'}'}”",
+  "eachInvestigatorTakesDamageOrHorror": "每位調查員承受1點傷害或1點恐懼",
+  "chooseSkillIcon": "選擇{'{'}{skillIcon}{'}'}",
+  "chooseMinusWild": "選擇減{'{'}wild{'}'}",
+  "addBlessTokens": "加入1個{'{'}bless{'}'}標記 | 加入{count}個{'{'}bless{'}'}標記",
+  "removeCurseTokens": "移除1個{'{'}curse{'}'}標記 | 移除{count}個{'{'}curse{'}'}標記",
+  "moveKey": "移動{key}",
+  "number": "{count}",
+  "chooseNewDriver": "為{name}選擇新的駕駛員",
+  "setNamelessMadnessAside": "將{count}個無名瘋狂放到一旁",
+  "chooseInvestigatorToTakeSeal": "選擇一名調查員承受{'{'}{seal}{'}'}封印",
+  "lookAtAncientFacility": "查看至多兩個古老設施地點翻開的一面",
+  "addCurseTokensUpTo": "向混亂袋中加入至多{count}個{'{'}curse{'}'}標記",
+  "sealCurseTokensUpTo": "封印至多{count}個{'{'}curse{'}'}標記",
+  "resourcesToRemove": "要移除的資源",
+  "chooseNumberOfCardsToDiscard": "選擇要棄掉的卡牌數量",
+  "evidence": "證據",
+  "addCurseTokensToChaosBag": "向混亂袋中加入{'{'}curse{'}'}標記",
+  "doneMovingScientists": "完成移動科學家",
+  "doneEngagingEnemies": "完成與敵人交戰",
+  "doneDiscoveringClues": "完成發現線索",
+  "afterSkillTestOption": "{name}",
+  "cards": {
+    "abyssalTome2": {
+      "placeDoom": "在深淵典籍上放置1個毀滅標記",
+      "doNotPlaceDoom": "不在深淵典籍上放置毀滅標記"
+    },
+    "acridMiasma": {
+      "hunter": "結算場中每個敵人的獵手關鍵字"
+    },
+    "aethericCurrentYuggoth": {
+      "exhaustEnemyAndMove": "橫置該敵人並將其移動",
+      "doNotExhaustEnemy": "不橫置該敵人"
+    },
+    "agathaCrane": {
+      "cancel": "取消此標記並從其位置抽取另一個標記，如果你這麼做，抽取1張卡牌",
+      "skip": "不取消此標記"
+    },
+    "agnesBakerParallel": {
+      "shuffle": "將該事件洗回牌庫而不是置入棄牌堆？"
+    },
+    "ajax": {
+      "moveTwice": "移動兩次",
+      "moveToField": "移動到任意田野地點"
+    },
+    "alchemicalDistillation": {
+      "doNotEmpower": "不注能",
+      "doNotResolveASecondOption": "不結算第二個選項",
+      "doneMoving": "結束移動",
+      "empowerIncreaseDifficultyBy2": "注能 (提升難度2點)",
+      "resolveASecondOption": "結算第二個選項",
+      "placeChargeOrSecret": "在你控制的支援上放置{count}充能或祕密 | 在你控制的支援上放置{count}充能或祕密",
+      "moveUpTo": "移動最多{count}次"
+    },
+    "alienWhispers": {
+      "damageAsset": "你控制的一張支援承受1點傷害",
+      "horrorAsset": "你控制的一張支援承受1點恐懼"
+    },
+    "alyssaGraham": {
+      "addDoom": "在艾麗莎上增加1個毀滅標記，以將查看的卡牌放到其牌庫底",
+      "add1DoomToAlyssaToMoveCardToBottom": "在艾麗莎上增加1個毀滅標記，以將查看的卡牌放到其牌庫底",
+      "leaveCardOnTop": "將卡牌留在牌庫頂"
+    },
+    "amandaSharpe": {
+      "double": "將阿曼達·夏普底下的卡牌的技能圖標數量翻倍",
+      "skip": "不翻倍技能圖標"
+    },
+    "anchorChain": {
+      "discardPrompt": "棄掉1張手牌，以防止該敵人在下個補給階段期間重整？"
+    },
+    "antediluvianHymn": {
+      "doNotAddCurseToken": "不加入1個{'{'}curse{'}'}標記，以將該卡牌放到遭遇牌組底"
+    },
+    "anyuFaithfulCompanion": {
+      "attemptToEvadeWithABaseAgilitySkillOf4": "_躲避_。以基礎值為4的{'{'}agility{'}'}嘗試躲避",
+      "discardAnyuToChooseUpToThreeInAnyOrder": "棄掉安宇來選擇最多三項(以任意順序)",
+      "gain2SkillValue": "你本輪下次技能檢定中得到技能值+2",
+      "doneChoosingOptions": "結束選擇選項"
+    },
+    "arcaneInitiate3": {
+      "place1Doom": "放置1個毀滅標記",
+      "place2Horror": "放置2點恐懼"
+    },
+    "archaicGlyphsMarkingsOfIsis3": {
+      "doNotPlayAsset": "不打出支援"
+    },
+    "ariadnesTwine3": {
+      "moveSecretToResource": "將你控制的支援上的1祕密移動到你的資源池，作為資源",
+      "moveResourceToSecret": "將你資源池的1資源移動到你控制的支援上，作為祕密",
+      "moveResourceToSecret2": "將你資源池的1資源移動到你控制的支援上，作為祕密",
+      "moveSecretToResource2": "將你控制的支援上的1祕密移動到你的資源池，作為資源"
+    },
+    "armageddon": {
+      "placeCharge": "在哈米吉多頓上放置1充能",
+      "dealDamageToEnemy": "對你所在地點的一個敵人造成1點傷害",
+      "deal1DamageToAnEnemyAtYourLocation": "對你所在地點的一個敵人造成1點傷害",
+      "place1ChargeOnArmageddon": "在哈米吉多頓上放置1充能"
+    },
+    "armageddon4": {
+      "placeCharge": "在哈米吉多頓上放置1充能",
+      "dealDamageToEnemy": "對你所在地點的一個敵人造成1點傷害",
+      "deal1DamageToAnEnemyAtYourLocation": "對你所在地點的一個敵人造成1點傷害",
+      "place1ChargeOnArmageddon4": "在哈米吉多頓上放置1充能"
+    },
+    "artisticInspiration": {
+      "getPlus1": "獲得+1",
+      "getMinus1": "獲得-1"
+    },
+    "ashcanPeteParallel": {
+      "skip": "不返回該卡牌"
+    },
+    "atACrossroads": {
+      "act": "所選調查員必須立即進行一次行動，如同是自己回合，然後隨機棄掉自己1張手牌。",
+      "draw": "所選調查員在其下個回合期間失去1個行動，然後抽取3張卡牌。"
+    },
+    "augur": {
+      "putIntoPlayFromDiscard": "從棄牌堆放置入場"
+    },
+    "averyClaypoolAntarcticGuideResolute": {
+      "revealANewChaosToken": "揭示1個新的混亂標記",
+      "spend1Supply": "花費1補給"
+    },
+    "backInjury": {
+      "putBackInjuryIntoPlayInYourThreatArea": "將背傷放置入場，放到你的威脅區域",
+      "take1DamageAndShuffleItIntoYourDeck": "受到1點傷害並將背傷混洗入你的牌庫"
+    },
+    "baitAndSwitch": {
+      "evadeAndMove": "躲避。若成功且該敵人為非精英，則躲避該敵人，並將其移動到一個相連的地點。",
+      "evadeAndSwitch": "躲避。僅可對相連地點上的非精英敵人使用。若成功，則躲避該敵人，並與其交換地點。"
+    },
+    "baseballBat2": {
+      "returnToHand": "本次攻擊後將棒球棒返回你的手牌",
+      "extraDamage": "本次攻擊造成額外+1傷害。本次攻擊後棄掉球棒"
+    },
+    "beguile": {
+      "moveAttachedEnemy": "將所附屬的敵人移動到一個已揭示的連接地點",
+      "basicInvestigate": "在其地點執行一次基礎調查行動",
+      "basicEvade": "在其地點執行一次基礎躲避行動"
+    },
+    "beloved": {
+      "removeForAutoSuccess": "將摯愛從遊戲中移除，以如下效果取代該標記的效果：“你自動成功。（不要再揭示另一個標記。本次檢定結束後，將該標記放回混亂袋。）”",
+      "remove": "將摯愛從遊戲中移除，以如下效果取代該標記的效果：“你自動成功。（不要再揭示另一個標記。本次檢定結束後，將該標記放回混亂袋。）”",
+      "skip": "不移除摯愛"
+    },
+    "berettaM19184": {
+      "dealAnAdditional1Damage": "額外造成+1傷害",
+      "readyBerettaM1918": "重整貝雷塔M1918衝鋒槍"
+    },
+    "bewitching3": {
+      "draw1AttachedCard": "抽取1張附屬的卡牌",
+      "searchTopOfDeck": "查找你牌庫頂9張卡牌，找出一張附屬卡牌的同名卡牌，將其抽取並混洗你的牌庫",
+      "chooseNoMoreTrickCards": "不選擇更多_技巧_卡牌"
+    },
+    "blackMarket": {
+      "missingOwner": "一張放在一邊的卡牌缺少其所有者。請選擇正確的所有者"
+    },
+    "blessedBlade": {
+      "exhaustToAddBless": "橫置蒙福之刃以在混亂袋中加入1個{'{'}bless{'}'}標記",
+      "exhaustForBless": "橫置蒙福之刃以在混亂袋中加入1個{'{'}bless{'}'}標記",
+      "exhaust": "橫置蒙福之刃以在混亂袋中加入1個{'{'}bless{'}'}標記 | 橫置蒙福之刃以在混亂袋中加入{count}個{'{'}bless{'}'}標記"
+    },
+    "blessedBlade4": {
+      "exhaustForBless": "橫置蒙福之刃以在混亂袋中加入1個{'{'}bless{'}'}標記 | 橫置蒙福之刃以在混亂袋中加入{'{'}count{'}'}個{'{'}bless{'}'}標記"
+    },
+    "bloodRite": {
+      "gainResource": "獲得1資源",
+      "spendDealDamage": "花費1資源來對你所在地點的一個敵人造成1點傷害",
+      "continueDiscarded": "在棄掉{count}張卡牌後繼續",
+      "spendDamage": "花費1資源來對你所在地點的一個敵人造成1點傷害"
+    },
+    "blur1": {
+      "useAgility": "使用敏捷",
+      "useWillpower": "使用意志"
+    },
+    "blur4": {
+      "useAgility": "使用敏捷",
+      "useWillpower": "使用意志"
+    },
+    "bonesaw": {
+      "doNotTakeDamage": "不受到傷害",
+      "take1DamageToDo1Damage": "受到1點傷害，以使本次攻擊造成+1傷害"
+    },
+    "bookOfLivingMythsChronicleOfWonders": {
+      "resolveBlessToken": "結算{'{'}bless{'}'}標記",
+      "resolveCurseToken": "結算{'{'}curse{'}'}標記"
+    },
+    "brokenBottle": {
+      "discardForDamage": "棄掉以造成+1傷害"
+    },
+    "buriedSecrets": {
+      "takeHorror": "受到2點恐懼以將被埋葬的祕密洗回你的牌庫"
+    },
+    "butterflySwords2": {
+      "doNotFightAgain": "不再次進行攻擊",
+      "fightAgain": "再次進行攻擊"
+    },
+    "butterflySwords5": {
+      "doNotFightAgain": "不再次進行攻擊",
+      "exhaustToDo1Damage": "橫置蝴蝶對劍，以造成+1傷害",
+      "fightAgain": "再次進行攻擊",
+      "doNotExhaust": "不橫置",
+      "exhaustForDamage": "橫置蝴蝶對劍，以造成+1傷害"
+    },
+    "callForBackup": {
+      "rogue": "{'{'}rogue{'}'}卡牌，你可以移動到一個連接地點",
+      "guardian": "{'{'}guardian{'}'}卡牌，對你所在地點的一個敵人造成1點傷害",
+      "seeker": "{'{'}seeker{'}'}卡牌，發現你所在地點的1個線索",
+      "mystic": "{'{'}mystic{'}'}卡牌，治癒任意卡牌的1點恐懼",
+      "survivor": "{'{'}survivor{'}'}卡牌，治癒任意卡牌的1點傷害"
+    },
+    "callForBackup2": {
+      "rogueOption": "{'{'}rogue{'}'}卡牌：你可以移動到一個相連的地點",
+      "guardianOption": "{'{'}guardian{'}'}卡牌：對你所在地點的一個敵人造成1點傷害",
+      "seekerOption": "{'{'}seeker{'}'}卡牌：在你所在地點發現1個線索",
+      "mysticOption": "{'{'}mystic{'}'}卡牌：從任意卡牌上治療1點恐懼",
+      "survivorOption": "{'{'}survivor{'}'}卡牌：從任意卡牌上治療1點傷害"
+    },
+    "callOfMadness": {
+      "shuffleTekelili": "將忒咳哩-哩牌庫頂的3張卡牌洗入你的牌庫"
+    },
+    "carolynFern": {
+      "doNotHeal": "不治癒任何恐懼"
+    },
+    "ceremonialSickle": {
+      "exhaustForBoost": "橫置儀式鐮刀並在上面放置1個毀滅標記，以使本次攻擊得到+1技能值並造成+1傷害",
+      "onDefeatEnemy": "如果本次攻擊擊敗了敵人，移除儀式鐮刀的1個毀滅標記"
+    },
+    "ceremonialSickle4": {
+      "exhaustForBoost": "橫置儀式鐮刀並在上面放置1個毀滅標記，以使本次攻擊得到+3技能值並造成+1傷害",
+      "onDefeatEnemy": "如果本次攻擊擊敗了敵人，重整儀式鐮刀並移除上面所有的毀滅標記"
+    },
+    "chainsaw4": {
+      "deal1DamageToTheAttackedEnemy": "對受到攻擊的敵人造成1點傷害",
+      "place1SupplyOnChainsaw": "在電鋸上放置1補給"
+    },
+    "chuckFergus2": {
+      "thatEventCosts2FewerResourcesToPlay": "該事件打出的資源費用減少2點",
+      "thatEventGainsFast": "該事件獲得快速",
+      "gain2SkillValue": "你在該事件的結算期間執行技能檢定時，得到技能值+2"
+    },
+    "chuckFergus5": {
+      "thatEventCosts2FewerResourcesToPlay": "該事件打出的資源費用減少2點",
+      "thatEventGainsFast": "該事件獲得快速",
+      "gain2SkillValue": "你在該事件的結算期間執行技能檢定時，得到技能值+2"
+    },
+    "cleanSneak": {
+      "damage": "對那個敵人造成2點傷害"
+    },
+    "cookiesCustom32": {
+      "fightWithABaseCombatSkillOf5": "以基礎值為5的{'{'}combat{'}'}攻擊",
+      "get2CombatForThisAttack": "本次攻擊得到+2{'{'}combat{'}'}"
+    },
+    "corrosiveSlime": {
+      "devourResource": "個體代號8L-08吞噬你的1點資源",
+      "devourRandomCardFromHand": "個體代號8L-08吞噬你手牌中的一張隨機卡牌"
+    },
+    "cosmicFlame": {
+      "spendChargeForDamage": "花費1充能以使本次攻擊造成傷害+1"
+    },
+    "cosmicFlame5": {
+      "spendChargeForDamage": "花費1充能以對你所在地點的一個敵人造成1點傷害"
+    },
+    "cosmicRevelation": {
+      "draw": "抽取1張卡牌",
+      "play": "打出1張自己揭示的卡牌"
+    },
+    "cosmicRevelation1": {
+      "even": "偶數",
+      "odd": "奇數",
+      "playRevealed": "打出1張自己揭示的手牌"
+    },
+    "crisisOfFaith": {
+      "replaceBlessWithCurse": "將祝福標記換成詛咒標記",
+      "swap": "將祝福標記換成詛咒標記"
+    },
+    "customGrip": {
+      "doNotPlayFirearm": "不打出一張_槍械_支援"
+    },
+    "cyclopeanHammer5": {
+      "doNotMoveEnemy": "不移動敵人",
+      "exhaustForExtraDamage": "橫置巨石錘以造成+2傷害並可以將敵人朝著遠離你的方向移動最多2個地點",
+      "moveEnemy": "移動敵人",
+      "moveEnemyAway": "將敵人朝著遠離你的方向移動"
+    },
+    "daisyWalkerParallel": {
+      "skip": "不使用黛西的能力"
+    },
+    "damningTestimony": {
+      "doNotSpendEvidence": "不花費證據",
+      "investigateTheEnemysLocation": "調查所選敵人的地點",
+      "investigateYourLocation": "調查你所在地點",
+      "spendEvidence": "花費1證據，以自動躲避所選敵人",
+      "spendForClue": "花費1證據，以額外發現所選敵人地點的1個線索"
+    },
+    "darkRitual": {
+      "discardDarkRitual": "棄掉黑暗儀式",
+      "spend1Resource": "花費1資源"
+    },
+    "davidRenfield": {
+      "doNotPlaceDoomOnDavidRenfield": "不在大衛·倫費爾德身上放置毀滅標記",
+      "placeDoomOnDavidRenfield": "在大衛·倫費爾德身上放置1個毀滅標記"
+    },
+    "decoy": {
+      "evadeOne": "躲避1個敵人",
+      "evadeTwo": "躲避2個敵人"
+    },
+    "decoyTrap": {
+      "discardMove": "棄掉誘敵陷阱以移動到其所附屬的地點"
+    },
+    "defiance": {
+      "skull": "選擇{'{'}skull{'}'}",
+      "cultist": "選擇{'{'}cultist{'}'}",
+      "tablet": "選擇{'{'}tablet{'}'}",
+      "elderThing": "選擇{'{'}elderThing{'}'}"
+    },
+    "delayTheInevitable": {
+      "discard": "棄掉劫數延後"
+    },
+    "denyExistence": {
+      "cancelDiscardFromHand": "取消從你的手牌中棄牌",
+      "cancelLoseResources": "取消失去1點資源 | 取消失去{count}點資源",
+      "cancelLoseActions": "取消失去1個行動 | 取消失去{count}個行動"
+    },
+    "denyExistence5": {
+      "drawInstead": "改為抽取同樣數量的卡牌，而不是棄牌",
+      "gainResourcesInstead": "改為獲得1點資源 | 改為獲得{count}點資源",
+      "gainActionsInstead": "改為獲得1個行動 | 改為獲得{count}個行動",
+      "healDamageInstead": "改為治療1點傷害 | 改為治療{count}點傷害",
+      "healHorrorInstead": "改為治療1點恐懼 | 改為治療{count}點恐懼"
+    },
+    "detectivesColt1911s": {
+      "doNotMoveAnInsight": "不移動_洞察_事件"
+    },
+    "devilFriendOrFoe2": {
+      "damageConcealed": "對隱藏卡牌造成傷害",
+      "doNotDamageConcealed": "不對隱藏卡牌造成傷害"
+    },
+    "dexterDrake": {
+      "skip": "不返回支援"
+    },
+    "dialOfAncientsSignsOfCataclysm4": {
+      "spend1Charge": "花費1充能",
+      "spend1ChargeOrReleaseThisToken": "花費1充能或釋放該標記"
+    },
+    "dianaStanley": {
+      "doNotAdd": "不添加任何卡牌到你的手牌"
+    },
+    "disciplineAlignmentOfSpirit": {
+      "take1DirectDamageToHeal3Horror": "受到1點直接傷害以治癒3點恐懼",
+      "take1DirectHorrorToHeal3Damage": "受到1點直接恐懼以治癒3點傷害"
+    },
+    "divination1": {
+      "useIntellect": "使用{'{'}intellect{'}'}",
+      "useWillpowerInsteadOfIntellect": "使用{'{'}willpower{'}'}代替{'{'}intellect{'}'}"
+    },
+    "divination4": {
+      "useIntellect": "使用{'{'}intellect{'}'}",
+      "useWillpowerInsteadOfIntellect": "使用{'{'}willpower{'}'}代替{'{'}intellect{'}'}"
+    },
+    "doppelganger": {
+      "moveToDoppelganger": "立即移動到二重身附屬地點",
+      "evadeEnemy": "躲避敵人"
+    },
+    "doppelganger1": {
+      "moveToLocationOfDoppelganger": "移動到分身者所在的地點",
+      "evadeEnemy": "躲避敵人"
+    },
+    "doubleDown2": {
+      "spendResources": "在翻倍下注上花費資源"
+    },
+    "dowsingRod": {
+      "exhaustForBoost": "橫置尋龍尺並在上面放置1個毀滅標記，以移動到一個連接地點",
+      "onLastClue": "如果本次調查發現了一個地點的最後一個線索，移除尋龍尺的1個毀滅標記"
+    },
+    "dowsingRod4": {
+      "exhaustForBoost": "橫置尋龍尺並在上面放置1個毀滅標記，以移動到一個連接地點且本次調查得到+2技能值",
+      "onLastClue": "如果本次調查發現了一個地點的最後一個線索，重整尋龍尺並移除其上所有毀滅標記"
+    },
+    "drWilliamTMaleson2": {
+      "chooseCardToResolve": "選擇結算的遭遇卡"
+    },
+    "drawingThin": {
+      "draw1Card": "抽取1張卡牌",
+      "take2Resources": "獲得2資源"
+    },
+    "dreamersChronicle": {
+      "takeHorror": "受到1點恐懼以發現你所在地點額外1個線索"
+    },
+    "earthlySerenity1": {
+      "doNotSpendAChargeToHeal": "不花費充能進行治癒",
+      "spendAChargeToHeal": "花費1充能進行治癒"
+    },
+    "earthlySerenity4": {
+      "doNotSpendAChargeToHeal": "不花費充能進行治癒",
+      "spendAChargeToHeal": "花費1充能進行治癒"
+    },
+    "elaborateDistraction": {
+      "evadeNonElite": "如果該敵人非_精英_，自動躲避它",
+      "dealDamage": "對該敵人造成1點傷害",
+      "evade": "如果該敵人非_精英_，自動躲避它"
+    },
+    "eldritchBrand5": {
+      "chooseCard": "選擇用於烙刻的法術"
+    },
+    "eldritchSophist": {
+      "moveCharge": "移動1充能",
+      "moveSecret": "移動1祕密"
+    },
+    "elleRubashPurifyingPurpose2": {
+      "attachWithoutSwapping": "附屬且不交換"
+    },
+    "emergencyCache": {
+      "takeResource": "獲得資源",
+      "addSupply": "添加補給"
+    },
+    "empiricalHypothesis": {
+      "failBy2": "你的檢定失敗了2點或更多。",
+      "succeedBy3": "你的檢定成功了3點或更多。",
+      "runOutOfCards": "你的手牌用盡了。",
+      "dealtDamageOrHorror": "你受到了傷害或恐懼。",
+      "discardTreacheryOrEnemy": "你從場上棄掉了一張詭計或敵人。",
+      "enterLocationWithShroud3": "你進入了隱蔽值為3或更高的地點。"
+    },
+    "encephalonSignal": {
+      "damage": "對你所在地點的1位調查員或_類人_敵人造成2點傷害"
+    },
+    "enchantedBladeGuardian3": {
+      "doNotSpendUse": "不花費充能",
+      "spend1UseToEmpower": "花費1充能來為劍附魔"
+    },
+    "enervation": {
+      "discardHighestCost": "選擇手牌中印刷費用最高的卡牌，並將其棄掉"
+    },
+    "eonChart4": {
+      "move": "移動"
+    },
+    "everVigilant1": {
+      "doNotPlayAsset": "不打出支援"
+    },
+    "extraRations1": {
+      "heal1DamageFromYourself": "治癒你的調查員或你控制的一個_盟友_支援1點傷害"
+    },
+    "eyeOfChaos": {
+      "placeCharge": "在混亂之眼上放置1充能",
+      "discover1CluesAtAConnectingLocation": "發現連接地點的1個線索",
+      "place1ChargeOnEyeOfChaos": "在混亂之眼上放置1充能"
+    },
+    "eyeOfChaos4": {
+      "placeCharge": "在混亂之眼上放置1充能",
+      "discover1CluesAtAConnectingLocation": "發現連接地點的1個線索",
+      "place1ChargeOnEyeOfChaos4": "在混亂之眼上放置1充能"
+    },
+    "eyeOfTheDjinnVesselOfGoodAndEvil2": {
+      "gainedAction": "從迪精之眼獲得額外一次行動"
+    },
+    "fakeCredentials": {
+      "discardFakeCredentials": "棄掉假證",
+      "theChosenEnemyAttacksYou": "所選敵人攻擊你"
+    },
+    "falseSurrender": {
+      "fightAgainstEnemy": "用該武器對所選敵人進行一次攻擊行動",
+      "doNotFight": "不進行攻擊行動"
+    },
+    "fangOfTyrthrha": {
+      "moveToEnemy": "移動到敵人所在地點"
+    },
+    "fatherMateo": {
+      "drawAndGain": "抽取1張卡牌並獲得1資源"
+    },
+    "fey": {
+      "return": "將鬼靈精怪返回你的手牌"
+    },
+    "fickleFortune": {
+      "place": "在當前密謀上放置1個毀滅標記。每位調查員治癒3點傷害和3點恐懼",
+      "remove": "移除當前密謀上的1個毀滅標記。每位調查員受到1點直接傷害和1點直接恐懼。將命運無常從遊戲中移除"
+    },
+    "finnEdwards": {
+      "skip": "不發現1個線索"
+    },
+    "flamethrower5": {
+      "standardDamage": "造成基礎傷害",
+      "assignAmongEngaged": "對所有與你交戰的敵人分配總計最多4點傷害",
+      "assignUpTo4": "對所有與你交戰的敵人分配總計最多4點傷害",
+      "doStandardDamage": "造成基礎傷害"
+    },
+    "flare": {
+      "searchAlly": "找出一個_盟友_支援"
+    },
+    "flare1": {
+      "searchForAlly": "找出一個_盟友_支援"
+    },
+    "fleshWard": {
+      "cancel1Damage": "取消1點傷害",
+      "cancel1Horror": "取消1點恐懼"
+    },
+    "flurryOfBlows": {
+      "repeat": "重複此效果(旋風連擊)"
+    },
+    "flurryOfBlows5": {
+      "repeatEffect": "重複此效果(旋風連擊)"
+    },
+    "forbiddenTome": {
+      "discardForbiddenTome": "棄掉禁忌之書",
+      "doNotDiscardForbiddenTome": "不棄掉禁忌之書"
+    },
+    "fortyFiveThompsonRogue3": {
+      "doNotDamageAnyEnemies": "不對另一個敵人造成傷害"
+    },
+    "friendsInLowPlaces": {
+      "doNotSpend": "_跳過狐朋狗友基礎效果_：不將任何符合_特性_的卡加入你的手牌",
+      "swiftSkip": "_跳過快快動手_：不打出剛加入手牌的卡牌",
+      "versatileSkip": "_跳過多才多藝_：不將任何兩個_特性_都有的卡加入你的手牌"
+    },
+    "geas2": {
+      "drawPromise": "在我每個回合期間，我不會_抽取_任何卡牌",
+      "playPromise": "在我每個回合期間，我不會_打出_任何卡牌",
+      "commitPromise": "在我每個回合期間，我不會_投入_任何卡牌",
+      "iShallNot": "在我每個回合期間，我不會_投入_任何卡牌",
+      "iShallNotDrawAnyCardsDuringEachOfMyTurns": "在我每個回合期間，我不會_抽取_任何卡牌",
+      "iShallNotPlayAnyCardsDuringEachOfMyTurns": "在我每個回合期間，我不會_打出_任何卡牌",
+      "broken": "你打破了誓願!"
+    },
+    "geneBeauregard3": {
+      "move1ClueFrom": "將1個線索從一個連接地點移動到你的地點",
+      "move1ClueFrom2": "將1個線索從你的地點移動到一個連接地點",
+      "moveAnEnemy": "將一個非_精英_敵人從一個連接地點移動到你的地點",
+      "moveAnEnemy2": "將一個非_精英_敵人從你的地點移動到一個連接地點"
+    },
+    "georgeBarnaby": {
+      "donePlacingCards": "完成在喬治·巴納比下方放置卡牌"
+    },
+    "ghastlyPossession": {
+      "placeDoom": "在該支援上放置1個毀滅標記，恐靈附身獲得{'{'}wild{'}'}{'{'}wild{'}'}",
+      "ifSuccess": "如果本次檢定成功，從該支援上移除1個毀滅標記，或將其使用補滿一半(向下取整)",
+      "removeDoom": "從該支援上移除1個毀滅標記",
+      "replenish": "將其使用補滿一半(向下取整)"
+    },
+    "ghastlyPossession1": {
+      "placeDoomGainIcons": "在該支援上放置1個毀滅標記，恐靈附身獲得{'{'}wild{'}'}{'{'}wild{'}'}",
+      "removeDoomOrReplenish": "如果本次檢定成功，從該支援上移除1個毀滅標記，或將其使用補滿一半(向下取整)",
+      "removeDoomFromAsset": "從該支援上移除1個毀滅標記",
+      "replenishUses": "將其使用補滿一半(向下取整)"
+    },
+    "ghastlyRevelation": {
+      "giveClues": "將你任意數量的線索交給另一位調查員",
+      "placeClues": "在任意一個地點上放置你任意數量的線索"
+    },
+    "glassing": {
+      "discard": "棄掉遠眺以發現本地點額外1個線索",
+      "doNotDiscard": "不棄掉遠眺"
+    },
+    "gloriaGoldberg": {
+      "discard": "棄掉它",
+      "putOnTop": "放在遭遇牌組頂",
+      "placeBeneath": "正面朝下放在歌莉婭·戈德堡底下(她底下最多3張卡牌)",
+      "chooseDrawer": "選擇抽取遭遇牌組的調查員順序"
+    },
+    "grannyOrne": {
+      "failBy1Less": "檢定失敗，且檢定結果低1點",
+      "failBy1More": "檢定失敗，且檢定結果高1點"
+    },
+    "grannyOrne3": {
+      "getPlus1SkillValue": "得到技能值+1",
+      "getMinus1SkillValue": "得到技能值-1"
+    },
+    "graysAnatomyTheDoctorsBible5": {
+      "damagePlus": "該卡牌本輪下一次將要受到傷害時，受到的傷害+1(最多+3)",
+      "healPlus": "該卡牌本輪下一次將要被治癒時，治癒的傷害/恐懼+1(最多+3)"
+    },
+    "grimMemoir": {
+      "doNotDrawCard": "不抽取卡牌",
+      "draw1Card": "抽取1張卡牌"
+    },
+    "grimResolve": {
+      "doneSwapping": "結束交換",
+      "chooseHandToSwap": "選擇要交換的手牌",
+      "chooseUnderneathToSwap": "選擇要交換的底牌",
+      "chooseHandCard": "選擇要交換的手牌",
+      "chooseUnderCard": "選擇要交換的底牌"
+    },
+    "grizzled": {
+      "attachToEnemy": "(復仇女神)將飽經風霜附屬到該敵人",
+      "doNotAttachToEnemy": "不將飽經風霜附屬到該敵人",
+      "addToVictory": "(神話歷練)將飽經風霜和該詭計一起加入勝利牌區",
+      "doNotAddToVictory": "不將飽經風霜和該詭計一起加入勝利牌區",
+      "attach": "(復仇女神)將飽經風霜附屬到該敵人",
+      "doNotAttach": "不將飽經風霜附屬到該敵人",
+      "addVictory": "(神話歷練)將飽經風霜和該詭計一起加入勝利牌區",
+      "skipVictory": "不將飽經風霜和該詭計一起加入勝利牌區"
+    },
+    "guerrillaTactics": {
+      "fight": "攻擊({'{'}combat{'}'})",
+      "evade": "躲避({'{'}agility{'}'})"
+    },
+    "guidedByTheUnseen3": {
+      "doNotCommitAnyCards": "不投入任何卡牌"
+    },
+    "hallowedChalice": {
+      "exhaustForBoost": "橫置聖盃並在上面放置1個毀滅標記，以治癒該調查員的2點傷害或2點恐懼",
+      "heal1Damage": "治癒1點傷害",
+      "healFromThatInvestigator": "治癒該調查員的1點傷害或1點恐懼。如果你完全治癒了該調查員的傷害或恐懼，移除聖盃的1個毀滅標記",
+      "heal1Horror": "治癒1點恐懼",
+      "heal2Damage": "治癒2點傷害",
+      "heal2Horror": "治癒2點恐懼"
+    },
+    "hallowedMirror3": {
+      "changeEach": "將上面的所有的\"2\"改為\"3\"",
+      "shuffleItInto": "結算後不棄掉，改為將其洗回你的牌庫"
+    },
+    "handCrankFlashlight": {
+      "discardForShroud": "棄掉以使你所在地點在本輪結束前的隱蔽值-1"
+    },
+    "handHook": {
+      "discardForDamage": "棄掉1張手牌以造成+1傷害"
+    },
+    "henryWan": {
+      "drawAnother": "揭示另一個混亂標記",
+      "gain1Resources": "獲得1資源",
+      "stop": "停下"
+    },
+    "hiredMuscle1": {
+      "discardHiredMuscle": "棄掉僱傭打手",
+      "pay1ResourceToHiredMuscle": "支付1資源給僱傭打手"
+    },
+    "holySpear5": {
+      "releaseBless": "釋放一個{'{'}bless{'}'}標記",
+      "doNotReleaseBless": "不釋放一個{'{'}bless{'}'}標記",
+      "doNotReleaseABlessToken": "不釋放一個{'{'}bless{'}'}標記",
+      "releaseABlessToken": "釋放一個{'{'}bless{'}'}標記"
+    },
+    "honedInstinct": {
+      "another": "再進行一個行動，然後將敏銳直覺從遊戲中移除（習慣成自然）",
+      "skip": "不再進行額外行動"
+    },
+    "hope": {
+      "putIntoPlayFromDiscard": "從你的棄牌堆放置入場"
+    },
+    "huntersArmor": {
+      "doNoExhaust": "不橫置獵人護甲",
+      "exhaustHuntersArmorToDraw1Card": "橫置獵人護甲以抽取1張卡牌"
+    },
+    "hyperphysicalShotcasterTheoreticalDevice": {
+      "matterweaver": "物質操控",
+      "moveNothingAfter": "不移動(定位變換之後)",
+      "moveNothingBefore": "不移動(定位變換之前)",
+      "railshooter": "軌道射擊",
+      "realitycollapser": "現實崩解",
+      "telescanner": "電信掃描",
+      "translocator": "定位變換"
+    },
+    "hypnoticGaze": {
+      "health": "造成傷害值的傷害",
+      "sanity": "造成恐懼值的傷害"
+    },
+    "icePick3": {
+      "discardIcePick3": "棄掉破冰錐來發現你所在地點的額外1個線索",
+      "discardIcePick3ToDo1Damage": "棄掉破冰錐來使得本次攻擊造成+1傷害"
+    },
+    "icebreakerLanding": {
+      "removeFrost": "從混亂袋中移除1個{'{'}frost{'}'}標記",
+      "recordSmallRadio": "在戰役紀錄的“已回收物資”部分記錄“小型收音機”"
+    },
+    "idolOfXanatosWatcherBeyondTime": {
+      "cancel1Damage": "取消1點傷害",
+      "cancel1Horror": "取消1點恐懼"
+    },
+    "imDoneRunnin": {
+      "skip": "不造成傷害",
+      "damage": "造成1點傷害"
+    },
+    "impromptuBarrier": {
+      "evadeAnother": "躲避另一個敵人",
+      "skip": "不躲避另一個敵人"
+    },
+    "inquisitive": {
+      "passByTwoMore": "增加2點",
+      "passByOneMore": "增加1點",
+      "doNotModify": "不修改",
+      "passByOneLess": "減少1點",
+      "passByTwoLess": "減少2點"
+    },
+    "isamaraOrdonezTheTorchSinger": {
+      "ready": "準備"
+    },
+    "jewelOfAureolus3": {
+      "draw1Card": "抽取1張卡牌",
+      "take2Resources": "獲得2資源"
+    },
+    "joeDiamond": {
+      "chooseHunchCards": "為直覺牌庫再選擇10張卡牌",
+      "chooseHunch": "為直覺牌庫再選擇10張卡牌",
+      "doNotMove": "不移動_洞察_"
+    },
+    "katana": {
+      "exhaustKatanaToDeal2DamageForThisAttack": "橫置武士刀以使本次攻擊造成+2傷害"
+    },
+    "kateWinthrop": {
+      "doNotMove": "不將線索移動回去"
+    },
+    "kenslersLog": {
+      "get2IntellectForThisInvestigation": "本次調查得到+2{'{'}intellect{'}'}",
+      "investigateWithABaseIntellectSkillOf5": "以基礎值為5的{'{'}intellect{'}'}調查"
+    },
+    "knightOfSwords3": {
+      "discardKnightOfSwordsToGet3Instead": "棄掉寶劍騎士，改為得到+3技能值"
+    },
+    "knowledgeIsPower": {
+      "discardToDraw": "棄掉它來抽取1張卡牌",
+      "discard": "棄掉它來抽取1張卡牌"
+    },
+    "kohakuNarukami": {
+      "addBless": "加入1個{'{'}bless{'}'}標記",
+      "addCurse": "加入1個{'{'}curse{'}'}標記",
+      "removeAction": "從混亂袋中移除2個{'{'}bless{'}'}標記和2個{'{'}curse{'}'}標記，以在本回合進行一個額外行動"
+    },
+    "kukri": {
+      "spendActionForDamage": "花費額外1個行動來造成+1傷害",
+      "skipAdditionalKukriDamage": "跳過彎刀的額外傷害",
+      "spend1ActionToDeal1Damage": "花費額外1個行動來造成+1傷害"
+    },
+    "leadingLadyEnchantress": {
+      "removeDoom": "從你所在地點的玩家卡牌上移除1個毀滅標記"
+    },
+    "libraryPass5": {
+      "pay1Resources": "支付1資源",
+      "putOnBottomOfDeck": "將附屬的支援放到你的牌庫底"
+    },
+    "lieInWait": {
+      "skip": "不棄掉守株待兔",
+      "discard": "棄掉守株待兔以使本次攻擊造成傷害+1"
+    },
+    "livingInk": {
+      "doNotCharge": "_暗紋_(*這個翻譯可能有錯誤*)",
+      "remove1Charge": "移除傳神佳墨的1充能"
+    },
+    "localMap": {
+      "exhaustAndMove": "橫置本地地圖，並移動到已調查的地點"
+    },
+    "logicalReasoning": {
+      "discardTerror": "棄掉一張_恐怖_卡牌"
+    },
+    "ltWilsonStewart": {
+      "healDamage": "從威爾遜·斯圖爾特中尉身上治療1點傷害",
+      "healHorror": "從威爾遜·斯圖爾特中尉身上治療1點恐懼",
+      "plus1SkillValue": "你的下一次技能檢定獲得+1技能值",
+      "drawCard": "抽1張卡牌",
+      "gainResource": "獲得1點資源"
+    },
+    "luckyCharm": {
+      "move1Damage": "移動1點傷害",
+      "move1Horror": "移動1點恐懼"
+    },
+    "lukeRobinson": {
+      "currentLocation": "在當前地點打出",
+      "connectingLocation": "在一個連接地點打出"
+    },
+    "machete": {
+      "doNotExhaustMachete": "不橫置大砍刀",
+      "exhaustMachete": "橫置大砍刀"
+    },
+    "maimedHand": {
+      "putMaimedHandIntoPlayInYourThreatArea": "將手部疾放置入場，放到你的威脅區域",
+      "take1DamageAndShuffleItIntoYourDeck": "受到1點傷害，將手部殘疾混洗入你的牌庫"
+    },
+    "mandyThompson": {
+      "additionalCards": "查找額外3張卡牌",
+      "additionalTargets": "該次查找多結算1個目標"
+    },
+    "manifestationsOfEvil": {
+      "addFrost": "向混亂袋中加入1個{'{'}frost{'}'}標記",
+      "shuffleTekelili": "按玩家順序，每位調查員將忒咳哩-哩牌庫頂的2張卡牌洗入自己的牌庫"
+    },
+    "manipulateDestiny": {
+      "damage": "對你所在地點的一個敵人造成2點傷害",
+      "heal": "治癒你所在地點的一位調查員或一個_盟友_支援2點傷害"
+    },
+    "manipulateDestiny2": {
+      "dealDamageToEnemy": "對你所在地點的一個敵人造成2點傷害",
+      "healDamageFromInvestigatorOrAlly": "治癒你所在地點的一位調查員或一個_盟友_支援2點傷害"
+    },
+    "mapTheArea": {
+      "willpower": "加入你的{'{'}willpower{'}'}",
+      "agility": "加入你的{'{'}agility{'}'}"
+    },
+    "marieLambeau": {
+      "addDoom": "增加1個毀滅標記"
+    },
+    "mauserC96": {
+      "readyMauserC96": "重整毛瑟C96手槍",
+      "take1Resource": "獲得1資源"
+    },
+    "mauserC962": {
+      "readyMauserC962": "重整毛瑟C962手槍",
+      "take1Resource": "獲得1資源"
+    },
+    "medicalTexts2": {
+      "exhaust": "橫置醫學教科書",
+      "dealDamage": "對該調查員造成1點傷害",
+      "deal1DamageToThatInvestigator": "對該調查員造成1點傷害",
+      "exhaustMedicalTexts": "橫置醫學教科書"
+    },
+    "medicoDellaPeste": {
+      "heal1Damage": "治癒1點傷害",
+      "heal1Horror": "治癒1點恐懼"
+    },
+    "memoriesOfAnotherLife": {
+      "remove": "將彼生記憶從遊戲中移除",
+      "skip": "跳過該效果"
+    },
+    "memoriesOfAnotherLife5": {
+      "removeFromGame": "將彼生記憶從遊戲中移除",
+      "doNotRemove": "跳過該效果"
+    },
+    "miasmaticTorment": {
+      "damage": "附著的支援承受1點傷害",
+      "horror": "附著的支援承受1點恐懼"
+    },
+    "michaelMcGlen": {
+      "doNotAdd": "不放置任何子彈"
+    },
+    "miguelsKnapsack": {
+      "playThatEventAtAConnectingLocation": "在連接地點打出該事件"
+    },
+    "minhThiPhan": {
+      "doNotReturnSkill": "不將技能卡牌返回所有者的手牌",
+      "skip": "跳過該效果"
+    },
+    "mk1Grenades4": {
+      "applyToConcealed": "對受攻擊敵人所在地點的每個敵人和每位其他調查員造成2點傷害",
+      "applyDamageToConcealed": "對受攻擊敵人所在地點的每個敵人和每位其他調查員造成2點傷害",
+      "doNotApplyDamageToConcealed": "造成標準傷害"
+    },
+    "mrRook": {
+      "top": "牌庫頂{count}張"
+    },
+    "mysteriesRemain": {
+      "placeClue": "在你的所在地點上放置1個線索*(從供應堆拿取。)*"
+    },
+    "nathanielCho": {
+      "elderSign": "{'{'}elderSign{'}'}:將你棄牌堆的一張事件卡返回你的手牌"
+    },
+    "nauticalCharts": {
+      "discard1CardFrom": "棄掉1張手牌，以發現你所在地點額外1個線索"
+    },
+    "nauticalProwess": {
+      "gainsWildIcons": "航海技巧獲得{'{'}wild{'}'}{'{'}wild{'}'}",
+      "wild": "航海技巧獲得{'{'}wild{'}'}{'{'}wild{'}'}"
+    },
+    "nephthysHuntressOfBast4": {
+      "releaseBlessTokens": "釋放3個{'{'}bless{'}'}標記",
+      "returnBlessForDamage": "將3個{'{'}bless{'}'}標記返回供應堆，以對你所在地點的一個敵人造成2點傷害",
+      "release3BlessTokens": "釋放3個{'{'}bless{'}'}標記",
+      "returnBlessForDamage2": "將3個{'{'}bless{'}'}標記返回供應堆，以對你所在地點的一個敵人造成2點傷害"
+    },
+    "noseToTheGrindstone": {
+      "replenishSupply": "補滿檢定所在的支援上的1補給"
+    },
+    "occultLexicon3": {
+      "changeEach": "將鮮血儀式上所有的\"2\"改為\"3\"",
+      "shuffleItInto": "結算後不棄掉，改為將其洗回你的牌庫"
+    },
+    "occultReliquary": {
+      "choose": "選擇密教珍藏的初始槽位類型"
+    },
+    "oldBookOfLore3": {
+      "doNotSpendSecrets": "不花費祕密",
+      "doNotSpendAnySecretsToPlayAnyCards": "不花費祕密"
+    },
+    "oldCompass": {
+      "exhaustToRepeat": "橫置舊指南針，重複此次檢定"
+    },
+    "onTheTrail": {
+      "moveTowards": "朝著該敵人移動2次",
+      "discoverBetween": "在你與選定敵人間最短路徑上的任意無人地點發現1個線索"
+    },
+    "onTheTrail1": {
+      "moveTwiceTowardsEnemy": "向該敵人的方向移動兩次",
+      "discoverClueBetween": "在你與所選敵人之間的任意空地點發現1個線索"
+    },
+    "onTheirHeels5": {
+      "discoverAClueAtYourLocation": "發現你所在地點的1個線索"
+    },
+    "oneTwoPunch": {
+      "again": "再次攻擊該敵人",
+      "skip": "取消再次攻擊"
+    },
+    "onyxPentacle": {
+      "exhaustToTarget": "橫置縞瑪瑙五芒星並在上面放置1個毀滅標記，以將你所在地點或連接地點的任意一個敵人作為對象，且本次躲避嘗試得到+1技能值",
+      "succeedBy2": "如果你檢定成功且超過難度至少2點，移除縞瑪瑙五芒星的1個毀滅標記"
+    },
+    "onyxPentacle4": {
+      "exhaustToTarget": "橫置縞瑪瑙五芒星並在上面放置1個毀滅標記，以將你所在地點或連接地點的任意一個敵人作為對象，且本次躲避嘗試得到+3技能值",
+      "succeedBy2": "如果你檢定成功且超過難度至少2點，重整縞瑪瑙五芒星並移除上面所有的毀滅標記"
+    },
+    "outOfSight": {
+      "disengageAndMove": "與每個敵人解除交戰並移動到一個已揭示的連接地點",
+      "disengage": "與每個敵人解除交戰並移動到一個已揭示的連接地點，該地點與其所在地點連接次數不超過2"
+    },
+    "outOfSight3": {
+      "disengageAndMove2": "與每個敵人解除交戰並移動到一個已揭示的連接地點，該地點與其所在地點連接次數不超過2"
+    },
+    "outerFieldsDesolateHills": {
+      "doneDiscarding": "完成棄牌"
+    },
+    "parlorHemlockHouse": {
+      "testForAdditionalDamage": "進行{'{'}intellect{'}'}（4）檢定，若成功則額外造成1點傷害"
+    },
+    "patriceHathaway": {
+      "shuffleDiscardKeepOne": "將棄牌堆中的1張卡牌留下並將其餘卡牌混洗回你的牌庫",
+      "chooseOneCardToLeave": "選擇1張牌留在棄牌堆",
+      "shuffle": "將棄牌堆中的1張卡牌留下並將其餘卡牌混洗回你的牌庫",
+      "leaveInDiscard": "選擇1張牌留在棄牌堆"
+    },
+    "patricesViolin": {
+      "drawCard": "抽牌",
+      "gainResource": "獲得資源"
+    },
+    "pendantOfTheQueen": {
+      "discoverAClueAtThisLocation": "在該地點發現1個線索",
+      "evadeAnEnemyAtThisLocation": "在該地點躲避一個敵人",
+      "moveToThisLocation": "移動到該地點"
+    },
+    "petesGuitar": {
+      "heal1Horror": "治癒1點恐懼"
+    },
+    "pocketknife": {
+      "exhaustPocketknifeGain1Resource": "橫置摺疊小刀，獲得1資源"
+    },
+    "polishedCane": {
+      "doNotEvade": "不躲避",
+      "exhaust": "橫置鋥亮的手杖以自動躲避該敵人"
+    },
+    "powerWord": {
+      "go": "去",
+      "cower": "蹲下",
+      "betray": "叛變",
+      "mercy": "開恩",
+      "confess": "坦白",
+      "distract": "引開",
+      "tonguetwisterSkip": "_跳過連續口令_:不使用第二個命令"
+    },
+    "predatorOrPrey": {
+      "enemiesMove": "每個未交戰的非_精英_敵人朝最近的調查員移動一次",
+      "investigatorsMove": "每位調查員與自己交戰的所有敵人解除交戰，並遠離最近的敵人移動一次"
+    },
+    "prescient": {
+      "even": "偶數",
+      "odd": "奇數",
+      "symbol": "符號",
+      "doNotReturn": "不返回法術牌"
+    },
+    "priestOfTwoFaiths1": {
+      "discardName": "棄掉{name}",
+      "add1CurseTokenToTheChaosBag": "在混亂袋中加入1個{'{'}curse{'}'}標記",
+      "discardPriestOfTwoFaiths": "棄掉雙面神父"
+    },
+    "prismaticSpectaclesLensToTheOtherworld2": {
+      "doNotExaust": "不橫置稜相眼鏡",
+      "exhaustForClue": "橫置稜相眼鏡以發現你所在地點的額外1個線索"
+    },
+    "professorWilliamWebbFinderOfHiddenConnections": {
+      "discoverAClueAtAConnectingLocation": "在一個連接地點發現1個線索",
+      "returnItemToYourHand": "返回一張_道具_卡牌"
+    },
+    "professorWilliamWebbFinderOfHiddenConnections2": {
+      "discoverAClueAtAConnectingLocation": "在一個連接地點發現1個線索",
+      "discoverClueAtYourLocation": "在你所在地點發現1個線索"
+    },
+    "protectingTheAnirniq": {
+      "return": "將該_盟友_支援返回其擁有者手中",
+      "draw": "其擁有者抽取3張卡牌"
+    },
+    "protectingTheAnirniq2": {
+      "returnAssetToOwner": "將該_盟友_支援返回其擁有者手中",
+      "ownerDraws3": "其擁有者抽取3張卡牌"
+    },
+    "protectiveIncantation1": {
+      "discardProtectiveIncantation": "棄掉保護咒語",
+      "spend1Resource": "花費1資源"
+    },
+    "prudenceDouglas": {
+      "doneDiscarding": "結束棄牌"
+    },
+    "psychoanalysis": {
+      "draw": "抽取1張揭示的卡牌並將其餘卡牌混洗入自己的牌庫",
+      "heal": "治癒2點恐懼並將揭示的卡牌以任意順序放回其所有者牌庫頂"
+    },
+    "purifyingCorruption4": {
+      "removeCorruption": "移除本卡牌的1腐敗",
+      "heal1DamageAnd1Horror": "治癒1點傷害和1點恐懼",
+      "remove1CorruptionFromThisCard": "移除本卡牌的1腐敗"
+    },
+    "quickWitted": {
+      "shuffle": "將你棄牌堆的每張其他的靈光一現混洗入你的牌庫",
+      "skip": "不混洗任何卡牌"
+    },
+    "quickWitted1": {
+      "shuffleOthers": "將你棄牌堆的每張其他的靈光一現混洗入你的牌庫",
+      "doNotShuffleAny": "不混洗任何卡牌"
+    },
+    "randallCho": {
+      "heal3Damage": "治癒3點傷害",
+      "searchDeck": "在你的牌庫和棄牌堆中查找一個_武器_支援，將其打出(支付其費用)，並混洗你的牌庫"
+    },
+    "ravenousMyconidNurturingStrain4": {
+      "heal": "治癒飢餓黴菌上同等數量的傷害和/或恐懼",
+      "moveThatMuch": "從你所在地點的調查員或_盟友_支援身上，將同等數量的傷害和/或恐懼移動到飢餓黴菌上",
+      "healFromMyconid": "治癒飢餓黴菌上同等數量的傷害和/或恐懼",
+      "moveDamageToMyconid": "從你所在地點的調查員或盟友支援身上，將同等數量的傷害和/或恐懼移動到飢餓黴菌上"
+    },
+    "rexMurphy": {
+      "fail": "本次技能檢定自動失敗，以抽取3張卡牌"
+    },
+    "rexMurphyParallel": {
+      "conversion": "使用雷克斯能力的次數"
+    },
+    "rightUnderTheirNoses": {
+      "discover": "在連接地點發現線索",
+      "skip": "不在連接地點發現線索"
+    },
+    "ritaYoung": {
+      "damage": "對該敵人造成1點傷害"
+    },
+    "riteOfEquilibrium": {
+      "add": "在混亂袋中加入X個{'{'}curse{'}'}標記，以加入X個{'{'}bless{'}'}標記",
+      "remove": "從混亂袋中移除X個{'{'}curse{'}'}和X個{'{'}bless{'}'}標記，以治癒你所在地點卡牌上的X點恐懼"
+    },
+    "riteOfEquilibrium5": {
+      "addCurseToAddBless": "在混亂袋中加入X個{'{'}curse{'}'}標記，以加入X個{'{'}bless{'}'}標記",
+      "removeBlessAndCurseToHeal": "從混亂袋中移除X個{'{'}curse{'}'}和X個{'{'}bless{'}'}標記，以治癒你所在地點卡牌上的X點恐懼"
+    },
+    "robertCastaigneStillHasYourBack4": {
+      "discardTheRevealedAssetToDraw1Card": "棄掉揭示的支援以抽取1張卡牌",
+      "playCardPayingCost": "打出該支援(支付其費用)"
+    },
+    "rodOfCarnamagosScepterOfTheMadSeer2": {
+      "doneAttachingRots": "結束附屬_腐爛_事件"
+    },
+    "runicAxe": {
+      "doNotSpendCharges": "不花費充能",
+      "doNotUseAdditionalImbueFromScriptweaver": "_跳過刻銘匠_：不使用額外灌注",
+      "draw1Card": "抽取1張卡牌",
+      "heal1Damage": "治癒1點傷害",
+      "heal1Horror": "治癒1點恐懼",
+      "inscription": {
+        "Accuracy": "精準",
+        "Power": "力量",
+        "Glory": "榮耀",
+        "Elders": "長者",
+        "Hunt": "追獵",
+        "Fury": "狂怒"
+      },
+      "doNotUseAdditionalImbue": "_跳過刻銘匠_：不使用額外灌注"
+    },
+    "salvage": {
+      "remove": "將該支援從遊戲中移除，並獲得等於其費用的資源",
+      "play": "打出該支援(支付其費用)"
+    },
+    "scavenging2": {
+      "addToHand": "加入你的手中",
+      "play": "打出"
+    },
+    "scrollOfSecretsMystic3": {
+      "lookAtBottom": "查看牌庫底",
+      "lookAtTop": "查看牌庫頂"
+    },
+    "scrollOfSecretsSeeker3": {
+      "add1CardToHand": "將其中1張加入其所有者手牌",
+      "discard1Card": "棄掉其中1張",
+      "doNotAddToHand": "不加入手牌"
+    },
+    "seaChangeHarpoon": {
+      "returnToHand": "將駭變魚叉返回你的手牌，以將你所有投入的技能都不棄掉，改為返回你的手牌"
+    },
+    "searchForTheTruthAdvanced": {
+      "placeClueAndReturnCard": "將該線索放置在你所在地點，並將你棄牌堆中的任意一張卡牌放回手牌",
+      "doNothingFinish": "什麼也不做（結束此卡牌）"
+    },
+    "secondSight": {
+      "spendChargeForClue": "花費1充能以發現你所在地點額外1個線索"
+    },
+    "secondSight5": {
+      "doNotSpendCharge": "不花費充能",
+      "spendChargeForClue": "花費1充能以發現你所在地點額外1個線索"
+    },
+    "sefinaRousseau": {
+      "doneChoosingEvents": "結束選擇事件"
+    },
+    "sergeantMonroe": {
+      "dealDamage": "造成({count}點傷害)",
+      "dealHorror": "造成({count}點恐懼)"
+    },
+    "sharpshooter3": {
+      "doBoth": "選擇兩項",
+      "attackUsesAlt": "這次攻擊改用 {'{'}agility{'}'} 代替 {'{'}combat{'}'}。這次攻擊中，原本影響你 {'{'}combat{'}'} 的所有修正值改為影響敏捷。",
+      "useEnemyEvadeForAttack": "對於本次攻擊期間被攻擊敵人，不使用其攻擊值，改為使用其躲避值"
+    },
+    "shrineOfTheMoirai3": {
+      "doneChoosingCards": "結束選擇卡牌"
+    },
+    "shroudOfShadows": {
+      "placeCharge": "在暗影遁形上放置1充能",
+      "place1ChargeOnShroudOfShadows": "在暗影遁形上放置1充能"
+    },
+    "shroudOfShadows4": {
+      "placeCharge": "在暗影遁形上放置1充能",
+      "place1ChargeOnShroudOfShadows4": "在暗影遁形上放置1充能"
+    },
+    "signOfXelotaphSymbolOfProtection": {
+      "discardSignOfXelotaph": "棄掉謝羅塔法之福",
+      "spend1Charge": "花費1充能"
+    },
+    "silasMarsh": {
+      "doNotCommit": "不投入技能"
+    },
+    "silassNet": {
+      "returnNetWithSkills": "將塞拉斯的漁網返回你的手牌，以將你所有投入的技能都不棄掉，改為返回你的手牌",
+      "automaticallyEvadeAnotherEnemy": "自動躲避另一個與你交戰的敵人",
+      "doNotEvadeAnotherEnemy": "不躲避另一個敵人",
+      "returnNet": "將塞拉斯的漁網返回你的手牌，以將你所有投入的技能都不棄掉，改為返回你的手牌"
+    },
+    "sinEater3": {
+      "addCharge": "添加充能",
+      "readyAsset": "重整支援"
+    },
+    "sixthSense": {
+      "doNotChooseOtherLocation": "不選擇其他地點",
+      "useNewLocationsShroud": "使用新地點的隱藏值",
+      "useOriginalLocationsShroud": "使用原地點的隱藏值"
+    },
+    "sixthSense4": {
+      "doNotChooseOtherLocation": "不選擇其他地點",
+      "useNewLocationsShroud": "使用新地點的隱藏值",
+      "useOriginalLocationsShroud": "使用原地點的隱藏值"
+    },
+    "sledgehammer3": {
+      "exhaustForDamage": "橫置長柄大錘"
+    },
+    "smuggledGoods": {
+      "deck": "查找牌庫頂",
+      "discard": "查找棄牌堆"
+    },
+    "songOfTheMagahBird": {
+      "resistTheCall": "抵抗召喚",
+      "driveAwayTheBirds": "驅散群鳥"
+    },
+    "spiritSpeaker": {
+      "moveChargesToResources": "將該支援上的所有充能(作為資源)移動到你的資源池",
+      "moveAllChargesToYourResourcePool": "將該支援上的所有充能(作為資源)移動到你的資源池",
+      "returnToHand": "將該支援返回你的手牌"
+    },
+    "stalkPrey": {
+      "moveToward": "朝其所在地點移動一次"
+    },
+    "steadyHanded1": {
+      "succeedBy1Less": "成功且超過難度的點數少1點",
+      "succeedBy1More": "成功且超過難度的點數多1點"
+    },
+    "stellaClark": {
+      "resolve": "正常結算",
+      "fail": "本次技能檢定自動失敗，治癒1點傷害和1點恐懼"
+    },
+    "stickToThePlan3": {
+      "chooseCards": "從你的牌庫中移出至多3張_戰術_或_補給_事件，放在一旁。",
+      "chooseNoMoreEvents": "結束找出事件"
+    },
+    "stormRuler": {
+      "exhaust": "橫置風暴御主，對你所在地點的一個敵人造成額外{count}點傷害"
+    },
+    "stouthearted": {
+      "done": "結束移動傷害/恐懼",
+      "doneMovingDamageHorror": "結束移動傷害/恐懼"
+    },
+    "stringOfCurses": {
+      "evadeAndPlaceDoom": "自動躲避該敵人，並在其身上放置1個毀滅標記。它在本輪剩餘時間內不能受到傷害。在你所在地點發現1個線索。",
+      "defeatForResources": "若該敵人身上有1個或更多毀滅標記，則擊敗它。每有1個原本在其身上的毀滅標記，獲得1點資源。"
+    },
+    "strokeOfLuck": {
+      "exile": "放逐鴻運當頭，本次檢定自動成功",
+      "skip": "不放逐"
+    },
+    "subject5U21": {
+      "doNotReturnDevoured": "不返回被吞噬的卡牌",
+      "doNotRegurgitateAnyMoreCards": "不吐出任何卡牌"
+    },
+    "summonedServitor": {
+      "moveToLocation": "_黑翼如夜_:移動到召來的僕從所在地點"
+    },
+    "surgicalKit3": {
+      "draw1CardAndHeal1Horror": "你抽取1張卡牌並治癒1點恐懼",
+      "thatEffectHeals1AdditionalDamage": "該效果治癒1點額外傷害"
+    },
+    "survivalInstinct": {
+      "disengage": "和每個與其交戰的其他敵人解除交戰",
+      "evadeOther": "躲避與其交戰的每個其他敵人"
+    },
+    "swordCaneDesignedByTheCouncilOfPolls2": {
+      "doNotDealDamage": "不造成傷害"
+    },
+    "talismanOfProtection": {
+      "doneCanceling": "結束取消"
+    },
+    "taskForce": {
+      "resolveAbilityNoCost": "……對其控制的一張支援上的{'{'}action{'}'}能力進行結算，且不支付其{'{'}action{'}'}代價。",
+      "moveToConnecting": "……移動到一個相連的地點。",
+      "discoverClueAtTheirLocation": "……在其所在地點發現1個線索"
+    },
+    "teachingsOfTheOrder": {
+      "defeatANon_elite_EnemyAtYourLocation": "擊敗一個你所在地點的非_精英_敵人",
+      "removeAFlood": "移除一個非_聖堂_地點的淹沒標記",
+      "removeAllCurseTokensFromTheChaosBag": "從混亂袋中移除所有{'{'}curse{'}'}標記"
+    },
+    "terribleSecret": {
+      "keepRemainingCards": "保留剩餘卡牌"
+    },
+    "tetsuoMori": {
+      "searchDeck": "查找牌庫頂",
+      "searchDiscard": "查找棄牌堆"
+    },
+    "theBeyondBleakNetherworld": {
+      "attachTheTop": "將靈魂牌庫頂的牌正面朝上附屬到異世界上，作為一個靈魂",
+      "attachSpirit": "將靈魂牌庫頂的牌正面朝上附屬到異世界上，作為一個靈魂",
+      "discardThisSpirit": "棄掉此靈魂",
+      "discardSpirit": "棄掉此靈魂",
+      "take1DirectDamage": "受到1點直接傷害",
+      "takeDirectDamage": "受到1點直接傷害",
+      "take1DirectHorror": "受到1點直接恐懼",
+      "takeDirectHorror": "受到1點直接恐懼",
+      "elderSignHealHorror": "古老印記：治癒1點恐懼",
+      "elderSignAttachSpirit": "古老印記：將靈魂牌庫頂的牌附屬到異世界上，作為一個靈魂",
+      "elderSignDoNothing": "古老印記：不治癒恐懼，也不附屬靈魂",
+      "autoFailTakeDirectDamage": "自動失敗：棄掉此靈魂並受到1點直接傷害",
+      "autoFailTakeDirectHorror": "自動失敗：棄掉此靈魂並受到1點直接恐懼",
+      "skullDiscardSpiritHealHorror": "骷髏：棄掉此靈魂並治癒1點恐懼",
+      "skullDiscardSpirit": "骷髏：棄掉此靈魂",
+      "symbolDiscardSpirit": "符號標記：棄掉此靈魂",
+      "symbolTakeDirectDamage": "符號標記：受到1點直接傷害",
+      "otherDiscardSpirit": "其他標記：棄掉此靈魂"
+    },
+    "theCouncilsCoffer2": {
+      "searchDeck": "查找牌庫頂",
+      "searchDiscard": "查找棄牌堆"
+    },
+    "theKeyOfSolomonSecretsOfTheUnknown4": {
+      "doneHealing": "結束治癒",
+      "healDamage": "治癒傷害",
+      "healHorror": "治癒恐懼"
+    },
+    "theRavenQuill": {
+      "search": "查找你的牌庫、棄牌堆和手牌，找出一張所指定的支援，將其打出(支付其費用)。然後，將鴉翎羽毛筆附屬到該卡牌。",
+      "doNotSearch": "不查找",
+      "deckbuilding": "勾選鴉翎羽毛筆升級卡上的一個方框，或者在下場冒險開始前升級所附屬支援的經驗值費用降低1點。(注意: 當您通過ArkhamDB升級牌組時，必須手動處理此更新)",
+      "moveSecret": "移動祕密",
+      "moveCharge": "移動充能",
+      "doNotReady": "不重整支援"
+    },
+    "theRedClockBrokenButReliable2": {
+      "place1ChargeHere": "在此放置1充能",
+      "takeAllChargesHereAsResources": "拿取此處所有充能作為資源"
+    },
+    "theRedClockBrokenButReliable5": {
+      "leaveCharges": "保留充能",
+      "takeAllChargesHereAsResources": "拿取此處所有充能作為資源"
+    },
+    "theSilverMoth": {
+      "putTheSilverMothIntoPlayInYourThreatArea": "銀蛾放置入場，放到你的威脅區域",
+      "take1HorrorAndShuffleItIntoYourDeck": "受到1點恐懼並將銀蛾混洗入你的牌庫"
+    },
+    "thievesKit": {
+      "useAgility": "使用{'{'}agility{'}'}",
+      "useIntellect": "使用{'{'}intellect{'}'}"
+    },
+    "thievesKit3": {
+      "useAgility": "使用{'{'}agility{'}'}",
+      "useIntellect": "使用{'{'}intellect{'}'}"
+    },
+    "throughTheCracks": {
+      "disengage": "與每個與你交戰的敵人脫離。",
+      "move": "移動到一個已翻開的相連地點。",
+      "disengageAndMove": "與每個與你交戰的敵人脫離，並移動到一個已翻開的相連地點。"
+    },
+    "throughTheCracks2": {
+      "disengage": "與每個與你交戰的敵人脫離。",
+      "move": "移動到一個已翻開的相連地點。",
+      "disengageAndMove": "與每個與你交戰的敵人脫離，並移動到一個已翻開的相連地點。"
+    },
+    "throwTheBookAtThem": {
+      "automaticallyEvade": "自動躲避被攻擊的敵人",
+      "resolveAbilityOnTome": "攻擊結束後，你可以對所選支援上的{'{'}action{'}'}或{'{'}fast{'}'}能力進行結算（如有{'{'}action{'}'}代價，則忽略該代價）"
+    },
+    "tinker": {
+      "hand": "手部",
+      "accessory": "飾品"
+    },
+    "tokenOfFaith3": {
+      "attemptThatSkillTestAgain": "再次嘗試該檢定",
+      "doNotAttemptAgain": "不再次嘗試"
+    },
+    "tommyMuldoon": {
+      "moveFromTommyToAsset": "將托米·馬爾登上的總計最多2點傷害和/或恐懼移動到你控制的一個支援上",
+      "moveFromAssetToTommy": "將你控制的一個支援上的總計最多2點傷害和/或恐懼移動到托米·馬爾登上",
+      "moveToAsset": "將托米·馬爾登上的總計最多2點傷害和/或恐懼移動到你控制的一個支援上",
+      "moveToTommy": "將你控制的一個支援上的總計最多2點傷害和/或恐懼移動到托米·馬爾登上",
+      "doNotMove": "不移動任何傷害和/或恐懼",
+      "done": "結束移動傷害/恐懼"
+    },
+    "toolBelt": {
+      "attachAToolAssetInYourPlayAreaToToolBelt": "將你遊戲區域的一個_工具_支援附屬到工具帶",
+      "detachAnAttachedAsset": "將一個已附屬的支援解除附屬",
+      "switchATool": "將你遊戲區域的一個_工具_支援與一個附屬的支援交換"
+    },
+    "treasureHunter1": {
+      "discardTreasureHunter": "棄掉尋寶獵人",
+      "pay1ResourceToTreasureHunter": "支付1資源"
+    },
+    "trialByFire": {
+      "all": "將你所有技能的基礎值設為5",
+      "one": "將你一項技能的基礎值設為7"
+    },
+    "trishScarborough": {
+      "discover": "發現該地點的額外1個線索",
+      "evade": "自動躲避該敵人",
+      "doNotChooseLocation": "不選擇其他地點"
+    },
+    "trustyBullwhipAdvanced": {
+      "dealDamageAndEvade": "本次攻擊造成+1傷害，並自動躲避該敵人"
+    },
+    "twentyOneOrBust": {
+      "stopWith": "以{total}停下",
+      "continue": "繼續"
+    },
+    "underworldMarket2": {
+      "chooseMarketDeck": "從你的牌庫中移出10張_非法_卡牌，組成你的地下市場牌庫。",
+      "placeTheRestOnTheBottomInAnyOrder": "將其餘卡牌以任意順序放回市場牌庫底",
+      "spend1ResourceToDraw1OfThem": "花費1資源以抽取其中1張"
+    },
+    "unrelenting1": {
+      "doneSealingTokens": "結束封印標記"
+    },
+    "untimelyTransaction1": {
+      "noOnePays": "無人支付",
+      "playCard": "打出卡牌"
+    },
+    "virgilGray": {
+      "heal1HorrorFromVirgilGray": "治癒維吉爾·格雷的1點恐懼"
+    },
+    "virgilGrayTrulyInspired": {
+      "heal1HorrorFromVirgilGray": "治癒維吉爾·格雷的1點恐懼"
+    },
+    "vowOfDrzytelech": {
+      "putIntoPlay": "將德茲特里奇之誓放置入場，放到你的威脅區域",
+      "take1HorrorAndShuffleItIntoYourDeck": "受到1點恐懼並將德茲特里奇之誓混洗入你的牌庫"
+    },
+    "wendyAdamsParallel": {
+      "sealOne": "封印混亂袋中的1個{'{'}bless{'}'}或{'{'}curse{'}'}標記",
+      "sealAny": "封印本次檢定期間從混亂袋揭示的任意{'{'}bless{'}'}或{'{'}curse{'}'}標記",
+      "doneSealingTokens": "結束封印標記",
+      "doNotChooseAnyMoreTokens": "不選擇更多的標記"
+    },
+    "woodenSledge": {
+      "donePlacingCards": "結束在木製雪撬下附屬卡牌"
+    },
+    "wordOfWeal": {
+      "shuffle": "將受難真言洗入你的牌庫"
+    },
+    "wordOfWoe": {
+      "shuffle": "將蒙福真言洗入你的牌庫"
+    },
+    "wrongPlaceRightTime": {
+      "done": "結束移動傷害/恐懼"
+    },
+    "zeal": {
+      "putIntoPlayFromDiscard": "從你的棄牌堆放置入場"
+    }
+  }
+}

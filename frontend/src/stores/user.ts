@@ -48,7 +48,7 @@ export const useUserStore = defineStore("user", () => {
         const whoami = await api.get<User>('whoami')
         currentUser.value = whoami.data
         isAdmin.value = whoami.data.admin
-      } catch (_err) {
+      } catch {
         logout()
       }
     }

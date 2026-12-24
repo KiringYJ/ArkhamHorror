@@ -30,14 +30,73 @@ coverage.
   whose declared variables it cannot supply as unavailable and non-actionable.**
   Rendering a raw key, a partial string, or a placeholder as if it were an
   instruction is a correctness bug in the consumer, not a fallback.
-* At the revision this was written, six backend-emitted keys have no text in
-  any locale file, and 23 more are published as unavailable because the backend
-  does not fill their slot in a form the message can render (the Vue client is
-  affected by both today, for the same reasons).
-  They are listed, with the emitter site that needs the text, in
-  `frontend/scripts/locale-catalog/known-gaps.json`. Closing them is a content
-  change and follow-up work; it is not something this catalog can do, and it is
-  not claimed here.
+* The current catalog has no untranslated static backend keys, missing
+  substitutions, unknown variable types or unsupported entries. The generator
+  checks all four lists against `frontend/scripts/locale-catalog/known-gaps.json`.
+  A translation in the default locale can still be used as a fallback.
+  Dynamically constructed keys are reported separately in `backend.dynamicSites`.
+
+The registry follows Return to the Innsmouth Conspiracy's scope resets to
+the original setup and epilogue messages. The older nested townspeople XP
+and circus trauma keys remain available as locale links for saved messages
+and older servers. For structured logs the extractor records literal
+`Arkham.Log.ikeyPart` keys and their named display slots. Arrival narration
+overrides receive investigator and location references from the narrator.
+
+### Replaying dynamic messages
+
+The registry counts 482 extractor occurrences in 234 groups. A curried
+application can produce more than one occurrence. The examples cover the
+228 groups that emit messages. Three other calls record named game state,
+two call unrelated functions and one helper has no caller. The fixtures
+explain these six cases. Their inventory fingerprint protects the mapping
+from indexes to groups. Compare both inventories before updating the digest
+in `frontend/tests/dynamicI18n/fixtures.mjs`.
+
+Run `node --test tests/dynamicI18n.test.mjs` from `frontend/` for the Vue
+rendering checks. The caller-derived examples exercise plural arms, links,
+variables and narrative overlays. They define the expected keys and do not
+count as replay observations. English and zh-tw messages must resolve
+locally. Other languages use the game’s fallback policy, with counts
+reported separately. `npm run test:locale-catalog` checks the native entries
+and named slots for the gameplay inputs. Narrative overlays are a web feature.
+
+To verify engine coverage from the repository root, use a new temporary
+directory, the pinned tools and the normal PostgreSQL test environment.
+
+```sh
+set -eu
+trace="$(mktemp -d)"
+export ARKHAM_TEST_I18N_DIR="$trace/questions"
+export ARKHAM_NOTZ_COVERAGE_DIR="$trace/solo"
+export ARKHAM_NOTZ_MULTIPLAYER_COVERAGE_DIR="$trace/multi"
+mkdir "$trace/questions" "$trace/solo" "$trace/multi"
+(cd backend && make test)
+export ARKHAM_TEST_I18N_JSONL="$trace/game.ndjson"
+cat "$trace/questions/"*.jsonl "$trace/solo/"*.jsonl "$trace/multi/"*.jsonl > "$ARKHAM_TEST_I18N_JSONL"
+export ARKHAM_TEST_I18N_REPORT="$trace/coverage.json"
+export ARKHAM_TEST_I18N_REQUIRE_ALL=1
+(cd frontend && node --test tests/dynamicI18n.test.mjs && npm run test:locale-catalog)
+```
+
+The test harness writes separate files for parallel workers. Keep traces
+outside version control. The report lists covered and missing keys
+without player data. The current target set has 1,664 base keys and 144
+overlay keys. The native tests use the actual slots from the trace for the
+base keys alongside the original examples. A partial run can omit
+`ARKHAM_TEST_I18N_REQUIRE_ALL` to inspect gaps. An empty trace always fails.
+
+The trace combines campaign bot questions and tests under
+`backend/arkham-api/tests/Arkham/Replay/`. The latter set up specific game
+states, construct abilities from registered cards, run production event
+handlers and capture their output before unrelated follow-up effects.
+The reader distinguishes Olaus Wormius messages by the selected overlay,
+uses the game's token parser and renders structured log variables through
+the transcript renderer. It excludes effects stored behind unchosen buttons.
+Coverage measures distinct translation keys reached by these tests.
+It does not claim that a bot played through every campaign, that every
+combination of arguments was reached or that a key emitted by several
+callers was reached through every one of them.
 
 ## What is published
 
@@ -160,10 +219,12 @@ for the web. A `role: "icon"` node is the existing name-based icon placeholder:
 production `replaceIcons()` renders the node's own name as a glyph (`{skull}`,
 `{elderThing}`, homebrew icons, …), and the catalog preserves that placeholder
 instead of rendering it. A `role: "iconVariable"` node is value-based: the
-backend-supplied variable value names the glyph to render. Only closed backend
-variable types may fill that slot today: `chaosTokenFace` (`skull`, `cultist`,
-`tablet`, `elderThing`, `autoFail`, `elderSign`, `curse`, `bless`, `frost`,
-`blood`) and `skillIcon` (`willpower`, `intellect`, `combat`, `agility`). If the
+backend-supplied variable value names the glyph to render. The registry
+publishes the allowed values for each closed type. `chaosTokenFace` covers
+the symbol tokens and `sealIconFace` covers seals. `skillIcon` is limited to
+the four skills. `skillIconFace` also covers `wild` and `wildMinus`, while
+`skillIconDiscardFace` retains the narrower domain proved from the literal
+discard prompts. If the
 backend registry cannot prove the variable has one of those types, or if the
 runtime value is missing or outside the type's advertised values, the client
 must fail closed for that entry rather than displaying the raw value.
@@ -289,18 +350,21 @@ the reason is one of a closed set: `message-syntax-error`,
 `misplaced-list-item`, `unresolved-link`, `unsupported-link-target`,
 `link-cycle`, `conflicting-variable-role`.
 
-At the revision this was written that is 5 of 38,817 entries (0.013%), and
-**none of them is a key the backend emits**: 4 `unsupported-element`
-(`<a href>` and a table of contents on the About page — web chrome, never sent
-by the backend) and 1 `message-syntax-error` (a `<style>` block whose CSS
-braces are not valid vue-i18n message syntax, so the Vue client cannot render
-it either). They are pinned, with justifications, in `known-gaps.json`. Source typos that used to swallow prose in the
-web client too — `<p.`/`<li.`/`<pSon`/`<?p`/`<<ul` instead of a closed tag, a
-`<ul>` whose first `<li>` was missing, an unterminated `<li`, a Korean
-paragraph opened with `<끔찍한`, a linked key with a misspelled target, and two
-backend keys with a trailing space — were fixed at the source rather than
-papered over here. A client should show any remaining unsupported entry as
-unavailable rather than blank.
+The current catalog has zero unsupported entries. The test suite checks
+every published chunk. The generator still rejects unsupported markup and
+unresolved links. Missing translations and missing backend variables are
+tracked separately.
+
+Keep external destinations in the web component. The About messages refer
+to localized labels through static links such as `@:{'about.links.game'}`.
+Native clients resolve the labels as text, and the web component wraps them
+in anchors with fixed destinations. Notification composer examples use
+escaped angle brackets so they remain literal text.
+
+The Reality Acid lookup table uses three header cells and 52 outcome rows.
+Its CSS belongs in `frontend/src/styles/components.css` because CSS braces
+inside a message interfere with interpolation. In Dead Heat, link the
+special rules to the corresponding `theScarletKeys.deadHeat.rules` entries.
 
 ## Generation and provenance
 
@@ -346,12 +410,11 @@ downloaded against what it was promised.
 
 That describes the production catalog, whose revision is deployment
 configuration rather than a contract artifact. The governed synthetic fixture
-(see "Contract fixture versus production catalog" below) differs on purpose: since revision
-`0.1.64` its `generatorSha256` is derived from the generator name and version,
-and the per-file tooling digests live in the committed, non-governed
-`scripts/locale_catalog_tooling_lock.json`. A tooling edit therefore needs a
-reviewed lock update, which `contracts:catalog-fixture` enforces, but no
-`schemaRevision` bump. A change to public generator output still needs one.
+(see "Contract fixture versus production catalog" below) has derived its
+`generatorSha256` from the generator name and version since revision `0.1.64`.
+`contracts:catalog-fixture` rebuilds the fixture and checks the committed
+output. A tooling edit that leaves governed artifacts unchanged needs no
+`schemaRevision` bump. A change to governed output still needs one.
 
 The Python contract commands have an equally narrow, enforceable boundary.
 
@@ -405,7 +468,7 @@ actually gates.
 **What it does not guarantee.** The Python capability lint is a conservative
 review aid and defence in depth — it is not a security boundary or a proof, and
 its completeness is not a release invariant (see its `KNOWN_INCOMPLETE`
-section). The Node generator launcher and its digest list enforce
+section). The Node generator launcher and its module allowlist enforce
 production-entry centralisation, module-graph drift detection and exact input
 identity for provenance; they are not a JavaScript sandbox, and the generator
 and locale code they start run with full Node privileges. Neither is a defence
@@ -616,15 +679,10 @@ source that declares it, while `yaml.load`, `yaml.unsafe_load`,
 `yaml.full_load`, every loader class and constructor registration are forbidden
 outright. Modules that exist only as deserialization or archive-extraction
 surfaces are not in the shared allowlist at all. The grant tables live in
-`scripts/locale_catalog_python_boundary.py`, which is both a declared source
-and part of the trusted computing base: it is capability-scanned like any other
-*and* digest-pinned before it runs, and its bytes are recorded in the
-committed, non-governed `scripts/locale_catalog_tooling_lock.json`, so a grant
-cannot be widened without moving that reviewed lock, which CI checks through
-`contracts:catalog-fixture` and the python-boundary tamper tests. Since
-revision `0.1.64` such an edit no longer moves a governed contract hash or
-needs a `schemaRevision` bump; public generator output (chunks, sources,
-manifest, schemas) still does.
+`scripts/locale_catalog_python_boundary.py`. The capability scan covers this
+module too. Before importing it, the runner checks its digest against
+`trustedSources` in `scripts/locale_catalog_python_runtime.json`. A grant
+change therefore requires updating that runtime profile.
 
 **Dependency boundary.** uv resolves, downloads, unpacks and *can build*
 distributions, and a PEP 517 backend is arbitrary code that would run before
@@ -689,7 +747,7 @@ an injected or edited stdlib module, a zip or extension import candidate in the
 interpreter prefix, a non-canonical toolchain root, startup hooks, shadow
 bytecode, an added import or widened capability grant, an unsafe deserializer,
 a PEP 517 build backend, a redirected or unhashed dependency source, and a
-generator module graph that no longer matches its committed digests.
+generator module outside the allowlist or changed during execution.
 
 **Node module graph, enforced at run time.** The JavaScript side is bound by a
 loader, not by reading source text. Every governed Node entry point starts
@@ -699,8 +757,11 @@ importing the entry module. A resolution is permitted only if it is a `node:`
 builtin, a path under `frontend/node_modules` (bound by `package-lock.json`,
 which the preflight hashes, and where the generator's own invocation-owned Vite
 output lives), or a generator module listed in the committed allowlist beside
-the launcher — and an allowlisted module is served from bytes that still hash
-to its committed digest. Everything else is refused: a repository file outside
+the launcher (`generator-modules.json`). At startup the launcher snapshots
+the list and each module's digest. It checks the bytes it loads against that
+snapshot, then checks the list and modules again at completion. Only the
+explicit `--update-known-gaps` command may rewrite `known-gaps.json`.
+The loader rejects a repository file outside
 the allowlist, an absolute path, a `data:` URL, an unsupported scheme.
 
 That replaces an earlier lexical scan, which a leading space, a comment inside
@@ -715,9 +776,9 @@ the whole closure — generator sources, launcher, allowlist, `package.json`,
 `package-lock.json` and the Node binary — before Node starts and again after it
 returns. The generator hashes the same directory into the catalog's own
 `provenance` record, so the bytes validated are the bytes provenance describes.
-That is drift detection over trusted, reviewed code — a coordinated-change
-requirement and a provenance record, not an authorization root and not a
-JavaScript sandbox. The generator and every module it is allowed to load run
+This detects drift during generation. Editing a listed module between runs
+does not require updating a committed digest list. The generator and every
+module it is allowed to load run
 with full Node privileges.
 
 **One route, everywhere.** `locale-catalog:generate`, the catalog validator,
@@ -793,15 +854,6 @@ value reaching `subprocess` argv — directly or through a variable — is not.
 Path spellings are normalised (`./`, `..`, duplicate separators, quoting)
 before comparison, and a mention the grammar cannot resolve fails closed. This
 is reproducibility and centralisation over trusted code, not containment.
-
-The synthetic fixture's `--check` pins all declared executable sources, both
-launcher stages, the lockfile, the toolchain lock, `mise.toml`, the
-`Dockerfile`, `frontend/package.json` and the workflows in the non-governed
-`scripts/locale_catalog_tooling_lock.json`, so every such tooling edit is a
-reviewed lock update. Its `generatorSha256` is derived from the generator name
-and version only, so those edits do not move the catalog revision or need a
-contract bump, and no Python-only field is added to the Node-produced public
-manifest.
 
 Before any of that, the sources themselves are checked for content that would
 be lost silently:
@@ -1141,18 +1193,16 @@ authorities (`locale-catalog-source-*.json`, `-backend-registry.json`,
 mode rebuilds the whole set and whose self-tests mutate each claimed field to
 prove the check bites. `schemasSha256` is the digest of the real published v1
 schemas, and `generatorSha256` the SHA-256 of `<generator name>@<version>`
-(revision `0.1.64`). The generator's whole `scripts/` import closure (computed
-from each module's AST, so `strict_json` is covered and a later helper cannot be
-omitted; the boundary is fail-closed — symlinks, relative imports, packages or
-repo-local modules outside `scripts/`, dynamic `importlib`/`__import__`,
-`exec`/`eval`, `sys.path` machinery and any import it cannot classify as
-generator-local, standard-library or a pinned dependency are all refusals, each
-proven by injecting it into the real sources' own AST) is pinned by the
-non-governed `scripts/locale_catalog_tooling_lock.json` instead. So editing,
-adding, dropping or renaming a schema moves the synthetic revision, while the
-same change to a generator source fails the lock check until the lock is
-updated, with no revision bump, and every value those
-schemas already pin as a `const` is read from them rather than re-typed. It is never generated from `frontend/src/locales/**`. The governed
+(revision `0.1.64`). The capability scan follows the generator's imports from
+each module's AST, including helpers such as `strict_json`. It rejects
+symlinks, relative imports, packages or repo-local modules outside `scripts/`,
+dynamic `importlib`/`__import__`, `exec`/`eval`, `sys.path` machinery and any
+import it cannot classify as generator-local, standard-library or a pinned
+dependency. The self-tests inject these cases into the actual sources.
+
+Editing, adding, dropping or renaming a schema moves the synthetic revision.
+The generator reads `const` values directly from the schemas. It never reads
+`frontend/src/locales/**` to build the synthetic fixture. The governed
 capabilities fixture derives every advertised value from its exact bytes, which
 is what lets the published contract stay still while catalog content moves: a
 translator fixing a typo changes the production catalog's revision and digest

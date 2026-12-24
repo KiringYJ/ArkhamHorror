@@ -9,6 +9,8 @@ should-log-all: false
 redis-conn: "_env:REDIS_CONN:"
 mailtrap-api-token: "_env:MAILTRAP_API_TOKEN:empty"
 bugsnag-api-token: "_env:BUGSNAG_API_TOKEN:empty"
+# Optional S3 bucket for the legacy bug upload API. The web UI downloads exports locally.
+bug-report-bucket: "_env:ARKHAM_BUG_REPORT_BUCKET:"
 asset-host: "_env:ASSET_HOST:"
 arkhamdb-client-id: "_env:ARKHAMDB_CLIENT_ID:"
 arkhamdb-client-secret: "_env:ARKHAMDB_CLIENT_SECRET:"

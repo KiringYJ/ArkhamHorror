@@ -4,7 +4,7 @@ on:
   push:
     branches: [ "main" ]
   pull_request:
-    branches: [ "main" ]
+    branches: [ "main", "zh-tw-windows-v1.2.1" ]
 
 permissions:
   contents: read
@@ -15,6 +15,43 @@ defaults:
     working-directory: ./backend
 
 jobs:
+  host:
+    name: Arkham Host / ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: backend/arkham-host
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: haskell-actions/setup@bda9c527d4136f7759733016190c34a24c84f4f4
+        with:
+          ghc-version: '9.14.1'
+          stack-version: '3.7.1'
+      - name: Check local and offline artwork
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y nginx
+          command -v nginx
+          python3 -B -m unittest discover -s test -p test_asset_cache.py
+      - name: Test Arkham Host on Linux
+        if: runner.os == 'Linux'
+        run: stack test --system-ghc
+      - name: Test Arkham Host with the runner's MSYS2
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          # Avoid Stack's second MSYS2 installation and its 7z.dll download.
+          $msys = 'C:\msys64\usr\bin'
+          if (-not (Test-Path -LiteralPath "$msys\bash.exe")) { throw 'Missing runner MSYS2' }
+          $env:PATH = "$msys;$env:PATH"
+          stack test --system-ghc --skip-msys
+
   build:
     name: stack / ghc ${{ matrix.ghc }}
     runs-on: ubuntu-24.04
@@ -89,6 +126,9 @@ jobs:
         test -n "${pg_bin}"
         "${pg_bin}/postgres" --version
         echo "ARKHAM_TEST_PG_BIN=${pg_bin}" >> "${GITHUB_ENV}"
+    - name: Check offline database recovery
+      working-directory: ${{ github.workspace }}
+      run: python3 -B offline/scripts/test_migration_backups.py -v
     - name: Check disposable PostgreSQL launcher
       working-directory: ${{ github.workspace }}
       env:

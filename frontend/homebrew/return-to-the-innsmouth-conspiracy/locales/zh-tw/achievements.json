@@ -1,0 +1,64 @@
+{
+  "achievements": {
+    "AFullBag": {
+      "name": "滿滿一袋",
+      "text": "讓混亂袋中同時有10個祝福標記和10個詛咒標記。"
+    },
+    "ThisGuyAgain": {
+      "name": "怎麼又是這傢伙",
+      "text": "在整個戰役中，擊敗深潛者巨怪至少5次。"
+    },
+    "OffToAGoodStart": {
+      "name": "好的開始",
+      "text": "在恰好剩餘1點體力和1點心智的情況下完成《絕望深坑》。"
+    },
+    "FriendOfThePeople": {
+      "name": "民眾之友",
+      "text": "在《艾蓮娜·哈珀失蹤案》中，同時控制全部3張劇情支援。"
+    },
+    "RunForYourLives": {
+      "name": "逃命要緊",
+      "text": "在不擊敗任何“深潛者”敵人的情況下完成《深陷危局》。"
+    },
+    "GoodSwimmer": {
+      "name": "游泳健將",
+      "text": "在從未移動漁船的情況下完成《魔鬼礁石》，並達成3個鑰匙目標中的至少1個。"
+    },
+    "StepOnIt": {
+      "name": "油門踩到底",
+      "text": "在《全速恐懼》中，每一輪都使用你的汽車的加速能力。"
+    },
+    "WayTooCute": {
+      "name": "可愛過頭了",
+      "text": "在《霧中之光》中，讓4名深潛者幼體同時在場。"
+    },
+    "MakingYourOwnLuck": {
+      "name": "命運掌握在手中",
+      "text": "在《達貢巢穴》中，先讓混亂袋裡的詛咒標記達到10個，再將其全部移除至0個。"
+    },
+    "GoBackToSleep": {
+      "name": "回去睡吧",
+      "text": "在《暗潮之下》的調查階段，讓達貢和海德拉同時處於橫置狀態。"
+    },
+    "ActuallyJustHereForTheMoney": {
+      "name": "其實我只是為了錢而來",
+      "text": "取回深潛者的財寶。"
+    },
+    "IDoNotRecallThisPlace": {
+      "name": "我不記得這個地方",
+      "text": "在戰役紀錄的“恢復記憶”欄沒有任何記錄的情況下，贏得《印斯茅斯暗潮》戰役。"
+    },
+    "TotalRecall": {
+      "name": "全部記起來了",
+      "text": "在戰役紀錄的“恢復記憶”欄有16條記錄的情況下，贏得《印斯茅斯暗潮》戰役。"
+    },
+    "SomethingSmellsFishy": {
+      "name": "聞起來有點腥",
+      "text": "使用“深潛者”調查員贏得《印斯茅斯暗潮》戰役。"
+    },
+    "ExpertFisherman": {
+      "name": "釣魚專家",
+      "text": "在專家難度下贏得《印斯茅斯暗潮》戰役。"
+    }
+  }
+}

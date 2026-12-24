@@ -1,13 +1,15 @@
 <script lang="ts" setup>
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useDbCardStore } from '@/stores/dbCards'
 import type { ArkhamDBCard } from '@/stores/dbCards'
 import * as Arkham from '@/arkham/types/CardDef'
 import { cardImage } from '@/arkham/cardImages'
 import { isCustomCardCode } from '@/arkham/customCards'
 import { localizeArkhamDBBaseUrl } from '@/arkham/helpers'
-import { cardCost, cardGroupKey as groupKey, cardIcons, cardName, cardSetText, cardTraits, cardType, groupCards, levelText } from '@/arkham/cardDetails'
+import { cardCost, cardGroupKey as groupKey, cardIcons, cardName, cardSet, cardSetText, cardTraits, cardType, groupCards, levelText } from '@/arkham/cardDetails'
 
+const { t, te, locale } = useI18n()
 const props = withDefaults(defineProps<{
   cards: Arkham.CardDef[],
   attachments?: Record<string, Arkham.CardDef[]>,
@@ -38,11 +40,13 @@ const store = useDbCardStore()
 
 // The set name is localized from the ArkhamDB card data when we have it.
 const setText = (card: Arkham.CardDef) => {
-  const language = localStorage.getItem('language') || 'en'
-  if (language === 'en') return cardSetText(card)
+  if (isCustomCardCode(card.art)) return card.meta?.set ? cardSetText(card) : t('cardsView.custom')
+  const set = cardSet(card)
+  if (set && te(`cardsView.packNames.${set.code}`)) return cardSetText(card, t(`cardsView.packNames.${set.code}`))
+  if (locale.value === 'en') return cardSetText(card)
 
   const match: ArkhamDBCard | null = store.getDbCard(card.art)
-  return cardSetText(card, match?.pack_name)
+  return match?.pack_name || set ? cardSetText(card, match?.pack_name) : t('deck.unknownSet')
 }
 
 const groupedCards = computed(() => props.selectable ? props.cards.map(card => ({ card, count: 1 })) : groupCards(props.cards))
@@ -78,12 +82,12 @@ const ancestralKnowledgeCardCount = (card: Arkham.CardDef) => ancestralKnowledge
 const bewitchingCardCount = (card: Arkham.CardDef) => bewitchingCardCounts.value.get(card.art) ?? 0
 const eldritchBrandCardCount = (card: Arkham.CardDef) => eldritchBrandCardCounts.value.get(card.art) ?? 0
 
-const marketTooltip = (card: Arkham.CardDef) => `Attached to Market deck (x ${marketCardCount(card)})`
-const spiritTooltip = (card: Arkham.CardDef) => `In Spirit deck (x ${spiritCardCount(card)})`
-const stickToThePlanTooltip = (card: Arkham.CardDef) => `Attached to Stick to the Plan (x ${stickToThePlanCardCount(card)})`
-const ancestralKnowledgeTooltip = (card: Arkham.CardDef) => `Attached to Ancestral Knowledge (x ${ancestralKnowledgeCardCount(card)})`
-const bewitchingTooltip = (card: Arkham.CardDef) => `Attached to Bewitching (x ${bewitchingCardCount(card)})`
-const eldritchBrandTooltip = (card: Arkham.CardDef) => `Branded by Eldritch Brand (x ${eldritchBrandCardCount(card)})`
+const marketTooltip = (card: Arkham.CardDef) => t('deck.marketTooltip', { count: marketCardCount(card) })
+const spiritTooltip = (card: Arkham.CardDef) => t('deck.spiritTooltip', { count: spiritCardCount(card) })
+const stickToThePlanTooltip = (card: Arkham.CardDef) => t('deck.planTooltip', { count: stickToThePlanCardCount(card) })
+const ancestralKnowledgeTooltip = (card: Arkham.CardDef) => t('deck.knowledgeTooltip', { count: ancestralKnowledgeCardCount(card) })
+const bewitchingTooltip = (card: Arkham.CardDef) => t('deck.bewitchingTooltip', { count: bewitchingCardCount(card) })
+const eldritchBrandTooltip = (card: Arkham.CardDef) => t('deck.brandTooltip', { count: eldritchBrandCardCount(card) })
 
 const isUnderworldMarketCard = (card: Arkham.CardDef) => marketCardCount(card) > 0
 const isSpiritDeckCard = (card: Arkham.CardDef) => spiritCardCount(card) > 0
@@ -93,10 +97,10 @@ const isBewitchingCard = (card: Arkham.CardDef) => bewitchingCardCount(card) > 0
 const isEldritchBrandCard = (card: Arkham.CardDef) => eldritchBrandCardCount(card) > 0
 
 const attachmentHeading = (card: Arkham.CardDef) => {
-  if (card.art === '90052') return 'Spirit deck'
-  if (card.art === '09077') return 'Underworld Market'
-  if (card.art === '11080') return 'Eldritch Brand'
-  return `Attached cards for ${cardName(card)}`
+  if (card.art === '90052') return t('deck.spiritDeck')
+  if (card.art === '09077') return t('deck.market')
+  if (card.art === '11080') return t('deck.brand')
+  return t('deck.attachments', { name: cardName(card) })
 }
 </script>
 
@@ -120,10 +124,10 @@ const attachmentHeading = (card: Arkham.CardDef) => {
             <td>
               <div class="card-name-cell">
                 <span v-if="overlayEditing" class="overlay-controls">
-                  <button type="button" title="Take one out" @click="emit('overlay-take', card)">−</button>
+                  <button type="button" :title="t('deckOverlay.take')" @click="emit('overlay-take', card)">−</button>
                   <button
                     type="button"
-                    title="Put one back"
+                    :title="t('deckOverlay.restoreOne')"
                     :disabled="overlayRemoved(card) === 0"
                     @click="emit('overlay-restore', card)"
                   >+</button>
@@ -160,14 +164,14 @@ const attachmentHeading = (card: Arkham.CardDef) => {
             </td>
             <td>
               <span class="class-text">
-                <span v-for="(sym, i) in card.classSymbols" :key="sym" :class="`class-sym ${sym.toLowerCase()}-sym`">{{ sym }}{{ i < card.classSymbols.length - 1 ? ', ' : '' }}</span>
+                <span v-for="(sym, i) in card.classSymbols" :key="sym" :class="`class-sym ${sym.toLowerCase()}-sym`">{{ te(`classes.${sym.toLowerCase()}`) ? t(`classes.${sym.toLowerCase()}`) : sym }}{{ i < card.classSymbols.length - 1 ? ', ' : '' }}</span>
               </span>
               <span class="class-icons">
                 <span v-for="sym in card.classSymbols" :key="sym" :class="[`${sym.toLowerCase()}-icon`, `${sym.toLowerCase()}-sym`]"></span>
               </span>
             </td>
             <td>{{ cardCost(card) }}</td>
-            <td>{{ cardType(card) }}</td>
+            <td>{{ te(`customCardSets.types.${card.cardType}`) ? t(`customCardSets.types.${card.cardType}`) : cardType(card) }}</td>
             <td>
               <i v-for="(icon, index) in cardIcons(card)" :key="index" :class="[icon, `${icon}-icon`]"></i>
             </td>
@@ -188,7 +192,7 @@ const attachmentHeading = (card: Arkham.CardDef) => {
                     target="_blank"
                     :href="`${localizeArkhamDBBaseUrl()}/card/${entry.card.art}`"
                   >
-                    <span class="attachment-name">{{ cardName(entry.card) }}{{ levelText(entry.card) }} was branded</span>
+                    <span class="attachment-name">{{ t('deck.branded', { name: cardName(entry.card) + levelText(entry.card) }) }}</span>
                     <span v-if="entry.count > 1" class="attachment-count">x {{ entry.count }}</span>
                   </a>
                 </div>

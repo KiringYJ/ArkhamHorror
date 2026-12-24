@@ -71,7 +71,7 @@ instance RunMessage ReturnToTheInnsmouthConspiracy where
               list, which no substitute can satisfy, so the box counts them instead and lets
               Flashback XVI make up one shortfall. Everything read here is the Campaign Guide's
               own text. -}
-              official "epilogue" do
+              officialI18n "epilogue" do
                 readEpilogue1
                 memories <- getRecordSet MemoriesRecovered
                 let recovered = count ((`elem` memories) . recorded . fst) flashback15Memories

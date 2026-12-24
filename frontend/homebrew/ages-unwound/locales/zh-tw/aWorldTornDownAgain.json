@@ -1,0 +1,56 @@
+{
+  "aWorldTornDownAgain": {
+    "heading": "冒險VI",
+    "name": "再度崩毀的世界",
+    "intro": {
+      "title": "劇本 VI：再度崩毀的世界",
+      "intro1": "<p>到頭來，要把謝爾登幫和他們那些超自然的同夥從過去的你身邊引開，辦法其實很簡單。畢竟，他們要找的人就是你。</p><p>話雖如此，和他們幾番交手下來，你抵達儀式現場時，已是傷痕累累。</p><p class='basic'>每位調查員承受 1 點直接傷害和 1 點直接恐懼。</p>",
+      "intro2": "<p>霍利奧克山小學&mdash;萬象會舉行邪惡儀式的地方，一年前把你捲入過去的地方&mdash;不見了。你已經來到這個地址，明明記得學校就在這兒，眼前卻什麼都沒有。</p><p>空氣中能量鼓盪，嗡嗡作響，視野邊緣隱約透出一絲微弱的綠光。這麼說，儀式還在進行。這下&hellip;這下可麻煩了。</p>",
+      "intro3": "<p>霍利奧克山小學。距離你上次造訪，已經過了好久。老實說，你可一點也不想念這地方。</p><p>萬象會在學校四周設下的屏障依然堅不可摧，空氣中充滿了時間的能量。儀式已經開始，該是你出手干預的時候了。</p>"
+    },
+    "setup": {
+      "gatherSets": "收集以下遭遇組的所有卡牌：*再度崩毀的世界*、*儀式之夜*、*阿弗戈蒙的爪牙*、*萬象會*、*恐暗症*、*暴徒*和*失控的混沌*。這些遭遇組的圖示如下：<section class='encounter-sets'><img src='{imgPath}/homebrew/ages-unwound/sets/a-world-torn-down-again.png' /><img src='{imgPath}/homebrew/ages-unwound/sets/night-of-the-ritual.png' /><img src='{imgPath}/homebrew/ages-unwound/sets/agents-of-aforgomon.png' /><img src='{imgPath}/homebrew/ages-unwound/sets/myriad.png' /><img src='{imgPath}/homebrew/ages-unwound/sets/nyctophobia.png' /><img src='{imgPath}/homebrew/ages-unwound/sets/thugs.png' /><img src='{imgPath}/homebrew/ages-unwound/sets/unleashed-chaos.png' /></section>",
+      "paradox": "若*調查員違反了因果律*，一併收集*悖論*遭遇組，其圖示如下：<section class='encounter-sets'><img src='{imgPath}/homebrew/ages-unwound/sets/paradox.png' /></section>",
+      "checkCampaignLog": "檢查劇本紀錄：",
+      "harnessed": "若*萬象會駕馭了另一個世界的力量*：將毫無特徵的街道放入場上。起始地點為毫無特徵的街道。",
+      "notHarnessed": "否則，將毫無特徵的街道和場景 1a 移出遊戲。遊戲從場景 2a 開始。將正門、運動場、兒童遊樂場和側棟放入場上。若*調查員從學校正門進入*，將後方走廊放入場上。否則，將前廳放入場上。起始地點為運動場。",
+      "lateInvestigators": "每位*遲了一步才回到阿卡姆*的調查員照常進行遊戲設置，但遊戲開始時不在任何地點。這些調查員不視為在場，也不能以任何方式參與遊戲。遊戲第一輪結束時，這些調查員各自在起始地點入場。其餘每位調查員從起始地點開始遊戲。",
+      "addChaosToken": "依據你的難度等級，將下列混亂標記加入混亂袋，保留至戰役結束：簡單 &ndash;3、普通 &ndash;5、困難 &ndash;6、專家 &ndash;7。",
+      "nexus": "若*萬象會設下了強大的結界*，將阿弗戈蒙的樞紐放入場上，置於密謀牌組旁。否則，將阿弗戈蒙的樞紐移出遊戲。",
+      "coloursSpread": "若*萬象會控制了一團星之彩*，將蔓延的異彩放入場上，置於密謀牌組旁。否則，將蔓延的異彩移出遊戲。",
+      "removeLodge": "若*你推進了銀暮秘社的陰謀*，不做變動。否則，將所有「秘社的援助」移出遊戲。",
+      "sphinxBonus": "若*你解開了獅身人面像的謎題*，每位調查員在遊戲開始時額外獲得 1 張牌和 2 個資源。",
+      "myriadSphinx": "若*萬象會解開了獅身人面像的謎題*，在目前的密謀上放置 1 個毀滅標記。",
+      "disappeared": "若*[an enemy]意外失蹤了*，將一張該敵人卡放在一旁，置於場外。",
+      "removeHarnessedFuture": "若*調查員踏入了未來*，將儀式法陣_（受控的未來）_移出遊戲。",
+      "removeGatewayToThePast": "若*調查員踏入了過去*，將儀式法陣_（通往過去之門）_移出遊戲。",
+      "setAside": "將所有剩下的地點，連同艾斯特拉維斯·馬龍、湮滅獵犬、不穩的結界、不穩定的能量、萬象紳士_（大祭司）_，以及所有「失控的混沌」、「蠢動的泰坦」和「受雇暴徒」放在一旁，置於場外。"
+    },
+    "rules": {
+      "thePastAndThePresent": {
+        "title": "過去與現在",
+        "body": "<p class='basic'>本劇本有兩組場景牌。「a/b」場景牌組代表當下的調查員的進度，照常運作。「c/d」場景牌組則記錄過去的調查員採取的行動。</p><p class='basic'>每張「c/d」場景卡都有一項或多項推進條件，其中至少一項應已記在你的戰役紀錄中，旁邊還註明了時間。每輪檢查毀滅閾值後，將這些時間與目前的密謀編號及該密謀上的毀滅標記數量相比。若符合下列任一條件，推進場景：</p><ul><li>目前的密謀編號與紀錄相同，且目前密謀上的毀滅標記數量不少於紀錄中的數量，或：</li><li>目前的密謀編號大於紀錄中的編號。</li></ul><p class='basic'>舉例來說，場景 1c 在「界線已破」時推進。艾格尼絲·貝克的戰役紀錄中有這一項，旁邊註明了 (1,5)。她每輪檢查毀滅閾值後都會查看這項紀錄。當密謀上的毀滅標記達到 5 個或更多時，她便推進至場景 1d。若她的弱點「黑暗回憶」使密謀 1 在上一輪只有 4 個毀滅標記的情況下就推進了，她仍會在這一輪推進場景 1c，因為目前的密謀編號 2 大於紀錄中的密謀編號 1。</p>"
+      }
+    },
+    "timeRunningShort": {
+      "additionalAction": "時間所剩無幾"
+    },
+    "rageAgainstTheEnd": {
+      "additionalActions": "怒抗終焉"
+    },
+    "resolutions": {
+      "noResolution": {
+        "title": "未達成任何結局",
+        "body": "<p class='basic'>_若未達成任何結局（每位調查員都被擊敗）_：閱讀_結局 2_。</p>"
+      },
+      "resolution1": {
+        "title": "結局1",
+        "body": "<p>_結局 1_：分分秒秒、悠悠萬古從你身旁飛掠而過，挾著遠古的祕密與可怖的未來。一股力量拉扯著你，催你墜落，再一次迷失在時間之流裡。</p><p>可這一回，你沒那麼容易被捲走。你站穩腳跟，抵住熵的拉力，邁出一步。一步，再一步，拖著身子穿越時間。你能駕馭這股力量，闢出自己的路，直奔阿弗戈蒙而去。不管結局如何，你都要走到最後。</p><p class='basic'>每位調查員獲得等同於勝利牌區中所有卡牌的勝利 X 數值總和的經驗值。</p>"
+      },
+      "resolution2": {
+        "title": "結局2",
+        "body": "<p>_結局 2_：你喘著氣，在巷子裡狂奔。持槍的人依舊緊追不捨&mdash;</p><p>你在莊園的花園裡探查時，一名身穿考究西裝的高個子男人信步走來迎接你&mdash;</p><p>你那幾個勉強算得上家人的人守在床邊，等待著&mdash;</p><p>你兩條小小的腿還站不穩，便放聲大哭，哭聲尖得刺耳&mdash;</p><p>&mdash;拚命摳抓地上畫著的符文，明知無望，卻還盼著&mdash;</p><p>「媽媽。」你說的第一句話。</p><p>「對不起。我辜負了你們。」你說的最後一句話。</p><ul><li>在戰役紀錄中記下*萬般時刻合而為一*。</li><li>每位調查員都陷入_瘋狂_。</li><li>調查員輸掉這場戰役。</li></ul>"
+      }
+    }
+  }
+}

@@ -5,9 +5,9 @@
   "stdlibIdentity": "cpython-3.14.7",
   "stdlibSourceTreeSha256": "c618cf3f74e4625201ed9d508f280b256235370e949172500c02d2da662d53e5",
   "trustedSources": {
-    "frontend/scripts/locale-catalog/generator-launcher.mjs": "d7dd6e8fa3fb55504213bc349b9a345c48bdc03079b37d5db8534176ee233d5a",
+    "frontend/scripts/locale-catalog/generator-launcher.mjs": "0430eb0e4137543d7ab711677db1426a77c1efa26aaf210a841f498300c08785",
     "scripts/locale-catalog-python-sealed.sh": "956ab7faa84b3dd72fa33bf926b2bd186d270726be52b697b3a301b8519f646b",
-    "scripts/locale_catalog_python_boundary.py": "014ac78c359598d343e9586035e51790e4537dcd49cc9ff429bf916aeef15b49",
+    "scripts/locale_catalog_python_boundary.py": "8e7d288161f632351c543982027d631c45ee3ae9301b479b060abccdf3b8108a",
     "scripts/locale_catalog_runtime.py": "36f7846071317436c494725103cae61286992ac8f6ad5dd3b997febfaf56b51e",
     "scripts/run-locale-catalog-python.sh": "5969b9f967f037bdd1df394ad99c2794315c7874e226bcebdccd2636f05b749c"
   },

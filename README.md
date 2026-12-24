@@ -8,7 +8,7 @@ many of the rules implemented as possible.
 ## Warning
 
 This is very much a work in progress. Things may break at any time, but if they do,
-please file a bug.
+please [file a bug](https://github.com/KiringYJ/ArkhamHorror/issues/new/choose).
 
 ## Features
 
@@ -70,12 +70,35 @@ please file a bug.
 
 ## I just want to try this out on my computer
 
+### Arkham Host for Windows and Linux
+
+Run `.\Start-Host.ps1` in Windows PowerShell or `./start-host.sh` on Linux.
+The default mode depends on where the script is installed.
+
+- **Repository checkout** opens the [Docker host panel](backend/arkham-host/README.md)
+  with Traditional Chinese controls, backups and optional Cloudflare invitations.
+- **Extracted Linux x86_64 package** starts the game directly without Docker.
+  Windows requires an existing x64 Ubuntu installation on [WSL 2][wsl2].
+  From a checkout, append `--offline DIR` to use the extracted directory
+  containing `game/`. This mode uses a separate database. See the
+  [offline guide](offline/README.md#using-the-distribution-package) for
+  startup, backups and updates.
+
+See [Traditional Chinese localization](docs/localization/zh-tw.md) to work
+on the translations.
+
 ### Linux Users
 
-Install [Docker][docker], then run:
+The published images target `linux/amd64`. Install [Docker][docker].
+Both images share a private GHCR package. Sign in with
+`docker login ghcr.io` using an account with package read access before
+running the installer. Without package access, build from a checkout using
+the [manual setup](#manual-setup-alternative).
+
+Run the installer with:
 
 ```
-curl -fsSL https://raw.githubusercontent.com/halogenandtoast/ArkhamHorror/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/KiringYJ/ArkhamHorror/zh-tw-windows-v1.2.1/install.sh | bash
 ```
 
 This creates an `arkham-horror/` directory, downloads the required files, generates
@@ -86,12 +109,14 @@ this step, the app loads images from the CDN automatically — no extra setup ne
 
 ### Windows Users
 
+For the Compose installation through WSL, follow these steps.
+
 - Install Docker, specifically the version of Docker known as [Docker Desktop](https://docs.docker.com/desktop/).
 - Install a "terminal only" version of Ubuntu that can be run inside of Windows, for which the easiest available method is to [install from the Microsoft Store](https://documentation.ubuntu.com/wsl/latest/howto/install-ubuntu-wsl2/#method-3-install-from-the-microsoft-store). You may choose any Linux distro other than Ubuntu if you know what you are doing.
 - In Docker Desktop, go to `Settings > Resources > WSL Integration` and enable integration with Ubuntu Linux distro that you installed in the previous step. This allows us to access Docker from inside Ubuntu.
 - Start the Ubuntu terminal and run:
   ```
-  curl -fsSL https://raw.githubusercontent.com/halogenandtoast/ArkhamHorror/main/install.sh | bash
+  curl -fsSL https://raw.githubusercontent.com/KiringYJ/ArkhamHorror/zh-tw-windows-v1.2.1/install.sh | bash
   ```
 - The app should start being served at http://localhost:3000, if nothing went wrong.
 - Every time you want to start the app, you can use `docker compose up`
@@ -110,18 +135,24 @@ Possible problems:
 
 ### Manual setup (alternative)
 
-If you prefer not to use the install script, you'll need four files:
+For a fresh checkout, create the database password once. Keep the existing
+password when upgrading. Use the same Docker login for both private images.
 
+```sh
+mkdir -p config frontend/public/img
+chmod 700 config
+(set -C && openssl rand -hex 32 > config/postgres_password.txt && chmod 644 config/postgres_password.txt)
 ```
-mkdir -p arkham-horror/config arkham-horror/scripts arkham-horror/frontend/public/img
-cd arkham-horror
-curl -fsSL https://raw.githubusercontent.com/halogenandtoast/ArkhamHorror/main/docker-compose.yml -o docker-compose.yml
-curl -fsSL https://raw.githubusercontent.com/halogenandtoast/ArkhamHorror/main/setup.sql -o setup.sql
-curl -fsSL https://raw.githubusercontent.com/halogenandtoast/ArkhamHorror/main/scripts/fetch-assets.sh -o scripts/fetch-assets.sh
-# Generate a strong password
-openssl rand -base64 32 > config/postgres_password.txt
-docker compose up -d
+
+With package access, start the published release.
+
+```sh
+docker compose pull db web migrate && docker compose up -d --no-build
 ```
+
+Use `./upgrade.sh` for updates. It checks the image pair before migration.
+To build locally, run `docker compose pull db`, then `docker compose build web migrate`
+and `docker compose up -d --pull never`.
 
 The app automatically detects whether local images are present:
 - **No local images** (default after install) → images load from the CDN automatically
@@ -132,12 +163,41 @@ when none of the `ARKHAM_LOCALE_CATALOG_*` environment variables are set. To opt
 out and let the backend omit `i18n.locale-catalog.v1`, set any one of those
 variables to an empty value, for example `ARKHAM_LOCALE_CATALOG_MANIFEST_URL=`.
 
-This fork publishes production images as `ghcr.io/djensenius/arkham-horror` and
-migrations images as `ghcr.io/djensenius/arkham-horror-migrate`. Every publish
-creates immutable `sha-<full commit>` tags. Only a `push` to `main` may move the
-`:main` tags, and the workflow re-checks that `main` still points at the built
-commit immediately before pushing them. Manual `workflow_dispatch` publishes an
-arbitrary requested ref as `sha-<full commit>` only; it never moves `:main`.
+The [publish workflow](.github/workflows/publish-image.yml) smoke-tests
+both images before publishing them in `ghcr.io/kiringyj/arkham-horror`.
+The web image uses `sha-<full commit>` and the database tool uses
+`migrate-sha-<full commit>`. A push to `main` or
+`zh-tw-windows-v1.2.1` updates its own branch tag only if the branch head
+still has the same inputs, ignoring launcher and Markdown changes.
+Manual builds publish SHA tags only. Compose defaults
+to `zh-tw-windows-v1.2.1`. The migration image includes the baseline SQL and
+migration plan. Compose adds the `migrate-` prefix automatically.
+During a build the branch may contain newer control files than the published
+images. To install an exact release, set both `ARKHAM_SOURCE_REF` and
+`ARKHAM_IMAGE_TAG` on every invocation using the same full commit SHA.
+
+For Kubernetes, set `domain` to a hostname you control. Terraform defaults to
+the same branch tag. Custom Make deployments publish separate `deploy-…` tags.
+After a successful rollout, save the printed `app_image` value in your
+[Terraform variables](terraform/README.md#app-image) before the next plan or
+apply. Provide your own
+`V2_ASSET_BUCKET` or set `ARKHAM_SKIP_ASSET_SYNC=1` to skip asset uploads.
+Set `ARKHAM_BUNDLE_HOST` on the web container to your own HTTPS CDN hostname
+if old browser tabs need bundles from earlier releases. Missing bundles
+otherwise return 404. Artwork uploads with `make sync-images` require distinct
+`V2_ASSET_BUCKET` (public) and `V2_ORIGINALS_BUCKET` (private) destinations.
+
+Sign-in cookies are scoped to the current hostname by default. To share sign-in
+across subdomains, build the Docker image with
+`--build-arg SHARED_LOGIN_DOMAIN=example.com` or pass that flag in
+`V2_BUILD_ARGS` for a Make deployment. Direct frontend builds use
+`VITE_SHARED_LOGIN_DOMAIN`. This public setting is compiled into the frontend.
+Enable it only for a parent domain whose subdomains are all trusted.
+When upgrading a shared-login deployment, pass the previous
+`AUTH_COOKIE_DOMAIN` value as `SHARED_LOGIN_DOMAIN` (or replace
+`VITE_AUTH_COOKIE_DOMAIN` with `VITE_SHARED_LOGIN_DOMAIN` for direct builds).
+Leaving it unset makes new cookies host-only. Signing out also expires
+older shared login cookies visible on the current host.
 
 To fetch images locally, use the `fetch-images` Docker service.
 Once fetched, restart with `docker compose restart web` and the app will switch to local images.
@@ -170,7 +230,7 @@ To switch back to CDN at any time, add this to the `web` service environment in 
       - ASSET_HOST=https://assets.arkhamhorror.app
 ```
 
-### Updating
+### Updating a Docker installation
 
 Use the upgrade script. It auto-detects your install type (Docker or git
 checkout), refreshes control files, pulls the latest images, applies database
@@ -180,7 +240,7 @@ them.
 Run it from anywhere:
 
 ```
-curl -fsSL https://raw.githubusercontent.com/halogenandtoast/ArkhamHorror/main/upgrade.sh | bash
+curl -fsSL https://raw.githubusercontent.com/KiringYJ/ArkhamHorror/zh-tw-windows-v1.2.1/upgrade.sh | bash
 ```
 
 Or, from inside your install directory (or a git checkout):
@@ -194,11 +254,13 @@ Options (environment variables):
 | Variable | Purpose |
 | --- | --- |
 | `ARKHAM_INSTALL_DIR` | Install directory to upgrade (default: `arkham-horror`). Set this if you installed somewhere else. |
+| `ARKHAM_SOURCE_REF` | Git ref for standalone control files. Use a full commit SHA to pin it. |
+| `ARKHAM_IMAGE_TAG` | Shared tag for web and migration images. Use `sha-<full commit>` with the same source revision. |
 | `ARKHAM_IMAGE_TARGET` | Force an image-sync target (e.g. `en`, `en+fr`, `all`) instead of auto-detecting from what's already on disk. |
 
 ```
 # Upgrade an install in a custom directory
-ARKHAM_INSTALL_DIR=~/games/arkham curl -fsSL https://raw.githubusercontent.com/halogenandtoast/ArkhamHorror/main/upgrade.sh | bash
+curl -fsSL https://raw.githubusercontent.com/KiringYJ/ArkhamHorror/zh-tw-windows-v1.2.1/upgrade.sh | ARKHAM_INSTALL_DIR=~/games/arkham bash
 
 # Force re-syncing English + French images
 ARKHAM_IMAGE_TARGET=en+fr ./upgrade.sh
@@ -316,6 +378,12 @@ Want to build your own campaign, scenario, or custom content? See
 [Writing homebrew content](./docs/homebrew.md) — a hands-on guide to adding
 cards, campaigns, traits, actions, tokens, and more without touching the base
 game.
+
+## Community credits
+
+Thanks to [Matlin99 (mac)](https://github.com/Matlin99/ArkhamHorror/tree/bd619a1dff836834a42219990982dc169f550c07) for
+[skill-test timing reports](docs/matlin99.md), investigator replacement and
+card display findings, Chinese translation comparisons and Windows hosting fixes.
 
 ## Copyright Disclaimer
 

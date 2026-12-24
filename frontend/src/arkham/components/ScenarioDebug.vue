@@ -1,12 +1,15 @@
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { computed, ref, watch } from 'vue'
 import { useDebug, scenarioDebugCountsFor, scenarioTokenBagsFor } from '@/arkham/debug'
 import TokenBag from '@/arkham/components/debug/TokenBag.vue'
 import type { Game } from '@/arkham/types/Game'
 import type { Scenario } from '@/arkham/types/Scenario'
-import { chaosTokenImage, standardTokenFaces, type TokenFace } from '@/arkham/types/ChaosToken'
+import { formatContent } from '@/arkham/helpers'
+import { chaosTokenKey, chaosTokenImage, standardTokenFaces, type TokenFace } from '@/arkham/types/ChaosToken'
 import { useEscape } from '@/composable/escape'
 
+const { t, te } = useI18n()
 const props = defineProps<{
   game: Game
   scenario: Scenario
@@ -24,22 +27,8 @@ const realityAcidDebugToken2 = ref<TokenFace>('Cultist')
 const realityAcidDebugTokens: readonly TokenFace[] = standardTokenFaces
 
 const realityAcidTokenLabel = (token: TokenFace) => {
-  switch (token) {
-    case 'PlusOne': return '+1'
-    case 'Zero': return '0'
-    case 'MinusOne': return '−1'
-    case 'MinusTwo': return '−2'
-    case 'MinusThree': return '−3'
-    case 'MinusFour': return '−4'
-    case 'MinusFive': return '−5'
-    case 'MinusSix': return '−6'
-    case 'MinusSeven': return '−7'
-    case 'MinusEight': return '−8'
-    case 'AutoFail': return 'Auto-fail'
-    case 'ElderSign': return 'Elder sign'
-    case 'ElderThing': return 'Elder thing'
-    default: return token
-  }
+  const key = `log.token.${chaosTokenKey(token)}`
+  return te(key) ? t(key) : token
 }
 
 const tokenOptionClass = (token: TokenFace, selectedToken?: TokenFace) => ({
@@ -80,60 +69,61 @@ const tokenMatch = (matchA: (token: TokenFace) => boolean, matchB: (token: Token
   return (matchA(token1) && matchB(token2)) || (matchA(token2) && matchB(token1))
 }
 
+const outcome = (key: string) => formatContent(t(`standalone.theBlobThatAteEverything.realityAcid.outcomes.${key}`))
 const realityAcidPreview = computed(() => {
-  if (tokenMatch((t) => t === 'ElderSign', isSkullCultist)) return '…The non-Elite enemy nearest to you.'
-  if (tokenMatch((t) => t === 'ElderSign', isTabletElderThing)) return '…A treachery at your location.'
-  if (tokenMatch((t) => t === 'ElderSign', isNegative)) return '…1 horror and 1 damage from your investigator card.'
-  if (tokenMatch((t) => t === 'ElderSign', isZeroOrPlusOne)) return '…Your greatest flaw. Search your deck for any 1 weakness card.'
-  if (tokenMatch((t) => t === 'ElderSign', (t) => t === 'AutoFail')) return '…The Elder Sign token just revealed.'
-  if (tokenMatch((t) => t === 'PlusOne', isSkullCultist)) return '…Your caution. Resolve Reality Acid three more times.'
-  if (tokenMatch((t) => t === 'PlusOne', isTabletElderThing)) return '…Your ignorance. Discover 1 clue at your location.'
-  if (tokenMatch((t) => t === 'PlusOne', isNegative)) return '…Friendships. Investigators cannot commit cards to each others’ skill tests this round.'
-  if (tokenMatch((t) => t === 'Zero', (t) => t === 'Zero')) return '…1 per-investigator clues from your location.'
-  if (tokenMatch((t) => t === 'Zero', isNegative1Or2)) return '…Itself, then regurgitates itself. Deal 1 damage to Subject 8L-08.'
-  if (tokenMatch((t) => t === 'Zero', (t) => t === 'MinusThree')) return '…All damage from each Manifold enemy.'
-  if (tokenMatch((t) => t === 'Zero', isNegative4To8)) return '…All supplies, ammo, charges, and secrets among assets you control.'
-  if (tokenMatch((t) => t === 'MinusOne', (t) => t === 'Skull')) return '…Your hope. Set your base willpower to 0.'
-  if (tokenMatch((t) => t === 'MinusOne', (t) => t === 'Cultist')) return '…Your curiosity. Set your base intellect to 0.'
-  if (tokenMatch((t) => t === 'MinusOne', (t) => t === 'Tablet')) return '…Your precision. Set your base combat to 0.'
-  if (tokenMatch((t) => t === 'MinusOne', (t) => t === 'ElderThing')) return '…Your attention. Set your base agility to 0.'
-  if (tokenMatch((t) => t === 'MinusOne', (t) => t === 'MinusOne')) return '…Your versatility. You cannot play off-class cards this round.'
-  if (tokenMatch((t) => t === 'MinusOne', (t) => t === 'MinusTwo')) return '…Your cell phone.'
-  if (tokenMatch((t) => t === 'MinusOne', (t) => t === 'MinusThree')) return '…The chaos bag.'
-  if (tokenMatch((t) => t === 'MinusOne', isNegative4To8)) return '…Level 1–5 cards of your choice with at least 5 total levels.'
-  if (tokenMatch((t) => t === 'MinusTwo', isSkullCultist)) return '…The top 3 cards of your deck.'
-  if (tokenMatch((t) => t === 'MinusTwo', isTabletElderThing)) return '…The top 3 cards of your discard pile.'
-  if (tokenMatch((t) => t === 'MinusTwo', (t) => t === 'MinusTwo')) return '…The deckbox you store your deck in.'
-  if (tokenMatch((t) => t === 'MinusTwo', (t) => t === 'MinusThree')) return '…Your investigator’s card sleeve.'
-  if (tokenMatch((t) => t === 'MinusTwo', isNegative4To8)) return '…Your party’s teamwork. Each investigator loses 1 action.'
-  if (tokenMatch((t) => t === 'MinusThree', isSymbol)) return '…A Talent, Connection, or Condition asset you control.'
-  if (tokenMatch((t) => t === 'MinusThree', isNegative4To8)) return '…Your sense of time.'
-  if (tokenMatch((t) => t === 'Skull', (t) => t === 'Skull')) return '…The highest-cost Ally asset you control.'
-  if (tokenMatch((t) => t === 'Skull', (t) => t === 'Cultist')) return '…All event cards in your hand.'
-  if (tokenMatch((t) => t === 'Skull', (t) => t === 'Tablet')) return '…All of your resources.'
-  if (tokenMatch((t) => t === 'Skull', (t) => t === 'ElderThing')) return '…All skill cards in your hand.'
-  if (tokenMatch((t) => t === 'Cultist', (t) => t === 'Cultist')) return '…All cards that have been exiled.'
-  if (tokenMatch((t) => t === 'Cultist', (t) => t === 'Tablet')) return '…Your identity.'
-  if (tokenMatch((t) => t === 'Cultist', (t) => t === 'ElderThing')) return '…The concept of speed.'
-  if (tokenMatch((t) => t === 'Tablet', (t) => t === 'Tablet')) return '…Your sense of urgency. You cannot move this round.'
-  if (tokenMatch((t) => t === 'Tablet', (t) => t === 'ElderThing')) return '…Your potential. Your skills cannot be increased this round.'
-  if (tokenMatch((t) => t === 'ElderThing', (t) => t === 'ElderThing')) return '…Your patience. Place 1 doom on the current agenda.'
-  if (tokenMatch((t) => t === 'AutoFail', isSkullCultist)) return '…All Spell and Ritual assets you control.'
-  if (tokenMatch((t) => t === 'AutoFail', isTabletElderThing)) return '…All Item assets you control.'
-  if (tokenMatch((t) => t === 'AutoFail', (t) => t === 'PlusOne')) return '…The concept of a “discard pile.”'
-  if (tokenMatch((t) => t === 'AutoFail', (t) => t === 'Zero')) return '…One of your hands.'
-  if (tokenMatch((t) => t === 'AutoFail', (t) => t === 'MinusOne')) return '…The concept of success.'
-  if (tokenMatch((t) => t === 'AutoFail', isNegative2Or3)) return '…1 countermeasure.'
-  if (tokenMatch((t) => t === 'AutoFail', isNegative4To8)) return '…The concept of easiness.'
-  if (tokenMatch((t) => t === 'PlusOne', (t) => t === 'Zero')) return '…Your player reference card.'
-  if (tokenMatch(isNegative4To8, isSkullCultist)) return '…Your investigator mini card.'
-  if (tokenMatch(isNegative4To8, isTabletElderThing)) return '…Your house.'
-  if (tokenMatch(isNegative4To8, isNegative4To8)) return '…Your soul.'
-  if (tokenMatch((t) => t === 'Zero', (t) => t === 'Skull')) return '…Your voice.'
-  if (tokenMatch((t) => t === 'Zero', (t) => t === 'Cultist')) return '…Your group’s food and drinks.'
-  if (tokenMatch((t) => t === 'Zero', (t) => t === 'Tablet')) return '…The concept of language.'
-  if (tokenMatch((t) => t === 'Zero', (t) => t === 'ElderThing')) return '…Light.'
-  return 'Combination is not listed, or may be unavailable; Reality Acid will reveal two new chaos tokens.'
+  if (tokenMatch((t) => t === 'ElderSign', isSkullCultist)) return outcome('nearestEnemy')
+  if (tokenMatch((t) => t === 'ElderSign', isTabletElderThing)) return outcome('treachery')
+  if (tokenMatch((t) => t === 'ElderSign', isNegative)) return outcome('heal')
+  if (tokenMatch((t) => t === 'ElderSign', isZeroOrPlusOne)) return outcome('greatestFlaw')
+  if (tokenMatch((t) => t === 'ElderSign', (t) => t === 'AutoFail')) return outcome('elderSignToken')
+  if (tokenMatch((t) => t === 'PlusOne', isSkullCultist)) return outcome('caution')
+  if (tokenMatch((t) => t === 'PlusOne', isTabletElderThing)) return outcome('ignorance')
+  if (tokenMatch((t) => t === 'PlusOne', isNegative)) return outcome('friendships')
+  if (tokenMatch((t) => t === 'Zero', (t) => t === 'Zero')) return outcome('locationClues')
+  if (tokenMatch((t) => t === 'Zero', isNegative1Or2)) return outcome('regurgitate')
+  if (tokenMatch((t) => t === 'Zero', (t) => t === 'MinusThree')) return outcome('manifold')
+  if (tokenMatch((t) => t === 'Zero', isNegative4To8)) return outcome('uses')
+  if (tokenMatch((t) => t === 'MinusOne', (t) => t === 'Skull')) return outcome('willpower')
+  if (tokenMatch((t) => t === 'MinusOne', (t) => t === 'Cultist')) return outcome('intellect')
+  if (tokenMatch((t) => t === 'MinusOne', (t) => t === 'Tablet')) return outcome('combat')
+  if (tokenMatch((t) => t === 'MinusOne', (t) => t === 'ElderThing')) return outcome('agility')
+  if (tokenMatch((t) => t === 'MinusOne', (t) => t === 'MinusOne')) return outcome('versatility')
+  if (tokenMatch((t) => t === 'MinusOne', (t) => t === 'MinusTwo')) return outcome('cellPhone')
+  if (tokenMatch((t) => t === 'MinusOne', (t) => t === 'MinusThree')) return outcome('chaosBag')
+  if (tokenMatch((t) => t === 'MinusOne', isNegative4To8)) return outcome('levelCards')
+  if (tokenMatch((t) => t === 'MinusTwo', isSkullCultist)) return outcome('top3Deck')
+  if (tokenMatch((t) => t === 'MinusTwo', isTabletElderThing)) return outcome('top3Discard')
+  if (tokenMatch((t) => t === 'MinusTwo', (t) => t === 'MinusTwo')) return outcome('deckbox')
+  if (tokenMatch((t) => t === 'MinusTwo', (t) => t === 'MinusThree')) return outcome('cardSleeve')
+  if (tokenMatch((t) => t === 'MinusTwo', isNegative4To8)) return outcome('teamwork')
+  if (tokenMatch((t) => t === 'MinusThree', isSymbol)) return outcome('talentAsset')
+  if (tokenMatch((t) => t === 'MinusThree', isNegative4To8)) return outcome('senseOfTime')
+  if (tokenMatch((t) => t === 'Skull', (t) => t === 'Skull')) return outcome('ally')
+  if (tokenMatch((t) => t === 'Skull', (t) => t === 'Cultist')) return outcome('events')
+  if (tokenMatch((t) => t === 'Skull', (t) => t === 'Tablet')) return outcome('resources')
+  if (tokenMatch((t) => t === 'Skull', (t) => t === 'ElderThing')) return outcome('skills')
+  if (tokenMatch((t) => t === 'Cultist', (t) => t === 'Cultist')) return outcome('exiledCards')
+  if (tokenMatch((t) => t === 'Cultist', (t) => t === 'Tablet')) return outcome('identity')
+  if (tokenMatch((t) => t === 'Cultist', (t) => t === 'ElderThing')) return outcome('speed')
+  if (tokenMatch((t) => t === 'Tablet', (t) => t === 'Tablet')) return outcome('cannotMove')
+  if (tokenMatch((t) => t === 'Tablet', (t) => t === 'ElderThing')) return outcome('potential')
+  if (tokenMatch((t) => t === 'ElderThing', (t) => t === 'ElderThing')) return outcome('doom')
+  if (tokenMatch((t) => t === 'AutoFail', isSkullCultist)) return outcome('spellRitual')
+  if (tokenMatch((t) => t === 'AutoFail', isTabletElderThing)) return outcome('item')
+  if (tokenMatch((t) => t === 'AutoFail', (t) => t === 'PlusOne')) return outcome('discardPile')
+  if (tokenMatch((t) => t === 'AutoFail', (t) => t === 'Zero')) return outcome('handSlot')
+  if (tokenMatch((t) => t === 'AutoFail', (t) => t === 'MinusOne')) return outcome('success')
+  if (tokenMatch((t) => t === 'AutoFail', isNegative2Or3)) return outcome('countermeasure')
+  if (tokenMatch((t) => t === 'AutoFail', isNegative4To8)) return outcome('easiness')
+  if (tokenMatch((t) => t === 'PlusOne', (t) => t === 'Zero')) return outcome('playerReferenceCard')
+  if (tokenMatch(isNegative4To8, isSkullCultist)) return outcome('miniCard')
+  if (tokenMatch(isNegative4To8, isTabletElderThing)) return outcome('yourHouse')
+  if (tokenMatch(isNegative4To8, isNegative4To8)) return outcome('noSoul')
+  if (tokenMatch((t) => t === 'Zero', (t) => t === 'Skull')) return outcome('voice')
+  if (tokenMatch((t) => t === 'Zero', (t) => t === 'Cultist')) return outcome('foodAndDrinks')
+  if (tokenMatch((t) => t === 'Zero', (t) => t === 'Tablet')) return outcome('language')
+  if (tokenMatch((t) => t === 'Zero', (t) => t === 'ElderThing')) return outcome('light')
+  return t('debugUi.scenario.unavailable')
 })
 
 const realityAcidDebugChoice = computed(() => {
@@ -193,8 +183,8 @@ const setCount = (key: string) => {
   <div class="scenario-debug-modal-overlay" @click.self="emit('close')">
     <div class="scenario-debug-modal" role="dialog" aria-modal="true" aria-labelledby="scenario-debug-title" @click="openRealityAcidDropdown = null">
       <header class="scenario-debug-modal-header">
-        <h2 id="scenario-debug-title">Scenario Debug</h2>
-        <button type="button" aria-label="Close scenario debug" @click="emit('close')">×</button>
+        <h2 id="scenario-debug-title">{{ $t('debugUi.scenario.title') }}</h2>
+        <button type="button" :aria-label="$t('debugUi.scenario.close')" @click="emit('close')">×</button>
       </header>
       <div class="scenario-debug-options">
         <section v-for="entry in tokenBags" :key="entry.key" class="scenario-debug-section">
@@ -202,7 +192,7 @@ const setCount = (key: string) => {
           <TokenBag :game-id="game.id" :bag-key="entry.key" :bag="entry.bag" />
         </section>
         <section v-if="scenario.id === 'c85001'" class="scenario-debug-section">
-          <span class="scenario-debug-label">Reality Acid tokens</span>
+          <span class="scenario-debug-label">{{ $t('debugUi.scenario.tokens') }}</span>
           <div class="scenario-debug-row">
             <div class="reality-acid-token-dropdown" @click.stop>
               <button
@@ -254,29 +244,29 @@ const setCount = (key: string) => {
             </div>
           </div>
           <div class="reality-acid-preview">
-            <span class="reality-acid-preview-label">Will devour</span>
-            <span>{{ realityAcidPreview }}</span>
+            <span class="reality-acid-preview-label">{{ $t('debugUi.scenario.devour') }}</span>
+            <span v-html="realityAcidPreview" />
           </div>
-          <button type="button" @click="setRealityAcidDebugTokens">Use for next Reality Acid</button>
+          <button type="button" @click="setRealityAcidDebugTokens">{{ $t('debugUi.scenario.use') }}</button>
           <button v-if="realityAcidDebugChoice" type="button" @click="clearRealityAcidDebugTokens">
-            Clear (currently {{ realityAcidDebugChoiceLabel }})
+            {{ $t('debugUi.scenario.clear', { value: realityAcidDebugChoiceLabel }) }}
           </button>
         </section>
 
         <section v-if="isDoomOfArkhamPartII" class="scenario-debug-section">
-          <span class="scenario-debug-label">Cthulhu deck</span>
-          <button type="button" @click="drawCthulhuCard">Draw top card</button>
+          <span class="scenario-debug-label">{{ $t('debugUi.scenario.cthulhu') }}</span>
+          <button type="button" @click="drawCthulhuCard">{{ $t('debugUi.scenario.top') }}</button>
         </section>
 
         <section v-if="debugCounts.length > 0" class="scenario-debug-section">
           <div v-for="count in debugCounts" :key="count.key" class="scenario-debug-count">
             <span class="scenario-debug-label">
-              {{ count.label }}
+              {{ t(`debugUi.scenario.${count.key}`, count.label) }}
               <span class="scenario-debug-current">{{ countValue(count.key) }}</span>
             </span>
             <div class="count-editor">
               <input v-model.number="editedCounts[count.key]" type="number" min="0" class="count-input" />
-              <button type="button" class="count-set" :disabled="!countChanged(count.key)" @click="setCount(count.key)">Set</button>
+              <button type="button" class="count-set" :disabled="!countChanged(count.key)" @click="setCount(count.key)">{{ $t('debugUi.scenario.set') }}</button>
             </div>
           </div>
         </section>

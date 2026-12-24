@@ -3,18 +3,16 @@
 # Arkham Horror LCG — one-shot installer
 #
 # Usage (no git required):
-#   curl -fsSL https://raw.githubusercontent.com/halogenandtoast/ArkhamHorror/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/KiringYJ/ArkhamHorror/zh-tw-windows-v1.2.1/install.sh | bash
 #
 # What this does:
 #   1. Creates an arkham-horror/ directory
-#   2. Downloads docker-compose.yml and setup.sql from GitHub
-#   3. Generates a random Postgres password
-#   4. Optionally fetches all game images (~2.9 GB) via Docker
-#   5. Starts the app with docker compose up -d
+#   2. Downloads the upgrader and uses it to install and start the services
+#   3. Optionally caches card images via Docker
 #
 set -euo pipefail
 
-REPO_RAW="https://raw.githubusercontent.com/halogenandtoast/ArkhamHorror/main"
+REPO_RAW="https://raw.githubusercontent.com/KiringYJ/ArkhamHorror/${ARKHAM_SOURCE_REF:-zh-tw-windows-v1.2.1}"
 INSTALL_DIR="${ARKHAM_INSTALL_DIR:-arkham-horror}"
 
 # ── Helpers ──────────────────────────────────────────────────────────────────
@@ -33,60 +31,20 @@ is_interactive() {
 
 # ── Setup directory ───────────────────────────────────────────────────────────
 
-info "Creating install directory: $INSTALL_DIR"
-mkdir -p "$INSTALL_DIR/config" "$INSTALL_DIR/frontend/public/img"
+info "Preparing $INSTALL_DIR"
+mkdir -p "$INSTALL_DIR"
 cd "$INSTALL_DIR"
 
 # ── Download required files ───────────────────────────────────────────────────
 
-info "Downloading docker-compose.yml"
-curl -fsSL "$REPO_RAW/docker-compose.yml" -o docker-compose.yml
-
-info "Downloading setup.sql"
-curl -fsSL "$REPO_RAW/setup.sql" -o setup.sql
-
-info "Downloading fetch-assets.sh"
-mkdir -p scripts
-curl -fsSL "$REPO_RAW/scripts/fetch-assets.sh" -o scripts/fetch-assets.sh
-chmod +x scripts/fetch-assets.sh
-
 info "Downloading upgrade.sh"
-curl -fsSL "$REPO_RAW/upgrade.sh" -o upgrade.sh
-chmod +x upgrade.sh
-
-info "Downloading migrations (for the migrate service)"
-mkdir -p migrations/deploy
-curl -fsSL "$REPO_RAW/migrate.sh" -o migrate.sh
-curl -fsSL "$REPO_RAW/migrations/sqitch.plan" -o migrations/sqitch.plan
-grep -vE '^[[:space:]]*(%|#|$)' migrations/sqitch.plan | awk '{print $1}' | while read -r m; do
-  curl -fsSL "$REPO_RAW/migrations/deploy/$m.sql" -o "migrations/deploy/$m.sql"
-done
-
-# ── Generate Postgres password ────────────────────────────────────────────────
-
-# A previous `docker compose up` with the secret missing leaves an empty
-# DIRECTORY here (compose secrets are bind mounts; dockerd auto-creates the
-# source as a dir), which would make the redirect below fail.
-if [ -d config/postgres_password.txt ]; then
-  rmdir config/postgres_password.txt 2>/dev/null \
-    || die "config/postgres_password.txt is a directory — remove it and re-run."
-  warn "config/postgres_password.txt existed as a directory (Docker created it) — removed."
-fi
-
-if [ ! -s config/postgres_password.txt ]; then
-  info "Generating Postgres password"
-  # Use openssl if available, otherwise fall back to /dev/urandom
-  # Use hex to guarantee URL-safe characters (base64 produces +/= which break DATABASE_URL)
-  if command -v openssl >/dev/null 2>&1; then
-    openssl rand -hex 32 > config/postgres_password.txt
-  else
-    head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' > config/postgres_password.txt
-    echo "" >> config/postgres_password.txt
-  fi
-  info "Password saved to config/postgres_password.txt"
-else
-  info "config/postgres_password.txt already exists, skipping"
-fi
+staged="$(mktemp ./upgrade.sh.XXXXXX)"
+trap 'rm -f -- "$staged"' EXIT
+curl -fsSL "$REPO_RAW/upgrade.sh" -o "$staged"
+bash -n "$staged"
+chmod +x "$staged"
+mv -f "$staged" upgrade.sh
+ARKHAM_INSTALL_BOOTSTRAP=1 ARKHAM_SKIP_SELF_UPDATE=1 bash ./upgrade.sh
 
 # ── Optionally fetch images ───────────────────────────────────────────────────
 
@@ -118,15 +76,8 @@ fi
 if [ -n "$fetch_target" ]; then
   info "Fetching images: $fetch_target (this may take a while)..."
   docker compose --profile fetch-images run --rm fetch-images "$fetch_target"
+  docker compose restart web
 fi
-
-# ── Start the app ─────────────────────────────────────────────────────────────
-
-info "Pulling latest images..."
-docker compose pull
-
-info "Starting Arkham Horror LCG..."
-docker compose up -d
 
 echo ""
 echo "Installation complete!"

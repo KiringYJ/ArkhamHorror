@@ -38,6 +38,9 @@
     }
   },
   "tooltips": {
+    "clockTower": {
+      "haunted": "从手牌中选择并弃置1张带有至少1个{'{'}agility{'}'}技能图标的牌。若无法如此做，受到2点伤害。"
+    },
     "rocketShip": {
       "move": "发射！"
     },

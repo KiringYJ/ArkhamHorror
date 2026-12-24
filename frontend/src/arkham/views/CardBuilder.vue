@@ -1070,6 +1070,11 @@ watch([pendingImport, importExpanded], async () => {
   importOverflows.value = !!strip && strip.scrollHeight > strip.clientHeight + 4
 })
 
+const typeLabel = (type: string) => {
+  const key = `${K}types.${type}`
+  return te(key) ? t(key) : cardKind(type)
+}
+
 /* Types in descending order of how much of the file they are, so the first line
  * of the breakdown is what the set mostly is. */
 const importBreakdown = computed(() => {
@@ -1082,7 +1087,7 @@ const importBreakdown = computed(() => {
     .map(([cardType, count]) => ({
       cardType,
       count,
-      label: te(`${K}types.${cardType}`) ? t(`${K}types.${cardType}`) : cardType,
+      label: typeLabel(cardType),
     }))
 })
 
@@ -1403,13 +1408,13 @@ async function onImport(event: Event) {
            to when the two libraries have drifted. -->
       <div v-if="importReview && (importReview.updated.length || importReview.added.length || importReview.removed.length)" class="review-changes">
         <p v-if="importReview.identical" class="note">
-          {{ importReview.identical }} unchanged
+          {{ t('importMarks.unchanged', { count: importReview.identical }) }}
         </p>
 
         <ul class="changed">
           <li v-for="card in importReview.updated" :key="card.cardCode" class="changed-card">
             <button type="button" class="change-head" @click="toggleChange(card.cardCode)">
-              <span class="mark changed">changed</span>
+              <span class="mark changed">{{ $t('importMarks.changed') }}</span>
               <span class="who">{{ card.title }}</span>
               <span class="keys">{{ changeLabel(card) }}</span>
             </button>
@@ -1425,13 +1430,13 @@ async function onImport(event: Event) {
           </li>
           <li v-for="card in importReview.added" :key="card.cardCode" class="changed-card">
             <span class="change-head plain">
-              <span class="mark added">new</span>
+              <span class="mark added">{{ $t('importMarks.added') }}</span>
               <span class="who">{{ card.title }}</span>
             </span>
           </li>
           <li v-for="card in importReview.removed" :key="card.cardCode" class="changed-card">
             <span class="change-head plain">
-              <span class="mark removed">dropped</span>
+              <span class="mark removed">{{ $t('importMarks.removed') }}</span>
               <span class="who">{{ card.title }}</span>
             </span>
           </li>
@@ -2119,7 +2124,7 @@ async function onImport(event: Event) {
                   ({{ card.def.level }})
                 </span>
               </span>
-              <small>{{ cardKind(card.def.cardType) }}</small>
+              <small>{{ typeLabel(card.def.cardType) }}</small>
             </span>
           </button>
         </li>

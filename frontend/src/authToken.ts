@@ -1,22 +1,20 @@
-// The sign-in token lives in a cookie on the parent domain so other
-// arkhamhorror.app subdomains (e.g. 3ed) share the login. localStorage is
-// the fallback: tokens saved before the cookie existed load from there.
+// The sign-in cookie can be shared across subdomains when a parent domain
+// is configured. Tokens saved before the cookie existed load from localStorage.
 const KEY = 'arkham-token'
 const MAX_AGE = 60 * 60 * 24 * 365
 
-// e.g. ".arkhamhorror.app" in production; unset locally, where a cookie on
-// localhost is already visible to every port
-const cookieDomain = import.meta.env.VITE_AUTH_COOKIE_DOMAIN || ''
+// Leave the domain unset for a host-only cookie. Cookies are shared across
+// ports on the same host.
+const cookieDomain = import.meta.env.VITE_SHARED_LOGIN_DOMAIN || ''
 
-function cookieAttributes(maxAge: number): string {
-  const domain = cookieDomain ? `; Domain=${cookieDomain}` : ''
+function cookieAttributes(maxAge: number, scope = cookieDomain): string {
+  const domain = scope ? `; Domain=${scope}` : ''
   const secure = window.location.protocol === 'https:' ? '; Secure' : ''
   return `; Path=/; Max-Age=${maxAge}; SameSite=Lax${domain}${secure}`
 }
 
-function readCookie(): string | null {
-  const entry = document.cookie.split('; ').find((c) => c.startsWith(`${KEY}=`))
-  return entry ? decodeURIComponent(entry.slice(KEY.length + 1)) : null
+function cookieValue() {
+  return document.cookie.split('; ').find((c) => c.startsWith(`${KEY}=`))?.slice(KEY.length + 1)
 }
 
 function readLocalStorage(): string | null {
@@ -28,8 +26,8 @@ function readLocalStorage(): string | null {
 }
 
 export function getToken(): string | null {
-  const fromCookie = readCookie()
-  if (fromCookie) return fromCookie
+  const fromCookie = cookieValue()
+  if (fromCookie) return decodeURIComponent(fromCookie)
   const stored = readLocalStorage()
   if (stored) setToken(stored)
   return stored
@@ -45,7 +43,19 @@ export function setToken(token: string) {
 }
 
 export function clearToken() {
-  document.cookie = `${KEY}=${cookieAttributes(0)}`
+  const expire = (scope: string) => {
+    document.cookie = `${KEY}=${cookieAttributes(0, scope)}`
+  }
+  expire('')
+  if (cookieDomain) expire(cookieDomain)
+
+  // A previous build may have shared this login at a different domain.
+  // document.cookie omits the scope, so try expiry only while a token remains.
+  const labels = window.location.hostname.split('.')
+  while (labels.length > 1 && cookieValue()) {
+    expire(labels.join('.'))
+    labels.shift()
+  }
   try {
     localStorage.removeItem(KEY)
   } catch {

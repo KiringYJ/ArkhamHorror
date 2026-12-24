@@ -223,8 +223,8 @@ instance RunMessage WhereDoomAwaits where
     Do (ScenarioResolution r) -> scope "resolutions" do
       case r of
         Resolution 1 -> do
-          narrative <- getDunwichNarrative
-          narrativeResolution "resolution1" narrative.whereDoomAwaitsResolution1 $ allGainXp' attrs
+          narrativeResolution "resolution1" ((.whereDoomAwaitsResolution1) <$> getDunwichNarrative)
+            $ allGainXp' attrs
           record TheInvestigatorsEnteredTheGate
           endOfScenario
         Resolution 2 -> do

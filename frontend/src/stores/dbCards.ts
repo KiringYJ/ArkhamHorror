@@ -1,3 +1,4 @@
+import { applyZhTWCards } from '@/arkham/zhTW'
 import { defineStore } from 'pinia'
 
 export interface ArkhamDBCard {
@@ -86,6 +87,14 @@ export const useDbCardStore = defineStore("dbCards", {
   } as DbCardsState),
 
   actions: {
+    getDbCardFace(code: string) {
+      const card = this.getDbCard(code)
+      if (!card) return null
+      // Only a borrowed b alias refers to the back fields. An unsuffixed
+      // code can also resolve to a separately printed a front.
+      return { card, needBack: code.endsWith('b') && card.code !== code }
+    },
+
     getDbCard(code: string): ArkhamDBCard | null {
       if (this.dbCards.length < 1) {
         void this.initDbCards()
@@ -126,8 +135,13 @@ export const useDbCardStore = defineStore("dbCards", {
       // Document-relative on purpose: routing is hash-based, so this resolves
       // against the app's own directory and keeps working when the offline
       // package serves it from a subdirectory.
-      const path = `/cards/cards_${lang}.json`.replace(/^\//, '')
-      const response = await fetch(path)
+      // Both locales use the same committed text. Only zh-tw can load
+      // reviewed, local additions. No change to image language selection.
+      const sourceLocale = lang === 'zh-tw' ? 'zh' : lang
+      const path = `/cards/cards_${sourceLocale}.json`.replace(/^\//, '')
+      // The URL stays the same across releases. Revalidate on first load
+      // and keep using the indexed data for subsequent lookups.
+      const response = await fetch(path, { cache: 'no-cache' })
 
       if (!response.ok) {
         throw new Error(`${path}: ${response.status} ${response.statusText}`)
@@ -142,6 +156,7 @@ export const useDbCardStore = defineStore("dbCards", {
       }
 
       const data = await response.json() as ArkhamDBCard[]
+      if (lang === 'zh-tw') await applyZhTWCards(data)
 
       if (this.lang !== lang) return
 

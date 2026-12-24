@@ -21,7 +21,7 @@
 #
 set -euo pipefail
 
-BUCKET="${BUCKET:-arkham-horror-assets}"
+BUCKET="${BUCKET:?Set the target artwork bucket.}"
 PREFIX="${PREFIX:-img}"
 CACHE_CONTROL="${CACHE_CONTROL:-public, max-age=604800}"
 CANARY_KEY="${CANARY_KEY:-img/arkham/cards/01000.avif}"
@@ -68,29 +68,30 @@ if [ "$MODE" = "canary" ]; then
   echo
   echo "Now confirm the CDN still serves it, on a cache-busted URL so the answer"
   echo "comes from the origin rather than an edge:"
-  echo "  curl -sI 'https://assets.arkhamhorror.app/$CANARY_KEY?x=\$RANDOM' | grep -i 'HTTP/\\|content-type\\|cache-control'"
+  echo "  curl -sI 'https://YOUR-CDN-HOST/$CANARY_KEY?x=\$RANDOM' | grep -i 'HTTP/\\|content-type\\|cache-control'"
   exit 0
 fi
 
-# Each pass re-lists the whole prefix, and one pass over 38,000 card faces runs
-# for half an hour, so the work is split by sub-prefix and run several at a
-# time. The sub-prefixes are disjoint, so the passes cannot collide.
-PREFIXES=(
-  "$PREFIX/arkham/cards"
-  "$PREFIX/arkham/es"
-  "$PREFIX/arkham/fr"
-  "$PREFIX/arkham/ita"
-  "$PREFIX/arkham/ko"
-  "$PREFIX/arkham/rus"
-  "$PREFIX/arkham/zh"
-  "$PREFIX/arkham/homebrew"
-  "$PREFIX/ah3e"
-)
-# Anything under img/ that the list above does not name -- portraits, sets,
-# boxes, encounter-sets, chaos tokens, loose files. Named explicitly rather
-# than swept, so a new directory is a visible omission instead of a silent one.
+# Limit the default sweep to the LCG prefixes in the shared bucket.
+PREFIXES=("$PREFIX")
+REST_PREFIX=""
 REST_EXCLUDES=()
-for p in "${PREFIXES[@]}"; do REST_EXCLUDES+=(--exclude "${p#"$PREFIX/"}/*"); done
+INVALIDATION_PATHS="'/$PREFIX/*'"
+if [ "$PREFIX" = "img" ] || [ "$PREFIX" = "img/arkham" ]; then
+  # Each pass re-lists its prefix. Split out the largest directories to run
+  # several passes in parallel, with exclusions keeping them disjoint.
+  REST_PREFIX="img/arkham"
+  PREFIXES=()
+  for dir in cards es fr ita ko rus zh homebrew; do
+    PREFIXES+=("$REST_PREFIX/$dir")
+    REST_EXCLUDES+=(--exclude "$dir/*")
+  done
+  PREFIXES+=("$REST_PREFIX")
+  if [ "$PREFIX" = "img" ]; then
+    PREFIXES+=("img/icons")
+    INVALIDATION_PATHS="'/img/arkham/*' '/img/icons/*'"
+  fi
+fi
 
 JOBS="${JOBS:-5}"
 
@@ -109,12 +110,12 @@ running=0
 for entry in "${TYPES[@]}"; do
   ext="${entry%%:*}"
   type="${entry#*:}"
-  for prefix in "${PREFIXES[@]}" "$PREFIX"; do
+  for prefix in "${PREFIXES[@]}"; do
     extra=()
     label="$prefix"
-    if [ "$prefix" = "$PREFIX" ]; then
+    if [ "$prefix" = "$REST_PREFIX" ]; then
       extra=("${REST_EXCLUDES[@]}")
-      label="$PREFIX (everything else)"
+      label="$REST_PREFIX (everything else)"
     fi
     if [ "$MODE" = "dry" ]; then
       echo "run_pass $prefix $ext $type ${extra[*]}"
@@ -132,5 +133,5 @@ if [ "$MODE" != "dry" ]; then
   echo
   echo "Done. The objects were rewritten, so edges hold the old headers until"
   echo "they expire or are invalidated:"
-  echo "  aws cloudfront create-invalidation --distribution-id EMYS27JG801W1 --paths '/img/*'"
+  echo "  aws cloudfront create-invalidation --distribution-id EMYS27JG801W1 --paths $INVALIDATION_PATHS"
 fi

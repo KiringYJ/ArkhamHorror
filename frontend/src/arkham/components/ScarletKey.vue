@@ -17,7 +17,7 @@ export interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), { atLocation: false, attached: false })
-const emit = defineEmits<{
+defineEmits<{
   choose: [value: number]
 }>()
 
@@ -29,7 +29,6 @@ const image = computed(() => {
 const id = computed(() => props.scarletKey.id)
 
 const choices = computed(() => ArkhamGame.choices(props.game, props.playerId))
-const choose = (idx: number) => emit('choose', idx)
 
 function canInteract(c: Message): boolean {
   if (c.tag === MessageType.TARGET_LABEL && c.target.contents === id.value) {

@@ -1,4 +1,7 @@
 {
+  "xp": {
+    "bonus": "极乐"
+  },
   "specialRules": [
     {
       "title": "剧典",
@@ -935,6 +938,16 @@
     "helenSacrificedThemselvesForTheInvestigators": "调查员们为谷地牺牲自己。"
   },
   "prelude4": {
+    "xp": {
+      "leahAtwood": "@:theFeastOfHemlockVale.prelude4.codex.xp.leahAtwood",
+      "simeonAtwood": "@:theFeastOfHemlockVale.prelude4.codex.xp.simeonAtwood",
+      "williamHemlock": "@:theFeastOfHemlockVale.prelude4.codex.xp.williamHemlock",
+      "riverHawthorne": "@:theFeastOfHemlockVale.prelude4.codex.xp.riverHawthorne",
+      "gideonMizrah": "@:theFeastOfHemlockVale.prelude4.codex.xp.gideonMizrah",
+      "judithPark": "@:theFeastOfHemlockVale.prelude4.codex.xp.judithPark",
+      "theoPeters": "@:theFeastOfHemlockVale.prelude4.codex.xp.theoPeters",
+      "theAtwoodHouse": "@:theFeastOfHemlockVale.prelude4.codex.xp.theAtwoodHouse"
+    },
     "intro": {
       "title": "序章：终夜",
       "label": {

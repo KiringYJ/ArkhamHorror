@@ -1,0 +1,225 @@
+{
+  "difficulty": {
+    "Easy": "我想在馬戲團玩上一天",
+    "Standard": "我想逗觀眾開心",
+    "Hard": "我想表演玩命特技",
+    "Expert": "我想經營一座三環馬戲團"
+  },
+  "name": "亡者馬戲團",
+  "about": {
+    "sections": [
+      {
+        "rows": [
+          {
+            "role": "戰役設計",
+            "names": "Tyler Gotch"
+          },
+          {
+            "role": "月亮標記設計",
+            "names": "Hauke"
+          },
+          {
+            "role": "試玩人員",
+            "names": "Tofu Mushroom, Pugtato, Flanfy, Aughhhh, Gold, TerranChef, Deutereum, Antimarkovnikov, Erik T, Zyloemm, BardofSnow, Jefferson, DanDanRevolution, MickeytheQ, Drust, SimonD, thenumberInick, Buteremelse, Karrius, Jared Boyce, Marcus Lemmon, Harrison F, Chad Reverman"
+          },
+          {
+            "role": "《詭鎮奇談：卡牌版》設計",
+            "names": "Nate French and MJ Newman"
+          }
+        ]
+      },
+      {
+        "title": "設計手記",
+        "spoiler": true,
+        "text": [
+          "感謝遊玩！《死亡馬戲團》又是個在我腦海裡醞釀已久的構想。我既想趁這個機會為神話世界添一點馬戲團的華麗與神祕，也想探尋它和莎布·尼古拉絲之間有趣的關聯。這位古神在神話中的分量如此之重，能發揮的空間卻相對有限。",
+          "說起莎布·尼古拉絲，我決定把黑山羊身分上的一點模糊之處寫進戰役。有些文字把黑山羊描寫成萬物之母的另一個面相，有些則說祂是獨立的存在，明確具有男性特徵，在教團中擔任某種類似領袖象徵的角色。於是我想到，何不讓黑山羊化身為西爾維斯特·布雷克，率領馬戲團執行任務？",
+          "好幾條情節幾乎是同時發展起來的，彼此相輔相成，例如古羅馬的歷史與現代的利貝爾父神會。後者本身是仿照地獄火俱樂部設計的，主題上又與教團相連。我特別著迷於把阿卡姆的正史和真實發生的事件扣在一起，因此不少細節都有史實根據，像是阿普列尤斯這個人，還有南加州恰好在那一天發生的日蝕。我只是略作調整，讓它們融入神話世界。",
+          "阿瑪爾忒亞·韋佛和《獸之崇拜》也是這樣同步設計出來的。加入這兩張卡，一方面是希望調查員跟故事有更切身的連結，一方面也是想讓劇情支援卡隨情節一同成長。儘管故事裡滿是命運和預言，我還是希望玩家感到，未來掌握在自己手中。",
+          "有些戰役幾乎全在暗中進行，或發生在人跡罕至的地方。馬戲團卻是大張旗鼓的公開活動，布雷克又打算拿巡迴演出的觀眾餵養黑山羊幼崽，於是這回牽涉的旁觀者比平常多得多。要讓旁觀者一路都有戲分，又不讓每場任務都變成乏味的護送差事，比我預料的還要難。",
+          "再次感謝你參與遊戲，也謝謝你願意提供任何意見。下個戰役見！"
+        ]
+      }
+    ]
+  },
+  "interludes": {
+    "1": "未來與過去",
+    "2": "石中所書",
+    "3": "好兆頭"
+  },
+  "headings": {
+    "interludes": {
+      "1": "幕間",
+      "2": "幕間",
+      "3": "幕間"
+    }
+  },
+  "intro": "<h1>新月陰影下</h1><p>新月馬戲團僅在阿卡姆演出一夜，而失蹤案與離奇死亡一路隨團沿海蔓延。《亡者馬戲團》是 Tyler Gotch 為《詭鎮奇談：卡牌版》設計的八場愛好者劇本。</p>",
+  "specialRules": [
+    {
+      "title": "月亮標記",
+      "body": "@:circusExMortis.additionalRules.moonTokens"
+    }
+  ],
+  "tokens": {
+    "moon": "0。將此標記封印在你的調查員卡上，並額外揭示一個標記。"
+  },
+  "additionalRules": {
+    "title": "附加規則：月亮標記",
+    "moonTokens": "<p class='basic'>本劇本引入新的混亂標記：月亮 ({'{'}moon{'}'}) 標記。在《亡者馬戲團》中，月亮影響重大；{'{'}moon{'}'} 標記代表其詭異影響的強度與嚴重程度。</p><ul><li>技能檢定中揭示{'{'}moon{'}'} 標記時：“0。將此標記封印在你的調查員卡上，再揭示一個標記。”</li><li>封印在調查員卡上的{'{'}moon{'}'} 標記本身沒有效果，但部分卡牌會參照是否有{'{'}moon{'}'} 標記被封印，或封印的數量。</li><li>每輪結束時，你調查員卡上每有一個{'{'}moon{'}'} 標記，必須選擇：<ul><li>該標記繼續封印於調查員卡上。</li><li>承受1點傷害或1點恐懼，然後釋放該標記。</li></ul></li><li>技能檢定外揭示的{'{'}moon{'}'} 標記本身沒有效果，除非卡牌另有說明。</li></ul>"
+  },
+  "prologue": {
+    "title": "序幕",
+    "body": "<p class='center basic'>_{asterisk}{asterisk}{asterisk}{asterisk}{asterisk} 即將登場——新月馬戲團！ {asterisk}{asterisk}{asterisk}{asterisk}{asterisk}{asterisk}_</p><p class='center basic'>快來欣賞_全世界_最_精彩的表演！_</p><p class='center basic'>_挑戰死神_的雜技！展現_無上力量與技巧的絕活！_</p><p class='center basic'>_世間最不可思議的珍禽異獸，盡在一堂！_</p><p class='center basic'>_本週日蒞臨貴鎮！只此一晚！_</p><p class='center basic'>_{asterisk}{asterisk} 千載難逢，千萬別錯過！ {asterisk}{asterisk}_</p><p>星期日，八月 26 日，1923 年。麻薩諸塞州，阿卡姆。</p><p>這星期大半時間，全鎮上下都在談論新月馬戲團。光是為了多賺點錢，巡迴馬戲團通常都挑大城市演出，而阿卡姆沒幾個人有閒有錢，能心血來潮就往波士頓、紐約或費城跑。馬戲團平時很難引起上流社會的興趣，這回卻連法國山的名流都開起玩笑，說不妨去看場馬戲湊湊熱鬧。你承認自己對馬戲團也有些興趣，只是理由與眾不同。</p><p>最先讓你注意到這些巧合的是《阿卡姆廣告報》的米妮·克萊因。你到維爾瑪餐館時，她已經拿著筆記本等著你，眼神如飢似渴，盯的可不是午餐特價菜。「瞧瞧這個。」她像老師拿教鞭那樣比畫著鉛筆。「新月馬戲團以前一直走南方那條常見的巡演路線，亞特蘭大、傑克遜維爾這些大城市都跑，最北沒超過曼菲斯。可是一個月前，他們突然沿著海岸一路北上，專挑些鳥不生蛋的小鎮演出。從薩凡納到現在，阿卡姆是他們到過最大的地方。」</p><p>你承認馬戲團這個決定背後大概是有點古怪，卻不明白米妮為什麼這麼興奮。她立刻接著說：「新月馬戲團每到一個鎮子，就在他們停留的那段時間，當地都有人失蹤，_還有_人離奇死亡。最精采的來了。」米妮得意地笑著，敲了敲筆記本下方。「那些去看馬戲的人呢？沒一個記得表演的具體內容。兩個住處相隔三個州的人，跟當地報紙談起觀賞心得時，說的話竟然一字不差。你說可不可疑？」</p><p>至少可疑到值得你去查一查。於是你拿好門票，為各種可能的突發狀況做足準備，動身前往馬戲團。這個時節，傍晚的天色還很亮，滿月卻已經升起。</p>",
+    "addMoonTokens": "將3個 {'{'}moon{'}'} 標記加入混亂袋，直到劇本結束。"
+  },
+  "campaignReading": {
+    "title": "塔羅牌組",
+    "body": "<p class='basic'>若調查員選用《重返萬象無終》擴充中的塔羅牌組，其中有些牌與《死亡馬戲團》的主題相呼應。調查員可以選擇進行 8 張牌的戰役占卜，依以下順序使用這 8 張指定卡牌：魔術師、隱者、力量、戰車、惡魔、節制、太陽、月亮。</p>",
+    "label": {
+      "performCampaignReading": "進行戰役占卜",
+      "performIndividualReadings": "改為在每個劇本開始前進行塔羅占卜"
+    }
+  },
+  "destiny": {
+    "oneNightOnly": "只此一晚",
+    "thePrimrosePath": "繁花歧路",
+    "harm'sWay": "危險境地",
+    "allPointsWest": "一路向西",
+    "piperAtTheGatesOfDawn": "黎明之門的吹笛人",
+    "bacchanalia": "酒神祭",
+    "redSunrise": "血色日出",
+    "thousandToOne": "千鈞一髮"
+  },
+  "moonToken": {
+    "label": {
+      "endOfRoundQuestion": "你的調查員卡上封印了一個 {'{'}moon{'}'} 標記。你必須選擇一項：",
+      "keepSealed": "該標記繼續封印在你的調查員卡上",
+      "takeDamageAndRelease": "承受1點傷害，然後釋放該標記",
+      "takeHorrorAndRelease": "承受1點恐懼，然後釋放該標記"
+    }
+  },
+  "label": {
+    "label": {
+      "physicalTrauma": "@:circusExMortis.label.physicalTrauma",
+      "mentalTrauma": "@:circusExMortis.label.mentalTrauma"
+    },
+    "physicalTrauma": "承受1點肉體創傷",
+    "mentalTrauma": "承受1點精神創傷",
+    "sealMoonToken": "<span>從混亂袋中搜尋一個 {'{'}moon{'}'} 標記，將它封印在你的調查員卡上</span>",
+    "circusEncampment": {
+      "doneReleasingMoonTokens": "釋放月亮標記完畢"
+    }
+  },
+  "illusoryLocus": {
+    "cluesToSpend": "要花費的線索"
+  },
+  "remembered": {
+    "aViceForRevelry": "{name} 有「嗜好狂歡的惡習」。",
+    "aViceForIntimacy": "{name} 有「嗜好親暱的惡習」。",
+    "aViceForOpulence": "{name} 有「嗜好奢華的惡習」。",
+    "aViceForViolence": "{name} 有「嗜好暴力的惡習」。"
+  },
+  "key": {
+    "theRingmasterDoesNotSuspectYou": "團長沒有懷疑你。",
+    "theRingmasterHasHisEyeOnYou": "馬戲團團長盯上了你。",
+    "theInvestigatorsWereLostInTheArkhamWoods": "調查員迷失在阿卡姆樹林中。",
+    "theInvestigatorsBypassedTheIllusions": "調查員繞過了幻象。",
+    "groupsOfCitizensWereSavedFromTheCircus": "從馬戲團救出的市民群體",
+    "theRingmasterHadDaysToPrepare": "團長獲得的準備天數",
+    "theInvestigatorsCouldNotEscapeTheCircus": "調查員未能逃離馬戲團。",
+    "theInvestigatorsClashedWithBlake": "調查員與布萊克交鋒。",
+    "theInvestigatorsUnmaskedBlake": "調查員揭露了布萊克。",
+    "theInvestigatorsStruckDownBlake": "調查員擊倒了布萊克。",
+    "theInvestigatorsMustFollowTheCult": "調查員必須追隨邪教。",
+    "theInvestigatorsDiscoveredTheRitualsLocation": "調查員發現了儀式的地點。",
+    "theInvestigatorsDidNotArriveInTime": "調查員未能及時抵達。",
+    "theCultRallies": "邪教集結。",
+    "theInvestigatorsWereDevouredByTheThousandYoung": "調查員遭千萬幼崽吞噬。",
+    "theInvestigatorsEndedTheRitual": "調查員終止了儀式。",
+    "shubNiggurathReignsOverAnEclipsedWorld": "莎布·尼古拉絲統治著日蝕世界。",
+    "shubNiggurathVanishedWithTheEclipse": "莎布·尼古拉絲隨日蝕消失。",
+    "theProphecyWasFulfilled": "預言實現了。",
+    "theProphecyWasUnfulfilled": "預言未能實現。",
+    "destinies": "命運",
+    "theNewMoonCircusWasNeverSeenAgain": "新月馬戲團從此銷聲匿跡。",
+    "theNewMoonCircusMaySomedayReturn": "新月馬戲團也許終會歸來。"
+  },
+  "tooltips": {
+    "moonlitForestShadowedPath": "月下森林（暗影小徑）：除非你的調查員卡上封印了 {'{'}moon{'}'} 標記，否則承受 1 點恐懼。"
+  },
+  "theBigTopThirdRing": {
+    "label": {
+      "takeMove": "立即執行一次移動行動",
+      "takeEvade": "立即執行一次躲避行動"
+    }
+  },
+  "endlessSpawn": {
+    "label": {
+      "autoSucceed": "<span>從混亂袋中搜尋一個 {'{'}moon{'}'} 標記，將它封印在你的調查員卡上，自動通過檢定</span>"
+    }
+  },
+  "lostAllControl": {
+    "label": {
+      "directDamage": "對該卡造成 1 點直接傷害",
+      "directHorror": "對該卡造成 1 點直接恐懼"
+    }
+  },
+  "primordialEvils": {
+    "label": {
+      "reduceTokens": "<span>將太初邪惡附加在劇本參考卡上。每個 {'{'}skull{'}'}、{'{'}cultist{'}'}、{'{'}tablet{'}'}、{'{'}elderThing{'}'} 和 {'{'}moon{'}'} 標記的修正值減少 1</span>",
+      "placeDoom": "在目前的密謀卡上放置 1 個毀滅標記。此效果可以使目前的密謀推進"
+    }
+  },
+  "amaltheaWeaverOracleOfMystery": {
+    "label": {
+      "drawTopCard": "抽取該調查員牌組頂的牌",
+      "drawBottomCard": "抽取該調查員牌組底的牌"
+    }
+  },
+  "invocationOfDiana": {
+    "label": {
+      "releaseTokens": "釋放封印在其控制的卡牌上的至多 2 個 {'{'}moon{'}'} 標記"
+    }
+  },
+  "closeWatch": {
+    "label": {
+      "spendAdditionalAction": "額外花費 1 次行動",
+      "discardUntilEnemy": "完成此行動後，從遭遇牌組頂棄牌，直到棄掉一名敵人，並將它生成在你所在地點"
+    }
+  },
+  "hiddenInPlainSight": {
+    "label": {
+      "spendCluesToAutoSucceed": "團隊共同花費線索，自動通過檢定",
+      "doNotSpendClues": "不花費 {count} 個線索"
+    }
+  },
+  "underLockAndKey": {
+    "label": {
+      "spendCluesToAutoSucceed": "團隊共同花費線索，自動通過檢定",
+      "doNotSpendClues": "不花費 {count} 個線索"
+    }
+  },
+  "clappedInIrons": {
+    "label": {
+      "chooseDamage": "團隊要承受多少傷害來減少線索費用？"
+    }
+  },
+  "hypnoticState": {
+    "label": {
+      "chooseHorror": "團隊願意承受多少點恐懼以降低線索費用？"
+    }
+  },
+  "audienceParticipation": {
+    "label": {
+      "sealOnTheBlackGoat": "從混亂袋中搜尋一個 {'{'}moon{'}'} 標記，將它封印在黑山羊上",
+      "putMonstrousTransformationIntoPlay": "從你的牌組、棄牌堆和手牌中搜尋獸性變化，將它放入場上"
+    }
+  },
+  "theBlackGoat": {
+    "label": {
+      "releaseMoonToken": "<span>從黑山羊上釋放一個 {'{'}moon{'}'} 標記</span>",
+      "readiesAndAttacks": "黑山羊重整並立即攻擊你一次"
+    }
+  }
+}

@@ -75,6 +75,11 @@
     }
   },
   "returnToTheVanishingOfElinaHarper": {
+    "returnToTheInnsmouthConspiracy": {
+      "xp": {
+        "townspeopleInsight": "@:returnToTheInnsmouthConspiracy.xp.townspeopleInsight"
+      }
+    },
     "setup": {
       "gatherSets": "Gather all cards from the following encounter sets: <span class='return-to-swap'>*Return to The Vanishing of Elina Harper*</span>, *The Vanishing of Elina Harper*, *Agents of Dagon*, <span class='return-to-swap'>*Innsmouth Haze*</span>, *The Locals*, *Chilling Cold*, <span class='return-to-swap'>*Barricaded Doors*</span>, *Nightgaunts*, and *The Midnight Masks*. These sets are indicated by the following icons:<section class='encounter-sets'><img class='return-to-swap' src='{imgPath}/homebrew/return-to-the-innsmouth-conspiracy/sets/022.png' /><img src='{setImgPath}/disappearance-of-elina-harper.png' /><img src='{setImgPath}/agents-of-dagon.png' /><img class='return-to-swap' src='{imgPath}/homebrew/return-to-the-innsmouth-conspiracy/sets/innsmouth-haze.png' /><img src='{setImgPath}/locals.png' /><img src='{setImgPath}/chilling-cold.png' /><img class='return-to-swap' src='{imgPath}/homebrew/return-to-the-innsmouth-conspiracy/sets/barricaded-doors.png' /><img src='{setImgPath}/nightgaunts.png' /><img src='{setImgPath}/midnight-masks.png' /></section>When gathering The Midnight Masks encounter set, only gather the five treachery cards (2x False Lead and 3x Hunting Shadow). Do not gather any of the other cards from that encounter set.",
       "replacedSets": "*Innsmouth Haze* replaces *Fog over Innsmouth*, and *Barricaded Doors* replaces *Locked Doors*. Remove the replaced sets from the game.",

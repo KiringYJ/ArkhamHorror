@@ -14,7 +14,6 @@
  */
 import { normalizeCardDef } from '@/arkham/customCards'
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Def = Record<string, any>
 
 const pretty = (value: unknown) => JSON.stringify(value ?? null, null, 2)

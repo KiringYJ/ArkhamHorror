@@ -123,7 +123,7 @@ function choose(code: string) {
       <input
         v-model="search"
         type="search"
-        placeholder="Search your cards and the card pool by name or code"
+        :placeholder="$t('debugUi.card.search')"
         v-focus
         @keydown.enter.prevent="choose(search.trim())"
         @keydown.esc="open = false"
@@ -139,12 +139,12 @@ function choose(code: string) {
               ><span class="code-note">{{ card.code }}</span>{{ card.title
               }}<span v-if="card.subtitle" class="option-subtitle">{{ card.subtitle }}</span></code
             >
-            <span class="option-detail">{{ card.set ?? card.kind }}</span>
-            <span class="option-origin">{{ card.custom ? 'yours' : '' }}</span>
+            <span class="option-detail">{{ card.set ?? ($te(`customCardSets.types.${card.kind}Type`) ? $t(`customCardSets.types.${card.kind}Type`) : card.kind) }}</span>
+            <span class="option-origin">{{ card.custom ? $t('debugUi.card.yours') : '' }}</span>
           </button>
         </li>
         <li v-if="!matching.length" class="muted">
-          Nothing matches — press enter to use what you typed as a code.
+          {{ $t('debugUi.card.none') }}
         </li>
       </ul>
     </div>
@@ -156,19 +156,19 @@ function choose(code: string) {
           <button
             type="button"
             class="binding-name"
-            :title="modelValue ? `${modelValue} — click to choose another` : 'Choose a card'"
+            :title="modelValue ? $t('debugUi.binding.another', { value: modelValue }) : $t('debugUi.card.choose')"
             @click="open = true"
           >
             <template v-if="chosen"
               >{{ chosen.title
               }}<span v-if="chosen.subtitle" class="chip-subtitle">{{ chosen.subtitle }}</span>
             </template>
-            <template v-else>{{ modelValue || placeholder || 'Choose a card…' }}</template>
+            <template v-else>{{ modelValue || placeholder || $t('debugUi.card.choose') + '…' }}</template>
           </button>
         </div>
       </div>
-      <span v-if="modelValue && !chosen" class="from unknown" title="No card in your library or the pool has this code">
-        not a card we know
+      <span v-if="modelValue && !chosen" class="from unknown" :title="$t('debugUi.card.missing')">
+        {{ $t('debugUi.card.unknown') }}
       </span>
     </div>
   </div>

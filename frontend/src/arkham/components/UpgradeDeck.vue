@@ -15,6 +15,7 @@ import type { XpBreakdownStep } from '@/arkham/types/Xp';
 import Question from '@/arkham/components/Question.vue';
 import { isUsableDecklist, loadUpgradeDeckFromJsonText } from '@/arkham/upgradeDeckUpload';
 import { deckRestrictionError, normalizeCardCode } from '@/arkham/deckRestrictions';
+import { handleEmbeddedI18n } from '@/arkham/i18n'
 import { useI18n } from 'vue-i18n';
 
 // TODO should we pass in the investigator
@@ -23,12 +24,12 @@ export interface Props {
   playerId: string
 }
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 const question = computed(() => props.game.question[props.playerId])
 const questionLabel = computed(() => {
   if (question.value)
-    return question.value.tag === 'QuestionLabel' ? question.value.label : null
+    return question.value.tag === 'QuestionLabel' ? handleEmbeddedI18n(question.value.label, t) : null
 })
 const model = defineModel()
 const fetching = ref(false)
@@ -41,11 +42,9 @@ const emit = defineEmits<{ choose: [value: number]; update: [game: Game] }>()
 const choose = (idx: number) => emit('choose', idx)
 const waiting = ref(false)
 
-function hasUpgradeQuestions(game: Game): boolean {
-  return Object.values(game.question).some((question) =>
-    question.tag === 'ChooseUpgradeDeck'
-      || (question.tag === 'QuestionLabel' && question.question.tag === 'ChooseUpgradeDeck')
-  )
+function isUpgradeQuestion(question: Game['question'][string]): boolean {
+  return question.tag === 'ChooseUpgradeDeck'
+    || (question.tag === 'QuestionLabel' && question.question.tag === 'ChooseUpgradeDeck')
 }
 
 // Probing the step first keeps this off the expensive game endpoint for every
@@ -55,7 +54,7 @@ const waitingPoll = useStepPoller({
   onChange: async () => {
     const { game } = await fetchGame(props.game.id)
     emit('update', game)
-    if (!hasUpgradeQuestions(game)) waiting.value = false
+    if (!Object.values(game.question).some(isUpgradeQuestion)) waiting.value = false
   },
   shouldContinue: () => waiting.value,
 })
@@ -88,9 +87,14 @@ const killedInvestigators = computed(() => {
   if (!campaign) { return [] }
   const {recordedSets} = campaign.log
   const toInvestigators = (k: string) => {
-    return (recordedSets[baseKey(k)] ?? []).flatMap((r) =>
-      typeof r === 'object' && r !== null && 'contents' in r && typeof r.contents === 'string' ? [r.contents] : []
-    )
+    // Match recordedCardCodes on the server. Crossed-out entries no longer
+    // require a replacement or prevent another player from choosing that deck.
+    return (recordedSets[baseKey(k)] ?? []).flatMap((r) => {
+      if (typeof r !== 'object' || r === null || !('contents' in r) || typeof r.contents !== 'string') return []
+      if ('tag' in r && r.tag !== 'Recorded') return []
+      if ('recordType' in r && r.recordType !== 'RecordableCardCode') return []
+      return [r.contents]
+    })
   }
   return [...toInvestigators('KilledInvestigators'), ...toInvestigators('DrivenInsaneInvestigators')]
 })
@@ -102,13 +106,13 @@ const error = computed(() => {
     })
 
     if (alreadyTaken) {
-      return 'This investigator is already taken'
+      return t('chooseDeck.investigatorAlreadyChosen')
     }
 
     const killedOrInsane = killedInvestigators.value.includes(`c${deckInvestigator.value}`)
 
     if (killedOrInsane) {
-      return 'This investigator was killed or driven insane'
+      return t('deck.investigatorUnavailable')
     }
   }
 
@@ -499,24 +503,24 @@ const breakdowns = computed<XpBreakdownStep[]>(() => {
 })
 
 const tabooList = function (investigator: Investigator) {
-  return investigator.taboo ? displayTabooList(investigator.taboo) : null
+  return investigator.taboo ? displayTabooList(investigator.taboo, locale.value, t('deck.unknownTaboo')) : null
 }
 </script>
 
 <template>
   <div id="upgrade-deck">
     <h2 class="title">{{ $t('upgrade.title', {xp: xp}) }}</h2>
+    <h3 v-if="!waiting && questionLabel" class="question-label">{{ questionLabel }}</h3>
 
     <div v-if="!waiting" class="panel">
-      <template v-if="question && investigator && question.tag !== 'ChooseUpgradeDeck'">
+      <template v-if="question && investigator && !isUpgradeQuestion(question)">
         <img v-if="investigatorId" class="portrait" :src="portraitImage(investigatorId)" />
         <div v-if="question && playerId == investigator.playerId" class="content question-pane">
-          <h3 v-if="questionLabel" class="question-label">{{ questionLabel }}</h3>
           <Question :game="game" :playerId="playerId" @choose="choose" />
         </div>
         <div v-else class="content">
           <div v-if="tabooList(investigator)" class="taboo-list">
-            Taboo List: {{tabooList(investigator)}}
+            {{ t('create.tabooList', { tabooList: tabooList(investigator) }) }}
           </div>
         </div>
       </template>

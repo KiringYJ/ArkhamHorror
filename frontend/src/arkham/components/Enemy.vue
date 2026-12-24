@@ -144,7 +144,7 @@ const swarmCards = computed<ArkhamCard[]>(() =>
 )
 
 const swarmCardsShown = ref(false)
-const swarmTooltip = computed(() => `Swarm cards (${swarmCards.value.length}) — click to view`)
+const swarmTooltip = computed(() => t('tableCards.view', { label: t('tableCards.swarm'), count: swarmCards.value.length }))
 const swarmBackImage = imgsrc('backs/back_player.jpg')
 const swarmEnemyDamage = (enemy: typeof props.enemy) => (enemy.tokens[TokenType.Damage] || 0) + enemy.assignedDamage
 
@@ -253,7 +253,7 @@ const cardDrop = cardDropHandlers(props.game.id, () => enemyTarget(props.enemy.i
 
 const enemyDamage = computed(() => (props.enemy.tokens[TokenType.Damage] || 0) + props.enemy.assignedDamage)
 const enemyTokens = computed(() => {
-  const { Damage, ...rest } = props.enemy.tokens
+  const { Damage: _damage, ...rest } = props.enemy.tokens
   return rest
 })
 const omnipotent = computed(() => {
@@ -608,7 +608,7 @@ function onDrop(event: DragEvent) {
 
         <template #popper>
         <div class="swarm-popover">
-          <div class="swarm-popover__header">Swarm Cards ({{ swarmCards.length }})</div>
+          <div class="swarm-popover__header">{{ t('tableCards.count', { label: t('tableCards.swarm'), count: swarmCards.length }) }}</div>
           <div class="swarm-popover__cards">
             <Enemy
               v-for="swarmEnemy in swarmEnemies"

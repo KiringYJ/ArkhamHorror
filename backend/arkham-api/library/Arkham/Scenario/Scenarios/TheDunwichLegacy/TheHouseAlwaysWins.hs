@@ -134,8 +134,7 @@ instance RunMessage TheHouseAlwaysWins where
           unlessM (null <$> cheated) $ addChaosToken ElderThing
           endOfScenario
         Resolution 3 -> do
-          narrative <- getDunwichNarrative
-          narrativeResolution "resolution3" narrative.theHouseAlwaysWinsResolution3
+          narrativeResolution "resolution3" ((.theHouseAlwaysWinsResolution3) <$> getDunwichNarrative)
             $ allGainXp' attrs
           record NaomiHasTheInvestigatorsBacks
           record DrFrancisMorganWasKidnapped

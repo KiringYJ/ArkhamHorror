@@ -27,6 +27,10 @@
     }
   },
   "label": {
+    "brewingCatastrophe": {
+      "trauma": "Each surviving investigator takes 1 direct damage and suffers 1 physical trauma. Flip the agenda back and place 10 doom on it.",
+      "resign": "Each surviving investigator immediately resigns."
+    },
     "theClaretKnight": {
       "resources": "Move up to 3 resources"
     },

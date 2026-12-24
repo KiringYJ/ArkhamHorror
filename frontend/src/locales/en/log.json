@@ -2,9 +2,11 @@
   "actAdvances": "{act} advances",
   "action": {
     "activate": "using",
+    "circle": "performing a circle action at",
     "draw": "drawing",
     "engage": "engaging",
     "evade": "evading",
+    "explore": "exploring",
     "fight": "fighting",
     "investigate": "investigating",
     "move": "moving to",

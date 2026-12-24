@@ -105,7 +105,9 @@ export const homebrewFonts: HomebrewFont[] = Object.entries(fontManifestModules)
   ([manifestPath, manifest]) => {
     const campaign = manifestPath.split('/').at(-2)
     return Object.entries(manifest.default).flatMap(([family, decl]) => {
-      const { file, size, stroke } = typeof decl === 'string' ? { file: decl } : decl
+      // The locale catalog wraps JSON strings in String objects to track their source.
+      const { file, size, stroke } =
+        typeof decl === 'string' || decl instanceof String ? { file: String(decl) } : decl
       // Glob keys are resolved paths, so match on the campaign-relative tail
       // rather than assuming how the `@homebrew` alias was expanded.
       const suffix = `/${campaign}/${file}`

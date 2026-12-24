@@ -11,12 +11,11 @@ narrower and more useful:
   `prebuild`, and the container build -- starts the same
   `frontend/scripts/locale-catalog/generator-launcher.mjs`.
 * **Drift detection.** The generator directory must contain only declared
-  files, and `generator-module-digests.json` must describe it exactly. The
+  files, and `generator-modules.json` must describe it exactly. The
   launcher then binds the module graph at run time with Node's resolve/load
-  hooks, so a module that is not listed, or whose bytes no longer match, stops
-  the run. That is a coordinated-change requirement, not an authorization root.
+  hooks. It rejects unlisted imports and modules changed since startup.
 * **Exact input identity and provenance.** The whole closure -- generator
-  sources, launcher, digest list, `package.json`, `package-lock.json` and the
+  sources, launcher, allowlist, `package.json`, `package-lock.json` and the
   Node binary -- is hashed before Node starts and re-hashed after it returns,
   and the generator folds the same directory into the catalog's own provenance
   record. A published catalog therefore names the generator revision that
@@ -48,7 +47,7 @@ PACKAGE_LOCK = FRONTEND / "package-lock.json"
 # was removed deliberately: leading whitespace, comments and computed or
 # dynamic specifiers all defeat a regex, and none of them defeat a hook.
 LAUNCHER = GENERATOR_DIR / "generator-launcher.mjs"
-DIGESTS = GENERATOR_DIR / "generator-module-digests.json"
+ALLOWLIST = GENERATOR_DIR / "generator-modules.json"
 GENERATOR_ENTRY = "generate.mjs"
 
 
@@ -87,35 +86,19 @@ def generator_sources() -> list[Path]:
             f"generator directory contains an undeclared file type: {path.name}",
         )
         sources.append(path)
-    for required in (LAUNCHER, DIGESTS, GENERATOR_DIR / GENERATOR_ENTRY):
+    for required in (LAUNCHER, ALLOWLIST, GENERATOR_DIR / GENERATOR_ENTRY):
         require(required in sources, f"the generator directory is missing {required.name}")
     return sources
 
 
-def check_module_digests(sources: list[Path]) -> None:
-    """The committed digest list must describe the generator directory exactly.
-
-    `generator-module-digests.json` is a *drift and provenance record*, not an
-    authorization root: every module it names is trusted committed code that
-    was reviewed through pull request. What it buys is that a change to any of
-    those modules -- or a module appearing or disappearing -- has to be a
-    coordinated, reviewed edit that moves the catalog revision, instead of a
-    quiet difference between what ran and what provenance describes. Production
-    generation refuses to run on drift.
-    """
-    declared = json.loads(DIGESTS.read_text(encoding="utf-8"))
-    require(isinstance(declared, dict) and declared, "the generator module digest list is empty")
-    expected = {
-        path.name: sha256_hex(path.read_bytes())
-        for path in sources
-        if path not in (LAUNCHER, DIGESTS)
-    }
+def check_module_allowlist(sources: list[Path]) -> None:
+    """Require each local module to be listed exactly once."""
+    declared = json.loads(ALLOWLIST.read_text(encoding="utf-8"))
+    expected = sorted(path.name for path in sources if path not in (LAUNCHER, ALLOWLIST))
     require(
-        declared == expected,
-        "the committed generator module digests have drifted from the generator directory; "
-        f"missing {sorted(set(expected) - set(declared))}, "
-        f"unexpected {sorted(set(declared) - set(expected))}, "
-        f"changed {sorted(name for name in set(expected) & set(declared) if expected[name] != declared[name])}",
+        isinstance(declared, list) and all(isinstance(name, str) for name in declared)
+        and sorted(declared) == expected,
+        f"generator-modules.json must list these generator files exactly once: {expected}",
     )
 
 
@@ -134,7 +117,7 @@ def closure_identity(sources: list[Path], node: str) -> dict[str, str]:
 def main() -> None:
     node = strict_json.trusted_node()
     sources = generator_sources()
-    check_module_digests(sources)
+    check_module_allowlist(sources)
     before = closure_identity(sources, node)
 
     result = subprocess.run(

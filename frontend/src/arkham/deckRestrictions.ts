@@ -25,7 +25,7 @@ type DeckRestrictionContext = CampaignDeckRestrictionContext & {
 }
 
 type DeckRestriction = {
-  description?: string | ((t: Translate) => string)
+  description?: (t?: Translate) => string | undefined
   validate: (context: DeckRestrictionContext) => string | null
 }
 
@@ -76,8 +76,10 @@ const scenarioDeckRestrictions: Record<string, DeckRestriction[]> = {
     cardCodes: NON_WEAKNESS_TOME_ASSET_CODES,
     minimum: 4,
     label: 'non-weakness Tome assets',
-    description: "Daisy Walker's deck must include at least 4 non-weakness Tome assets.",
-    error: (count, minimum) => `Daisy Walker's deck must include at least ${minimum} non-weakness Tome assets (${count}/${minimum})`,
+    description: (t) => t?.('deckRestrictions.tomes')
+      ?? "Daisy Walker's deck must include at least 4 non-weakness Tome assets.",
+    error: (count, minimum, t) => t?.('deckRestrictions.tomesError', { count, minimum })
+      ?? `Daisy Walker's deck must include at least ${minimum} non-weakness Tome assets (${count}/${minimum})`,
   })],
   '90094': [requiresAnyParallelContentInvestigator()],
 }
@@ -85,7 +87,7 @@ const scenarioDeckRestrictions: Record<string, DeckRestriction[]> = {
 const campaignDeckRestrictions: Record<string, DeckRestriction[]> = {
   '09': [forbiddenCardCodes({
     cardCodes: new Set(['02310']),
-    description: (t) => t('deckRestrictions.scarletKeys.redGlovedMan.description'),
+    description: (t) => t?.('deckRestrictions.scarletKeys.redGlovedMan.description'),
     error: (_code, { t }) => t?.('deckRestrictions.scarletKeys.redGlovedMan.error')
       ?? 'The Scarlet Keys campaign cannot include The Red-Gloved Man.',
   })],
@@ -93,23 +95,24 @@ const campaignDeckRestrictions: Record<string, DeckRestriction[]> = {
 
 function requiredInvestigator(name: string, codes: string[]): RequiredInvestigatorRestriction {
   const investigatorCodes = new Set(codes)
+  const description = (t?: Translate) => t?.('deckRestrictions.requireInvestigator', {
+    name: useDbCardStore().getDbCard(codes[0])?.name ?? name,
+  }) ?? `This scenario requires ${name}.`
   return {
     name,
     investigatorCodes,
-    description: `This scenario requires ${name}.`,
-    validate: ({ deckList }) => {
-      return investigatorCodes.has(deckInvestigatorCode(deckList)) ? null : `This scenario requires ${name}`
-    },
+    description,
+    validate: ({ deckList, t }) => investigatorCodes.has(deckInvestigatorCode(deckList)) ? null : description(t),
   }
 }
 
 function requiresAnyParallelContentInvestigator(): DeckRestriction {
   return {
-    description: 'At least 1 investigator with parallel content must be chosen.',
-    validate: ({ deckList, chosenInvestigatorCodes }) => {
+    description: (t) => t?.('deckRestrictions.parallel') ?? 'At least 1 investigator with parallel content must be chosen.',
+    validate: ({ deckList, chosenInvestigatorCodes, t }) => {
       const hasChosenParallel = chosenInvestigatorCodes.some(hasParallelContent)
       if (hasChosenParallel || hasParallelContent(deckInvestigatorCode(deckList))) return null
-      return 'Enthralling Encore requires at least 1 investigator with parallel content'
+      return t?.('deckRestrictions.parallelError') ?? 'Enthralling Encore requires at least 1 investigator with parallel content'
     },
   }
 }
@@ -124,15 +127,15 @@ function minimumCardCount({
   cardCodes: Set<string>
   minimum: number
   label: string
-  description?: string
-  error?: (count: number, minimum: number) => string
+  description?: DeckRestriction['description']
+  error?: (count: number, minimum: number, t?: Translate) => string
 }): DeckRestriction {
   return {
     description,
-    validate: ({ deckList }) => {
+    validate: ({ deckList, t }) => {
       const count = countDeckSlots(deckList, cardCodes)
       if (count >= minimum) return null
-      return error?.(count, minimum) ?? `Deck must include at least ${minimum} ${label} (${count}/${minimum})`
+      return error?.(count, minimum, t) ?? `Deck must include at least ${minimum} ${label} (${count}/${minimum})`
     },
   }
 }
@@ -178,7 +181,7 @@ export function deckInvestigatorCode(deckList: SelectableDeckList): string {
     try {
       const result = typeof deckList.meta === 'string' ? JSON.parse(deckList.meta) : deckList.meta
       if (result?.alternate_front) return normalizeCardCode(result.alternate_front)
-    } catch (e) {}
+    } catch {}
   }
   return normalizeCardCode(deckList.investigator_code)
 }
@@ -196,9 +199,8 @@ export function deckRequirementDescriptions(
     ...(normalizedScenarioId ? (scenarioDeckRestrictions[normalizedScenarioId] ?? []) : []),
     ...(normalizedCampaignId ? (campaignDeckRestrictions[normalizedCampaignId] ?? []) : []),
   ].filter((r): r is DeckRestriction => r !== undefined).flatMap((r) => {
-    if (!r.description) return []
-    if (typeof r.description === 'function') return t ? [r.description(t)] : []
-    return [r.description]
+    const description = r.description?.(t)
+    return description ? [description] : []
   })
 
   return [...restrictionDescriptions, ...ultimatumDeckRequirementDescriptions(campaign, t)]
@@ -348,12 +350,12 @@ function ultimatumDeckError(context: DeckRestrictionContext): string | null {
     if (!card || card.subtype_code) continue
 
     if (checkInduction && (card.xp ?? 0) > 0) {
-      return t?.('ultimatumsAndBoons.deckErrors.induction', { name: card.real_name })
+      return t?.('ultimatumsAndBoons.deckErrors.induction', { name: card.name || card.real_name })
         ?? `Ultimatum of Induction: decks can only include level 0 cards (${card.real_name})`
     }
 
     if (checkExile && /exile/i.test(card.real_text ?? '')) {
-      return t?.('ultimatumsAndBoons.deckErrors.exile', { name: card.real_name })
+      return t?.('ultimatumsAndBoons.deckErrors.exile', { name: card.name || card.real_name })
         ?? `Ultimatum of Exile: cards with exile are Campaign Mode only (${card.real_name})`
     }
   }
@@ -380,7 +382,7 @@ function ultimatumDeckError(context: DeckRestrictionContext): string | null {
       if (requiredTitles.has(card.real_name)) continue
       countsByTitle[card.real_name] = (countsByTitle[card.real_name] ?? 0) + count
       if (countsByTitle[card.real_name] > 1) {
-        return t?.('ultimatumsAndBoons.deckErrors.highlander', { name: card.real_name })
+        return t?.('ultimatumsAndBoons.deckErrors.highlander', { name: card.name || card.real_name })
           ?? `Ultimatum of the Highlander: only 1 copy of ${card.real_name} is allowed`
       }
     }

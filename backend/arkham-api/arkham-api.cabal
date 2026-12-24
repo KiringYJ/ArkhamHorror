@@ -73,7 +73,6 @@ library
       Api.Handler.Arkham.PublishedCardSets
       Api.Handler.Arkham.Replay
       Api.Handler.Arkham.Undo
-      Api.Handler.ThirdEdition
       Application
       Arkham.Ability
       Arkham.Ability.Builder
@@ -9550,7 +9549,6 @@ library
       Entity.Arkham.ReplayAttestation
       Entity.Arkham.StatsRefresh
       Entity.Arkham.Step
-      Entity.Arkham.ThirdEditionTable
       Entity.Notification
       Entity.PasswordReset
       Entity.User
@@ -9563,8 +9561,6 @@ library
       Model
       Orphans
       Settings
-      ThirdEdition.Store
-      ThirdEdition.Table
       Types
   other-modules:
       Paths_arkham_api
@@ -9602,7 +9598,6 @@ library
     , aeson
     , aeson-casing
     , aeson-diff
-    , ah3e
     , amazonka
     , amazonka-core
     , amazonka-s3
@@ -9860,7 +9855,6 @@ test-suite arkhamdb-postgres
       Postgres.Production
       Postgres.RedactRestSpec
       Postgres.Remote
-      Postgres.ThirdEditionSpec
       Postgres.WriteBackSpec
       Paths_arkham_api
   hs-source-dirs:
@@ -9896,7 +9890,6 @@ test-suite arkhamdb-postgres
   build-depends:
       aeson
     , aeson-diff
-    , ah3e
     , amazonka
     , amazonka-core
     , arkham-api
@@ -9995,6 +9988,7 @@ test-suite spec
       Arkham.Asset.Assets.BurglarySpec
       Arkham.Asset.Assets.CaptivatingPerformance3Spec
       Arkham.Asset.Assets.CatBurglar1Spec
+      Arkham.Asset.Assets.ChemistrySetSpec
       Arkham.Asset.Assets.CrystallizerOfDreamsSpec
       Arkham.Asset.Assets.DaisysToteBagSpec
       Arkham.Asset.Assets.DecoratedSkullSpec
@@ -10069,6 +10063,7 @@ test-suite spec
       Arkham.Asset.Assets.Rolands38SpecialSpec
       Arkham.Asset.Assets.RunicAxeSpec
       Arkham.Asset.Assets.Safeguard2Spec
+      Arkham.Asset.Assets.SawedOffShotgun5Spec
       Arkham.Asset.Assets.ScavengingSpec
       Arkham.Asset.Assets.ScryingSpec
       Arkham.Asset.Assets.SegmentOfOnyx1Spec
@@ -10284,9 +10279,21 @@ test-suite spec
       Arkham.MissingCustomCardSpec
       Arkham.Modifier.CannotAttackDuringEnemyPhaseSpec
       Arkham.Modifier.SearchAllInvestigatorsSpec
+      Arkham.Replay.AgesSpec
       Arkham.Replay.CheckpointSpec
+      Arkham.Replay.ChoicesSpec
+      Arkham.Replay.CodexSpec
+      Arkham.Replay.HomebrewSpec
+      Arkham.Replay.InterludesSpec
+      Arkham.Replay.LogSpec
       Arkham.Replay.MessageTimeoutSpec
+      Arkham.Replay.NoticesSpec
       Arkham.Replay.OutputSpec
+      Arkham.Replay.RewardsSpec
+      Arkham.Replay.ScenariosSpec
+      Arkham.Replay.TasksSpec
+      Arkham.Replay.TooltipSpec
+      Arkham.Replay.VariantsSpec
       Arkham.Scenario.DancingMadSpec
       Arkham.Scenario.Scenarios.DarkSideOfTheMoonSpec
       Arkham.Scenario.Scenarios.DeadHeatSpec

@@ -1,4 +1,4 @@
-export const uiLocales = ['en', 'fr', 'it', 'ko', 'es', 'zh', 'zh-cn', 'de'] as const
+export const uiLocales = ['en', 'fr', 'it', 'ko', 'es', 'zh', 'zh-cn', 'zh-tw', 'de'] as const
 
 export type UiLocale = (typeof uiLocales)[number]
 
@@ -14,6 +14,8 @@ export function preferredLanguage(browserLocale: string): string {
   const [language, ...subtags] = normalized.split('-')
   if (language !== 'zh') return language
 
+  // Explicit script wins. Keep zh, zh-HK, zh-MO and bare zh-Hant unchanged.
+  if (subtags.includes('tw') && !subtags.includes('hans')) return 'zh-tw'
   if (subtags.includes('hant')) return 'zh'
 
   if (subtags.includes('hans') || subtags.includes('cn') || subtags.includes('sg')) {

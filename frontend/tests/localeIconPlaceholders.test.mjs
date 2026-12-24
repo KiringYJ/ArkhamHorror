@@ -72,6 +72,16 @@ test('an icon named by a parameter still renders', async (t) => {
   )
 })
 
+test('the zh-tw skill prompt distinguishes a negative wild from a wild', async (t) => {
+  const { loadLocaleMessages, formatContent } = await loadModules(t)
+  const { messages } = await loadLocaleMessages('zh-tw')
+  const translate = translator(messages)
+  for (const [skillIcon, glyph] of [['wild', 'wild-icon'], ['wildMinus', 'wild-minus-icon']]) {
+    const rendered = formatContent(translate('label.chooseSkillIcon', { skillIcon }))
+    assert.ok(rendered.includes(`<span class="${glyph}"></span>`), rendered)
+  }
+})
+
 test('homebrew icons and runes are escaped too', async (t) => {
   const { escapeIconPlaceholders, formatContent } = await loadModules(t)
 
@@ -107,7 +117,7 @@ test('the Doom of Arkham Part II intro names the token it adds (#5597)', async (
 })
 
 test('a message vue-i18n cannot compile is left alone', async (t) => {
-  // The Blob's Reality Acid table carries an inline <style> block, and CSS braces
+  // A legacy translation can carry an inline <style> block, and CSS braces
   // are not placeholders — the compiler gives up and hands back the raw source,
   // where a plain `{autoFail}` already reaches formatContent. Escaping it there
   // would put the escape itself on screen.

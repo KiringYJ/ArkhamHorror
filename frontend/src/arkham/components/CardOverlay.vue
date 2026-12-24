@@ -4,13 +4,15 @@ import {
   reactive,
   ref,
   computed,
+  h,
   watch,
   watchEffect,
   onMounted,
   onUnmounted,
   type VNodeRef,
 } from 'vue'
-import { cardImg, formatContent, imgsrc, isLocalized, toCamelCase } from '@/arkham/helpers'
+import { cardImg, formatContent, imgsrc, isLocalized, splitRunes, toCamelCase } from '@/arkham/helpers'
+import { runeTokenPlaceholder } from '@/arkham/icons'
 import { useUnwatermarked, warmCards } from '@/arkham/unwatermark'
 import { homebrewTokenMap } from '@/arkham/homebrewAssets'
 import { originalArt } from '@/arkham/artVariants'
@@ -23,7 +25,6 @@ import KeyToken from '@/arkham/components/Key.vue'
 import { type ArkhamKey, keyToId } from '@/arkham/types/Key'
 import PoolItem from '@/arkham/components/PoolItem.vue'
 import { useDbCardStore, ArkhamDBCard } from '@/stores/dbCards'
-import { useI18n } from 'vue-i18n'
 
 /* =============================================================================
  * Constants, basic helpers, and caches
@@ -61,7 +62,6 @@ type Pct = { top: number; left: number }
 
 const store = useDbCardStore()
 const debug = useDebug()
-const { t } = useI18n()
 
 const cardOverlay = ref<HTMLElement | null>(null)
 const hoveredElement = ref<HTMLElement | null>(null)
@@ -78,12 +78,6 @@ type CosmicEmissaryTimerContext = {
   playerId: string
 }
 let cosmicEmissaryTimerContext: CosmicEmissaryTimerContext | null = null
-type CosmicEmissaryPrompt = {
-  gameId: string
-  playerId: string
-  agendaImage: string | null
-}
-const cosmicEmissaryPrompt = ref<CosmicEmissaryPrompt | null>(null)
 const COSMIC_EMISSARY_CARD_CODES = new Set([
   '10662a',
   '10662b',
@@ -108,33 +102,6 @@ const cosmicEmissaryData = (el: HTMLElement | null | undefined): CosmicEmissaryT
 
 const sameCosmicEmissaryContext = (a: CosmicEmissaryTimerContext | null, b: CosmicEmissaryTimerContext | null) =>
   !!a && !!b && a.gameId === b.gameId && a.playerId === b.playerId
-
-const currentCosmicEmissaryAgendaImage = (): string | null => {
-  const agendaCard = document.querySelector<HTMLImageElement>('.agenda-card img.card--agenda')
-  const src = agendaCard?.src
-  if (!src) return null
-
-  const match = src.match(/^(.*\/cards\/)(\d+)b(\.avif(?:\?.*)?)$/)
-  if (!match) return src
-
-  const [, prefix, code, suffix] = match
-  return `${prefix}${code}${suffix}`
-}
-
-function showCosmicEmissaryPrompt(gameId: string, playerId: string) {
-  cosmicEmissaryPrompt.value = {
-    gameId,
-    playerId,
-    agendaImage: currentCosmicEmissaryAgendaImage(),
-  }
-}
-
-function confirmCosmicEmissaryPrompt() {
-  const prompt = cosmicEmissaryPrompt.value
-  if (!prompt) return
-  debug.send(prompt.gameId, { tag: 'KonamiCode', contents: prompt.playerId })
-  cosmicEmissaryPrompt.value = null
-}
 
 watch(hoveredElement, (el) => {
   playabilityData.value = null
@@ -356,7 +323,6 @@ const clearOverlay = () => {
   playabilityTimer = clearTimer(playabilityTimer)
   cosmicEmissaryTimer = clearTimer(cosmicEmissaryTimer)
   cosmicEmissaryTimerContext = null
-  cosmicEmissaryPrompt.value = null
   hoveredElement.value = null
 }
 
@@ -1058,6 +1024,10 @@ const skillItems = computed<SkillRender[]>(() => {
  * ========================================================================== */
 
 const dbCardName = ref<string>('')
+// Card names remain escaped text. Only an identified rune becomes a span.
+const OverlayTitle = () => h('b', splitRunes(dbCardName.value).map(segment =>
+  segment.rune ? h('span', { class: `rune-${segment.rune}` }) : segment.text
+))
 const dbCardTypeName = ref<string>('')
 const dbCardFactionName = ref<string>('')
 const dbCardFactionCode = ref<string>('')
@@ -1077,6 +1047,7 @@ const TOKEN_MAP: Record<string, string> = {
   '[reaction]': '<span class="reaction-icon"></span>',
   '[willpower]': '<span class="willpower-icon"></span>',
   '[intellect]': '<span class="intellect-icon"></span>',
+  '[knowledge]': '<span class="intellect-icon"></span>',
   '[combat]': '<span class="combat-icon"></span>',
   '[agility]': '<span class="agility-icon"></span>',
   '[wild]': '<span class="wild-icon"></span>',
@@ -1116,6 +1087,7 @@ const replaceText = (text: string): string => !text ? '' :
     .replaceAll('<i>', '<span style="font-style: italic;">')
     .replaceAll('</i>', '</span>')
     .replace(tokenRE, (m) => TOKEN_MAP[m] ?? m)
+    .replace(runeTokenPlaceholder, (_, letter: string) => `<span class="rune-${letter.toUpperCase()}"></span>`)
 
 const getCardName = (dbCard: ArkhamDBCard, needBack: boolean): string | null => {
   if (!card.value || isLocalized(card.value)) return null
@@ -1215,16 +1187,16 @@ watchEffect(() => {
   dbCardName.value = dbCardTypeName.value = dbCardFactionName.value = dbCardFactionCode.value = dbCardTraits.value = dbCardText.value = dbCardCustomizationText.value = dbCardFlavor.value = ''
   const src = card.value
   if (!src) return
-  const m = src.match(/(\d+b?)(_.*)?\.avif$/)
+  const m = src.match(/(\d+[ab]?)(_.*)?\.avif$/)
   if (!m) return
   const code = originalArt(m[1])
   const tabooSuffix = m[2]
   const language = localStorage.getItem('language') || 'en'
   if (imgsrc(`cards/${m[0]}`).includes(language)) return
 
-  const dbCard = store.getDbCard(code)
-  if (!dbCard) return
-  const needBack = dbCard.code !== code
+  const face = store.getDbCardFace(code)
+  if (!face) return
+  const { card: dbCard, needBack } = face
   if (needBack && !dbCard.double_sided) return void resolveHiddenFace(src, code, dbCard, tabooSuffix)
 
   applyDbCard(dbCard, needBack, tabooSuffix)
@@ -1311,7 +1283,7 @@ watchEffect(() => {
                   return `translate(${x - s/2}, ${y - s/2}) scale(${s/24})`;
                 })()"
                 fill="#690000"
-                aria-label="tick"
+                :aria-label="$t('tableCards.checked')"
               >
                 <path d="M20.285 2l-11.285 11.567-5.286-5.011-3.714 3.716 9 8.728 15-15.285z"/>
               </g>
@@ -1371,7 +1343,7 @@ watchEffect(() => {
                   return `translate(${x - s/2}, ${y - s/2}) scale(${s/24})`;
                 })()"
                 fill="currentColor"
-                aria-label="tick"
+                :aria-label="$t('tableCards.checked')"
               >
                 <path d="M20.285 2l-11.285 11.567-5.286-5.011-3.714 3.716 9 8.728 15-15.285z"/>
               </g>
@@ -1411,7 +1383,7 @@ watchEffect(() => {
       :class="{ reversed, Reversed: upsideDown, [`faction-${dbCardFactionCode || 'neutral'}`]: true }"
     >
       <div class="card-data-header">
-        <p v-if="dbCardName"><b>{{ dbCardName }}</b></p>
+        <p v-if="dbCardName"><OverlayTitle /></p>
       </div>
       <div class="card-data-body">
         <div class="card-info">
@@ -1436,7 +1408,7 @@ watchEffect(() => {
     <span class="fight" v-if="fight">{{ fight }}</span>
     <span class="health" v-if="health">{{ health }}</span>
     <span class="evade" v-if="evade">{{ evade }}</span>
-    <span class="victory" v-if="victory">Victory {{ victory }}.</span>
+    <span class="victory" v-if="victory">{{ $t('tableCards.victory', { points: victory }) }}</span>
     <span class="keywords" v-if="keywords">{{ keywords }}.</span>
     <PoolItem class="depth" v-if="depth" type="resource" :amount="depth" />
 
@@ -1450,7 +1422,7 @@ watchEffect(() => {
       :class="{ [`faction-${dbCardFactionCode || 'neutral'}`]: true }"
     >
       <div class="card-data-header">
-        <p v-if="dbCardName"><b>{{ dbCardName }}</b></p>
+        <p v-if="dbCardName"><OverlayTitle /></p>
       </div>
       <div class="card-data-body">
         <p v-html="dbCardCustomizationText"></p>
@@ -1472,25 +1444,6 @@ watchEffect(() => {
         </li>
       </ul>
     </div>
-    </div>
-  </Teleport>
-  <Teleport to="body">
-    <div v-if="cosmicEmissaryPrompt" class="cosmic-emissary-prompt-backdrop">
-      <div class="cosmic-emissary-prompt" role="dialog" aria-modal="true" aria-labelledby="cosmic-emissary-prompt-title">
-        <img
-          v-if="cosmicEmissaryPrompt.agendaImage"
-          class="cosmic-emissary-prompt__agenda"
-          :src="cosmicEmissaryPrompt.agendaImage"
-          :alt="t('theFeastOfHemlockVale.fateOfTheVale.cosmicEmissary.prompt.agendaAlt')"
-        />
-        <div class="cosmic-emissary-prompt__body">
-          <h2 id="cosmic-emissary-prompt-title">{{ t('theFeastOfHemlockVale.fateOfTheVale.cosmicEmissary.prompt.title') }}</h2>
-          <p>{{ t('theFeastOfHemlockVale.fateOfTheVale.cosmicEmissary.prompt.body') }}</p>
-          <div class="cosmic-emissary-prompt__actions">
-            <button type="button" class="cosmic-emissary-prompt__confirm" @click="confirmCosmicEmissaryPrompt">{{ t('theFeastOfHemlockVale.fateOfTheVale.cosmicEmissary.prompt.continue') }}</button>
-          </div>
-        </div>
-      </div>
     </div>
   </Teleport>
 </template>
@@ -1810,78 +1763,4 @@ watchEffect(() => {
 .check-body { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .check-name { word-break: break-word; }
 .check-detail { font-style: italic; color: #ffb74d; word-break: break-word; }
-
-.cosmic-emissary-prompt-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-modal-overlay);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  background: rgba(0, 0, 0, 0.65);
-}
-
-.cosmic-emissary-prompt {
-  display: flex;
-  gap: 18px;
-  max-width: min(760px, 100%);
-  padding: 18px;
-  border: 1px solid rgba(79, 224, 214, 0.65);
-  border-radius: 14px;
-  background: linear-gradient(135deg, rgba(5, 29, 35, 0.98), rgba(12, 75, 82, 0.98));
-  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.7), 0 0 28px rgba(79, 224, 214, 0.38);
-  color: #d8fffb;
-}
-
-.cosmic-emissary-prompt__agenda {
-  width: min(280px, 34vw);
-  border-radius: 12px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
-}
-
-.cosmic-emissary-prompt__body {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  max-width: 360px;
-  font-family: Arial, sans-serif;
-}
-
-.cosmic-emissary-prompt__body h2 {
-  margin: 0 0 10px;
-  font-family: Teutonic, Georgia, serif;
-  font-size: 1.7rem;
-  color: #bffff8;
-}
-
-.cosmic-emissary-prompt__body p {
-  margin: 0;
-  line-height: 1.45;
-}
-
-.cosmic-emissary-prompt__actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-  margin-top: 18px;
-}
-
-.cosmic-emissary-prompt__actions button {
-  padding: 8px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 8px;
-  color: white;
-  cursor: pointer;
-}
-
-.cosmic-emissary-prompt__confirm {
-  background: rgba(12, 112, 119, 0.95);
-  box-shadow: 0 0 12px rgba(79, 224, 214, 0.28);
-}
-
-@media (max-width: 650px) {
-  .cosmic-emissary-prompt { flex-direction: column; align-items: center; }
-  .cosmic-emissary-prompt__agenda { width: min(280px, 72vw); }
-}
 </style>

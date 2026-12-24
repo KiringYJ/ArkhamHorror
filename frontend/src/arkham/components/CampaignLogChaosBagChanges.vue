@@ -1,10 +1,13 @@
 <script lang="ts" setup>
+import { useChaosFaceLabel } from '@/arkham/chaosFaceLabel'
 import { computed, ref } from 'vue'
 import { chaosTokenImage, compareTokenFaces, tokenFaceDifference, type TokenFace } from '@/arkham/types/ChaosToken'
 import { type ChaosBagChange } from '@/arkham/types/Campaign'
 import { campaignStepIcon, campaignStepName } from '@/arkham/types/CampaignStep'
 import type { Game } from '@/arkham/types/Game'
 import { useI18n } from 'vue-i18n'
+
+const faceLabel = useChaosFaceLabel()
 
 const props = defineProps<{ game: Game, history: ChaosBagChange[] }>()
 
@@ -91,12 +94,12 @@ const toggle = (index: number) => {
         <span class="deltas">
           <span class="delta added" v-for="g in entry.added" :key="`+${g.face}`">
             <span class="sign">+</span>
-            <img class="token" :src="chaosTokenImage(g.face)" :title="g.face" />
+            <img class="token" :src="chaosTokenImage(g.face)" :title="faceLabel(g.face)" />
             <span class="multiplier" v-if="g.count > 1">×{{ g.count }}</span>
           </span>
           <span class="delta removed" v-for="g in entry.removed" :key="`-${g.face}`">
             <span class="sign">−</span>
-            <img class="token" :src="chaosTokenImage(g.face)" :title="g.face" />
+            <img class="token" :src="chaosTokenImage(g.face)" :title="faceLabel(g.face)" />
             <span class="multiplier" v-if="g.count > 1">×{{ g.count }}</span>
           </span>
         </span>
@@ -111,7 +114,7 @@ const toggle = (index: number) => {
             class="token-slot"
             :class="token.state"
           >
-            <img class="token" :src="chaosTokenImage(token.face)" :title="token.face" />
+            <img class="token" :src="chaosTokenImage(token.face)" :title="faceLabel(token.face)" />
           </span>
         </div>
       </div>

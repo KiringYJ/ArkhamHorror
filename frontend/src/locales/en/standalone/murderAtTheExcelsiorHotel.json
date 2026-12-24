@@ -15,6 +15,7 @@
       "room212": "{'{'}action{'}'} If Tome of Rituals is at this location: Test {'{'}willpower{'}'} (5) or {'{'}intellect{'}'} (5). If you succeed, move up to 1 {'{'}perPlayer{'}'} clues from Tome of Rituals to Harvested Brain."
     },
     "bloodstainedDagger": {
+      "fightWithDamage": "@:standalone.murderAtTheExcelsiorHotel.bloodstainedDagger.tooltips.fightWithDamage",
       "fight": "{'{'}action{'}'}: _Fight_. You get +2 {'{'}combat{'}'} for this attack.",
       "fightExhaust": "{'{'}action{'}'}: Exhaust Bloodstained Dagger and take 1 horror: _Fight_. You get +2 {'{'}combat{'}'} and deal +1 damage for this attack. If this attack defeats an enemy, draw 1 card."
     },

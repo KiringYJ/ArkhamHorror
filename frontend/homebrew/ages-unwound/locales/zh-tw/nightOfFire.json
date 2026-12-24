@@ -1,0 +1,53 @@
+{
+  "nightOfFire": {
+    "heading": "冒險I",
+    "name": "火海之夜",
+    "intro": {
+      "title": "劇本 I：火海之夜",
+      "body": "<p>眼前有什麼動了動，打斷了你悲傷的遐思。曾是你家的那堆熊熊烈火照亮了三個人影，正朝你信步走來。他們手裡好像拿著……</p><p>一陣急促的爆響劃破了夜的寂靜。槍聲。這下可確定了，有人想殺你。</p>"
+    },
+    "setup": {
+      "gatherSets": "收集以下遭遇組的所有卡牌：*火海之夜*、*阿弗戈蒙的爪牙*、*恐暗症*、*暴徒*和*歲月瓦解*。這些遭遇組以以下圖示標示：<section class='encounter-sets'><img src='{imgPath}/homebrew/ages-unwound/sets/night-of-fire.png' /><img src='{imgPath}/homebrew/ages-unwound/sets/agents-of-aforgomon.png' /><img src='{imgPath}/homebrew/ages-unwound/sets/nyctophobia.png' /><img src='{imgPath}/homebrew/ages-unwound/sets/thugs.png' /><img src='{imgPath}/homebrew/ages-unwound/sets/unravelling-years.png' /></section>",
+      "placeRivertown": "將河岸城地點放入場上。*（它位於其中一張阿卡姆街道地點卡的已揭示面。）*每位調查員從河岸城開始遊戲。",
+      "arkhamStreetsDeck": "將其餘地點洗混，另組一個牌組，阿卡姆街道面朝上。",
+      "setAside": "將萬象會刺客、非正規軍、所有「永恆哨兵」和「時間之靈」，以及阿弗戈蒙的爪牙遭遇組放在一旁，置於場外。阿弗戈蒙的爪牙遭遇組以以下圖示標示：<section class='encounter-sets'><img src='{imgPath}/homebrew/ages-unwound/sets/agents-of-aforgomon.png' /></section>"
+    },
+    "rules": {
+      "arkhamStreets": {
+        "title": "阿卡姆街道",
+        "body": "<p class='basic'>有些劇本效果會指示你移動到一個新的阿卡姆街道地點。此時，將阿卡姆街道牌組頂的牌面朝下放入場上，然後移動到該地點。若阿卡姆街道牌組中已無地點，取消此次移動的效果。</p><p class='basic'>請注意，阿卡姆街道地點一旦進場，便照常依地點的連接方式移動。你未必能回到先前的地點，留在那裡的其他調查員也未必能跟上你。</p>"
+      }
+    },
+    "hunted": {
+      "label": {
+        "spendTwoClues": "團隊共同花費 2 個線索",
+        "spawnTimeSpirits": "為每位調查員生成一名時間之靈，使其與該調查員交戰"
+      }
+    },
+    "resolutions": {
+      "noResolution": {
+        "title": "未達成任何結局",
+        "body": "<p class='basic'>*若未達成任何結局（所有調查員都被擊敗）*，閱讀_結局 1_。</p>"
+      },
+      "xp": {
+        "desperateFlight": "拚死逃亡"
+      },
+      "resolution1": {
+        "title": "結局1",
+        "body": "<p>_結局 1_：你精疲力竭，遍體鱗傷，再也撐不住，頹然倒地。遠處，你家那座葬身的火堆還在燃燒，照亮了夜空。那些人影和隨行的夢魘怪物一直窮追不捨，你心想，自己大概很快就要跟家園同歸於盡了。</p><p>不過，你已經在這兒躺了好一陣子，卻沒人來補上最後一槍。你費了九牛二虎之力爬起身，才發現四周街上……空無一人。遠方仍不時傳來連串槍響 &mdash; 莫非追殺你的人找到了新目標？</p><ul><li>在戰役紀錄中記錄*追殺你的人找到了新獵物*。</li><li>每位調查員獲得等同於勝利牌區所有卡牌的勝利 X 數值總和的經驗值。</li></ul>"
+      },
+      "resolution2": {
+        "title": "結局2",
+        "body": "<p>_結局 2_：街上的人漸漸多了。穿著運動服的年輕人趁清晨出門鍛鍊，西裝筆挺的男人匆匆趕往一間又一間辦公室。那個追了你一路的夢魘怪物，卻已不見蹤影。至少眼下，你逃出了它的魔掌。</p><ul><li>在戰役紀錄中記錄*調查員熬過了火海之夜*。</li><li>每位調查員獲得等同於勝利牌區所有卡牌的勝利 X 數值總和的經驗值。每位調查員因拚死逃亡額外獲得 2 點經驗值。</li></ul>"
+      },
+      "resolution3": {
+        "title": "結局3",
+        "body": "<p>_結局 3_：帶頭追趕你的生物一倒下，其餘追兵便消失在夜色裡。留在你眼前的屍體迅速溶解，只剩下一攤褐色的爛泥。換個今夜沒受那麼多驚嚇的人來看，也許會以為那只是泥土。一定是有什麼人，或什麼東西，派這頭怪物來追你的。可是誰呢？又是為了什麼？</p><ul><li>在戰役紀錄中記錄*調查員殺死了暗中監視他們的怪物*。</li><li>每位調查員獲得等同於勝利牌區所有卡牌的勝利 X 數值總和的經驗值。</li></ul>"
+      },
+      "resolution4": {
+        "title": "結局4",
+        "body": "<p>_結局 4_：你停下腳步，肺裡和四肢都疼得像在尖叫。你深吸了幾口氣，粗重斷續的喘息聲劃破了暗夜的寂靜。</p><p>寂靜……幾個鐘頭來，頭一回沒有遠處的呼喊和連串槍響追著你跑。你逃出來了。</p><ul><li>在戰役紀錄中記錄*調查員逃過了火海之夜*。</li><li>每位調查員獲得等同於勝利牌區所有卡牌的勝利 X 數值總和的經驗值。每位調查員因拚死逃亡額外獲得 2 點經驗值。</li></ul>"
+      }
+    }
+  }
+}

@@ -4,13 +4,13 @@ import { cardImage } from '@/arkham/cardImages'
 import { ghostCardCode } from '@/arkham/ghostAbility'
 import FormattedEntry from '@/arkham/components/FormattedEntry.vue'
 import { MessageType, Message } from '@/arkham/types/Message';
-import { formatContent } from '@/arkham/helpers';
-import { handleEmbeddedI18n, parseInput } from '@/arkham/i18n';
+import { useQuestionLabels } from '@/arkham/useQuestionLabels'
+import { handleEmbeddedI18n } from '@/arkham/i18n';
 import { costSkill, formatCost } from '@/arkham/cost';
 import { useI18n } from 'vue-i18n';
 import type { Game } from '@/arkham/types/Game';
 
-defineProps<{
+const props = defineProps<{
   game: Game
   choices: [Message, number][]
 }>()
@@ -26,9 +26,7 @@ const connectionImage = (connection: string) => {
 }
 
 const { t } = useI18n()
-const label = function(body: string) {
-  return formatContent(handleEmbeddedI18n(body, t))
-}
+const { label, plainLabel } = useQuestionLabels(props)
 
 // A cost that tests a skill wears that skill's color, so the choice reads as
 // the test it is before the text is read.
@@ -38,7 +36,7 @@ const skillCostClass = (cost: Parameters<typeof formatCost>[0]) => {
 }
 
 const skillLabelClass = (body: string) => {
-  const match = parseInput(body).key.match(/(?:^|\.)test(Willpower|Intellect|Combat|Agility)$/)
+  const match = body.trim().split(/\s/, 1)[0].replace(/^\$/, '').match(/(?:^|\.)test(Willpower|Intellect|Combat|Agility)$/)
   return match ? ['skill-cost', `skill-cost-${match[1].toLowerCase()}`] : []
 }
 
@@ -119,20 +117,20 @@ const drownedCityTaskRecommendation = (body: string) => {
         <img :src="connectionImage(choice.connection)" alt="" />
       </button>
       <template v-else-if="choice.tag === MessageType.TOOLTIP_LABEL">
-        <button :class="skillLabelClass(choice.label)" @click="choose(index)" v-tooltip="choice.tooltip">{{ t(choice.label) }}</button>
+        <button :class="skillLabelClass(choice.label)" @click="choose(index)" v-tooltip="plainLabel(choice.tooltip)">{{ plainLabel(choice.label) }}</button>
       </template>
       <div v-else-if="choice.tag === MessageType.LABEL" class="message-label">
         <button v-if="choice.label == 'Choose {skull}'" @click="choose(index)">
-          Choose <i class="iconSkull"></i>
+          {{ t('Choose') }} <i class="iconSkull"></i>
         </button>
         <button v-else-if="choice.label == 'Choose {cultist}'" @click="choose(index)">
-          Choose <i class="iconCultist"></i>
+          {{ t('Choose') }} <i class="iconCultist"></i>
         </button>
         <button v-else-if="choice.label == 'Choose {tablet}'" @click="choose(index)">
-          Choose <i class="iconTablet"></i>
+          {{ t('Choose') }} <i class="iconTablet"></i>
         </button>
         <button v-else-if="choice.label == 'Choose {elderThing}'" @click="choose(index)">
-          Choose <i class="iconElderThing"></i>
+          {{ t('Choose') }} <i class="iconElderThing"></i>
         </button>
         <button
           v-else-if="drownedCityTaskCardCode(choice.label)"
@@ -189,7 +187,7 @@ const drownedCityTaskRecommendation = (body: string) => {
         class="button"
         @click="choose(index)"
       >
-        Use <i :class="`icon${choice.skillType}`"></i>
+        {{ t('Use') }} <i :class="`icon${choice.skillType}`"></i>
       </a>
 
       <a
@@ -197,7 +195,7 @@ const drownedCityTaskRecommendation = (body: string) => {
         class="button"
         @click="choose(index)"
       >
-        Use <i :class="`icon${choice.skillType}`"></i>: {{ t(choice.label) }}
+        {{ t('Use') }} <i :class="`icon${choice.skillType}`"></i>: {{ plainLabel(choice.label) }}
       </a>
     </template>
   </div>

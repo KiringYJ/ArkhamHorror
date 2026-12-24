@@ -1,9 +1,8 @@
 <script lang="ts" setup>
-import { LottieAnimation } from "lottie-web-vue"
+import ProcessingAnimation from '@/arkham/components/ProcessingAnimation.vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useNarrative } from '@/arkham/composables/useNarrative'
-import processingJSON from "@/assets/processing.json"
 import { ref, provide, watch, computed, onMounted, onUnmounted } from 'vue'
 import * as Arkham from '@/arkham/types/Game'
 import { fetchGameReplay } from '@/arkham/api'
@@ -15,6 +14,8 @@ import { logRowsToEntries } from '@/arkham/legacyLogParse'
 import CardOverlay from '@/arkham/components/CardOverlay.vue';
 import Scenario from '@/arkham/components/Scenario.vue'
 import Campaign from '@/arkham/components/Campaign.vue'
+import CampaignLog from '@/arkham/components/CampaignLog.vue'
+import { useCardStore } from '@/stores/cards'
 import { PlayIcon, StopIcon, ForwardIcon, BackwardIcon, BackspaceIcon } from '@heroicons/vue/20/solid'
 
 export interface Props {
@@ -36,9 +37,7 @@ const playerId = ref<string | null>(null)
 const gameLog = ref<readonly LogEntry[]>(Object.freeze([]))
 const totalSteps = ref(0)
 const gameOver = computed(() => game.value?.gameState.tag === "IsOver")
-const campaignLog = computed(() => game.value?.campaign?.log)
-const recorded = computed(() => campaignLog.value?.recorded ?? [])
-const recordedSets = computed<[string, unknown[]][]>(() => Object.entries(campaignLog.value?.recordedSets ?? {}))
+const cardStore = useCardStore()
 const processing = ref(false)
 const play = ref(false)
 const loadError = ref(false)
@@ -132,20 +131,15 @@ onUnmounted(() => clearInterval(interval.value))
 
 <template>
   <div v-if="loadError" role="alert" class="replay-error">
-    Could not load this replay step. <button @click="router.go(0)">Retry</button>
+    {{ $t('replay.loadFailed') }} <button @click="router.go(0)">{{ $t('replay.retry') }}</button>
   </div>
   <div id="game" v-if="ready && game && playerId">
     <div v-if="processing" class="processing">
-      <LottieAnimation 
-        :animation-data="processingJSON"
-        :auto-play="true"
-        :loop="true"
-        :speed="1"
-        ref="anim" />
+      <ProcessingAnimation />
     </div>
     <div class="game">
       <Campaign
-        v-if="game.campaign"
+        v-if="game.campaign && !gameOver"
         :game="game"
         :campaign="game.campaign"
         :playerId="playerId"
@@ -159,7 +153,7 @@ onUnmounted(() => clearInterval(interval.value))
       <div class="sidebar">
         <CardOverlay />
         <GameLog :entries="gameLog" :player-id="playerId" />
-        <div class="controls" role="group" aria-label="Replay controls">
+        <div class="controls" role="group" :aria-label="t('replay.controls')">
           <button v-tooltip="t('replay.restart')" :aria-label="t('replay.restart')" :disabled="processing || currentStep === 0" @click="restart"><BackspaceIcon aria-hidden="true" /></button>
           <button v-tooltip="t('replay.stepBack')" :aria-label="t('replay.stepBack')" :disabled="processing || currentStep === 0" @click="goBack"><BackwardIcon aria-hidden="true" /></button>
           <button v-tooltip="t('replay.play')" :aria-label="t('replay.play')" class="play-control" v-if="!play" :disabled="processing || loadError || currentStep >= totalSteps" @click="play = true"><PlayIcon aria-hidden="true" /></button>
@@ -170,16 +164,9 @@ onUnmounted(() => clearInterval(interval.value))
           <p>{{currentStep}} / {{totalSteps}}</p>
         </div>
       </div>
-      <div v-if="gameOver">
+      <div v-if="gameOver" class="game-over">
         <p>{{ $t('game.gameOver') }}</p>
-
-        <div v-for="entry in recorded" :key="entry.tag">
-          {{entry}}
-        </div>
-
-        <div v-for="[key, entries] in recordedSets" :key="key">
-          {{key}}: {{entries.join(", ")}}
-        </div>
+        <CampaignLog :game="game" :cards="cardStore.cards" :player-id="playerId" />
       </div>
     </div>
   </div>
@@ -187,6 +174,13 @@ onUnmounted(() => clearInterval(interval.value))
 
 <style scoped>
 .action { border: 5px solid var(--select); border-radius: 15px; }
+
+.game-over {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
 
 .game {
   width: 100vw;

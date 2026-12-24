@@ -13,6 +13,20 @@ WebSocket envelopes. It does not claim full player-facing API coverage yet.
 Expand the schemas alongside golden fixtures captured from the Haskell encoders;
 do not infer wire shapes independently in each client.
 
+## Campaign catalog revisions
+
+Run `mise run contracts:campaign-catalog-write` when campaign data changes.
+The deployed catalog records file digests for JSON data and a digest of the
+values extracted from each mixed-purpose source. For `scenarios.ts` these
+are the ordered scenario paths, for `deckRestrictions.ts` the investigator
+codes by scenario, and for each Return To module the campaign ID and title.
+The generator hashes those projections as canonical JSON. The source list
+and aggregate digest use the same inputs.
+
+The revision binds the rendered catalog body, schema, source digests and
+generator identity (`name@version`). A change to served data invalidates the
+HTTP ETag even when the inputs and generator version stay the same.
+
 ## Contents
 
 - `openapi.yaml`: REST operations and stable response models.
@@ -1760,7 +1774,7 @@ card-only `pl` locale with the Night of the Zealot names.
 `nativeClientMinimumRevision` stays `0.1.57`; clients pinned to `0.1.57`
 through `0.1.62` are unaffected and need not repin.
 
-#### Tooling provenance lock (revision 0.1.64)
+#### Synthetic generator identity (revision 0.1.64)
 
 Revision `0.1.64` changes no public JSON shape, route or capability. It is a
 one-time re-derivation so that tooling edits stop forcing revision bumps
@@ -1769,12 +1783,7 @@ catalog manifest's `provenance.generatorSha256` is now derived from the
 generator's identity alone: the SHA-256 of `arkham-locale-catalog@<version>`,
 the schema-pinned generator name and `GENERATOR_VERSION` in
 `scripts/build-locale-catalog-fixture.py`. It keeps its key, type and
-position. The per-file digests it used to fold in (every `scripts/*.py`, both
-launcher stages, the runtime profile, `mise.toml`, `pyproject.toml`,
-`uv.lock`, `frontend/package.json`, the `Dockerfile` and the contracts,
-locale-catalog and Haskell workflows) now live in the non-governed, committed
-`scripts/locale_catalog_tooling_lock.json`. `contracts:catalog-fixture` and the
-python-boundary tamper tests check that lock. This changes `generatorSha256`,
+position. This change updates `generatorSha256`,
 `provenance.sha256`, `catalogRevision`/`revisionManifestPath` and the
 capabilities fixture's `manifestSha256` once. No client verifies that digest
 value (Apple checks only the provenance block's shape; Linux vendors no
@@ -1924,6 +1933,16 @@ existing field changes, so clients pinned to `0.1.57` through `0.1.64` keep
 decoding today's payloads. A client with a closed investigator decoder must
 repin to `0.1.65` before the server starts emitting `handCount`.
 
+#### LCG route inventory (revision 0.1.66)
+
+Revision `0.1.66` limits the route inventory to the LCG service. Existing LCG
+routes remain available. For authorized players, the legacy
+`POST /api/v1/arkham/games/{ArkhamGameId}/file-bug` endpoint returns
+`501` with `{"message":"Bug report uploads are disabled"}` unless the
+operator configures an S3 bucket through `ARKHAM_BUG_REPORT_BUCKET`.
+The web client opens the GitHub report form and offers a separate scenario
+export download. Review the file before choosing whether to share it.
+
 ### Locale catalog discovery
 
 `GET /capabilities` advertises a catalog with the `i18n.locale-catalog.v1`
@@ -2041,18 +2060,12 @@ of them, so a schema edit moves the synthetic catalog revision.
 by a deliberate `GENERATOR_VERSION` bump. The generator's own source set,
 its `scripts/` **import closure**, is still computed from each module's AST,
 so `strict_json` is included and a helper added later cannot be left out by
-forgetting to list it. Its digests, bound to path as well as bytes, plus the
-execution environment's, are pinned in the non-governed
-`scripts/locale_catalog_tooling_lock.json` instead of governed bytes. The
-boundary is
-fail-closed: sources must be plain non-symlink files inside `scripts/`, and a
+forgetting to list it. Sources must be plain non-symlink files inside `scripts/`, and a
 relative import, a package or repo-local module outside that tree, a dynamic
 `importlib`/`__import__`, an `exec`/`eval`, `sys.path`/`meta_path`/`path_hooks`
 machinery, or any import that is neither generator-local, standard-library nor
 one of the pinned dependencies is a refusal — each proven by injecting it into
-the real generator and helper sources' own AST. Editing, adding, dropping or
-renaming any of them therefore fails the tooling lock check, which names the
-lock and prints its expected bytes, and every fixed value
+the real generator and helper sources' own AST. Every fixed value
 the v1 schemas already pin (`schemaVersion`, `basePath`, `manifestPath`,
 `chunkPathPrefix`, `digestAlgorithm`, the generator name) is read from their
 own `const` declarations rather than re-typed.
@@ -2070,11 +2083,7 @@ own `const` declarations rather than re-typed.
   self-tests mutate each of those in turn — and separately perturb every
   provenance *input*: an edited, renamed or dropped v1 schema, an edited
   locale source, a different generator name or version, a different contract
-  revision — and require the result to change or the check to fail. The same
-  run checks `scripts/locale_catalog_tooling_lock.json`, and its self-tests
-  require an edited workflow, launcher, `mise.toml`, `Dockerfile`, generator
-  source or helper, or an added, dropped or renamed tooling file, as well as a
-  mutated, reordered, extended or truncated lock, to fail that check by name.
+  revision — and require the result to change or the check to fail.
 - It is schema-valid against the published
   `frontend/schemas/locale-catalog/v1/` manifest *and* chunk schemas, is
   narrative-free (identifier-shaped values only), and is never regenerated from
@@ -2234,21 +2243,10 @@ hash set, recomputes the same hash set as of a resolved base ref, and
 requires `schemaRevision` to have strictly, numerically increased whenever
 that diff is non-empty.
 
-Only governed artifacts count. Tooling is not a contract artifact: the
-locale-catalog tooling (the generator and its `scripts/` closure, the
-launchers, `mise.toml`, `pyproject.toml`, `uv.lock`, `frontend/package.json`,
-the `Dockerfile` and the workflows) is pinned by the committed, non-governed
-`scripts/locale_catalog_tooling_lock.json`. Editing tooling or widening a
-capability-lint grant moves that lock, which `contracts:catalog-fixture` and
-the python-boundary tamper tests check in CI. It needs a reviewed lock update
-(the failing check prints the exact expected bytes) but no revision bump.
-Because that lock is enforced only by the code it pins, the remaining gate is
-review: `.github/CODEOWNERS` (`* @djensenius`) already assigns the lock,
-`scripts/build-locale-catalog-fixture.py` and `.github/workflows/` to the
-owner, so a narrower entry would add nothing. A change from anyone else
-requests owner review, but GitHub does not request it on the owner's own pull
-requests and branch protection does not require code-owner review, so
-reviewing a lock update is a process gate GitHub does not enforce. A
+Only governed artifacts count. Changes to the generator, launchers and
+workflows can leave the contract revision unchanged. The runner separately
+checks trusted sources against `scripts/locale_catalog_python_runtime.json`,
+so changes to those sources still require a runtime profile update. A
 change to public generator output (the synthetic chunks, sources, backend
 registry, manifest, the v1 schemas through `schemasSha256`, or the generator
 version) still changes governed bytes and still requires a bump. The drift
@@ -2309,7 +2307,7 @@ does *not* control -- externally produced tool and dependency artifacts,
 environment and input data, cache contents and generated output -- and for
 catching accidental drift in reviewed code before it merges. The Python
 capability lint is a review aid and defence in depth, not a proof; the Node
-generator launcher and its digest list centralise production generation, detect
+generator launcher and its module allowlist centralise production generation, detect
 module-graph drift and bind exact input identity for provenance, and are not a
 JavaScript sandbox.
 
@@ -2317,7 +2315,9 @@ Governed Node entry points are started only through
 `frontend/scripts/locale-catalog/generator-launcher.mjs`, which installs Node
 resolve/load hooks before importing the entry module and permits `node:`
 builtins, locked `node_modules` paths, this invocation's own derived build
-output, and the generator modules listed in `generator-module-digests.json`.
+output, and the generator modules listed in `generator-modules.json`.
+The launcher hashes those modules at startup and checks the bytes at load
+and completion. Editing a listed module between runs requires no digest update.
 Every production path -- the mise task, the catalog validator, the serving gate,
 npm's `prebuild`, the container build and the offline installer -- goes through
 it, and a policy test fails on any direct invocation.

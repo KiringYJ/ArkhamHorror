@@ -15,6 +15,10 @@ import type { Binding } from '@/arkham/customCardBindings'
 import ExpressionEditor from '@/arkham/components/debug/ExpressionEditor.vue'
 import ValueEditor from '@/arkham/components/debug/ValueEditor.vue'
 
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
+
 const props = defineProps<{
   modelValue: any
   bindings?: Binding[]
@@ -28,19 +32,19 @@ const emit = defineEmits<{ 'update:modelValue': [v: any] }>()
 const COMPARISONS = ['eq', 'ne', 'lt', 'lte', 'gt', 'gte'] as const
 
 const FORMS = [
-  { key: 'query', label: 'something is on the table' },
-  { key: 'criteria', label: 'a criterion holds' },
-  { key: 'source', label: 'the source matches' },
-  { key: 'compare', label: 'two values compare' },
+  { key: 'query', label: 'cardEditor.queryCondition' },
+  { key: 'criteria', label: 'cardEditor.criterionCondition' },
+  { key: 'source', label: 'cardEditor.sourceCondition' },
+  { key: 'compare', label: 'cardEditor.compareCondition' },
 ] as const
 
 const COMPARISON_LABELS: Record<string, string> = {
-  eq: 'is',
-  ne: 'is not',
-  lt: 'is less than',
-  lte: 'is at most',
-  gt: 'is more than',
-  gte: 'is at least',
+  eq: 'cardEditor.eq',
+  ne: 'cardEditor.ne',
+  lt: 'cardEditor.lt',
+  lte: 'cardEditor.lte',
+  gt: 'cardEditor.gt',
+  gte: 'cardEditor.gte',
 }
 
 const value = () => props.modelValue ?? {}
@@ -98,15 +102,15 @@ const matcherType = (kind: string | undefined) => props.queryKinds[kind ?? 'enem
 <template>
   <div class="condition">
     <label>
-      Asks whether
+      {{ t('cardEditor.asks') }}
       <select :value="formOf()" @change="setForm(($event.target as HTMLSelectElement).value)">
-        <option v-for="form in FORMS" :key="form.key" :value="form.key">{{ form.label }}</option>
+        <option v-for="form in FORMS" :key="form.key" :value="form.key">{{ t(form.label) }}</option>
       </select>
     </label>
 
     <template v-if="formOf() === 'query'">
       <label>
-        Kind
+        {{ t('cardEditor.kind') }}
         <select
           :value="modelValue?.kind ?? 'enemy'"
           @change="emit('update:modelValue', { kind: ($event.target as HTMLSelectElement).value, matcher: null })"
@@ -117,24 +121,23 @@ const matcherType = (kind: string | undefined) => props.queryKinds[kind ?? 'enem
       <ValueEditor
         :bindings="bindings"
         :type="matcherType(modelValue?.kind)"
-        label="Matcher"
+        :label="t('customCardSets.builder.matcher')"
         :modelValue="modelValue?.matcher"
         @update:modelValue="emit('update:modelValue', { ...modelValue, matcher: $event })"
       />
-      <p class="hint">Holds when the matcher finds anything at all.</p>
+      <p class="hint">{{ t('cardEditor.matchFound') }}</p>
     </template>
 
     <template v-else-if="formOf() === 'criteria'">
       <ValueEditor
         :bindings="bindings"
         type="Criterion"
-        label="Criterion"
+        :label="t('cardEditor.criterion')"
         :modelValue="criterionOf()"
         @update:modelValue="emit('update:modelValue', { criteria: $event })"
       />
       <p class="hint">
-        What the card says about the situation — "if you are engaged with an enemy", "during your
-        turn" — rather than what is on the table.
+        {{ t('cardEditor.criterionHint') }}
       </p>
     </template>
 
@@ -142,7 +145,7 @@ const matcherType = (kind: string | undefined) => props.queryKinds[kind ?? 'enem
       <ExpressionEditor
         :queryKinds="queryKinds"
         :bindings="bindings"
-        label="Which source"
+        :label="t('cardEditor.whichSource')"
         expect="Source"
         :modelValue="modelValue?.source"
         @update:modelValue="emit('update:modelValue', { ...modelValue, source: $event })"
@@ -150,13 +153,12 @@ const matcherType = (kind: string | undefined) => props.queryKinds[kind ?? 'enem
       <ValueEditor
         :bindings="bindings"
         type="SourceMatcher"
-        label="Matches"
+        :label="t('cardEditor.matches')"
         :modelValue="modelValue?.matches"
         @update:modelValue="emit('update:modelValue', { ...modelValue, matches: $event })"
       />
       <p class="hint">
-        A window carries the source of what it is reacting to, and no matcher kind selects sources,
-        so this is the only way to ask about one.
+        {{ t('cardEditor.sourceHint') }}
       </p>
     </template>
 
@@ -164,25 +166,24 @@ const matcherType = (kind: string | undefined) => props.queryKinds[kind ?? 'enem
       <ExpressionEditor
         :queryKinds="queryKinds"
         :bindings="bindings"
-        label="This"
+        :label="t('cardEditor.leftValue')"
         :modelValue="pair()[0]"
         @update:modelValue="setSide(0, $event)"
       />
       <label>
         <select :value="comparisonOf()" @change="setComparison(($event.target as HTMLSelectElement).value)">
-          <option v-for="c in COMPARISONS" :key="c" :value="c">{{ COMPARISON_LABELS[c] }}</option>
+          <option v-for="c in COMPARISONS" :key="c" :value="c">{{ t(COMPARISON_LABELS[c]) }}</option>
         </select>
       </label>
       <ExpressionEditor
         :queryKinds="queryKinds"
         :bindings="bindings"
-        label="That"
+        :label="t('cardEditor.rightValue')"
         :modelValue="pair()[1]"
         @update:modelValue="setSide(1, $event)"
       />
       <p class="hint">
-        A property read off a binding is not something the game can be asked about, so comparing one
-        is the only way to branch on it. The orderings read both sides as numbers.
+        {{ t('cardEditor.compareHint') }}
       </p>
     </template>
   </div>

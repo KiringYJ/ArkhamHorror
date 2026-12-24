@@ -2,12 +2,10 @@
 locale-catalog v1 schemas actually use.
 
 This exists so the locale-catalog fixture generator has *no* third-party
-executable dependency. A validator installed from an index is code the
-generator executes but cannot hash. A module in `scripts/` is part of the
-generator's import closure, so its bytes are sha256-pinned by the non-governed
-`scripts/locale_catalog_tooling_lock.json` exactly as the generator's own are.
-The runtime profile `scripts/locale_catalog_python_runtime.json`, whose bytes
-that lock also pins, sha256-pins the uv and Node binaries. For Python it pins
+executable dependency. The capability scan covers this module as part of the
+generator's import closure.
+The runtime profile `scripts/locale_catalog_python_runtime.json` pins the
+SHA-256 digests of the uv and Node binaries. For Python it pins
 the implementation and version (CPython 3.14.7) and the sha256 of the stdlib
 source tree and of every stdlib module (`stdlibModules`), and records the
 stdlib identity label and the sha256 of the upstream source tarball

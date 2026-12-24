@@ -3,7 +3,7 @@ import { ref, computed } from 'vue'
 import { Token } from '@/arkham/types/Token'
 import { Source } from '@/arkham/types/Source'
 import type { Game } from '@/arkham/types/Game';
-import { portraitImage } from '@/arkham/cardImages';
+import { investigatorPortrait } from '@/arkham/cardImages';
 import PoolItem from '@/arkham/components/PoolItem.vue';
 import { useI18n } from 'vue-i18n';
 import { exchangeTokens } from '@/arkham/api';
@@ -23,14 +23,6 @@ const disabled = ref(false)
 const amount = ref(0)
 const amount1 = computed(() => props.investigator1Amount - amount.value)
 const amount2 = computed(() => props.investigator2Amount + amount.value)
-
-const portraitLabelImage = (investigatorId: string) => {
-  const player = props.game.investigators[investigatorId]
-  const code = (player.form.tag === "YithianForm" || player.form.tag === "HomunculusForm" || player.form.tag === "ShatteredForm")
-    ? investigatorId
-    : player.cardCode
-  return portraitImage(code)
-}
 
 async function submit() {
   disabled.value = true
@@ -52,7 +44,7 @@ async function adjustAmount(delta: number) {
   <div class="exchange-tokens">
     <section class='main'>
       <div class="investigator">
-        <img class="portrait" :src="portraitLabelImage(investigator1)"/>
+        <img class="portrait" :src="investigatorPortrait(game, investigator1)"/>
         <span class="amount">{{amount1}}</span>
       </div>
       <div class='controls'>
@@ -63,7 +55,7 @@ async function adjustAmount(delta: number) {
         <button id="btn__forward" @click="adjustAmount(1)">&rarr;</button>
       </div>
       <div class="investigator">
-        <img class="portrait" :src="portraitLabelImage(investigator2)"/>
+        <img class="portrait" :src="investigatorPortrait(game, investigator2)"/>
         <span class="amount">{{amount2}}</span>
       </div>
     </section>

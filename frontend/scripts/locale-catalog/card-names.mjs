@@ -46,6 +46,9 @@ export const CARD_ONLY_LOCALES = Object.freeze({ pl: 'pl', pt: 'po', ru: 'ru', u
 
 /** `public/cards_<file>.json`, the card file the catalog reads for a locale. */
 export function cardSourcePath(locale) {
+  // A UI locale can share another UI locale's tracked text. Keep local
+  // web additions out of the reproducible native catalog.
+  if (locale === 'zh-tw') return 'public/cards_zh.json'
   const file = Object.hasOwn(CARD_ONLY_LOCALES, locale) ? CARD_ONLY_LOCALES[locale] : locale
   return `public/cards_${file}.json`
 }

@@ -4,12 +4,6 @@ import { v2Optional } from '@/arkham/parser';
 
 export type DeckMeta = string | Record<string, unknown>
 
-interface Meta {
-  alternate_front?: string
-  card_pool?: string
-  [key: string]: unknown
-}
-
 export interface ArkhamDbDecklist {
   id: string
   url: string | null
@@ -42,7 +36,7 @@ export function deckInvestigator(deck: Deck) {
       if (result && result.alternate_front) {
         return result.alternate_front
       }
-    } catch (_e) { console.log("No parse") }
+    } catch { console.log("No parse") }
   }
   return list.investigator_code.replace(/^c/, '')
 }

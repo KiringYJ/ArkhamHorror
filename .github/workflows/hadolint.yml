@@ -12,8 +12,7 @@ on:
   push:
     branches: [ "main" ]
   pull_request:
-    # The branches below must be a subset of the branches above
-    branches: [ "main" ]
+    branches: [ "main", "zh-tw-windows-v1.2.1" ]
   schedule:
     - cron: '19 15 * * 3'
 

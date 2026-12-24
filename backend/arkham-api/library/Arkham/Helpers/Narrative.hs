@@ -79,19 +79,20 @@ narrativeBuilder override base = fromMaybe (pure base) override
 {- | A resolution whose flavor a narrative builds from several pieces, where the
 guide renders one block.
 
-The experience is resolved first and in scope while either flavor is built, so
-@{xp}@ interpolates the same in both. Only the flavor differs -- the resolution's
-records, trauma and tokens stay where they are.
+Resolve the narrative record inside 'withXp'. Its actions capture the implicit
+variables at lookup time, so a previously selected override would lose @{xp}@.
+The resolution's records, trauma and tokens stay where they are.
 -}
 narrativeResolution
   :: (HasI18n, ReverseQueue m)
   => Scope
-  -> Maybe (m (FlavorTextBuilder ()))
+  -> (HasI18n => m (Flavor m))
   -> m Int
   -> m ()
-narrativeResolution base override gainXp = do
+narrativeResolution base getOverride gainXp = do
   xp <- gainXp
   withXp xp do
+    override <- getOverride
     builder <- narrativeBuilder override (setTitle (base <> ".title") >> p (base <> ".body"))
     resolutionFlavor builder
 

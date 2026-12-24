@@ -1,0 +1,31 @@
+cabal-version: 3.0
+name: arkham-host
+version: 1.2.1
+build-type: Simple
+
+common settings
+  default-language: GHC2021
+  default-extensions: OverloadedStrings
+  ghc-options: -Wall -threaded
+  hs-source-dirs: src
+  build-depends:
+    base >= 4.20 && < 5, aeson, async, bytestring, containers, crypton,
+    directory, filepath, http-client, http-client-tls, http-types, network,
+    process, ram, text, time, uuid, wai, warp, websockets
+  if !os(windows)
+    build-depends: unix
+  else
+    c-sources: src/directory_identity.c
+  other-modules: Common, Controller, Docker, Images, Stack, Tunnel, Verify
+
+executable arkham-host
+  import: settings
+  main-is: Main.hs
+
+test-suite host-tests
+  import: settings
+  type: exitcode-stdio-1.0
+  hs-source-dirs: test
+  main-is: Spec.hs
+  other-modules: HostStackTests, ImageTests, TunnelTests, VerifyTests
+  build-depends: wai-websockets

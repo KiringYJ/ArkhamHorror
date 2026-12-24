@@ -1,0 +1,61 @@
+{
+  "theMachineInYellow": {
+    "theManInThePallidMask": {
+      "label": {
+        "gainClueAndHeal": "從標記池獲得 1 個線索，並治療至多 2 點傷害和 2 點恐懼",
+        "addMemory": "在你的「記憶」旁畫 1 道計數記號"
+      }
+    },
+    "intro": {
+      "title": "劇本 IV：黃衣機器",
+      "body": "<p>你猛然驚醒，彷彿有股無形的力量搖醒了你。觀眾席上只稀稀落落坐著幾個人，臺上沒有演員。燈光昏暗，舞臺布幕破爛不堪。空氣中瀰漫著一股辨不出來的惡臭。你又回到了沃德劇院，一切開始的地方。這是記憶留下的殘影嗎？還是你從頭到尾都在做夢？你甩開睡意，對著空中呼喚 K2-PS187。那幾道數位化的聲音應聲回答，確認程序依計畫運作。你鬆了一口氣，卻也有些失望。你已經來到了自己的心智深處……</p>"
+    },
+    "setup": {
+      "gatherSets": "收集以下遭遇組的所有卡牌：<i>謝幕</i>、<i>黃衣機器</i>、<i>黑暗過往</i>、<i>妄想</i>和<i>鼠群</i>。<i>（「謝幕」與「妄想」出自《卡爾克薩之路》。）</i>這些遭遇組以以下圖示標示：<section class='encounter-sets'><img src='{setImgPath}/curtain-call.png' /><img src='{imgPath}/homebrew/dark-matter/sets/the-machine-in-yellow.png' /><img src='{imgPath}/homebrew/dark-matter/sets/dark-past.png' /><img src='{setImgPath}/delusions.png' /><img src='{setImgPath}/rats.png' /></section>收集<i>謝幕</i>遭遇組時，只收集地點卡。",
+      "maddeningDelusions": "調查員可以選擇以<i>瘋狂妄想</i>遭遇組（出自《重返卡爾克薩之路》）取代<i>妄想</i>遭遇組。若如此做，每位調查員可以在自己的「記憶」旁畫 1 道計數記號。此遭遇組以以下圖示標示：<section class='encounter-sets'><img src='{setImgPath}/maddening-delusions.png' /></section>",
+      "placeLocations": "將「劇院」、「前廳」、「樓座」和「後臺」地點放入場上。",
+      "startAt": "每位調查員從「劇院」開始遊戲。",
+      "setAsideDoorways": "將所有「後臺門口」和「前廳門口」地點放在場外一旁。",
+      "setAsideYourOtherSelf": "將所有「另一個你」敵人放在場外一旁。"
+    },
+    "maddeningDelusions": {
+      "label": {
+        "useMaddeningDelusions": "使用<i>瘋狂妄想</i>遭遇組",
+        "useDelusions": "使用<i>妄想</i>遭遇組",
+        "addMemory": "在你的「記憶」旁畫 1 道計數記號",
+        "doNotAddMemory": "不增加計數記號"
+      }
+    },
+    "tokens": {
+      "easyStandard": {
+        "skull": "-X。X 為你的「記憶」數量的一半（無條件捨去）。",
+        "cultist": "-X。X 為你手牌中隱藏卡的張數。",
+        "tablet": "再揭示一個標記。將該標記的修正值加倍。",
+        "elderThing": "-4。你可以選擇劃掉自己調查員「記憶」旁的一道計數記號，使這次檢定自動成功。"
+      },
+      "hardExpert": {
+        "skull": "-X。X 為你的「記憶」數量。",
+        "cultist": "-X。X 為你手牌中隱藏卡的張數。",
+        "tablet": "再揭示一個標記。將該標記的修正值加倍。",
+        "elderThing": "-6。你可以選擇劃掉自己調查員「記憶」旁的一道計數記號，使這次檢定自動成功。"
+      }
+    },
+    "resolutions": {
+      "xp": {
+        "resolution1": "重歷昔日的記憶"
+      },
+      "noResolution": {
+        "title": "未達成任何結局",
+        "body": "<p><b>若未達成任何結局（每位調查員都已撤退或被擊敗）：</b>前往<b>結局 1</b>。</p>"
+      },
+      "resolution1": {
+        "title": "結局1",
+        "body": "<p><b>結局 1：</b>你做了一個夢。一個鮮明、清醒，真實得過了頭的夢。你從沃德劇院逃到阿卡姆雨中的街道上。接下來，你會出席那齣駭人的<i>《黃衣之王》</i>的演後酒會，踏上一段橫越阿卡姆、撼動心智的壯闊冒險，最終一路走到法國，甚至走進卡爾克薩。等你終於在冷凍艙中冒著冷汗醒來，幾乎已經忘了自己置身的嶄新現實。這場磨難雖然艱辛，耗時也遠超預期，你總算解開了另一個自己一直藏著的那段記憶：找出卡爾克薩碎片所在的儀式。</p><ul><li>若勝利區中有至少 1 張「追憶」詭計卡，將 1 個 {'{'}elderThing{'}'} 標記加入混亂袋，保留至戰役結束。</li><li>每位調查員獲得的經驗值等於勝利區中各張卡牌的勝利 X 數值總和。由於重歷了昔日的記憶，每位調查員額外獲得 2 點經驗值。<ul><li><i>經驗值</i>：{xp}</li></ul></li><li>在戰役紀錄的「迫近的毀滅」下方畫 2 道計數記號。</li><li>前往<b>劇本 V：卡爾克薩的碎片</b>。</li></ul>"
+      },
+      "resolution2": {
+        "title": "結局2",
+        "body": "<p><b>結局 2：</b>那名邪教徒的意識就像一顆會傳染的腫瘤，如今終於從你的心智中剔除了。另一個自己一直藏著的那段記憶也隨之解開：找出卡爾克薩碎片所在的儀式。你一刻也沒耽擱，迅速切斷與虛擬幻夢境的連線，回到破衣號上的軀體裡，終於準備好與塔西爾達正面交鋒。</p><ul><li>若勝利區中有至少 1 張「追憶」詭計卡，將 1 個 {'{'}elderThing{'}'} 標記加入混亂袋，保留至戰役結束。</li><li>每位調查員獲得的經驗值等於勝利區中各張卡牌的勝利 X 數值總和。<ul><li><i>經驗值</i>：{xp}</li></ul></li><li>前往<b>劇本 V：卡爾克薩的碎片</b>。</li></ul>"
+      }
+    }
+  }
+}

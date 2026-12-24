@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { watch, ref, computed, onMounted } from 'vue';
+import { useI18n } from 'vue-i18n'
 import { cardImg, localizeArkhamDBBaseUrl } from '@/arkham/helpers';
 import * as Arkham from '@/arkham/types/CardDef';
 import type { Deck} from '@/arkham/types/Deck';
@@ -10,6 +11,7 @@ import sets from '@/arkham/data/sets.json'
 import CardImage from '@/arkham/components/CardImage.vue'
 
 const props = withDefaults(defineProps<{ deck: Deck; embedded?: boolean }>(), { embedded: false })
+const { t } = useI18n()
 const deckRef = ref(null)
 const store = useDbCardStore()
 const cardStore = useCardStore()
@@ -61,7 +63,7 @@ function localizeCard(result: Arkham.CardDef | undefined): Arkham.CardDef | unde
 
 function findCardByDeckCode(code: string): Arkham.CardDef | undefined {
   if (code === "c01000") {
-    return { cardCode: code, doubleSided: false, classSymbols: [], cardType: "Treachery", art: "01000", level: 0, name: { title: "Random Basic Weakness", subtitle: null }, cardTraits: [], skills: [], cost: null, otherSide: null, meta: {}, errata: null }
+    return { cardCode: code, doubleSided: false, classSymbols: [], cardType: "PlayerTreacheryType", art: "01000", level: 0, name: { title: t('deck.randomWeakness'), subtitle: null }, cardTraits: [], skills: [], cost: null, otherSide: null, meta: {}, errata: null }
   }
 
   const normalized = code.replace(/^c/, '')
@@ -133,7 +135,7 @@ const attachments = computed<Record<string, Arkham.CardDef[]>>(() => {
     }
 
     return result
-  } catch (_e) {
+  } catch {
     return {}
   }
 })
@@ -155,8 +157,8 @@ const spiritDeckCards = () => attachments.value['90052'] ?? []
 const marketCardCount = (card: Arkham.CardDef) => underworldMarketCards().filter((c) => c.art === card.art).length
 const spiritCardCount = (card: Arkham.CardDef) => spiritDeckCards().filter((c) => c.art === card.art).length
 
-const marketTooltip = (card: Arkham.CardDef) => `Attached to Market deck (x ${marketCardCount(card)})`
-const spiritTooltip = (card: Arkham.CardDef) => `In Spirit deck (x ${spiritCardCount(card)})`
+const marketTooltip = (card: Arkham.CardDef) => t('deck.marketTooltip', { count: marketCardCount(card) })
+const spiritTooltip = (card: Arkham.CardDef) => t('deck.spiritTooltip', { count: spiritCardCount(card) })
 
 const isUnderworldMarketCard = (card: Arkham.CardDef, idx?: number) => {
   const marketCount = marketCardCount(card)
@@ -177,9 +179,9 @@ const isSpiritDeckCard = (card: Arkham.CardDef, idx?: number) => {
 }
 
 const attachmentHeading = (card: Arkham.CardDef) => {
-  if (card.art === '90052') return 'Spirit deck'
-  if (card.art === '09077') return 'Underworld Market'
-  return `Attached cards for ${cardName(card)}`
+  if (card.art === '90052') return t('deck.spiritDeck')
+  if (card.art === '09077') return t('deck.market')
+  return t('deck.attachments', { name: cardName(card) })
 }
 
 const cardName = (card: Arkham.CardDef) => {
@@ -200,9 +202,9 @@ const cardCost = (card: Arkham.CardDef) => {
 const cardType = (card: Arkham.CardDef) => {
   switch(card.cardType) {
     case "PlayerTreacheryType":
-      return "Treachery"
+      return t('deck.treachery')
     case "PlayerEnemyType":
-      return "Enemy"
+      return t('deck.enemy')
     default:
       return card.cardType.replace(/Type$/, '')
   }
@@ -259,30 +261,12 @@ const cardSetText = (card: Arkham.CardDef) => {
   }
 
   if (setName) return `${setName} ${setNumber % 500}`
-  else return "Unknown"
+  else return t('deck.unknownSet')
 }
 
 const deckUrlToPage = (url: string): string => {
   return url.replace("https://arkhamdb.com", localizeArkhamDBBaseUrl()).replace("/api/public/decklist", "/decklist/view").replace("/api/public/deck", "/deck/view")
 }
-
-const deckInvestigator = computed(() => {
-  if (props.deck) {
-    if (props.deck.list.meta) {
-      try {
-        const result = JSON.parse(props.deck.list.meta)
-        if (result && result.alternate_front) {
-          return result.alternate_front
-        }
-      } catch (e) { console.log("No parse") }
-    }
-    return props.deck.list.investigator_code.replace('c', '')
-  }
-
-  return null
-})
-
-
 
 watch(deckRef, (el) => {
   if (el !== null) {

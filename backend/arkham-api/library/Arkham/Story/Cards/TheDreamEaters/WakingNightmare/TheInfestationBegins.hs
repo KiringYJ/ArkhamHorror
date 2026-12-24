@@ -65,7 +65,7 @@ instance RunMessage TheInfestationBegins where
       let tokenFace = token.face
       send
         $ scenarioI18n
-        $ withVar "token" (String $ format $ asChaosToken token)
+        $ keyVar "token" (format $ asChaosToken token)
         $ ikey' "message.infestationTokenDrawn"
       mods <- getModifiers attrs
       let bag = setAsideBagToken attrs.infestationBag

@@ -1,11 +1,11 @@
 <script lang="ts" setup>
 import { computed, inject, type Ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { handleEmbeddedI18n } from '@/arkham/i18n';
+import { useQuestionLabels } from '@/arkham/useQuestionLabels'
 import type { Game } from '@/arkham/types/Game';
 import { QuestionType, type Question } from '@/arkham/types/Question';
 import { Done, CardLabel, ChaosTokenLabel, Label, MessageType, PortraitLabel, TooltipLabel, ScenarioLabel, Info, type Message } from '@/arkham/types/Message';
-import { imgsrc, formatContent, scenarioBox } from '@/arkham/helpers';
+import { scenarioBox } from '@/arkham/helpers';
 import { cardArt, cardImage, investigatorPortrait } from '@/arkham/cardImages';
 import { chaosTokenImage } from '@/arkham/types/ChaosToken';
 import StoryEntry from '@/arkham/components/StoryEntry.vue';
@@ -46,7 +46,7 @@ const viewerInvestigatorName = computed(() => {
   if (!viewOnly.value) return ''
   const targetPlayerId = effectivePlayerId.value
   const inv = Object.values(props.game.investigators).find(i => i.playerId === targetPlayerId)
-  return inv?.name.title ?? ''
+  return inv ? investigatorName(inv.id, inv.name.title) : ''
 })
 
 const choiceInvestigator = computed(() => {
@@ -65,9 +65,7 @@ const choiceInvestigatorPortrait = computed(() => {
 
 const { t } = useI18n()
 const cardLabelImage = (cardCode: string) => cardImage(cardCode)
-const label = function(body: string) {
-  return formatContent(handleEmbeddedI18n(body, t))
-}
+const { label, plainLabel, investigatorName } = useQuestionLabels(props)
 
 const portraitLabelImage = (investigatorId: string) => investigatorPortrait(props.game, investigatorId)
 
@@ -196,9 +194,9 @@ const isBuildSpiritDeckQuestion = (q: Question): q is Question & { tag: Question
         <img
           v-if="choiceInvestigatorPortrait"
           :src="choiceInvestigatorPortrait"
-          :alt="choiceInvestigator.name.title"
+          :alt="investigatorName(choiceInvestigator.id, choiceInvestigator.name.title)"
         />
-        <span>{{ choiceInvestigator.name.title }}</span>
+        <span>{{ investigatorName(choiceInvestigator.id, choiceInvestigator.name.title) }}</span>
       </div>
       <StoryEntry
         :game="game"
@@ -227,7 +225,7 @@ const isBuildSpiritDeckQuestion = (q: Question): q is Question & { tag: Question
         <div class="scenario-choices" v-if="scenarioChoices.length > 0">
           <template v-for="[choice, index] in scenarioChoices" :key="index">
             <button class="scenario-tile button" @click="choose(index)">
-              <img :src="scenarioBoxImage(choice.scenarioId)" :alt="`Scenario ${choice.scenarioId}`" />
+              <img :src="scenarioBoxImage(choice.scenarioId)" :alt="plainLabel(choice.label)" />
               <span v-html="label(choice.label)"></span>
             </button>
           </template>
@@ -253,16 +251,16 @@ const isBuildSpiritDeckQuestion = (q: Question): q is Question & { tag: Question
           </div>
           <div class="other-labels" v-for="[choice, index] in labelChoices" :key="index">
             <template v-if="choice.tag === MessageType.TOOLTIP_LABEL">
-              <button @click="choose(index)" v-tooltip="choice.tooltip">{{label(choice.label)}}</button>
+              <button @click="choose(index)" v-tooltip="plainLabel(choice.tooltip)">{{ plainLabel(choice.label) }}</button>
             </template>
             <template v-if="choice.tag === MessageType.LABEL">
-              <button @click="choose(index)"><span v-html="formatContent(label(choice.label))"></span></button>
+              <button @click="choose(index)"><span v-html="label(choice.label)"></span></button>
             </template>
             <template v-if="choice.tag === MessageType.INFO">
               <FormattedEntry :entry="entry" v-for="entry in choice.flavor.body" />
             </template>
             <template v-if="choice.tag === MessageType.DONE">
-              <button @click="choose(index)">{{$t(choice.label)}}</button>
+              <button @click="choose(index)">{{ plainLabel(choice.label) }}</button>
             </template>
           </div>
         </div>
@@ -305,10 +303,10 @@ const isBuildSpiritDeckQuestion = (q: Question): q is Question & { tag: Question
 
         <template v-for="(choice, index) in choices" :key="index">
           <div v-if="choice.tag === 'Done'">
-            <button @click="choose(index)">{{label(choice.label)}}</button>
+            <button @click="choose(index)">{{ plainLabel(choice.label) }}</button>
           </div>
           <div v-if="choice.tag === 'Label'" class="choice-label">
-            <button @click="choose(index)"><span v-html="formatContent(label(choice.label))"></span></button>
+            <button @click="choose(index)"><span v-html="label(choice.label)"></span></button>
           </div>
         </template>
 

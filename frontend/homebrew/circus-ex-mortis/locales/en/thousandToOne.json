@@ -31,6 +31,16 @@
       "cultRallies": "If *the cult rallies*, place 2 doom on agenda 1a.",
       "setAside": "Set the following cards aside, out of play: Each other copy of Ravenous Brood, The Prophecy Fulfilled, The Prophecy Unfulfilled."
     },
+    "hungerOfThousands": {
+      "label": {
+        "chooseBrood": "Choose a Ravenous Brood to flip."
+      }
+    },
+    "theProphecy": {
+      "label": {
+        "shubNiggurathAttacks": "Choose an investigator for Shub-Niggurath to attack."
+      }
+    },
     "ravenousBrood": {
       "label": {
         "spawnHunterSide": "Spawn it with its Retaliate side face up",

@@ -1,6 +1,5 @@
 <script lang="ts" setup>
 import type { LogKey } from '@/arkham/types/Log'
-import { formatKey } from '@/arkham/types/Log'
 import CampaignLogRecordedSets from '@/arkham/components/CampaignLogRecordedSets.vue'
 import { useI18n } from 'vue-i18n'
 

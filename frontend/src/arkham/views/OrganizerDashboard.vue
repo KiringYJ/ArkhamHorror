@@ -176,17 +176,7 @@ async function submitMainStreetSwap() {
   }
 }
 
-const aberrations = [
-  ['89010a', 'Manifold enemy at exactly 1 remaining health'],
-  ['89010b', 'Oozeling whose spawn location does not exist'],
-  ['89010c', 'Manifold enemy defeated by excess damage'],
-  ['89010d', 'Last clue discovered from an Oozified location'],
-  ['89010e', 'Isolated investigator'],
-  ['89010f', 'Asset defeated by an Ooze attack'],
-  ['89010g', 'Investigator with 3+ resources on It’s got me!'],
-  ['89010h', 'Enemy with Alien Food Chain attached'],
-  ['89010i', 'Location with Sticky Feet attached'],
-] as const
+const aberrations = ['89010a', '89010b', '89010c', '89010d', '89010e', '89010f', '89010g', '89010h', '89010i'] as const
 const replicateGroup = ref<number | null>(null)
 const replicateCard = ref('89010a')
 const replicateTargetIndex = ref(0)
@@ -198,7 +188,7 @@ watch(groupDigests, (groups) => {
 }, { immediate: true })
 watch(replicateGroup, () => { replicateTargetIndex.value = 0 })
 function replicateTargetLabel(target: GroupDigest['replicateTargets'][number]): string {
-  return `${target.kind}: ${dbStore.getDbCard(target.cardCode)?.name ?? target.cardCode}`
+  return t(`epicTable.kind.${target.kind}`, { name: dbStore.getDbCard(bareCode(target.cardCode))?.name ?? target.cardCode })
 }
 async function submitReplicate() {
   const target = selectedReplicateTarget.value
@@ -371,50 +361,50 @@ onUnmounted(() => {
 
       <section v-if="isOrganizer && mainStreetReadyGroups.length" class="advance-panel replicate-panel">
         <header class="advance-header">
-          <h3>Main Street group swap</h3>
-          <p class="advance-hint">Groups appear here after an investigator activates Main Street. Resolving the swap is a permanent undo barrier.</p>
+          <h3>{{ $t('epicTable.swapTitle') }}</h3>
+          <p class="advance-hint">{{ $t('epicTable.swapHint') }}</p>
         </header>
         <div class="replicate-controls">
           <label>
-            First ready group
+            {{ $t('epicTable.first') }}
             <select v-model.number="firstSwapGroup">
-              <option :value="null">Select group</option>
+              <option :value="null">{{ $t('epicTable.select') }}</option>
               <option v-for="group in mainStreetReadyGroups" :key="group.ordinal" :value="group.ordinal">{{ groupLabel(group) }}</option>
             </select>
           </label>
           <label>
-            Second ready group
+            {{ $t('epicTable.second') }}
             <select v-model.number="secondSwapGroup">
-              <option :value="null">Select group</option>
+              <option :value="null">{{ $t('epicTable.select') }}</option>
               <option v-for="group in mainStreetReadyGroups" :key="group.ordinal" :value="group.ordinal">{{ groupLabel(group) }}</option>
             </select>
           </label>
           <button type="button" class="advance-submit" :disabled="firstSwapGroup === null || secondSwapGroup === null || firstSwapGroup === secondSwapGroup || swapping" @click="submitMainStreetSwap">
-            Swap investigators
+            {{ $t('epicTable.swap') }}
           </button>
         </div>
       </section>
 
       <section v-if="isOrganizer && event?.playWithBlobElse" class="advance-panel replicate-panel">
         <header class="advance-header">
-          <h3>Replicating Aberration</h3>
-          <p class="advance-hint">Nominate a spotted condition. The chosen group may spend 1 countermeasure to cancel it.</p>
+          <h3>{{ $t('epicTable.replicatingAberration') }}</h3>
+          <p class="advance-hint">{{ $t('epicTable.replicateHint') }}</p>
         </header>
         <div class="replicate-controls">
           <label>
-            Group
+            {{ $t('epicTable.group') }}
             <select v-model.number="replicateGroup">
               <option v-for="group in groupDigests" :key="group.ordinal" :value="group.ordinal">{{ groupLabel(group) }}</option>
             </select>
           </label>
           <label>
-            Replicate condition
+            {{ $t('epicTable.condition') }}
             <select v-model="replicateCard">
-              <option v-for="[code, description] in aberrations" :key="code" :value="code">{{ code }} — {{ description }}</option>
+              <option v-for="code in aberrations" :key="code" :value="code">{{ code }} — {{ t(`epicTable.conditionLabel.${code}`) }}</option>
             </select>
           </label>
           <label>
-            Target
+            {{ $t('epicTable.target') }}
             <select v-model.number="replicateTargetIndex">
               <option v-for="(target, index) in selectedReplicateGroup?.replicateTargets ?? []" :key="`${target.kind}-${target.cardCode}-${index}`" :value="index">
                 {{ replicateTargetLabel(target) }}
@@ -422,7 +412,7 @@ onUnmounted(() => {
             </select>
           </label>
           <button type="button" class="advance-submit" :disabled="!selectedReplicateTarget || replicating" @click="submitReplicate">
-            Offer replication
+            {{ $t('epicTable.offer') }}
           </button>
         </div>
       </section>

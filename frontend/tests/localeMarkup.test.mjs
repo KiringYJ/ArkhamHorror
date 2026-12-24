@@ -26,8 +26,8 @@ test('locale markup uses complete HTML closing tags', () => {
   assert.deepEqual(malformedTags, [])
 })
 
-/* A translator localized the key path inside a `@:` link, not just the text
- * around it: `investigatorSetup.` became `investigator设置。`. vue-i18n still
+/* A translator changed the Setup suffix and period in an `investigatorSetup.`
+ * key inside a `@:` link. vue-i18n still
  * resolves the outer message, so `fallbackLocale` never fires -- the link
  * resolves to '' and the modal renders empty, with nothing in the console. */
 test('locale message links keep ASCII key paths', () => {

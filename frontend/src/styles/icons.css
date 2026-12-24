@@ -237,12 +237,17 @@
   }
 }
 
-.wild-icon {
-  &:before {
-    text-transform: none;
-    font-family: "Arkham";
-    content: "\0047";
-  }
+.wild-icon:before,
+.wild-minus-icon:after {
+  text-transform: none;
+  font-family: "Arkham";
+  content: "\0047";
+}
+
+.wild-minus-icon:before {
+  content: "−";
+  font-family: sans-serif;
+  font-weight: bold;
 }
 
 .fast-icon {

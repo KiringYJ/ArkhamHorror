@@ -20,7 +20,7 @@
 #   scripts/publish-frontend-assets.sh <git-ref>  # build from committed contents
 #
 # Environment:
-#   ASSET_BUCKET            bucket to upload to (default: arkham-horror-assets)
+#   ASSET_BUCKET            required destination bucket unless upload is skipped
 #   V2_BUILDER              buildx builder to use (default: arkham-multiarch)
 #   V2_CACHE_DIR            local buildx cache to read (optional, but a miss
 #                           means rebuilding the frontend from scratch)
@@ -36,7 +36,7 @@ if [ "${ARKHAM_SKIP_ASSET_SYNC:-0}" = "1" ]; then
   exit 0
 fi
 
-BUCKET="${ASSET_BUCKET:-arkham-horror-assets}"
+BUCKET="${ASSET_BUCKET:?Set ASSET_BUCKET to your frontend asset bucket.}"
 BUILDER="${V2_BUILDER:-arkham-multiarch}"
 # The dist tree is the same whichever architecture built it, so one is enough --
 # and `--output type=local` with a multi-platform build would write per-platform
@@ -112,10 +112,6 @@ upload() {
     --exclude "*.DS_Store"
 }
 
-# Both frontends share the prefix. Their bundle names can only collide if the
-# base name AND the hash match, and the hash is taken over the contents -- so a
-# collision would be two identical files.
 upload "$DEST/frontend/assets" "frontend"
-upload "$DEST/frontend-3ed/assets" "frontend-3ed"
 
 echo ">> done"

@@ -213,9 +213,8 @@ instance RunMessage TheEssexCountyExpress where
       pure s
     DoStep 1 (ScenarioResolution r) -> scope "resolutions" do
       case r of
-        Resolution 1 -> do
-          narrative <- getDunwichNarrative
-          narrativeResolution "resolution1" narrative.theEssexCountyExpressResolution1
+        Resolution 1 ->
+          narrativeResolution "resolution1" ((.theEssexCountyExpressResolution1) <$> getDunwichNarrative)
             $ allGainXp' attrs
         Resolution 2 -> do
           resolutionWithXp "resolution2" $ allGainXp' attrs

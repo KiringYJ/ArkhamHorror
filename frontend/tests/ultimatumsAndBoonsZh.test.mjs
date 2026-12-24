@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import test from 'node:test'
+import { createServer } from 'vite'
 
 const englishCatalogPath = resolve('src/locales/en/gameBoard/ultimatumsAndBoons.json')
 const chineseCatalogPath = resolve('src/locales/zh/gameBoard/ultimatumsAndBoons.json')
@@ -21,7 +22,7 @@ function placeholders(value) {
   return [...value.matchAll(/\{([A-Za-z0-9_]+)\}/g)].map((match) => match[1]).sort()
 }
 
-test('Chinese game creation translates every Ultimatum and Boon option', () => {
+test('Chinese game creation translates every Ultimatum and Boon option', async (t) => {
   assert.equal(
     existsSync(chineseCatalogPath),
     true,
@@ -40,17 +41,22 @@ test('Chinese game creation translates every Ultimatum and Boon option', () => {
   )
 
   const gameOptions = readFileSync(gameOptionsPath, 'utf8')
-  const optionTags = [
-    ...new Set(
-      [...gameOptions.matchAll(/'(BoonOf[A-Za-z]+|UltimatumOf[A-Za-z]+)'/g)].map(
-        (match) => match[1],
-      ),
-    ),
-  ].sort()
+  const server = await createServer({
+    appType: 'custom',
+    logLevel: 'silent',
+    server: { middlewareMode: true, hmr: false, watch: null },
+  })
+  t.after(() => server.close())
+  const { REFRACTION_CAMPAIGNS } = await server.ssrLoadModule('/src/arkham/refractions.ts')
+  // GameOptions adds campaign-specific tags dynamically. Homebrew tags use their own locales.
+  const optionTags = new Set(Object.keys(REFRACTION_CAMPAIGNS))
+  for (const [, tag] of gameOptions.matchAll(/'(BoonOf[A-Za-z]+|UltimatumOf[A-Za-z]+)'/g)) {
+    optionTags.add(tag)
+  }
 
   assert.deepEqual(
     Object.keys(chineseCatalog.entries).sort(),
-    optionTags,
+    [...optionTags].sort(),
     'every option rendered by GameOptions must have a Chinese entry',
   )
 

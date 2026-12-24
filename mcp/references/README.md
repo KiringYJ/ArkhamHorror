@@ -146,7 +146,3 @@ The PDF source paths inside the scripts (`/Users/halogenandtoast/Downloads/arkha
 - **Cross-reference at least two sources** for non-trivial rulings. The three sources occasionally have wording differences.
 - **PDF extraction is imperfect.** Some glyphs (chaos token symbols, action-cost icons) come through as blank space. If a rule references "the [skull] token" but the file just says "the token", check the original PDF.
 - **The Grimoire's own FAQ (`references/grimoire/faq/`) is short** — it's only the FAQ items new in 2026. Most card-specific Q&A lives in `references/faq/qa/`.
-
-## Arkham Horror Third Edition (board game)
-
-`ah3e/` holds the AH3e Rules Reference, Learn to Play, expansion rules (Dead of Night, Under Dark Waves, Secrets of the Order), Recursive Echoes and the 9/18/20 FAQ. These apply ONLY to the `backend/ah3e` engine, never to LCG cards. See `ah3e/README.md`.

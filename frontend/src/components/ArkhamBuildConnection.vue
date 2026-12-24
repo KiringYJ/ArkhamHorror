@@ -7,8 +7,11 @@
  * callback leaves in the query string on the way back. */
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import api from '@/api'
 import ArkhamBuildLogo from '@/components/icons/ArkhamBuildLogo.vue'
+
+const { t, locale } = useI18n()
 
 type Connection = {
   accountId: string
@@ -26,35 +29,35 @@ type Status = {
   connection: Connection | null
 }
 
-const SCOPE_LABELS: Record<string, string> = {
-  'profile:read': 'Read your account name',
-  'decks:read': 'Read your decks, and the ArkhamDB decks linked to them',
-  'decks:write': 'Save decks, so upgrades, exiles, and earned cards are recorded',
-  'decks:delete': 'Delete your decks',
-}
+const scopeLabels = computed<Record<string, string>>(() => ({
+  'profile:read': t('chrome.connection.readProfile'),
+  'decks:read': t('chrome.connection.readDecks'),
+  'decks:write': t('chrome.connection.writeDecks'),
+  'decks:delete': t('chrome.connection.deleteDecks'),
+}))
 
 /* What the callback can leave behind. Anything unlisted is reported verbatim so
  * a new error from arkham.build is still legible rather than swallowed. */
-const OUTCOMES: Record<string, { kind: 'good' | 'bad'; text: string }> = {
-  connected: { kind: 'good', text: 'Connected to arkham.build.' },
-  access_denied: { kind: 'bad', text: 'You declined the request, so nothing was connected.' },
+const outcomes = computed<Record<string, { kind: 'good' | 'bad'; text: string }>>(() => ({
+  connected: { kind: 'good', text: t('chrome.connection.linked') },
+  access_denied: { kind: 'bad', text: t('chrome.connection.declined') },
   invalid_state: {
     kind: 'bad',
-    text: 'That sign-in could not be matched to a request from this browser. Try again.',
+    text: t('chrome.connection.invalidState'),
   },
-  expired: { kind: 'bad', text: 'That request took too long and expired. Try again.' },
-  no_code: { kind: 'bad', text: 'arkham.build did not send an authorization code back.' },
+  expired: { kind: 'bad', text: t('chrome.connection.expired') },
+  no_code: { kind: 'bad', text: t('chrome.connection.missingCode') },
   invalid_grant: {
     kind: 'bad',
-    text: 'arkham.build would not accept that authorization. Try again.',
+    text: t('chrome.connection.invalidGrant'),
   },
   invalid_client: {
     kind: 'bad',
-    text: "arkham.build did not recognise this server's client credentials.",
+    text: t('chrome.connection.invalidClient'),
   },
-  not_configured: { kind: 'bad', text: 'This server has no arkham.build client credentials.' },
-  unreachable: { kind: 'bad', text: 'Could not reach arkham.build. Try again in a moment.' },
-}
+  not_configured: { kind: 'bad', text: t('chrome.connection.notConfigured') },
+  unreachable: { kind: 'bad', text: t('chrome.connection.unreachable') },
+}))
 
 const route = useRoute()
 const router = useRouter()
@@ -78,12 +81,12 @@ const state = computed(() => {
 })
 
 function describeScope(scope: string): string {
-  return SCOPE_LABELS[scope] ?? scope
+  return scopeLabels.value[scope] ?? scope
 }
 
 function when(value: string | null | undefined): string {
   if (!value) return '—'
-  return new Date(value).toLocaleDateString(undefined, {
+  return new Date(value).toLocaleDateString(locale.value, {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
@@ -103,7 +106,7 @@ function errorMessage(e: unknown): string | null {
 async function readOutcome() {
   const outcome = route.query.arkhamBuild
   if (typeof outcome !== 'string' || !outcome) return
-  notice.value = OUTCOMES[outcome] ?? { kind: 'bad', text: `arkham.build reported: ${outcome}` }
+  notice.value = outcomes.value[outcome] ?? { kind: 'bad', text: t('chrome.connection.unknown', { outcome }) }
   const { arkhamBuild: _dropped, ...rest } = route.query
   await router.replace({ path: route.path, query: rest })
 }
@@ -115,7 +118,7 @@ async function load() {
     const { data } = await api.get<Status>('arkham-build/connection')
     status.value = data
   } catch (e) {
-    failure.value = errorMessage(e) ?? 'Could not read your arkham.build connection.'
+    failure.value = errorMessage(e) ?? t('chrome.connection.readFailed')
   } finally {
     loading.value = false
   }
@@ -132,7 +135,7 @@ async function connect() {
     window.location.href = data.url
   } catch (e) {
     working.value = false
-    failure.value = errorMessage(e) ?? 'Could not start the connection.'
+    failure.value = errorMessage(e) ?? t('chrome.connection.startFailed')
   }
 }
 
@@ -143,11 +146,11 @@ async function verify() {
   try {
     const { data } = await api.post<{ connection: Connection | null }>('arkham-build/verify', {})
     if (status.value) status.value = { ...status.value, connection: data.connection }
-    notice.value = { kind: 'good', text: 'The connection works.' }
+    notice.value = { kind: 'good', text: t('chrome.connection.verified') }
   } catch (e) {
     notice.value = {
       kind: 'bad',
-      text: errorMessage(e) ?? 'The connection did not answer. You may need to reconnect.',
+      text: errorMessage(e) ?? t('chrome.connection.noAnswer'),
     }
   } finally {
     working.value = false
@@ -155,16 +158,16 @@ async function verify() {
 }
 
 async function disconnect() {
-  if (!window.confirm('Disconnect arkham.build? You can connect again at any time.')) return
+  if (!window.confirm(t('chrome.connection.disconnectConfirm'))) return
   working.value = true
   failure.value = null
   notice.value = null
   try {
     await api.delete('arkham-build/connection')
-    notice.value = { kind: 'good', text: 'Disconnected from arkham.build.' }
+    notice.value = { kind: 'good', text: t('chrome.connection.disconnected') }
     await load()
   } catch (e) {
-    failure.value = errorMessage(e) ?? 'Could not disconnect.'
+    failure.value = errorMessage(e) ?? t('chrome.connection.disconnectFailed')
   } finally {
     working.value = false
   }
@@ -179,11 +182,8 @@ onMounted(async () => {
 <template>
   <section class="box column connections">
     <header class="group-head">
-      <h3>Connections</h3>
-      <p class="muted">
-        Link this app to the services you keep decks on. Nothing is shared until you
-        approve it, and you can take it back at any time.
-      </p>
+      <h3>{{ t('settingsForm.connections') }}</h3>
+      <p class="muted">{{ t('chrome.connection.description') }}</p>
     </header>
 
     <article class="entry">
@@ -191,19 +191,19 @@ onMounted(async () => {
         <ArkhamBuildLogo class="mark" />
         <div class="entry-title">
           <h4>arkham.build</h4>
-          <p class="muted">Deck builder and collection tracker</p>
+          <p class="muted">{{ t('chrome.connection.service') }}</p>
         </div>
         <span class="pill" :class="state">
           {{
             state === 'connected'
-              ? 'Connected'
+              ? t('chrome.connection.connected')
               : state === 'partial'
-                ? 'Needs reconnecting'
+                ? t('chrome.connection.partial')
                 : state === 'unavailable'
-                  ? 'Unavailable'
+                  ? t('chrome.connection.unavailable')
                   : state === 'loading'
                     ? '…'
-                    : 'Not connected'
+                    : t('chrome.connection.notConnected')
           }}
         </span>
       </div>
@@ -211,36 +211,30 @@ onMounted(async () => {
       <p v-if="notice" class="banner" :class="notice.kind">{{ notice.text }}</p>
       <p v-if="failure" class="banner bad">{{ failure }}</p>
 
-      <p v-if="state === 'loading'" class="muted">Loading…</p>
+      <p v-if="state === 'loading'" class="muted">{{ t('chrome.loading') }}</p>
 
-      <p v-else-if="state === 'unavailable'" class="banner warn">
-        This server has not been given arkham.build client credentials, so there is
-        nothing to connect to yet.
-      </p>
+      <p v-else-if="state === 'unavailable'" class="banner warn">{{ t('chrome.connection.unconfigured') }}</p>
 
       <template v-else-if="connection">
         <dl class="facts">
-          <dt>Account</dt>
+          <dt>{{ t('chrome.connection.account') }}</dt>
           <dd class="strong">{{ connection.username }}</dd>
-          <dt>Connected</dt>
+          <dt>{{ t('chrome.connection.connectedAt') }}</dt>
           <dd>{{ when(connection.connectedAt) }}</dd>
-          <dt>Authorization expires</dt>
+          <dt>{{ t('chrome.connection.expires') }}</dt>
           <dd>{{ when(connection.expiresAt) }}</dd>
         </dl>
 
         <div class="scopes">
-          <p class="label">You have granted</p>
+          <p class="label">{{ t('chrome.connection.granted') }}</p>
           <ul>
             <li v-for="scope in connection.scopes" :key="scope">{{ describeScope(scope) }}</li>
           </ul>
         </div>
 
         <div v-if="missingScopes.length" class="scopes">
-          <p class="banner warn">
-            This app now asks for more than this connection was given. Reconnect to
-            grant it — what you have already granted keeps working until you do.
-          </p>
-          <p class="label">Still to grant</p>
+          <p class="banner warn">{{ t('chrome.connection.morePermissions') }}</p>
+          <p class="label">{{ t('chrome.connection.pending') }}</p>
           <ul>
             <li v-for="scope in missingScopes" :key="scope">{{ describeScope(scope) }}</li>
           </ul>
@@ -248,31 +242,26 @@ onMounted(async () => {
 
         <div class="row actions">
           <button v-if="missingScopes.length" type="button" :disabled="working" @click="connect">
-            {{ working ? 'Opening arkham.build…' : 'Reconnect' }}
+            {{ working ? t('chrome.connection.opening') : t('chrome.connection.reconnect') }}
           </button>
           <button type="button" class="quiet" :disabled="working" @click="verify">
-            {{ working ? 'Checking…' : 'Check connection' }}
+            {{ working ? t('chrome.connection.checking') : t('chrome.connection.check') }}
           </button>
-          <button type="button" class="quiet danger" :disabled="working" @click="disconnect">
-            Disconnect
-          </button>
+          <button type="button" class="quiet danger" :disabled="working" @click="disconnect">{{ t('chrome.connection.disconnect') }}</button>
         </div>
       </template>
 
       <template v-else>
         <div class="scopes">
-          <p class="label">Connecting will ask arkham.build to let this app</p>
+          <p class="label">{{ t('chrome.connection.requested') }}</p>
           <ul>
             <li v-for="scope in requestedScopes" :key="scope">{{ describeScope(scope) }}</li>
           </ul>
         </div>
-        <p class="muted fine">
-          Your arkham.build password never reaches us. We are never granted the ability
-          to delete a deck.
-        </p>
+        <p class="muted fine">{{ t('chrome.connection.privacy') }}</p>
         <div class="row actions">
           <button type="button" :disabled="working" @click="connect">
-            {{ working ? 'Opening arkham.build…' : 'Connect arkham.build' }}
+            {{ working ? t('chrome.connection.opening') : t('chrome.connection.connect') }}
           </button>
         </div>
       </template>

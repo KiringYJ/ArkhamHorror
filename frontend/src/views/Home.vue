@@ -204,7 +204,7 @@ const dismissNotification = (notification: AppNotification) => {
                     :disabled="!importGameCanSubmit"
                     @click="submitImportGame"
                   >
-                    {{ importGameLoading ? 'Loading…' : 'Load Game' }}
+                    {{ importGameLoading ? t('chrome.loading') : t('home.loadGame') }}
                   </button>
                 </div>
               </div>

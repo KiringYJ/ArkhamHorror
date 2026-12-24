@@ -5,9 +5,8 @@ FROM node:26.7.0-alpine@sha256:aadf416b2cdce311a8811ba3f0608a61b77dbf997500e2eaf
 ENV LC_ALL=C.UTF-8
 
 ARG ASSET_HOST=""
-# ".arkhamhorror.app" in production, so the 3ed subdomain shares the sign-in
-# cookie; empty for self-hosting, where the cookie stays on the host serving it
-ARG AUTH_COOKIE_DOMAIN=""
+# Set a parent domain only when sign-in should be shared across its subdomains.
+ARG SHARED_LOGIN_DOMAIN=""
 
 RUN mkdir -p \
   /opt/arkham/src/backend/arkham-api \
@@ -23,7 +22,7 @@ COPY ./frontend /opt/arkham/src/frontend
 COPY ./contracts /opt/arkham/src/contracts
 COPY ./backend/arkham-api/i18n-emitted-keys.json /opt/arkham/src/backend/arkham-api/i18n-emitted-keys.json
 ENV VITE_ASSET_HOST=${ASSET_HOST}
-ENV VITE_AUTH_COOKIE_DOMAIN=${AUTH_COOKIE_DOMAIN}
+ENV VITE_SHARED_LOGIN_DOMAIN=${SHARED_LOGIN_DOMAIN}
 RUN env -i HOME=/nonexistent PATH=/usr/local/bin:/usr/bin:/bin /usr/local/bin/node scripts/locale-catalog/generator-launcher.mjs generate.mjs
 RUN /usr/local/bin/node /usr/local/lib/node_modules/npm/bin/npm-cli.js run build
 # The image copies `dist` out of this stage, so the catalog is verified here and
@@ -32,30 +31,12 @@ RUN /usr/local/bin/node /usr/local/lib/node_modules/npm/bin/npm-cli.js run build
 # to be correct when the build finished.
 RUN env -i HOME=/nonexistent PATH=/usr/local/bin:/usr/bin:/bin /usr/local/bin/node scripts/locale-catalog/generator-launcher.mjs verify-dist.mjs --publish
 
-# Third edition frontend, served from 3ed.arkhamhorror.app (see prod.nginxconf)
-FROM node:26.7.0-alpine@sha256:aadf416b2cdce311a8811ba3f0608a61b77dbf997500e2eafe781b51f6a0b019 AS frontend-3ed
-
-ENV LC_ALL=C.UTF-8
-
-ARG ASSET_HOST=""
-ARG AUTH_COOKIE_DOMAIN=""
-ARG MAIN_SITE_URL="https://arkhamhorror.app"
-
-WORKDIR /opt/arkham/src/frontend-3ed
-COPY ./frontend-3ed/package.json ./frontend-3ed/package-lock.json /opt/arkham/src/frontend-3ed/
-RUN --mount=type=cache,target=/root/.npm npm ci --ignore-scripts --prefer-offline
-COPY ./frontend-3ed /opt/arkham/src/frontend-3ed
-ENV VITE_ASSET_HOST=${ASSET_HOST}
-ENV VITE_AUTH_COOKIE_DOMAIN=${AUTH_COOKIE_DOMAIN}
-ENV VITE_MAIN_SITE_URL=${MAIN_SITE_URL}
-RUN npm run build
-
-# Both frontends' content-hashed bundles and nothing else, exported by
+# The frontend's content-hashed bundles and nothing else, exported by
 # scripts/publish-frontend-assets.sh so a deploy can upload them to the CDN
 # bucket -- which is what lets a pod answer for a bundle from a build it was not
 # made from (prod.nginxconf, @cdn_assets).
 #
-# `FROM scratch` and the narrow COPYs are both the point: `--target
+# `FROM scratch` and the narrow COPY are both the point: `--target
 # frontend-dist --output type=local` writes the whole filesystem of the target
 # stage, so exporting the `frontend` stage would mean a gigabyte of node_modules
 # on disk, and exporting all of `dist` would mean 270 MB of card JSON, to get at
@@ -63,7 +44,6 @@ RUN npm run build
 # build never materialises it.
 FROM scratch AS frontend-dist
 COPY --from=frontend /opt/arkham/src/frontend/dist/assets /frontend/assets
-COPY --from=frontend-3ed /opt/arkham/src/frontend-3ed/dist/assets /frontend-3ed/assets
 
 FROM ubuntu:22.04@sha256:2edbbc5dc405e9612ba3584ce95480277e3eb374407b5505fe26f17df77c7dbc AS base
 
@@ -126,24 +106,26 @@ RUN \
 
 FROM base AS dependencies
 
+# Optional cap for memory-constrained builders. The API inherits this ARG.
+ARG ARKHAM_BUILD_JOBS
+RUN case "$ARKHAM_BUILD_JOBS" in 0*|*[!0-9]*) echo "Expected a positive job count" >&2; exit 1;; esac
+
 RUN mkdir -p \
   /opt/arkham/bin \
   /opt/arkham/src/backend/arkham-api/app \
   /opt/arkham/src/backend/arkham-api/library \
   /opt/arkham/src/backend/validate/app \
   /opt/arkham/src/backend/cards-discover/app \
-  /opt/arkham/src/backend/cards-discover/library \
-  /opt/arkham/src/backend/ah3e
+  /opt/arkham/src/backend/cards-discover/library
 
 WORKDIR /opt/arkham/src/backend
 COPY ./backend/stack.yaml ./backend/stack.yaml.lock /opt/arkham/src/backend/
 COPY ./backend/arkham-api/package.yaml /opt/arkham/src/backend/arkham-api/package.yaml
 COPY ./backend/validate/package.yaml /opt/arkham/src/backend/validate/package.yaml
 COPY ./backend/cards-discover/package.yaml /opt/arkham/src/backend/cards-discover/package.yaml
-COPY ./backend/ah3e/package.yaml /opt/arkham/src/backend/ah3e/package.yaml
 RUN --mount=type=cache,id=stack-home-${CACHE_ID},target=/root/.stack \
     --mount=type=cache,id=stack-work-shared-${CACHE_ID},target=/opt/arkham/src/backend/.stack-work \
-    stack build --system-ghc --dependencies-only --no-terminal --ghc-options '-fno-write-ide-info -j4 +RTS -A128m -n2m -RTS'
+    stack build --system-ghc --dependencies-only --no-terminal ${ARKHAM_BUILD_JOBS:+--jobs="$ARKHAM_BUILD_JOBS"} --ghc-options "-fno-write-ide-info -j${ARKHAM_BUILD_JOBS:-4} +RTS -A128m -n2m -RTS"
 
 FROM dependencies AS api
 
@@ -157,7 +139,7 @@ WORKDIR /opt/arkham/src/backend/cards-discover
 RUN --mount=type=cache,id=stack-home-${CACHE_ID},target=/root/.stack \
     --mount=type=cache,id=stack-work-shared-${CACHE_ID},target=/opt/arkham/src/backend/.stack-work \
     --mount=type=cache,id=stack-discover-${CACHE_ID},target=/opt/arkham/src/backend/cards-discover/.stack-work \
-    stack build --system-ghc --no-terminal --ghc-options '-fno-write-ide-info -j4 +RTS -A128m -n2m -RTS' cards-discover
+    stack build --system-ghc --no-terminal ${ARKHAM_BUILD_JOBS:+--jobs="$ARKHAM_BUILD_JOBS"} --ghc-options "-fno-write-ide-info -j${ARKHAM_BUILD_JOBS:-4} +RTS -A128m -n2m -RTS" cards-discover
 
 WORKDIR /opt/arkham/src/backend/arkham-api
 # The build itself lives in scripts/docker-build-api.sh, which repairs a
@@ -229,14 +211,12 @@ RUN mkdir -p \
   /opt/arkham/bin \
   /opt/arkham/src/backend/arkham-api \
   /opt/arkham/src/frontend \
-  /opt/arkham/src/frontend-3ed \
   /var/log/nginx \
   /var/lib/nginx \
   /var/cache/nginx \
   /run
 
 COPY --from=frontend /opt/arkham/src/frontend/dist /opt/arkham/src/frontend/dist
-COPY --from=frontend-3ed /opt/arkham/src/frontend-3ed/dist /opt/arkham/src/frontend-3ed/dist
 COPY --from=api /opt/arkham/bin/arkham-api /opt/arkham/bin/arkham-api
 COPY --from=api /opt/arkham/api-runtime-libs /opt/arkham/api-runtime-libs
 COPY ./backend/arkham-api/config /opt/arkham/src/backend/arkham-api/config
@@ -257,8 +237,7 @@ RUN useradd -ms /bin/bash yesod && \
 USER yesod
 ENV PATH="$PATH:/opt/stack/bin:/opt/arkham/bin"
 
-# 3001 serves the 3ed frontend to hosts that can't route by name (docker-compose)
-EXPOSE 3000 3001
+EXPOSE 3000
 
 WORKDIR /opt/arkham/src/backend/arkham-api
 ENTRYPOINT ["/web-entrypoint.sh"]

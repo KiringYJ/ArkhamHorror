@@ -1,0 +1,26 @@
+{
+  "name": "化身博士",
+  "about": {
+    "sections": [
+      {
+        "rows": [
+          {
+            "role": "設計",
+            "names": "The Beard"
+          }
+        ],
+        "text": [
+          "《化身博士》是改編自 Robert Louis Stevenson 經典故事的《詭鎮奇談：卡牌版》劇本。你可以將它當作單場劇本遊玩，也可以在任何戰役中作為支線劇本遊玩。",
+          "多虧 Matt Newman、Nate French 和 FFG 所有參與《詭鎮奇談：卡牌版》製作的夥伴打造了這麼出色的設計架構，這個劇本才得以問世。"
+        ]
+      }
+    ],
+    "notes": [
+      "本劇本為玩家自製的非官方作品，未獲 Fantasy Flight Games 任何形式的認可。所有美術作品的權利均歸各自的藝術家所有。"
+    ]
+  },
+  "key": {
+    "mrHydeEscapedYourGrasp": "海德先生從你手中逃脫了。",
+    "theInvestigatorsDestroyedMrHyde": "調查員消滅了海德先生。"
+  }
+}

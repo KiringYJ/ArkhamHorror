@@ -45,6 +45,7 @@
       "haunted": "在本轮结束前，_圆环_行动期间每次技能检定的难度+2。"
     },
     "unvisitedIsleMistyClearing": {
+      "haunted1": "@:theCircleUndone.unionAndDisillusion.tooltips.unvisitedIsleMistyClearing.haunted",
       "haunted": "你必须在此地点放置1个毁灭标记，或受到1点伤害和1点恐惧"
     },
     "unvisitedIsleForsakenWoods": {

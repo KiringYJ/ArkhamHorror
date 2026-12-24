@@ -52,12 +52,9 @@ REDIS_CONN ?= redis://localhost:6379
 # recipes mention $(MAKE) and make treats such lines as recursive.
 FILE_WATCH ?= --file-watch
 
-# Which trees the watch loops watch. ah3e is a separate package that arkham-api
-# depends on, so an edit there has to rebuild the API too -- leaving it out meant
-# third edition engine changes sat until something under arkham-api happened to
-# change. Deleting a directory listed here makes find exit non-zero and the loop
+# Deleting a directory listed here makes find exit non-zero and the watch loop
 # spin, so keep it to trees that exist.
-WATCH_SRC ?= arkham-api/library arkham-api/app arkham-api/tests ah3e/library ah3e/dev
+WATCH_SRC ?= arkham-api/library arkham-api/app arkham-api/tests
 
 # Why the loops are named .entr but no longer run entr, and why they trap INT.
 #
@@ -183,20 +180,6 @@ redis.check:
 	    exit 1; \
 	  }; \
 	fi
-
-## Build ah3e on its own. Use this rather than a bare `stack build ah3e`: the
-## flags must match what the api.* targets pass, or the two invocations produce
-## different ah3e ABI hashes and arkham-api's cached objects end up referencing
-## a package-id that is no longer registered ("cannot satisfy -package-id
-## ah3e-0.0.0-<hash>"). Never run it at the same time as an api.* build either --
-## both write ah3e/.stack-work/dist, and the loser clobbers package.conf.inplace.
-.PHONY: ah3e.build
-ah3e.build:
-	cd ah3e && \
-	stack build --test --no-run-tests --pedantic --fast ah3e \
-	  --ghc-options "-DDEVELOPMENT $(GHC_OPTIONS)" \
-	  --interleaved-output \
-		$(EXTRA_STACK_FLAGS)
 
 .PHONY: api.build
 api.build:

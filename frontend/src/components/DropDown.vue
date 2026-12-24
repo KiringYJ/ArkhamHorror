@@ -1,17 +1,20 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { handleEmbeddedI18n } from '@/arkham/i18n';
+import { useQuestionLabels } from '@/arkham/useQuestionLabels';
+import type { Game } from '@/arkham/types/Game';
 import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n()
 
 interface Props {
+  game: Game
   options: string[]
 }
 
 const choice = ref(null)
 
-defineProps<Props>()
+const props = defineProps<Props>()
+const { plainLabel } = useQuestionLabels(props)
 const emit = defineEmits(['choose'])
 
 const submit = function() {
@@ -21,16 +24,13 @@ const submit = function() {
   }
 }
 
-const formatOption = function(option: string): string {
-  return handleEmbeddedI18n(option, t)
-}
 </script>
 
 <template>
   <form @submit.prevent="submit">
     <select v-model="choice">
       <option value="Choose One" disabled>{{ t('ChooseOne') }}</option>
-      <option v-for="(option, idx) in options" :value="idx" :key="idx">{{formatOption(option)}}</option>
+      <option v-for="(option, idx) in options" :value="idx" :key="idx">{{ plainLabel(option) }}</option>
     </select>
     <button type="submit">{{ t('Choose') }}</button>
   </form>

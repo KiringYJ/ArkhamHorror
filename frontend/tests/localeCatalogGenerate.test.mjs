@@ -9,6 +9,8 @@ import assert from 'node:assert/strict'
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import test from 'node:test'
+import { readTrace } from './dynamicI18n/replay.mjs'
+import { examples } from './dynamicI18n/fixtures.mjs'
 
 import {
   BASE_PATH,
@@ -62,6 +64,45 @@ function eachEntry(files, visit) {
     for (const [key, entry] of Object.entries(chunk.entries)) visit(chunk, key, entry)
   }
 }
+
+test('native catalog provides the dynamic gameplay messages and accepts caller variables', async () => {
+  // Narrative overrides are applied by the Vue client only.
+  const { rows } = await examples()
+  const gameplay = rows.filter(row => !row.variant)
+  const trace = process.env.ARKHAM_TEST_I18N_JSONL
+  if (trace) {
+    const { createServer } = await import('vite')
+    const server = await createServer({
+      appType: 'custom', logLevel: 'silent',
+      server: { middlewareMode: true, hmr: false, watch: null },
+    })
+    try {
+      const { parseInput } = await server.ssrLoadModule('/src/arkham/i18n.ts')
+      const expected = new Set(gameplay.map(row => row.key))
+      for (const row of readTrace(trace, parseInput)) {
+        if (!row.variant && expected.has(row.key)) gameplay.push({ ...row, vars: row.parts ?? row.vars })
+      }
+    } finally {
+      await server.close()
+    }
+  }
+  const entries = new Map()
+  eachEntry(built.files, (chunk, key, entry) => {
+    if (chunk.pack !== 'cardNames') entries.set(chunk.locale + '/' + key, entry)
+  })
+  for (const { locale } of built.manifest.locales) {
+    for (const { key, vars, entry: formatted } of gameplay) {
+      const path = locale + '/' + key
+      if (locale === 'en' || locale === 'zh-TW') assert.ok(entries.has(path), path)
+      const message = entries.get(path) ?? entries.get('en/' + key)
+      assert.ok(message && message.form !== 'unsupported', path)
+      for (const { name, source } of message.variables) {
+        if (formatted && ['imgPath', 'setImgPath'].includes(name)) continue
+        if (source === 'named') assert.ok(Object.hasOwn(vars, name), path + ' missing ' + name)
+      }
+    }
+  }
+})
 
 function walkNodes(nodes, visit) {
   for (const node of nodes) {
@@ -124,7 +165,8 @@ test('every supported UI locale is published with an explicit fallback', () => {
     assert.ok(entry.chunks.length > 0)
   }
   const resolution = new Map(built.manifest.languageResolution.map((row) => [row.tag, row.locale]))
-  for (const tag of ['zh', 'zh-Hant', 'zh-TW']) {
+  assert.equal(resolution.get('zh-TW'), 'zh-TW')
+  for (const tag of ['zh', 'zh-Hant']) {
     assert.equal(resolution.get(tag), 'zh', `${tag} resolves to zh`)
   }
   for (const tag of ['zh-CN', 'zh-Hans']) {
@@ -249,6 +291,10 @@ test('every backend-emitted key the default locale translates renders', () => {
     assert.equal(entries.get(key)?.reason, 'unusable-variable-type', `${key} reason`)
   }
   assert.equal(built.manifest.backend.emittedKeys, emitted.length)
+  assert.deepEqual(built.manifest.backend.untranslatedKeys, [])
+  assert.deepEqual(built.manifest.backend.variableGaps, [])
+  assert.deepEqual(built.manifest.backend.unknownVariableTypes, [])
+  assert.equal(built.manifest.totals.unsupportedKeys, 0)
   assert.deepEqual(
     built.manifest.backend.untranslatedKeys,
     emitted.filter((key) => !entries.has(key)).sort(),
@@ -296,6 +342,45 @@ test('rich fixture content keeps its instructions, images, and emphasis', () => 
   })
 })
 
+test('About, notification hints and scenario rules publish usable native content', () => {
+  function message(locale, key) {
+    const entry = chunkFor(built.files, built.manifest, locale, key)?.entries[key]
+    assert.equal(entry?.form, 'message', locale + ':' + key)
+    return entry.nodes
+  }
+  for (const locale of ['en', 'zh', 'zh-CN']) {
+    for (const [key, labels] of [
+      ['about.copyrightBody', ['game']],
+      ['about.projectBody', ['author', 'repository']],
+    ]) {
+      const links = message(locale, key).filter(n => n.type === 'linked')
+      assert.deepEqual(links.map(n => n.target), labels.map(name => ({ kind: 'static', key: 'about.links.' + name })))
+      for (const link of links) {
+        assert.ok(message(locale, link.target.key).some(n => n.type === 'text' && n.value.length > 0))
+      }
+    }
+  }
+  for (const locale of ['en', 'zh-CN']) {
+    const hint = message(locale, 'adminNotifications.htmlHint')
+    assert.ok(hint.every(n => n.type === 'text'))
+    assert.match(hint.map(n => n.value).join(''), /<a href="…">.+<\/a>.*<strong>.+<\/strong>/)
+    const table = message(locale, 'standalone.theBlobThatAteEverything.specialRules.4.body')
+      .find(n => n.type === 'table')
+    assert.equal(table.head[0].cells.length, 3)
+    assert.equal(table.body.length, 52)
+    assert.ok(table.body.every(row => row.cells.length === 3))
+  }
+  const rules = ['civilians', 'choosingARandomLocation', 'replacingLocations']
+  for (const [index, rule] of rules.entries()) {
+    for (const field of ['title', 'body']) {
+      const prefix = 'theScarletKeys.deadHeat'
+      const [link] = message('zh-CN', `${prefix}.specialRules.${index}.${field}`)
+      assert.deepEqual(link.target, { kind: 'static', key: `${prefix}.rules.${rule}.${field}` })
+      assert.ok(message('zh-CN', link.target.key).length > 0)
+    }
+  }
+})
+
 test('the published AST is closed, safe, and fully declared', () => {
   const reasons = new Map()
   let unsupported = 0
@@ -333,8 +418,7 @@ test('the published AST is closed, safe, and fully declared', () => {
 
   assert.ok(variables > 1000, 'typed variables are preserved across the catalog')
   assert.equal(unsupported, built.manifest.totals.unsupportedKeys)
-  // Explicitly marked, and a vanishingly small share of the catalog.
-  assert.ok(unsupported / built.manifest.totals.keys < 0.01, `${unsupported} unsupported entries`)
+  assert.equal(unsupported, 0, 'every published translation must be renderable')
   for (const reason of reasons.keys()) {
     assert.ok(
       [
@@ -663,6 +747,7 @@ test('label.test-style skill icons keep an explicit icon-variable shape', async 
 test('proved skillIconVar, replacedSkill, and seal labels are supported icon-variable entries', async () => {
   const built = await buildCatalog({})
   const expected = new Map([
+    ['label.chooseSkillIcon', ['skillIcon']],
     ['label.discardCardsWithMatchingIcons', ['skillIcon']],
     ['label.ignoreUseSkillTypeInsteadOf', ['skill', 'replacedSkill']],
     ['label.chooseInvestigatorToTakeSeal', ['seal']],
@@ -690,19 +775,43 @@ test('proved skillIconVar, replacedSkill, and seal labels are supported icon-var
     )
   }
 
-  const chooseSkillIcon = chunkFor(
-    built.files,
-    built.manifest,
-    built.manifest.defaultLocale,
-    'label.chooseSkillIcon',
-  )?.entries['label.chooseSkillIcon']
-  assert.equal(chooseSkillIcon?.form, 'unsupported')
-  assert.ok(
-    built.manifest.backend.unknownVariableTypes.some(
-      (gap) => gap.key === 'label.chooseSkillIcon' && gap.variable === 'skillIcon' && gap.type === 'text',
-    ),
-    'label.chooseSkillIcon must stay unsupported while skillIconVar can emit wildMinus without a glyph',
-  )
+  assert.deepEqual(backendRegistry.variableTypes.skillIconFace.values,
+    ['willpower', 'intellect', 'combat', 'agility', 'wild', 'wildMinus'])
+})
+
+test('zh-tw publishes typed prompts, logs and resolution bodies in its own chunks', () => {
+  const expected = new Map([
+    ['label.chooseSkillIcon', { skillIcon: 'skillIconFace' }],
+    ['label.healDamageAndHorror', { damage: 'integer', horror: 'integer' }],
+    ['label.removeTokensFrom', { token: 'text' }],
+    ['label.takeControlOfSpecificKey', { name: 'text' }],
+    ['log.attackOfOpportunityIgnoredBy', { source: 'text' }],
+    ['standalone.theMidwinterGala.message.viciousAmbush.couldNotMove', { enemy: 'text' }],
+    ['standalone.theMidwinterGala.resolutions.resolution7.body', { score: 'integer' }],
+    ['theDreamEaters.wakingNightmare.message.infestationTokenDrawn', { token: 'text' }],
+    ['theFeastOfHemlockVale.hemlockHouse.message.predationTokenDrawn', { token: 'text' }],
+    ['theFeastOfHemlockVale.theTwistedHollow.resolutions.standalone.body', { darkness: 'integer', clues: 'integer' }],
+    ['theFeastOfHemlockVale.writtenInRock.resolutions.standalone.body', { doom: 'integer' }],
+    ['theInnsmouthConspiracy.thePitOfDespair.label.placeKeyOnTheAmalgam', { key: 'text' }],
+  ])
+  for (const resolution of ['resolution1', 'resolution2']) {
+    expected.set(`edgeOfTheEarth.cityOfTheElderThings.resolutions.${resolution}.body`, { xp: 'integer' })
+    expected.set(`standalone.byTheBook.resolutions.${resolution}.body`, { rolandXp: 'integer', otherXp: 'integer' })
+    expected.set(`standalone.laidToRest.resolutions.${resolution}.body`, { jimXp: 'integer', xp: 'integer' })
+  }
+  for (const resolution of ['noResolution', 'resolution2']) {
+    expected.set(`edgeOfTheEarth.iceAndDeath.part3.resolutions.${resolution}.body`, { xp: 'integer' })
+  }
+  for (const [key, slots] of expected) {
+    const entry = chunkFor(built.files, built.manifest, 'zh-TW', key)?.entries[key]
+    assert.ok(entry && entryNodes(entry).length > 0, key)
+    const record = backendRegistry.keys.find(row => row.key === key)
+    for (const [name, type] of Object.entries(slots)) {
+      const role = type === 'skillIconFace' ? 'iconVariable' : 'text'
+      assert.equal(record.variables.find(v => v.name === name)?.type, type, key + '.' + name)
+      assert.ok(entry.variables.some(v => v.name === name && v.role === role && v.source === 'named'), key + '.' + name)
+    }
+  }
 })
 
 test('icon-variable slots reject unproven text values', () => {
@@ -848,30 +957,24 @@ test('undeclared icon-variable slots are reported as variable gaps', () => {
   ])
 })
 
-test('an entry that links an unusable one is unusable too, in every locale', async () => {
-  const built = await buildCatalog({})
-  const unusable = new Set(built.manifest.backend.unknownVariableTypes.map((entry) => entry.key))
-  assert.ok(unusable.size > 0, 'nothing to check')
-
-  // Nothing published may render *through* an entry the backend cannot fill.
-  const linkTargets = (entry) => {
-    const targets = []
+test('every published static link resolves to a renderable entry locally or through fallback', () => {
+  const forms = new Map()
+  const links = []
+  eachEntry(built.files, (chunk, key, entry) => {
+    forms.set(`${chunk.locale}:${key}`, entry.form)
     for (const nodes of entryNodes(entry)) {
       walkNodes(nodes, (node) => {
-        if (node.type === 'linked' && node.target.kind === 'static') targets.push(node.target.key)
+        if (node.type === 'linked' && node.target.kind === 'static') {
+          links.push({ locale: chunk.locale, key, target: node.target.key })
+        }
       })
     }
-    return targets
-  }
-  eachEntry(built.files, (chunk, key, entry) => {
-    if (entry.form === 'unsupported') return
-    for (const target of linkTargets(entry)) {
-      assert.ok(
-        !unusable.has(target),
-        `${key} is published as renderable in ${chunk.locale} but links ${target}, which is not`,
-      )
-    }
   })
+  assert.ok(links.length > 0, 'nothing to check')
+  for (const { locale, key, target } of links) {
+    const form = forms.get(`${locale}:${target}`) ?? forms.get(`${built.manifest.defaultLocale}:${target}`)
+    assert.ok(form && form !== 'unsupported', `${locale}:${key} links to unusable ${target}`)
+  }
 })
 
 test('a parent that links an unusable entry is downgraded, transitively and through the fallback', () => {

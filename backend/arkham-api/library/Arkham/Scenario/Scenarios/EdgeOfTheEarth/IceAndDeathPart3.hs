@@ -247,16 +247,14 @@ instance RunMessage IceAndDeathPart3 where
               then allGainXpWithBonus' attrs $ toBonus "insight" 2
               else allGainXp' attrs
           story
-            $ withVars
-              [ "bonusClass" .= String (if insight then "valid" else "invalid")
-              , "xp" .= xp
-              ]
+            $ keyVar "bonusClass" (if insight then "valid" else "invalid")
+            $ withXp xp
             $ i18nWithTitle "noResolution"
           record TheTeamBarelyEscapedTheIceShelf
           endOfScenario
         Resolution 1 -> do
           xp <- allGainXpWithBonus' attrs $ toBonus "insight" 5
-          story $ withVars ["xp" .= xp] $ i18nWithTitle "resolution1"
+          story $ withXp xp $ i18nWithTitle "resolution1"
           record TheTeamDefeatedTheHuntingCreatures
           endOfScenario
         Resolution 2 -> do
@@ -266,10 +264,8 @@ instance RunMessage IceAndDeathPart3 where
               then allGainXpWithBonus' attrs $ toBonus "insight" 2
               else allGainXp' attrs
           story
-            $ withVars
-              [ "bonusClass" .= String (if insight then "valid" else "invalid")
-              , "xp" .= xp
-              ]
+            $ keyVar "bonusClass" (if insight then "valid" else "invalid")
+            $ withXp xp
             $ i18nWithTitle "resolution2"
           record TheTeamFledToTheMountains
           endOfScenario

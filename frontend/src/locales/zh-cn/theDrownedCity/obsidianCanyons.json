@@ -28,7 +28,7 @@
     },
     "lostInTheClouds": {
       "eachInvestigatorTakesHorror": "每位调查员直接承受2点恐惧",
-      "resolveWinds": "如同你抽到了一个非{eldersign}图案的筹码那样，结算东风/西风故事牌上的强制效果"
+      "resolveWinds": "如同你抽到了一个非{elderSign}图案的筹码那样，结算东风/西风故事牌上的强制效果"
     }
   },
   "wingsOfTerror": {
@@ -205,6 +205,9 @@
     }
   },
   "tooltips": {
+    "magneticSpires": {
+      "swap": "@:theDrownedCity.obsidianCanyons.magneticSpires.swap"
+    },
     "westernWall": {
       "resign": "你爬了下去。"
     },

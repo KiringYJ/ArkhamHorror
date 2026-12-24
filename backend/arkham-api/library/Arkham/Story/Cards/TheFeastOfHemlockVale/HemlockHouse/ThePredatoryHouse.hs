@@ -86,7 +86,7 @@ instance RunMessage ThePredatoryHouse where
       let tokenFace = token.face
       send
         $ scenarioI18n
-        $ withVar "token" (String $ format $ asChaosToken token)
+        $ keyVar "token" (format $ asChaosToken token)
         $ ikey' "message.predationTokenDrawn"
       mods <- getModifiers attrs
       let bag = setAsideBagToken attrs.predationBag

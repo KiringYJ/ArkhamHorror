@@ -689,6 +689,10 @@ spec = describe "ArkhamDB account linking and private decks" do
     callbackLocation (Left "access_denied") `shouldBe` "arkhamhorror://arkhamdb-link?result=error&reason=access_denied"
     callbackLocation (Left "https://evil.example") `shouldBe` "arkhamhorror://arkhamdb-link?result=error&reason=link_failed"
 
+  it "rejects malformed and short keys before returning a token ciphertext" do
+    for_ ["not-base64!", "YWJj"] \key ->
+      encryptToken key "private-access-token" `shouldThrow` anyIOException
+
   it "stores encrypted access and refresh tokens, with authenticated randomized ciphertext" do
     (store, ref) <- newStore
     linkAccount store
