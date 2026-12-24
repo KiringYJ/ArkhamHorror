@@ -98,7 +98,7 @@ the [manual setup](#manual-setup-alternative).
 Run the installer with:
 
 ```
-curl -fsSL https://raw.githubusercontent.com/KiringYJ/ArkhamHorror/zh-tw-windows-v1.2.1/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/KiringYJ/ArkhamHorror/main/install.sh | bash
 ```
 
 This creates an `arkham-horror/` directory, downloads the required files, generates
@@ -116,7 +116,7 @@ For the Compose installation through WSL, follow these steps.
 - In Docker Desktop, go to `Settings > Resources > WSL Integration` and enable integration with Ubuntu Linux distro that you installed in the previous step. This allows us to access Docker from inside Ubuntu.
 - Start the Ubuntu terminal and run:
   ```
-  curl -fsSL https://raw.githubusercontent.com/KiringYJ/ArkhamHorror/zh-tw-windows-v1.2.1/install.sh | bash
+  curl -fsSL https://raw.githubusercontent.com/KiringYJ/ArkhamHorror/main/install.sh | bash
   ```
 - The app should start being served at http://localhost:3000, if nothing went wrong.
 - Every time you want to start the app, you can use `docker compose up`
@@ -166,12 +166,11 @@ variables to an empty value, for example `ARKHAM_LOCALE_CATALOG_MANIFEST_URL=`.
 The [publish workflow](.github/workflows/publish-image.yml) smoke-tests
 both images before publishing them in `ghcr.io/kiringyj/arkham-horror`.
 The web image uses `sha-<full commit>` and the database tool uses
-`migrate-sha-<full commit>`. A push to `main` or
-`zh-tw-windows-v1.2.1` updates its own branch tag only if the branch head
-still has the same inputs, ignoring launcher and Markdown changes.
-Manual builds publish SHA tags only. Compose defaults
-to `zh-tw-windows-v1.2.1`. The migration image includes the baseline SQL and
-migration plan. Compose adds the `migrate-` prefix automatically.
+`migrate-sha-<full commit>`. Compose defaults to `main` for the web image
+and `migrate-main` for the database tool. A push to `main` updates both
+tags only if the branch head still has the same build inputs, ignoring
+launcher and Markdown changes. Manual builds publish SHA tags only.
+The migration image includes the baseline SQL and migration plan.
 During a build the branch may contain newer control files than the published
 images. To install an exact release, set both `ARKHAM_SOURCE_REF` and
 `ARKHAM_IMAGE_TAG` on every invocation using the same full commit SHA.
@@ -240,10 +239,15 @@ them.
 Run it from anywhere:
 
 ```
-curl -fsSL https://raw.githubusercontent.com/KiringYJ/ArkhamHorror/zh-tw-windows-v1.2.1/upgrade.sh | bash
+curl -fsSL https://raw.githubusercontent.com/KiringYJ/ArkhamHorror/main/upgrade.sh | bash
 ```
 
-Or, from inside your install directory (or a git checkout):
+For a standalone installation with an outdated updater, run the command
+above from the installation directory to replace its saved script. Clear
+any obsolete source or image overrides in your shell and `.env` first.
+For a Git checkout, switch to `main` before upgrading.
+
+For routine upgrades from the installation directory or checkout, run:
 
 ```
 ./upgrade.sh
@@ -254,13 +258,13 @@ Options (environment variables):
 | Variable | Purpose |
 | --- | --- |
 | `ARKHAM_INSTALL_DIR` | Install directory to upgrade (default: `arkham-horror`). Set this if you installed somewhere else. |
-| `ARKHAM_SOURCE_REF` | Git ref for standalone control files. Use a full commit SHA to pin it. |
-| `ARKHAM_IMAGE_TAG` | Shared tag for web and migration images. Use `sha-<full commit>` with the same source revision. |
+| `ARKHAM_SOURCE_REF` | Git ref for standalone control files. Defaults to `main`. Use a full commit SHA to pin it. |
+| `ARKHAM_IMAGE_TAG` | Shared tag for web and migration images. Defaults to `main`. Use `sha-<full commit>` with the same source revision. |
 | `ARKHAM_IMAGE_TARGET` | Force an image-sync target (e.g. `en`, `en+fr`, `all`) instead of auto-detecting from what's already on disk. |
 
 ```
 # Upgrade an install in a custom directory
-curl -fsSL https://raw.githubusercontent.com/KiringYJ/ArkhamHorror/zh-tw-windows-v1.2.1/upgrade.sh | ARKHAM_INSTALL_DIR=~/games/arkham bash
+curl -fsSL https://raw.githubusercontent.com/KiringYJ/ArkhamHorror/main/upgrade.sh | ARKHAM_INSTALL_DIR=~/games/arkham bash
 
 # Force re-syncing English + French images
 ARKHAM_IMAGE_TARGET=en+fr ./upgrade.sh

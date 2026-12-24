@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
   - name: Security vulnerability
-    url: https://github.com/KiringYJ/ArkhamHorror/blob/zh-tw-windows-v1.2.1/SECURITY.md
+    url: https://github.com/KiringYJ/ArkhamHorror/blob/main/SECURITY.md
     about: Report security issues privately. Do not include exploit details in a public issue.

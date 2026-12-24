@@ -12,7 +12,7 @@ on:
   push:
     branches: [ "main" ]
   pull_request:
-    branches: [ "main", "zh-tw-windows-v1.2.1" ]
+    branches: [ "main" ]
   schedule:
     - cron: '19 15 * * 3'
 

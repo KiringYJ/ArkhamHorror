@@ -3,7 +3,7 @@
 # Arkham Horror LCG — one-shot installer
 #
 # Usage (no git required):
-#   curl -fsSL https://raw.githubusercontent.com/KiringYJ/ArkhamHorror/zh-tw-windows-v1.2.1/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/KiringYJ/ArkhamHorror/main/install.sh | bash
 #
 # What this does:
 #   1. Creates an arkham-horror/ directory
@@ -12,7 +12,7 @@
 #
 set -euo pipefail
 
-REPO_RAW="https://raw.githubusercontent.com/KiringYJ/ArkhamHorror/${ARKHAM_SOURCE_REF:-zh-tw-windows-v1.2.1}"
+REPO_RAW="https://raw.githubusercontent.com/KiringYJ/ArkhamHorror/${ARKHAM_SOURCE_REF:-main}"
 INSTALL_DIR="${ARKHAM_INSTALL_DIR:-arkham-horror}"
 
 # ── Helpers ──────────────────────────────────────────────────────────────────

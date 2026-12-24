@@ -36,7 +36,7 @@ services:
       start_period: 120s
   # One-shot: applies pending SQL migrations, then exits. `web` waits for it.
   migrate:
-    image: "ghcr.io/kiringyj/arkham-horror:migrate-${ARKHAM_IMAGE_TAG:-zh-tw-windows-v1.2.1}"
+    image: "ghcr.io/kiringyj/arkham-horror:migrate-${ARKHAM_IMAGE_TAG:-main}"
     build:
       context: .
       dockerfile: infra/migrate.Dockerfile
@@ -47,7 +47,7 @@ services:
     secrets:
       - postgres_password
   web:
-    image: "ghcr.io/kiringyj/arkham-horror:${ARKHAM_IMAGE_TAG:-zh-tw-windows-v1.2.1}"
+    image: "ghcr.io/kiringyj/arkham-horror:${ARKHAM_IMAGE_TAG:-main}"
     build:
       context: .
       args:

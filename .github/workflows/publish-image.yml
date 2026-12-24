@@ -4,7 +4,6 @@ on:
   pull_request:
     branches:
       - main
-      - zh-tw-windows-v1.2.1
     paths:
       - ".github/workflows/publish-image.yml"
       - ".dockerignore"
@@ -24,7 +23,6 @@ on:
   push:
     branches:
       - main
-      - zh-tw-windows-v1.2.1
     paths-ignore:
       - "backend/arkham-host/**"
       - "frontend/src/host/**"
@@ -119,7 +117,11 @@ jobs:
 
       - name: Check standalone installation and upgrade safety
         if: github.event_name != 'workflow_dispatch'
-        run: bash scripts/test-self-host-release.sh
+        run: |
+          bash scripts/test-self-host-release.sh
+          images="$(docker compose config --images web migrate)"
+          grep -Fx "${WEB_IMAGE}:main" <<< "$images"
+          grep -Fx "${WEB_IMAGE}:migrate-main" <<< "$images"
 
       - name: Compute image metadata
         id: meta

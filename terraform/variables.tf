@@ -49,7 +49,7 @@ variable "redis_version" {
 variable "app_image" {
   description = "Container image for the arkham-horror app, including tag"
   type        = string
-  default     = "ghcr.io/kiringyj/arkham-horror:zh-tw-windows-v1.2.1"
+  default     = "ghcr.io/kiringyj/arkham-horror:main"
 }
 
 variable "app_replicas" {

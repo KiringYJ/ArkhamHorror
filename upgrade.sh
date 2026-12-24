@@ -4,7 +4,7 @@
 #
 # Usage:
 #   # Docker self-host (the install.sh layout) — from anywhere:
-#   curl -fsSL https://raw.githubusercontent.com/KiringYJ/ArkhamHorror/zh-tw-windows-v1.2.1/upgrade.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/KiringYJ/ArkhamHorror/main/upgrade.sh | bash
 #   # ...or from inside the install dir / a git checkout:
 #   ./upgrade.sh
 #
@@ -23,7 +23,7 @@
 #
 set -euo pipefail
 
-REPO_RAW="https://raw.githubusercontent.com/KiringYJ/ArkhamHorror/${ARKHAM_SOURCE_REF:-zh-tw-windows-v1.2.1}"
+REPO_RAW="https://raw.githubusercontent.com/KiringYJ/ArkhamHorror/${ARKHAM_SOURCE_REF:-main}"
 INSTALL_DIR="${ARKHAM_INSTALL_DIR:-arkham-horror}"
 
 info() { printf '\033[0;32m==> %s\033[0m\n' "$*"; }

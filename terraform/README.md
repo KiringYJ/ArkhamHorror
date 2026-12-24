@@ -34,7 +34,7 @@ The LB IP is exposed as `load_balancer_ip` once the DigitalOcean LB finishes pro
 ## App image
 
 Terraform reconciles the Deployment's image to `app_image` on each apply. The
-default follows the fork's preview branch tag. The Make deploy targets roll out
+default follows the fork's `main` image tag. The Make deploy targets roll out
 their own `deploy-…` image tags using kubectl. After a successful rollout, record
 the printed `app_image` value in your Terraform variables before the next plan
 or apply. Otherwise, the next apply switches the Deployment back to the

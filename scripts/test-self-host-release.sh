@@ -51,7 +51,7 @@ if [[ "${1:-}" == compose && "${2:-}" == --project-directory ]]; then
       ;;
     'config --images web migrate')
       [[ "$config_file" == "$PWD"/.arkham-compose.* ]]
-      tag="${ARKHAM_IMAGE_TAG:-zh-tw-windows-v1.2.1}"
+      tag="${ARKHAM_IMAGE_TAG:-main}"
       printf '%s\n' "postgres:14.6-alpine" "ghcr.io/kiringyj/arkham-horror:$tag" "ghcr.io/kiringyj/arkham-horror:migrate-$tag"
       exit 0
       ;;
@@ -97,12 +97,26 @@ fail() { printf '%s\n' "$*" >&2; exit 1; }
   cd "$scratch"
   ARKHAM_INSTALL_DIR=standalone bash "$REPO_ROOT/install.sh" </dev/null
 )
-grep -Fx 'download https://raw.githubusercontent.com/KiringYJ/ArkhamHorror/zh-tw-windows-v1.2.1/upgrade.sh' "$COMMAND_LOG"
-grep -F 'ghcr.io/kiringyj/arkham-horror:zh-tw-windows-v1.2.1' "$COMMAND_LOG"
+for file in upgrade.sh docker-compose.yml scripts/fetch-assets.sh; do
+  grep -Fx "download https://raw.githubusercontent.com/KiringYJ/ArkhamHorror/main/$file" "$COMMAND_LOG"
+done
+grep -F 'ghcr.io/kiringyj/arkham-horror:main' "$COMMAND_LOG"
+grep -F 'ghcr.io/kiringyj/arkham-horror:migrate-main' "$COMMAND_LOG"
 grep -Fx "docker compose --project-directory $scratch/standalone -f $scratch/standalone/docker-compose.yml up -d --no-build --pull never" "$COMMAND_LOG"
 secret="$scratch/standalone/config/postgres_password.txt"
 [ -s "$secret" ]
 original_secret="$(cksum < "$secret")"
+
+# A fresh copy piped from main must replace an outdated installed script.
+: > "$COMMAND_LOG"
+printf '#!/bin/sh\nexit 1\n' > "$scratch/standalone/upgrade.sh"
+(
+  cd "$scratch/standalone"
+  bash < "$REPO_ROOT/upgrade.sh"
+)
+cmp "$REPO_ROOT/upgrade.sh" "$scratch/standalone/upgrade.sh"
+grep -Fx 'download https://raw.githubusercontent.com/KiringYJ/ArkhamHorror/main/docker-compose.yml' "$COMMAND_LOG"
+[ "$(cksum < "$secret")" = "$original_secret" ]
 
 : > "$COMMAND_LOG"
 (
