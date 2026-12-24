@@ -1,6 +1,6 @@
 #!/bin/sh
 #
-# One-shot migration runner for the docker-compose `migrate` service.
+# One-shot migration runner for the container and offline distributions.
 # Applies pending SQL migrations, then exits 0 so `web` (which waits for this
 # service to complete) can start. Safe to run on every `docker compose up` —
 # already-applied migrations are skipped via the arkham_schema_migrations table.
@@ -21,8 +21,10 @@ export PGHOST PGUSER PGDATABASE
 # assumed initialised from setup.sql, so migrations after this are applied.
 # Keep in sync with BASELINE_THROUGH in upgrade.sh.
 BASELINE_THROUGH="add_step_constraint"
-PLAN="/migrations/sqitch.plan"
-DEPLOY="/migrations/deploy"
+# The container installs these files at /, the offline package in game/data.
+ROOT="$(dirname "$0")"
+PLAN="$ROOT/migrations/sqitch.plan"
+DEPLOY="$ROOT/migrations/deploy"
 
 if [ -z "${PGPASSWORD:-}" ]; then
   if [ -n "${POSTGRES_PASSWORD:-}" ]; then
@@ -52,9 +54,9 @@ FROM pg_catalog.pg_class c
 JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
 WHERE n.nspname = 'public' AND c.relkind IN ('r','p','f','v','m')")"
 
-if [ "$existed" != "t" ] && [ -f /setup.sql ] && [ "$relation_count" = "0" ]; then
+if [ "$existed" != "t" ] && [ -f "$ROOT/setup.sql" ] && [ "$relation_count" = "0" ]; then
   echo "==> migrate: empty database — applying baseline setup.sql."
-  psql -v ON_ERROR_STOP=1 --single-transaction -q -f /setup.sql
+  psql -v ON_ERROR_STOP=1 --single-transaction -q -f "$ROOT/setup.sql"
 fi
 
 q -c "CREATE TABLE IF NOT EXISTS arkham_schema_migrations (

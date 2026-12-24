@@ -1226,29 +1226,21 @@ do_start() {
     # Unified PostgreSQL startup (restore_database_from_dump starts PostgreSQL already)
     start_postgres
 
-    # Create the database on the first run of a fresh cluster only
-    if [ "$is_fresh" = "1" ]; then
+    # A fresh cluster and an interrupted start may both lack the database.
+    if ! database_exists; then
         info "Creating database ..."
         psql_cmd -d postgres -c "CREATE DATABASE \"$PG_DB\";" \
             > "$DATA_DIR/psql.log" 2>&1 \
             || die 2006 "Failed to create database" "$DATA_DIR/psql.log"
-        psql_cmd -d "$PG_DB" -f "$DATA_DIR/setup.sql" \
-            >> "$DATA_DIR/psql.log" 2>&1 \
-            || die 2007 "Schema import failed" "$DATA_DIR/psql.log"
-        info "Database initialization complete."
     fi
 
-    # Recovery check: ensure the database exists (prevents retries from skipping DB creation after a first-run failure)
-    if ! database_exists; then
-        info "Database $PG_DB does not exist; recreating it ..."
-        psql_cmd -d postgres -c "CREATE DATABASE \"$PG_DB\";" \
-            >> "$DATA_DIR/psql.log" 2>&1 \
-            || die 2006 "Failed to create database" "$DATA_DIR/psql.log"
-        psql_cmd -d "$PG_DB" -f "$DATA_DIR/setup.sql" \
-            >> "$DATA_DIR/psql.log" 2>&1 \
-            || die 2007 "Schema import failed" "$DATA_DIR/psql.log"
-        info "Database recreation complete."
-    fi
+    # The baseline lacks columns required for registration. Apply pending
+    # changes to fresh, existing and restored databases before the API starts.
+    info "Checking database migrations ..."
+    PGHOST=127.0.0.1 PGPORT="$PG_PORT" PGUSER="$PG_USER" PGDATABASE="$PG_DB" \
+        PGSSLMODE=disable ARKHAM_FORCE_MIGRATIONS=0 sh "$DATA_DIR/migrate.sh" \
+        >> "$DATA_DIR/psql.log" 2>&1 \
+        || die 2007 "Database migration failed" "$DATA_DIR/psql.log"
 
     # 2. arkham-api (port 3002)
     info "Starting backend API ..."
@@ -2057,14 +2049,11 @@ main() {
     local pg_share="${DEPS_DIR}/postgres/share"
     [ -d "$pg_share" ] && { ensure_dir "${PKG_DIR}/game/pgsql/share"; cp -r "${pg_share}/"* "${PKG_DIR}/game/pgsql/share/" 2>/dev/null || true; }
 
-    # setup.sql is a full production database dump (tables + columns + constraints + indexes + triggers)
-    # Docker initializes the database directly from this file instead of composing Sqitch migrations
-    if [ -f "$SETUP_SQL" ]; then
-        cp "$SETUP_SQL" "${PKG_DIR}/game/data/setup.sql"
-        substep "setup.sql copied to game/data/ (full production database dump)"
-    else
-        warn "setup.sql not found"
-    fi
+    # Ship the same baseline, plan and deploy scripts as the migration image.
+    cp "$SETUP_SQL" "$PROJECT_ROOT/migrate.sh" "$PKG_DIR/game/data/"
+    ensure_dir "$PKG_DIR/game/data/migrations"
+    cp "$PROJECT_ROOT/migrations/sqitch.plan" "$PKG_DIR/game/data/migrations/"
+    cp -R "$PROJECT_ROOT/migrations/deploy" "$PKG_DIR/game/data/migrations/"
 
     # Config files
     local config_src="${PROJECT_ROOT}/backend/arkham-api/config"
