@@ -2,7 +2,7 @@ name: Haskell CI
 
 on:
   push:
-    branches: [ "main", "zh-tw-windows-v1.2.1" ]
+    branches: [ "main" ]
   pull_request:
     branches: [ "main", "zh-tw-windows-v1.2.1" ]
 
@@ -39,7 +39,18 @@ jobs:
           sudo apt-get install -y nginx
           command -v nginx
           python3 -B -m unittest discover -s test -p test_asset_cache.py
-      - run: stack test --system-ghc
+      - name: Test Arkham Host on Linux
+        if: runner.os == 'Linux'
+        run: stack test --system-ghc
+      - name: Test Arkham Host with the runner's MSYS2
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          # Avoid Stack's second MSYS2 installation and its 7z.dll download.
+          $msys = 'C:\msys64\usr\bin'
+          if (-not (Test-Path -LiteralPath "$msys\bash.exe")) { throw 'Missing runner MSYS2' }
+          $env:PATH = "$msys;$env:PATH"
+          stack test --system-ghc --skip-msys
 
   build:
     name: stack / ghc ${{ matrix.ghc }}
