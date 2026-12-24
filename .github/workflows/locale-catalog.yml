@@ -96,6 +96,8 @@ jobs:
       - name: Install frontend dependencies
         run: mise exec -- npm ci --ignore-scripts
         working-directory: frontend
+      - name: Test sign-in cookie scope changes
+        run: mise exec -- node --test frontend/tests/authToken.test.mjs
       - run: mise run locale-catalog:test
       - name: Generate the attested public catalog for frontend builds
         run: mise run locale-catalog:generate

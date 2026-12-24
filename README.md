@@ -193,6 +193,11 @@ across subdomains, build the Docker image with
 `V2_BUILD_ARGS` for a Make deployment. Direct frontend builds use
 `VITE_SHARED_LOGIN_DOMAIN`. This public setting is compiled into the frontend.
 Enable it only for a parent domain whose subdomains are all trusted.
+When upgrading a shared-login deployment, pass the previous
+`AUTH_COOKIE_DOMAIN` value as `SHARED_LOGIN_DOMAIN` (or replace
+`VITE_AUTH_COOKIE_DOMAIN` with `VITE_SHARED_LOGIN_DOMAIN` for direct builds).
+Leaving it unset makes new cookies host-only. Signing out also expires
+older shared login cookies visible on the current host.
 
 To fetch images locally, use the `fetch-images` Docker service.
 Once fetched, restart with `docker compose restart web` and the app will switch to local images.
