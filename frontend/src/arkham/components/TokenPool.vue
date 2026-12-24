@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { computed, ref, nextTick, onUnmounted, useId } from 'vue'
 import PoolItem from '@/arkham/components/PoolItem.vue'
 import { customTokenSlug, type Token, type Tokens } from '@/arkham/types/Token'
@@ -36,48 +37,9 @@ export type TokenPoolOverride = {
   force?: boolean
 }
 
-const TOKEN_CONFIG: Partial<Record<Token, { type: string; tooltip?: string }>> = {
-  AlarmLevel: { type: 'doom', tooltip: 'Alarm Level' },
-  Clue: { type: 'clue' },
-  Damage: { type: 'health' },
-  Doom: { type: 'doom' },
-  Horror: { type: 'horror' },
-  Resource: { type: 'resource' },
-  Pillar: { type: 'resource' },
-  Kindling: { type: 'resource' },
-  Leyline: { type: 'resource', tooltip: 'Leyline' },
-  Shard: { type: 'resource', tooltip: 'Shard' },
-  ScoutingReport: { type: 'resource', tooltip: 'Scouting Report' },
-  Scrap: { type: 'resource', tooltip: 'Scrap' },
-  Depletion: { type: 'resource', tooltip: 'Scouting Report' },
-  Antiquity: { type: 'resource', tooltip: 'Antiquity' },
-  Civilian: { type: 'resource', tooltip: 'Civilian' },
-  Study: { type: 'resource', tooltip: 'Civilian' },
-  Target: { type: 'resource', tooltip: 'Target' },
-  Time: { type: 'resource', tooltip: 'Time' },
-  Newspaper: { type: 'resource', tooltip: 'Newspaper' },
-  Shipment: { type: 'resource', tooltip: 'Shipment' },
-  Seed: { type: 'resource', tooltip: 'Seed' },
-  TimeCapsule: { type: 'resource', tooltip: 'Time Capsule' },
-  Seal: { type: 'resource', tooltip: 'Seal' },
-  Depth: { type: 'resource' },
-  LostSoul: { type: 'resource' },
-  Overgrowth: { type: 'resource' },
-  Bounty: { type: 'resource' },
-  Evidence: { type: 'resource', tooltip: 'Evidence' },
-  Warning: { type: 'resource', tooltip: 'Warning' },
-  Memory: { type: 'resource', tooltip: 'Memory' },
-  Mutation: { type: 'resource', tooltip: 'Mutation' },
-  Brilliance: { type: 'resource', tooltip: 'Brilliance' },
-  Charge: { type: 'resource' },
-  Obligation: { type: 'resource', tooltip: 'Obligation' },
-  Discovery: { type: 'resource', tooltip: 'Discovery' },
-  Dose: { type: 'resource', tooltip: 'Dose' },
-  Chance: { type: 'resource', tooltip: 'Chance' },
-  Obsession: { type: 'resource', tooltip: 'Obsession' },
-  Offering: { type: 'resource', tooltip: 'Offering' },
-  Sign: { type: 'resource', tooltip: 'Sign' },
-  Snare: { type: 'resource', tooltip: 'Snare' },
+const { t } = useI18n()
+const tokenIcons: Partial<Record<Token, string>> = {
+  AlarmLevel: 'doom', Clue: 'clue', Damage: 'health', Doom: 'doom', Horror: 'horror',
 }
 
 const props = withDefaults(defineProps<{
@@ -133,7 +95,7 @@ function customConfig(token: Token): ResolvedTokenConfig | null {
 const tokenItems = computed<TokenPoolItem[]>(() => tokenKeys.value.flatMap((token) => {
   const amount = props.tokens[token] ?? 0
   const config: ResolvedTokenConfig =
-    TOKEN_CONFIG[token] ?? customConfig(token) ?? { type: 'resource', tooltip: token }
+    customConfig(token) ?? { type: tokenIcons[token] ?? 'resource', tooltip: t(`token.${token}`, token) }
   const override = props.overrides[token] ?? {}
   const force = override.force ?? false
   if (!force && amount <= 0) return []

@@ -303,7 +303,7 @@ export function campaignStepName(game: Game, step: CampaignStep, scenario?: Scen
   const { t, te } = useI18n();
   const scenarioName = (id: string) => {
     const normalized = id.replace(/^c(?=[0-9:])/, '')
-    return localizedScenarioName(normalized, findScenarioName(normalized) || 'Unknown Scenario', t, te)
+    return localizedScenarioName(normalized, findScenarioName(normalized) || t('headings.unknownScenario'), t, te)
   }
   if (scenario) {
     const scenarioId = scenario.id.replace(/^c/, '')
@@ -365,15 +365,15 @@ export function campaignStepName(game: Game, step: CampaignStep, scenario?: Scen
         return t(key)
       }
     }
-    return `Interlude ${step.contents[0]}`
+    return t('headings.interlude', { number: step.contents[0] })
   }
 
   if (step.tag === 'CheckpointStep') {
-    return `Checkpoint ${step.contents}`
+    return t('headings.checkpoint', { number: step.contents })
   }
 
   if (step.tag === 'ResupplyPoint') {
-    return "Resupply Point"
+    return t('headings.resupply')
   }
 
   if (step.tag === 'PrologueStep') {
@@ -401,7 +401,7 @@ export function campaignStepName(game: Game, step: CampaignStep, scenario?: Scen
     }
   }
 
-  return "Unknown step: " + step.tag
+  return t('headings.unknownStep', { step: step.tag })
 }
 
 /** The encounter-set icon for a step that names a scenario, if it names one. */

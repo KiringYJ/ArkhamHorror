@@ -1,9 +1,12 @@
 <script lang="ts" setup>
+import { useChaosFaceLabel } from '@/arkham/chaosFaceLabel'
 import { computed, ref } from 'vue'
 import { chaosTokenImage, compareTokenFaces, type TokenFace } from '@/arkham/types/ChaosToken'
 import { type ChaosBagChange } from '@/arkham/types/Campaign'
 import CampaignLogChaosBagChanges from '@/arkham/components/CampaignLogChaosBagChanges.vue'
 import type { Game } from '@/arkham/types/Game'
+
+const faceLabel = useChaosFaceLabel()
 
 const props = defineProps<{ game: Game, chaosBag: TokenFace[], history: ChaosBagChange[] }>()
 
@@ -28,7 +31,7 @@ const showHistory = ref(false)
         :key="`${face}${idx}`"
         class="token"
         :src="chaosTokenImage(face)"
-        :title="face"
+        :title="faceLabel(face)"
       />
     </div>
     <CampaignLogChaosBagChanges v-if="showHistory" class="history" :game="game" :history="history" />

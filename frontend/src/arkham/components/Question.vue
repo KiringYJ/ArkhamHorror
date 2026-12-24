@@ -2,12 +2,13 @@
 import { useDbCardStore } from '@/stores/dbCards'
 import { chaosTokenImage, type ChaosToken } from '@/arkham/types/ChaosToken';
 import { useI18n } from 'vue-i18n';
-import { handleEmbeddedI18n, parseInput } from '@/arkham/i18n';
+import { parseInput } from '@/arkham/i18n';
+import { useQuestionLabels } from '@/arkham/useQuestionLabels'
 import { formatCost } from '@/arkham/cost';
 import { abilityNeedsGhostModal } from '@/arkham/ghostAbility';
 import { choiceRequiresModal, MessageType, CardLabel, ChaosTokenLabel, type Message, type TargetLabel } from '@/arkham/types/Message';
 import { computed, inject, ref, watch, onMounted } from 'vue';
-import { imgsrc, formatContent } from '@/arkham/helpers';
+import { imgsrc } from '@/arkham/helpers';
 import { cardArt, cardImage as cardCodeImage, investigatorPortrait } from '@/arkham/cardImages';
 import { AmountChoice, QuestionType, amountTargetUnmet } from '@/arkham/types/Question';
 import Card from '@/arkham/components/Card.vue';
@@ -42,6 +43,7 @@ const resolution_fleur = `url(${imgsrc('fleurs/resolution_fleur.png')})`
 const props = withDefaults(defineProps<Props>(), { isSkillTest: false })
 const emit = defineEmits(['choose'])
 const { t } = useI18n()
+const { label, plainLabel, investigatorName } = useQuestionLabels(props)
 const choose = (idx: number) => emit('choose', idx)
 const investigator = computed(() => Object.values(props.game.investigators).find(i => i.playerId === props.playerId))
 function zoneToLabel(s: string) {
@@ -170,7 +172,7 @@ const cardOwner = (card: ArkhamCard): string | null => toCardContents(card).owne
 
 function ownerName(owner: string): string {
   const inv = props.game.investigators[owner] ?? props.game.otherInvestigators[owner]
-  return inv?.name.title ?? owner
+  return inv ? investigatorName(owner, inv.name.title) : owner
 }
 
 function ownerZoneLabel(owner: string, zone: string): string {
@@ -595,10 +597,6 @@ const showChoices = computed(() => {
   return props.game.focusedChaosTokens.length > 0 || focusedCards.value.length > 0 || searchedCards.value.length > 0 || paymentAmountsLabel.value || amountsLabel.value
 })
 
-const label = function(body: string) {
-  return formatContent(handleEmbeddedI18n(body, t))
-}
-
 const payCostLabel = function(costValue: Parameters<typeof formatCost>[0]) {
   const cost = formatCost(costValue, t)
   return cost.startsWith('Spend ') ? cost : t('label.cost.pay', { cost })
@@ -684,7 +682,7 @@ const paymentChoiceLabel = function(text: string): string {
     return label(`$choice.${text.slice(1)}`)
   }
 
-  return formatContent(text)
+  return label(text)
 }
 
 const traumaKind = (text: string) => {
@@ -953,7 +951,7 @@ const useCardPicker = computed(() => cardLabels.value.every(({ choice }) => !cho
         <CardImage v-for="c in questionCards" :key="c.cardCode" :card="c" class="card" />
       </div>
 
-      <DropDown @choose="choose" :options="question.options" />
+      <DropDown :game="game" @choose="choose" :options="question.options" />
     </div>
 
     <template v-if="question && question.tag === 'ChooseExchangeAmounts'">
@@ -973,7 +971,7 @@ const useCardPicker = computed(() => cardLabels.value.every(({ choice }) => !cho
         <CardImage v-for="c in questionCards" :key="c.cardCode" :card="c" class="card" />
       </div>
 
-      <DropDown @choose="choose" :options="question.question.options" />
+      <DropDown :game="game" @choose="choose" :options="question.question.options" />
     </div>
 
     <div class="question-label dropdown" v-if="question && question.tag === 'PayCostQuestion' && question.question.tag === 'DropDown'">
@@ -982,7 +980,7 @@ const useCardPicker = computed(() => cardLabels.value.every(({ choice }) => !cho
       </div>
 
       <legend>{{ payCostLabel(question.cost) }}</legend>
-      <DropDown @choose="choose" :options="question.question.options" />
+      <DropDown :game="game" @choose="choose" :options="question.question.options" />
     </div>
 
     <div v-if="!isSkillTest && !inSkillTest && focusedChaosTokens.length > 0" class="tokens">
@@ -1090,7 +1088,7 @@ const useCardPicker = computed(() => cardLabels.value.every(({ choice }) => !cho
                           class="amount-choice-icon"
                           :style="traumaIconStyle(amountChoice.title)"
                         ></span>
-                        <span>{{ amountChoice.title }}</span>
+                        <span>{{ investigatorName(amountChoice.investigatorId, plainLabel(amountChoice.title)) }}</span>
                       </label>
                       <input
                         :id="`payment-choice-${amountChoice.choiceId}`"

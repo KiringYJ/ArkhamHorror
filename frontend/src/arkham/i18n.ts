@@ -19,14 +19,18 @@ export const handleI18n = (body: string, t: (key: string, params: { [key: string
   return t(key, params)
 }
 
-export const handleEmbeddedI18n = (body: string, t: (key: string, params: { [key: string]: any }) => string) => {
+export const handleEmbeddedI18n = (
+  body: string,
+  t: (key: string, params: { [key: string]: any }) => string,
+  literal: (value: string) => string = value => value,
+) => {
   const trimmed = body.trim()
 
   if (isWholeI18nToken(trimmed)) {
     return handleI18n(trimmed, t)
   }
 
-  return body.replace(/\$[A-Za-z0-9_.]+(?!\s+[A-Za-z0-9_]+=[is]:)/g, (token) => {
+  return literal(body).replace(/\$[A-Za-z0-9_.]+(?!\s+[A-Za-z0-9_]+=[is]:)/g, (token) => {
     const localized = handleI18n(token, t)
     const key = token.slice(1)
     return localized === key ? token : localized

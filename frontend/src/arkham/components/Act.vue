@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { ComputedRef, computed, ref, watch } from 'vue'
 import { Dropdown } from 'floating-vue'
 import { LockClosedIcon } from '@heroicons/vue/20/solid'
@@ -26,6 +27,8 @@ import * as Arkham from '@/arkham/types/Act'
 import { useEventStore } from '@/arkham/stores/event'
 import { actContribution, actSpend } from '@/arkham/types/EpicEvent'
 import { useCardFlip } from '@/arkham/composables/useCardFlip'
+
+const { t } = useI18n()
 
 const props = defineProps<{
   act: Arkham.Act
@@ -255,7 +258,7 @@ const groupedActStack = computed<StackIndicatorGroup[]>(() => {
     }
 
     groups.push({
-      label: stage === null ? fallbackKey : `Act ${stage}`,
+      label: stage === null ? fallbackKey : t('tableCards.numbered', { label: t('tableCards.act'), number: stage }),
       stage,
       titles: new Set([title]),
       firstIndex,
@@ -267,7 +270,7 @@ const groupedActStack = computed<StackIndicatorGroup[]>(() => {
   props.completedStack.forEach((card, i) => {
     addToGroup(
       asCardCode(card),
-      `Act ${i + 1}`,
+      t('tableCards.numbered', { label: t('tableCards.act'), number: i + 1 }),
       null,
       { src: imgsrc(cardImage(card)), back: resolvedSideImage(card), passed: true },
       'completed',
@@ -277,7 +280,7 @@ const groupedActStack = computed<StackIndicatorGroup[]>(() => {
 
   addToGroup(
     props.act.id,
-    `Act ${props.act.sequence.number}`,
+    t('tableCards.numbered', { label: t('tableCards.act'), number: props.act.sequence.number }),
     props.act.sequence.number,
     { src: image.value, current: true },
     'current',
@@ -287,7 +290,7 @@ const groupedActStack = computed<StackIndicatorGroup[]>(() => {
   futureStack.value.forEach((card, i) => {
     addToGroup(
       asCardCode(card),
-      `Act ${props.completedStack.length + i + 2}`,
+      t('tableCards.numbered', { label: t('tableCards.act'), number: props.completedStack.length + i + 2 }),
       null,
       { src: imgsrc(cardImage(card)) },
       'remaining',
@@ -531,7 +534,7 @@ const chooseFromStoryCollection = (choice: number) => {
           </div>
         </div>
         <StackIndicator
-          label="Act"
+          :label="$t('tableCards.act')"
           :current="currentActPosition"
           :total="totalActs"
           :completedCards="completedStack"
@@ -562,7 +565,6 @@ const chooseFromStoryCollection = (choice: number) => {
     <CardsUnderIndicator
       v-if="cardsUnder.length > 0"
       :cards="visibleCardsUnder"
-      :label="$t('cardsUnderneath', { count: cardsUnder.length })"
       :game="game"
       :playerId="playerId"
       @choose="$emit('choose', $event)"
@@ -624,8 +626,8 @@ const chooseFromStoryCollection = (choice: number) => {
         <button
           type="button"
           class="story-collection__toggle cards-under-indicator"
-          :aria-label="`Story cards (${nextToStories.length}) — click to view`"
-          v-tooltip="`Story cards (${nextToStories.length}) — click to view`"
+          :aria-label="$t('tableCards.view', { label: $t('tableCards.story'), count: nextToStories.length })"
+          v-tooltip="$t('tableCards.view', { label: $t('tableCards.story'), count: nextToStories.length })"
         >
           <span class="cards-under-indicator__icon" aria-hidden="true">
             <span class="cards-under-indicator__card cards-under-indicator__card--back" />
@@ -635,7 +637,7 @@ const chooseFromStoryCollection = (choice: number) => {
         </button>
         <template #popper>
           <div class="cards-under-popover">
-            <div class="cards-under-popover__header">Story cards ({{ nextToStories.length }})</div>
+            <div class="cards-under-popover__header">{{ $t('tableCards.count', { label: $t('tableCards.story'), count: nextToStories.length }) }}</div>
             <div class="cards-under-popover__cards">
               <article
                 v-for="storyId in nextToStories"

@@ -50,6 +50,21 @@ plural branches. For example, the English `and` message says “or”, but
 | round / phase / turn | 輪 / 階段 / 回合 | Timing |
 | setup / settings | 設置 / 設定 | Scenario preparation vs. preferences |
 | undo / reset | 復原 / 重設 | History vs. defaults |
+| Elder Sign | 遠古印記 | Chaos token and investigator ability |
+| Swarming X / swarm card / host card | 蜂擁 X / 蜂擁卡牌 / 頭領卡牌 | Keyword and card roles in The Dream-Eaters |
+
+Some older game choices arrive as complete English phrases, without a
+translation key. The web client recognizes these in
+[`questionLabels.ts`](../../frontend/src/arkham/questionLabels.ts) and renders
+[`questionLabels.json`](../../frontend/src/locales/zh-tw/questionLabels.json)
+through the same components as keyed choices. Prefer the target's card code
+when resolving a name. Preserve the original label and choice index for
+submission, and leave ambiguous card titles unchanged.
+
+Run `node --test tests/questionLabels.test.mjs tests/dynamicI18n.test.mjs`
+from `frontend/` to check merged locale coverage, legacy choice rendering and
+generated examples of dynamic translation keys. These checks cannot cover
+every combination of game state, player names and custom card text.
 
 ## Generate and check local translations
 

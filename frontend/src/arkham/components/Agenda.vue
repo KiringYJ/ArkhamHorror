@@ -83,7 +83,7 @@ const backErrata = computed(() => {
 const choices = computed(() => ArkhamGame.choices(props.game, props.playerId))
 
 const viewingUnder = ref(false)
-const viewUnderLabel = computed(() => viewingUnder.value ? "Close" : t('cardsUnderneath', { count: props.cardsUnder.length }))
+const viewUnderLabel = computed(() => viewingUnder.value ? t('close') : t('cardsUnderneath', { count: props.cardsUnder.length }))
 
 function canInteract(c: Message): boolean {
   return c.tag === MessageType.TARGET_LABEL && c.target.contents === id.value
@@ -123,7 +123,7 @@ const abilities = computed(() => {
 })
 
 const cardsUnder = computed(() => props.cardsUnder)
-const showCardsUnderAgenda = () => emit('show', cardsUnder, 'Cards Under Agenda', false)
+const showCardsUnderAgenda = () => emit('show', cardsUnder, t('tableCards.underAgenda'), false)
 
 const futureStack = computed(() => props.remainingStack.filter(c => asCardCode(c) !== props.agenda.id))
 
@@ -189,7 +189,7 @@ const groupedAgendaStack = computed<StackIndicatorGroup[]>(() => {
     }
 
     groups.push({
-      label: stage === null ? fallbackKey : `Agenda ${stage}`,
+      label: stage === null ? fallbackKey : t('tableCards.numbered', { label: t('tableCards.agenda'), number: stage }),
       stage,
       titles: new Set([title]),
       firstIndex,
@@ -199,12 +199,12 @@ const groupedAgendaStack = computed<StackIndicatorGroup[]>(() => {
   }
 
   props.completedStack.forEach((card, i) => {
-    addToGroup(asCardCode(card), `Agenda ${i + 1}`, null, { src: imgsrc(cardImage(card)), back: resolvedSideImage(card), passed: true }, 'completed', i)
+    addToGroup(asCardCode(card), t('tableCards.numbered', { label: t('tableCards.agenda'), number: i + 1 }), null, { src: imgsrc(cardImage(card)), back: resolvedSideImage(card), passed: true }, 'completed', i)
   })
 
   addToGroup(
     props.agenda.id,
-    `Agenda ${props.agenda.sequence.step}`,
+    t('tableCards.numbered', { label: t('tableCards.agenda'), number: props.agenda.sequence.step }),
     props.agenda.sequence.step,
     { src: image.value, current: true },
     'current',
@@ -214,7 +214,7 @@ const groupedAgendaStack = computed<StackIndicatorGroup[]>(() => {
   futureStack.value.forEach((card, i) => {
     addToGroup(
       asCardCode(card),
-      `Agenda ${props.completedStack.length + i + 2}`,
+      t('tableCards.numbered', { label: t('tableCards.agenda'), number: props.completedStack.length + i + 2 }),
       null,
       { src: imgsrc(cardImage(card)) },
       'remaining',
@@ -354,7 +354,7 @@ const wards = computed(() => props.agenda.tokens[TokenType.Ward])
       />
     </div>
     <StackIndicator
-      label="Agenda"
+      :label="$t('tableCards.agenda')"
       :current="currentAgendaPosition"
       :total="totalAgendas"
       :completedCards="completedStack"

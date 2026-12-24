@@ -287,7 +287,7 @@ onUnmounted(() => {
 })
 
 
-const showCardsUnderneath = (e: Event) => emit('showCards', e, cardsUnderneath, "Cards Underneath", false)
+const showCardsUnderneath = (e: Event) => emit('showCards', e, cardsUnderneath, t('tableCards.underneath'), false)
 const showDevoured = (e: Event) => emit('showCards', e, devoured, "Devoured", false)
 const forcedShowUnder = ref(false)
 

@@ -1,4 +1,5 @@
 import base from '@/locales/zh-tw/base.json'
+import questionLabels from '@/locales/zh-tw/questionLabels.json'
 import campaigns from '@/locales/zh-tw/campaigns.json'
 import customizations from '@/locales/zh-tw/customizations.json'
 import { homebrewMessages } from '@/locales/homebrew'
@@ -20,6 +21,7 @@ function catalogTitles(titles: Record<string, string>) {
 
 export default {
   ...base,
+  questionLabels,
   ...campaigns,
   ...guides,
   // Match the headings on the shared ArkhamDB cards_zh.json upgrade sheets.

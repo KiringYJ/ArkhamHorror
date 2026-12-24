@@ -46,6 +46,7 @@ import * as Api from '@/arkham/api';
 import type { CardDef } from '@/arkham/types/CardDef';
 import { fullName } from '@/arkham/types/Name';
 import { isCthulhuBoardEnemy } from '@/arkham/components/TheDrownedCity/cthulhuBoard'
+import { useDbCardStore } from '@/stores/dbCards'
 import { useCardStore } from '@/stores/cards';
 import { getGameLocalStorageItem, setGameLocalStorageItem } from '@/arkham/localStorage';
 const { t } = useI18n();
@@ -95,6 +96,7 @@ const choices = computed(() => ArkhamGame.choices(props.game, props.playerId))
 const choiceBlob = computed(() => JSON.stringify(choices.value))
 
 const settings = useSettings()
+const dbCards = useDbCardStore()
 const cardStore = useCardStore()
 
 // Cards whose whole text resolved at deck creation or during setup. They stay
@@ -685,8 +687,11 @@ const filteredDebugPlayerCards = computed(() => {
       const haystack = [
         card.cardCode,
         fullName(card.name),
+        debugCardName(card),
+        dbCards.getDbCard(debugCardCode(card))?.type_name,
         card.cardType,
         ...card.classSymbols,
+        debugCardClasses(card),
         ...card.cardTraits,
       ]
         .join(' ')
@@ -701,9 +706,19 @@ function debugCardCode(card: CardDef) {
   return card.cardCode.replace(/^c/, '')
 }
 
+function debugCardClasses(card: CardDef) {
+  return card.classSymbols.map((symbol) => t(`classes.${symbol.toLowerCase()}`, symbol)).join(', ') || t('classes.neutral')
+}
+
+function debugCardName(card: CardDef) {
+  const printed = dbCards.getDbCard(debugCardCode(card))
+  if (!printed) return fullName(card.name)
+  return printed.subname ? `${printed.name}: ${printed.subname}` : printed.name
+}
+
 function debugCardLabel(card: CardDef) {
   const level = card.level == null ? '' : ` (${card.level})`
-  return `${fullName(card.name)}${level} [${debugCardCode(card)}]`
+  return `${debugCardName(card)}${level} [${debugCardCode(card)}]`
 }
 
 function campaignKey(value: string) {
@@ -770,7 +785,7 @@ async function openDebugAddCard() {
       debugPlayerCards.value = allCards.filter(isDebugPlayerCard)
     } catch (error) {
       console.error(error)
-      debugAddCardError.value = 'Unable to load player cards.'
+      debugAddCardError.value = t('tableCards.playerLoadFailed')
     } finally {
       debugAddCardLoading.value = false
     }
@@ -791,7 +806,7 @@ async function debugAddCardToHand(card: CardDef) {
     showDebugAddCard.value = false
   } catch (error) {
     console.error(error)
-    debugAddCardError.value = `Unable to add ${fullName(card.name)} to hand.`
+    debugAddCardError.value = t('tableCards.playerAddFailed', { name: debugCardName(card) })
   }
 }
 
@@ -821,13 +836,13 @@ const emptySlots = computed(() => {
 })
 type DebugSlotType = 'HeadSlot' | 'HandSlot' | 'BodySlot' | 'AccessorySlot' | 'ArcaneSlot' | 'TarotSlot' | 'AllySlot'
 const debugSlotTypes: { type: DebugSlotType; label: string; icon: string }[] = [
-  { type: 'HandSlot', label: 'Hand', icon: 'slots/hand.png' },
-  { type: 'ArcaneSlot', label: 'Arcane', icon: 'slots/arcane.png' },
-  { type: 'AllySlot', label: 'Ally', icon: 'slots/ally.png' },
-  { type: 'AccessorySlot', label: 'Accessory', icon: 'slots/accessory.png' },
-  { type: 'BodySlot', label: 'Body', icon: 'slots/body.png' },
-  { type: 'HeadSlot', label: 'Head', icon: 'slots/head.png' },
-  { type: 'TarotSlot', label: 'Tarot', icon: 'slots/tarot.png' },
+  { type: 'HandSlot', label: 'slot.hand', icon: 'slots/hand.png' },
+  { type: 'ArcaneSlot', label: 'slot.arcane', icon: 'slots/arcane.png' },
+  { type: 'AllySlot', label: 'slot.ally', icon: 'slots/ally.png' },
+  { type: 'AccessorySlot', label: 'slot.accessory', icon: 'slots/accessory.png' },
+  { type: 'BodySlot', label: 'slot.body', icon: 'slots/body.png' },
+  { type: 'HeadSlot', label: 'slot.head', icon: 'slots/head.png' },
+  { type: 'TarotSlot', label: 'slot.tarot', icon: 'slots/tarot.png' },
 ]
 const showDebugSlotMenu = ref(false)
 const { isMobile } = IsMobile();
@@ -1255,7 +1270,7 @@ function closeHand() {
                 :aria-expanded="showDebugSlotMenu"
                 @click="showDebugSlotMenu = !showDebugSlotMenu"
               >
-                <span>Add Slot</span>
+                <span>{{ t('tableCards.addSlot') }}</span>
                 <span>{{ showDebugSlotMenu ? '−' : '+' }}</span>
               </button>
               <div v-if="showDebugSlotMenu" class="debug-add-slots-menu">
@@ -1263,11 +1278,11 @@ function closeHand() {
                   v-for="slot in debugSlotTypes"
                   :key="slot.type"
                   type="button"
-                  :title="`Add ${slot.label} Slot`"
+                  :title="t('tableCards.slotTitle', { slot: t(slot.label) })"
                   @click="debugAddSlot(slot.type)"
                 >
                   <img :src="imgsrc(slot.icon)" />
-                  <span>{{ slot.label }}</span>
+                  <span>{{ t(slot.label) }}</span>
                 </button>
               </div>
             </div>
@@ -1281,7 +1296,7 @@ function closeHand() {
         vertical
         droppable
         draggableCards
-        label="Hidden"
+        :label="t('tableCards.hidden')"
         placement="left"
         allowInPlayAbilities
         autoShowWhenOnlyChoice
@@ -1323,18 +1338,18 @@ function closeHand() {
       @click.self="showDebugAddCard = false"
     >
       <div class="debug-add-card-modal">
-        <h3>Add player card to {{ fullName(investigator.name) }}'s hand</h3>
+        <h3>{{ t('tableCards.addToHand', { name: dbCards.getDbCard(investigator.cardCode.replace(/^c/, ''))?.name ?? fullName(investigator.name) }) }}</h3>
         <label>
-          Search card
+          {{ t('tableCards.search') }}
           <input
             v-model="debugCardSearch"
             type="search"
             autofocus
-            placeholder="Name, code, type, class, or trait"
+            :placeholder="t('tableCards.playerSearch')"
             @keydown.stop
           />
         </label>
-        <p v-if="debugAddCardLoading" class="debug-add-card-status">Loading player cards…</p>
+        <p v-if="debugAddCardLoading" class="debug-add-card-status">{{ t('tableCards.playerLoading') }}</p>
         <p v-if="debugAddCardError" class="debug-add-card-error">{{ debugAddCardError }}</p>
         <div v-else class="debug-add-card-results">
           <button
@@ -1344,7 +1359,7 @@ function closeHand() {
             @click="debugAddCardToHand(card)"
           >
             <span>{{ debugCardLabel(card) }}</span>
-            <small>{{ card.cardType }} · {{ card.classSymbols.join(', ') || 'Neutral' }}</small>
+            <small>{{ dbCards.getDbCard(debugCardCode(card))?.type_name ?? card.cardType }} · {{ debugCardClasses(card) }}</small>
           </button>
         </div>
         <button type="button" @click="showDebugAddCard = false">{{ $t('close') }}</button>
@@ -1431,7 +1446,7 @@ function closeHand() {
               key="as-if-in-hand-cards"
               class="special-hand-cards"
               :cards="asIfInHandCards"
-              label="Out of play cards playable as if in hand"
+              :label="t('tableCards.asIfInHand')"
               placement="top"
               :game="game"
               :playerId="playerId"
@@ -1489,11 +1504,11 @@ function closeHand() {
 
         </transition-group>
         <div class="hand-debug-actions" v-if="debug.active">
-          <button type="button" @click="openDebugAddCard">+ Card to hand</button>
-          <button v-if="customCardsEnabled" type="button" @click="showCustomCardPicker = true">+ Custom card</button>
+          <button type="button" @click="openDebugAddCard">{{ t('tableCards.toHand') }}</button>
+          <button v-if="customCardsEnabled" type="button" @click="showCustomCardPicker = true">{{ t('tableCards.custom') }}</button>
           <button type="button" :disabled="investigator.hand.length === 0" @click="discardRandom">{{ $t('debug.hand.discardRandom') }}</button>
         </div>
-        <div v-if="investigator.handSize" class="hand-size" :class="handSizeClasses" :current-length="totalHandSize">{{ t('handSize') }}: {{totalHandSize}}/{{investigator.handSize}}</div>
+        <div v-if="investigator.handSize" class="hand-size" :class="handSizeClasses" :current-length="totalHandSize">{{ t('tableCards.handSize', { label: t('handSize'), count: totalHandSize, limit: investigator.handSize }) }}</div>
       </div>
     </div>
     <div
@@ -1514,7 +1529,7 @@ function closeHand() {
         class="hand-debug-mobile"
       >
         <button class="hand-debug-add-button" type="button" @click.stop="openDebugAddCard">
-          + Card
+          {{ t('tableCards.add') }}
         </button>
         <button
           class="hand-debug-add-button"
@@ -1529,7 +1544,7 @@ function closeHand() {
         v-show="handAreaPointerEvents === 'auto'"
         class="hand-close-button"
         type="button"
-        aria-label="Close hand"
+        :aria-label="t('tableCards.closeHand')"
         @click.stop="closeHand"
       >
         <XMarkIcon aria-hidden="true" />
@@ -1539,8 +1554,8 @@ function closeHand() {
         class="hand-sticky-toggle"
         type="button"
         :aria-pressed="stickyHand"
-        :aria-label="stickyHand ? 'Disable sticky hand' : 'Enable sticky hand'"
-        :title="stickyHand ? 'Disable sticky hand' : 'Enable sticky hand'"
+        :aria-label="stickyHand ? t('tableCards.unpinHand') : t('tableCards.pinHand')"
+        :title="stickyHand ? t('tableCards.unpinHand') : t('tableCards.pinHand')"
         @click.stop="toggleStickyHand"
       >
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -1566,7 +1581,7 @@ function closeHand() {
             key="as-if-in-hand-cards"
             class="special-hand-cards"
             :cards="asIfInHandCards"
-            label="Out of play cards playable as if in hand"
+            :label="t('tableCards.asIfInHand')"
             placement="top"
             :game="game"
             :playerId="playerId"

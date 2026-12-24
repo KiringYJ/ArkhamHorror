@@ -7,6 +7,7 @@ import type { Read } from '@/arkham/types/Question';
 import type { FlavorText } from '@/arkham/types/FlavorText';
 import { MessageType } from '@/arkham/types/Message';
 import Token from '@/arkham/components/Token.vue';
+import { useQuestionLabels } from '@/arkham/useQuestionLabels'
 import { useI18n } from 'vue-i18n';
 import FormattedEntry from '@/arkham/components/FormattedEntry.vue';
 import CardImage from '@/arkham/components/CardImage.vue';
@@ -32,11 +33,7 @@ const choose = (idx: number) => {
 }
 const { t } = useI18n()
 
-const maybeFormat = function(body: string) {
-  return body.startsWith("$") ? t(tformat(body.split(' ')[0])) : body
-}
-
-const tformat = (t:string) => t.startsWith("$") ? t.slice(1) : t
+const { label: optionLabel, plainLabel: maybeFormat } = useQuestionLabels(props)
 
 const drownedCityTaskCards: Record<string, string> = {
   noPlaceLikeHome: '11753a',
@@ -189,7 +186,7 @@ const flippableCard = (cardCode: string) => {
       <div class="entry">
         <h1
           v-if="question.flavorText.title"
-          v-html="formatContent(maybeFormat(question.flavorText.title))"
+          v-html="optionLabel(question.flavorText.title)"
         ></h1>
         <section v-if="focusedChaosTokens.length > 0" class="focused-tokens">
           <Token v-for="(focusedToken, index) in focusedChaosTokens" :key="index" :token="focusedToken" :playerId="playerId" :game="game" @choose="() => {}" />
@@ -215,7 +212,7 @@ const flippableCard = (cardCode: string) => {
               class="no-overlay task-card-image"
               :alt="maybeFormat(selectedTaskChoice.label)"
             />
-            <span v-else>Select a task to preview its card.</span>
+            <span v-else>{{ t('tableCards.taskPreview') }}</span>
           </div>
         </aside>
         <div class="options">
@@ -229,7 +226,7 @@ const flippableCard = (cardCode: string) => {
                 >
                 <i class="option"></i>
                 <span class="choice-content">
-                  <span class="choice-label" v-html="formatContent(maybeFormat(readChoice.label))"></span>
+                  <span class="choice-label" v-html="optionLabel(readChoice.label)"></span>
                   <span
                     v-if="drownedCityTaskRecommendation(readChoice.label)"
                     class="choice-subtext"
@@ -244,7 +241,7 @@ const flippableCard = (cardCode: string) => {
                 >
                 <i class="option"></i>
                 <span class="choice-content">
-                  <span class="choice-label" v-html="formatContent(maybeFormat(readChoice.label))"></span>
+                  <span class="choice-label" v-html="optionLabel(readChoice.label)"></span>
                   <span
                     v-if="drownedCityTaskRecommendation(readChoice.label)"
                     class="choice-subtext"
@@ -261,7 +258,7 @@ const flippableCard = (cardCode: string) => {
           class="confirm-task-button"
           :disabled="!selectedTaskChoice.canConfirm"
           @click="confirmDrownedCityTask"
-        >Confirm</button>
+        >{{ t('tableCards.confirm') }}</button>
       </div>
     </div>
   </div>

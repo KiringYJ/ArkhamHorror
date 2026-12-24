@@ -206,7 +206,7 @@ const scenarioIcon = computed(() => {
           </div>
           <Prompt
             v-if="deleting && deleteGame"
-            prompt="Are you sure you want to delete this game?"
+            :prompt="$t('gameRow.confirmDelete')"
             :yes="deleteGame"
             :no="() => (deleting = false)"
           />

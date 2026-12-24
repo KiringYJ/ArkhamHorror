@@ -6,10 +6,10 @@ import * as ArkhamGame from '@/arkham/types/Game';
 import { pendingDraws } from '@/arkham/pendingDraws';
 import { isCollectionSearch } from '@/arkham/collectionSearch';
 import { choiceRequiresModal } from '@/arkham/types/Message';
-import { formatContent, imgsrc } from '@/arkham/helpers';
+import { imgsrc } from '@/arkham/helpers';
+import { useQuestionLabels } from '@/arkham/useQuestionLabels'
 import { cardImage } from '@/arkham/cardImages';
 import { toCardContents } from '@/arkham/types/Card';
-import { handleEmbeddedI18n } from '@/arkham/i18n';
 import { QuestionType } from '@/arkham/types/Question';
 import Draggable from '@/components/Draggable.vue';
 import Question from '@/arkham/components/Question.vue';
@@ -251,9 +251,7 @@ const amountsLabel = computed(() => {
   return null
 })
 
-const label = function(body: string) {
-  return formatContent(handleEmbeddedI18n(body, t))
-}
+const { label } = useQuestionLabels(props)
 
 const skillTestResults = computed(() => props.game.skillTestResults)
 
@@ -279,7 +277,7 @@ const title = computed(() => {
 
   if (question.value && question.value.tag === QuestionType.READ) {
     if (question.value.flavorText.title) {
-      return handleEmbeddedI18n(question.value.flavorText.title, t)
+      return question.value.flavorText.title
     }
 
     return t("Story")
@@ -287,14 +285,14 @@ const title = computed(() => {
 
   if (question.value && question.value.tag === QuestionType.CHOOSE_ONE_WIZARD) {
     if (question.value.flavorText.title) {
-      return handleEmbeddedI18n(question.value.flavorText.title, t)
+      return question.value.flavorText.title
     }
 
     return t("Choose")
   }
 
   if (question.value && question.value.tag === QuestionType.DROP_DOWN) {
-    return t("Choose one")
+    return t("ChooseOne")
   }
 
 
@@ -385,7 +383,7 @@ const title = computed(() => {
       :class="{ 'cthulhu-enact-card--ready': cthulhuRevealReady }"
       :style="cthulhuRevealStyle"
       type="button"
-      :aria-label="`Enact card ${cthulhuDeckChoice.cardCode}`"
+      :aria-label="t('tableCards.enact', { code: cthulhuDeckChoice.cardCode })"
       @click="choose(cthulhuDeckChoice.index)"
     >
       <span class="cthulhu-enact-card-inner">

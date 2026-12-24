@@ -10,7 +10,7 @@ import { chaosTokenImage, customTokenKey, type TokenFace } from '@/arkham/types/
 import { chaosTokenEffectKey, symbolChaosTokenFaces } from '@/arkham/types/Scenario';
 import { Game } from '@/arkham/types/Game';
 import { Enemy } from '@/arkham/types/Enemy';
-import { Modifier, cannotCommitCardsToWords } from '@/arkham/types/Modifier';
+import { Modifier, cannotCommitKey } from '@/arkham/types/Modifier';
 import { ChaosTokenFaceEffect, SkillTest, chaosTokenEffectParts } from '@/arkham/types/SkillTest';
 import { AbilityLabel, AbilityMessage, Message } from '@/arkham/types/Message'
 import Draggable from '@/components/Draggable.vue';
@@ -521,7 +521,7 @@ const adjustDebugSkillValue = (event: MouseEvent, direction: 1 | -1) => {
       <div v-if="modifiers.length > 0" class="modifiers">
         <div v-for="(modifier, idx) in modifiers" :key="idx" class="modifier" :class="{ 'sideways': modifier.source.tag === 'InvestigatorSource' }" :data-image-id="modifierSource(modifier)">
           <template v-if="modifier.type.tag === 'CannotCommitCards'">
-            <span>{{cannotCommitCardsToWords(modifier.type)}}</span>
+            <span>{{ t(cannotCommitKey(modifier.type.contents)) }}</span>
           </template>
           <template v-if="modifier.type.tag === 'Difficulty'">
             <span><template v-if="modifier.type.contents >= 0">+</template>{{modifier.type.contents}}</span>

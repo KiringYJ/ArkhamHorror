@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { computed } from 'vue'
 import { Dropdown } from 'floating-vue'
 import { type Card, cardImage, toCardContents, asCardCode } from '@/arkham/types/Card'
@@ -22,6 +23,7 @@ export type StackIndicatorGroup = {
   }[]
 }
 
+const { t } = useI18n()
 const props = defineProps<{
   label: string
   current: number
@@ -50,22 +52,24 @@ const pips = computed<PipState[]>(() => {
   })
 })
 
+const numberedLabel = (number: number) => t('tableCards.numbered', { label: props.label, number })
+
 const popoverGroups = computed<StackIndicatorGroup[]>(() => {
   if (props.groups) return props.groups
 
   return [
     ...props.completedCards.map((card, i) => ({
-      label: `${props.label} ${i + 1}`,
+      label: numberedLabel(i + 1),
       state: 'completed' as const,
       images: [{ src: imgsrc(cardImage(card)), back: backImageFor(card), passed: true }],
     })),
     {
-      label: `${props.label} ${props.current}`,
+      label: numberedLabel(props.current),
       state: 'current' as const,
       images: [{ src: props.currentImage, current: true }],
     },
     ...props.remainingCards.map((card, i) => ({
-      label: `${props.label} ${props.current + i + 1}`,
+      label: numberedLabel(props.current + i + 1),
       state: 'remaining' as const,
       images: [{ src: imgsrc(cardImage(card)) }],
     })),
@@ -87,8 +91,8 @@ const currentPosition = computed(() => {
 })
 
 const tooltip = computed(() => {
-  const base = `${props.label} ${currentPosition.value} / ${pips.value.length}`
-  return expandable.value ? `${base} — click to view deck` : base
+  const position = { label: props.label, current: currentPosition.value, total: pips.value.length }
+  return expandable.value ? t('tableCards.viewDeck', position) : t('tableCards.progress', position)
 })
 </script>
 
@@ -125,7 +129,7 @@ const tooltip = computed(() => {
             class="stack-popover__group-label"
             :class="{ 'stack-popover__group-label--hidden': group.images.length === 1 }"
           >
-            {{ group.label }} ×{{ group.images.length }}
+            {{ t('tableCards.groupSize', { label: group.label, count: group.images.length }) }}
           </div>
           <div class="stack-popover__group-cards">
             <StackPopoverCard

@@ -3301,10 +3301,12 @@ onUnmounted(() => {
       <div v-else class="game-main">
         <div v-if="showTheSilenceModal" class="the-silence-modal-backdrop">
           <div class="the-silence-modal" role="dialog" aria-modal="true" aria-labelledby="the-silence-modal-title">
-            <img class="the-silence-modal__agenda no-overlay" :src="imgsrc('cards/10652.avif')" alt="The Silence" />
+            <img class="the-silence-modal__agenda no-overlay" :src="imgsrc('cards/10652.avif')" :alt="t('scenarioControls.silence')" />
             <div class="the-silence-modal__body">
-              <h2 id="the-silence-modal-title">The Silence</h2>
-              <p>If you look at the Cosmic Emissary enemy for more than 15 seconds at a time, you are <strong>driven insane</strong>.</p>
+              <h2 id="the-silence-modal-title">{{ t('scenarioControls.silence') }}</h2>
+              <i18n-t keypath="scenarioControls.silenceEffect" tag="p" scope="global">
+                <template #insane><strong>{{ t('scenarioControls.insane') }}</strong></template>
+              </i18n-t>
               <div class="the-silence-modal__actions">
                 <button type="button" class="the-silence-modal__confirm" @click="continueUI">{{ $t('ok') }}</button>
               </div>
@@ -3325,7 +3327,7 @@ onUnmounted(() => {
                 :class="{ 'cthulhu-revelation-card': isCthulhuDeckReveal }"
                 :role="isCthulhuDeckReveal ? 'button' : undefined"
                 :tabindex="isCthulhuDeckReveal ? 0 : undefined"
-                :aria-label="isCthulhuDeckReveal ? `${format(gameCard.title)}. Click to enact.` : undefined"
+                :aria-label="isCthulhuDeckReveal ? t('scenarioControls.enactCard', { title: format(gameCard.title) }) : undefined"
                 @click="isCthulhuDeckReveal && continueUI()"
                 @keydown.enter="isCthulhuDeckReveal && continueUI()"
                 @keydown.space.prevent="isCthulhuDeckReveal && continueUI()"
@@ -3338,7 +3340,7 @@ onUnmounted(() => {
                 />
                 <img v-else :src="imgsrc('backs/back_encounter.jpg')" class="card back" />
               </div>
-              <span v-if="isCthulhuDeckReveal" class="cthulhu-revelation-hint">Click to enact</span>
+              <span v-if="isCthulhuDeckReveal" class="cthulhu-revelation-hint">{{ t('scenarioControls.enact') }}</span>
               <button v-else @click="continueUI">{{ $t('ok') }}</button>
             </div>
           </div>
@@ -4017,71 +4019,6 @@ onUnmounted(() => {
 header {
   display: flex;
   flex-direction: column;
-}
-
-.invite-link {
-  flex: 1;
-  input {
-    font-size: 1.3em;
-    width: 60%;
-    border-right: 0;
-    border-radius: 3px 0 0 3px;
-    padding: 5px;
-  }
-  button {
-    font-size: 1.3em;
-    border-radius: 0 3px 3px 0;
-    padding: 5px 10px;
-    position: relative;
-
-    &:before {
-      content: '';
-      display: none;
-      position: absolute;
-      z-index: var(--z-index-9998);
-      top: 35px;
-      left: 15px;
-      width: 0;
-      height: 0;
-
-      border-left: 5px solid transparent;
-      border-right: 5px solid transparent;
-      border-bottom: 5px solid rgba(0, 0, 0, 0.72);
-    }
-
-    &:after {
-      content: 'Copied!';
-      display: none;
-      position: absolute;
-      z-index: var(--z-index-9999);
-      top: var(--nav-height);
-      left: -37px;
-      width: 114px;
-      height: 36px;
-
-      color: #fff;
-      font-size: 10px;
-      line-height: 36px;
-      text-align: center;
-
-      background: rgba(0, 0, 0, 0.72);
-      border-radius: 3px;
-    }
-
-    &:active,
-    &:focus {
-      outline: none;
-
-      &:hover {
-        background-color: #eee;
-
-        &:before,
-        &:after {
-          display: block;
-        }
-      }
-    }
-  }
 }
 
 .button-link {

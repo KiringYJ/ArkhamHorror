@@ -1,9 +1,13 @@
 <script lang="ts" setup>
+import { useChaosFaceLabel } from '@/arkham/chaosFaceLabel'
 import { ChaosToken, chaosTokenImage } from '@/arkham/types/ChaosToken';
+import { useI18n } from 'vue-i18n'
 import { computed } from 'vue';
 import { imgsrc } from '@/arkham/helpers';
 import { Game } from '@/arkham/types/Game';
 import * as ArkhamGame from '@/arkham/types/Game';
+
+const faceLabel = useChaosFaceLabel()
 
 const props = withDefaults(defineProps<{
   game: Game
@@ -19,12 +23,11 @@ const image = computed(() => chaosTokenImage(props.token.face))
 const treatedAsFaces = computed(() =>
   (props.token.modifiedFaces ?? []).filter((face) => face !== props.token.face)
 )
-const faceLabel = (face: string) => face
-  .replace(/Token$/, '')
-  .replace(/([a-z])([A-Z])/g, '$1 $2')
-const treatmentLabel = computed(() =>
-  `${faceLabel(props.token.face)} is treated as ${treatedAsFaces.value.map(faceLabel).join(' and ')}`
-)
+const { t } = useI18n()
+const treatmentLabel = computed(() => t('chaosBagChoice.treatedAs', {
+  face: faceLabel(props.token.face),
+  faces: treatedAsFaces.value.map(faceLabel).join(t('chaosBagChoice.join')),
+}))
 const choices = computed(() => ArkhamGame.choices(props.game, props.playerId))
 
 const revealedTokenAction = computed(() => {

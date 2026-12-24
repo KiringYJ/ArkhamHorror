@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useChaosFaceLabel } from '@/arkham/chaosFaceLabel'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Draggable from '@/components/Draggable.vue'
@@ -11,6 +12,8 @@ import { asCardCode } from '@/arkham/types/Card'
 import { useCardStore } from '@/stores/cards'
 import { scenarioTokenBagsFor, useDebug } from '@/arkham/debug'
 import TokenBagDebug from '@/arkham/components/debug/TokenBag.vue'
+
+const faceLabel = useChaosFaceLabel()
 
 const props = defineProps<{ game: Game }>()
 const emit = defineEmits<{ close: [] }>()
@@ -28,7 +31,7 @@ const bags = computed(() => [
     const instance = props.game.cards[story.cardId]
     const code = instance ? asCardCode(instance) : story.art
     const card = cards.cards.find(card => card.cardCode === code)
-    const bagNames: Record<string, string> = { '06078': 'Infestation Bag', '10524': 'Predation Bag' }
+    const bagNames: Record<string, string> = { '06078': t('chaosBagChoice.infestation'), '10524': t('chaosBagChoice.predation') }
     const label = bagNames[code.replace(/^c(?=\d)/, '')] ?? (card ? fullName(card.name) : code)
     return [{ id: `story:${story.id}`, label, bag, bagKey: undefined, storyId: story.id }]
   }),
@@ -59,11 +62,11 @@ watch(() => props.game.id, () => { selected.value = 'chaos' })
       </div>
       <div v-if="active" class="custom-bag">
         <img v-for="token in displayedTokens" :key="token.id" class="bag-token"
-          :src="chaosTokenImage(token.face)" :alt="token.face" :title="token.face" />
+          :src="chaosTokenImage(token.face)" :alt="faceLabel(token.face)" :title="faceLabel(token.face)" />
       </div>
       <slot v-else />
       <section v-if="active && debug.active" :key="active.id" class="bag-debug">
-        <h3>Debug bag controls</h3>
+        <h3>{{ t('tableCards.bagControls') }}</h3>
         <TokenBagDebug :game-id="game.id" :bag="active.bag" :bag-key="active.bagKey" :story-id="active.storyId" />
       </section>
     </div>

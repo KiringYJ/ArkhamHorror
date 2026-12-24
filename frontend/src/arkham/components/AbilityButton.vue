@@ -9,9 +9,9 @@ import { proxyOriginId, sourceKey, type Source } from '@/arkham/types/Source';
 import type { Action } from '@/arkham/types/Action';
 import { actionsToList } from '@/arkham/types/Action';
 import { MessageType } from '@/arkham/types/Message';
-import { replaceIcons, formatContent } from '@/arkham/helpers';
+import { replaceIcons } from '@/arkham/helpers';
 import { homebrewActionScope } from '@/arkham/homebrewData';
-import { handleI18n } from '@/arkham/i18n';
+import { useQuestionLabels } from '@/arkham/useQuestionLabels';
 import { useI18n } from 'vue-i18n';
 
 const { t, te } = useI18n()
@@ -27,6 +27,7 @@ const props = withDefaults(defineProps<{
 }>(), { tooltipIsButtonText: false, showMove: true, hostHasSwarm: false, iconOnly: false })
 
 const ability = computed<Ability | null>(() => "ability" in props.ability ? props.ability.ability : null)
+const { label, markupLabel } = useQuestionLabels(props)
 
 const attributes = computed(() => {
   if (ability.value && ability.value.target) {
@@ -40,10 +41,9 @@ const attributes = computed(() => {
 })
 
 const tooltip = computed(() => {
-  var body = ability.value && ability.value.tooltip
+  const body = ability.value?.tooltip
   if (body) {
-    body = body.startsWith("$") ? handleI18n(body, t) : body
-    const content = replaceIcons(body).replace(/_([^_]*)_/g, '<b>$1</b>')
+    const content = replaceIcons(markupLabel(body)).replace(/_([^_]*)_/g, '<b>$1</b>')
     return { content, html: true }
   }
 
@@ -116,7 +116,7 @@ const isBasicAbility = computed(() => ability.value?.basic === true)
 const basicIcon = replaceIcons("{perPlayer}")
 
 const isButtonText = computed(() => {
-  return (props.tooltipIsButtonText && tooltip.value) || (tooltip.value && tooltip.value.content == "Use True Magick")
+  return !!tooltip.value && (props.tooltipIsButtonText || ability.value?.tooltip === "Use True Magick")
 })
 
 const isAction = (action: Action) => {
@@ -193,11 +193,6 @@ const isFight = computed(() => isAction("Fight"))
 const isEvade = computed(() => isAction("Evade"))
 const isEngage = computed(() => isAction("Engage"))
 
-const tformat = (t:string) => t.startsWith("$") ? t.slice(1) : t
-const maybeFormat = function(body: string) {
-  return body.startsWith("$") ? handleI18n(tformat(body), t) : body
-}
-
 /* A homebrew campaign names its own actions in its own locale scope, so that
 text can live with the rest of the campaign rather than in the core locale. */
 const actionLabel = (action: Action) => {
@@ -217,12 +212,12 @@ const abilityLabel = computed(() => {
       const actionIcons = cost ? replaceIcons("{action}".repeat(totalActionCost(cost))) : ''
       const labelled = labelType.value
       if (labelled?.tag === "ConstantReaction" || labelled?.tag === "CustomizationReaction") {
-        return `${actionIcons}${labelled.label}`
+        return `${actionIcons}${label(labelled.label)}`
       }
       return actionIcons
     }
     if (props.ability.ability.displayAs === 'DisplayAsCard') {
-      return props.ability.ability.tooltip ? formatContent(maybeFormat(props.ability.ability.tooltip)) : ''
+      return props.ability.ability.tooltip ? label(props.ability.ability.tooltip) : ''
     }
   }
 
@@ -273,16 +268,12 @@ const abilityLabel = computed(() => {
     return t('Objective')
   }
 
-  if (labelType.value?.tag === "CustomizationReaction") {
-    return labelType.value.label
-  }
-
-  if (labelType.value?.tag === "ConstantReaction") {
-    return labelType.value.label
+  if (labelType.value?.tag === "CustomizationReaction" || labelType.value?.tag === "ConstantReaction") {
+    return label(labelType.value.label)
   }
 
   if (labelType.value?.tag === "ServitorAbility") {
-    return labelType.value.action
+    return actionLabel(labelType.value.action)
   }
 
   if (labelType.value?.tag === "ReactionAbility") {
@@ -316,7 +307,7 @@ const abilityLabel = computed(() => {
 const abilitySkillSection = computed(() => isButtonText.value ? null : abilityString.value)
 const display = computed(() => !(isAction("Move") && ability.value?.index === 104) || props.showMove)
 const showSwarmHostWarning = computed(() => props.hostHasSwarm && isFight.value)
-const swarmHostWarningTooltip = 'This host cannot be defeated while it has swarm cards attached.'
+const swarmHostWarningTooltip = computed(() => t('tableCards.swarmProtection'))
 
 const isZeroedActionAbility = computed(() => {
   if (!ability.value) {

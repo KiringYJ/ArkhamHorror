@@ -11,28 +11,19 @@ type CardMatcher
   | { tag: 'CardWithOddNumberOfWordsInTitle' }
   | { tag: 'CardWithOddSkillIcons' }
 
-export function cardMatcherToWords(m: CardMatcher): string {
+export function cannotCommitKey(m: CardMatcher): string {
   switch (m.tag) {
     case 'CardWithType':
-      switch (m.contents) {
-        case 'SkillType':
-          return " Skill cards"
-        default:
-          return " Unknown card type"
-      }
+      return m.contents === 'SkillType' ? 'modifier.cannotCommitSkills' : 'modifier.cannotCommitSpecified'
     case 'AnyCard':
-      return " cards"
+      return 'modifier.cannotCommitCards'
     case 'CardWithOddNumberOfWordsInTitle':
-      return " cards with odd number of words in title"
+      return 'modifier.cannotCommitOddTitle'
     case 'CardWithOddSkillIcons':
-      return " cards with odd skill icons"
+      return 'modifier.cannotCommitOddIcons'
     default:
-      return " specified cards"
+      return 'modifier.cannotCommitSpecified'
   }
-} 
-
-export function cannotCommitCardsToWords(m: { tag: 'CannotCommitCards', contents: CardMatcher }): string {
-  return "Cannot commit" + cardMatcherToWords(m.contents)
 }
 
 export type ModifierType

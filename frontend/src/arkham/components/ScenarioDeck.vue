@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { useI18n } from 'vue-i18n'
 import { computed, type ComputedRef } from 'vue';
 import { useDebug } from '@/arkham/debug';
 import type { Card } from '@/arkham/types/Card';
@@ -19,6 +20,7 @@ export interface Props {
 
 
 const debug = useDebug()
+const { t, te } = useI18n()
 const props = defineProps<Props>()
 const choices = computed(() => ArkhamGame.choices(props.game, props.playerId))
 const emits = defineEmits<{
@@ -52,7 +54,11 @@ const revealedCards = computed(() => props.deck[1].map(card =>
     ? { ...card, contents: { ...card.contents, isFlipped: false } }
     : card
 ))
-const showCards = () => emits('show', revealedCards, props.deck[0], false)
+const deckTitle = computed(() => {
+  const key = `tableDecks.${props.deck[0]}`
+  return te(key) || te(key, 'en') ? t(key) : props.deck[0]
+})
+const showCards = () => emits('show', revealedCards, deckTitle.value, false)
 const homebrewDisplay = computed(() => homebrewScenarioDeckDisplay(props.deck[0]))
 
 const homebrewBack = computed(() => {
@@ -134,15 +140,11 @@ const topOfDiscardImage = computed(() => {
 const deckLabel = computed(() => {
   switch(props.deck[0]) {
     case 'CultistDeck':
-      return "Cultists"
     case 'LunaticsDeck':
-      return "Lunatics"
     case 'MonstersDeck':
-      return "Monsters"
     case 'LeadsDeck':
-      return "Leads"
     case 'SummitDeck':
-      return "Summit"
+      return deckTitle.value
     default:
       return null
   }
