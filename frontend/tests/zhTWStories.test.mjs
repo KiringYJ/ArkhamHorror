@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readdirSync } from 'node:fs'
+import { existsSync, readdirSync } from 'node:fs'
 import { after, before, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { createServer } from 'vite'
@@ -49,10 +49,13 @@ function checkTree(source, translated, path) {
 test('zh-tw loads every campaign, standalone guide and community scenario without English fallback', async () => {
   const campaigns = readdirSync(new URL('../src/locales/en/', import.meta.url), {withFileTypes:true})
     .filter(d => d.isDirectory() && !['gameBoard', 'narratives'].includes(d.name)).map(d => d.name)
-  const { homebrewMessages } = await server.ssrLoadModule('/src/locales/homebrew.ts')
+  const homebrew = readdirSync(new URL('../homebrew/', import.meta.url))
+    .filter(name => existsSync(new URL(`../homebrew/${name}/locales/en`, import.meta.url)))
+    .map(name => name.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase()))
+  for (const scope of homebrew) assert.ok(english[scope], scope)
   const otherGuides = readdirSync(new URL('../src/locales/zh-tw/guides/', import.meta.url))
     .filter(file => file.endsWith('.json')).map(file => file.slice(0, -5))
-  const scopes = new Set([...campaigns, ...otherGuides, ...Object.keys(homebrewMessages('en'))])
+  const scopes = new Set([...campaigns, ...otherGuides, ...homebrew])
   for (const scope of scopes) checkTree(english[scope], zhTW[scope], scope)
   assert.deepEqual(zhTW.returnToTheForgottenAge, zhTW.theForgottenAge)
   const table = zhTW.standalone.theBlobThatAteEverything.specialRules[4].body

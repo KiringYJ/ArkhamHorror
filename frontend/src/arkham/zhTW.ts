@@ -1,5 +1,7 @@
 import type { ArkhamDBCard } from '@/stores/dbCards'
 import { loadLocaleMessages, normalizeIconPlaceholders } from '@/locales/messages'
+import cardUrl from '@/locales/zh-tw-cards.json?url'
+import { reloadIfMissingAsset } from '@/chunkRecovery'
 
 // A local web build may explicitly include reviewed data. Nothing fetches a
 // third-party database at runtime. The reproducible native catalog only sees
@@ -16,11 +18,21 @@ type Supplement = {
 const additions = import.meta.glob<Supplement>('/translation-private/zh-tw.generated.json', { import: 'default' })
 const load = Object.values(additions)[0]
 
+// Keep the translation data out of executable JS. A hashed URL lets the browser
+// cache it alongside the game assets. Node-side rendering has no HTTP origin.
+async function cardContributions(): Promise<Array<{ code: string, fields: Row, replaceIfContains?: string }>> {
+  if (import.meta.env.SSR) return (await import('@/locales/zh-tw-cards.json')).default
+  const response = await fetch(cardUrl)
+  if (!response.ok) {
+    reloadIfMissingAsset(response.status)
+    throw new Error(`Card translations unavailable (HTTP ${response.status})`)
+  }
+  return response.json()
+}
+
 export async function applyZhTWCards(cards: ArkhamDBCard[]) {
   // Other languages do not need to download the zh-tw card supplement.
-  const [{ default: contributions }, supplement] = await Promise.all([
-    import('@/locales/zh-tw-cards.json'), load?.(),
-  ])
+  const [contributions, supplement] = await Promise.all([cardContributions(), load?.()])
   const gaps = new Map<string, { fields: Row, replaceIfContains?: string }>(
     contributions.map(entry => [entry.code, entry])
   )

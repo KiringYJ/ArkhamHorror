@@ -31,5 +31,5 @@ export default {
     campaigns: catalogTitles(campaigns.campaignNames),
     scenarios: catalogTitles(campaigns.scenarioNames),
   },
-  ...homebrewMessages('zh-tw'),
+  ...homebrewMessages(import.meta.glob('@homebrew/*/locales/zh-tw/*.json', { eager: true, import: 'default' })),
 }

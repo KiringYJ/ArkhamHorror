@@ -4,19 +4,16 @@
 // the campaign id, e.g. circus-ex-mortis for :circus-ex-mortis) camelCases to
 // the message scope (circusExMortis, matching the backend campaignI18n scope);
 // every JSON file in its locale folder is shallow-merged into that scope.
-const modules = import.meta.glob('@homebrew/*/locales/*/*.json', { eager: true }) as Record<
-  string,
-  { default: Record<string, unknown> }
->
-
-export function homebrewMessages(locale = 'en'): Record<string, Record<string, unknown>> {
+// Keep the eager globs inside each language module. A shared eager glob would
+// make even English-only clients download every homebrew translation.
+export function homebrewMessages(modules: Record<string, Record<string, unknown>>) {
   const out: Record<string, Record<string, unknown>> = {}
   for (const [path, mod] of Object.entries(modules)) {
     const match = path.match(/\/([^/]+)\/locales\/([^/]+)\/[^/]+\.json$/)
-    if (!match || !match[1] || match[2] !== locale) continue
+    if (!match?.[1]) continue
     const parts = match[1].split('-')
     const scope = (parts[0] ?? '') + parts.slice(1).map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join('')
-    out[scope] = { ...(out[scope] ?? {}), ...mod.default }
+    out[scope] = { ...out[scope], ...mod }
   }
   return out
 }
