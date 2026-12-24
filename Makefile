@@ -31,7 +31,7 @@ V2_KUBECONFIG  ?= $(CURDIR)/terraform/kubeconfig
 V2_NAMESPACE   ?= arkham
 V2_DEPLOYMENT  ?= arkham-web
 V2_PLATFORM    ?= linux/amd64
-# Hosting deployments can supply their own AUTH_COOKIE_DOMAIN build argument.
+# Hosting deployments can supply their own SHARED_LOGIN_DOMAIN build argument.
 V2_BUILD_ARGS  ?=
 V2_BUILDER     ?= arkham-multiarch
 V2_BUILDKITD_CONFIG ?= $(CURDIR)/infra/buildkitd.toml

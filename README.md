@@ -179,6 +179,13 @@ if old browser tabs need bundles from earlier releases. Missing bundles
 otherwise return 404. Artwork uploads with `make sync-images` require distinct
 `V2_ASSET_BUCKET` (public) and `V2_ORIGINALS_BUCKET` (private) destinations.
 
+Sign-in cookies are scoped to the current hostname by default. To share sign-in
+across subdomains, build the Docker image with
+`--build-arg SHARED_LOGIN_DOMAIN=example.com` or pass that flag in
+`V2_BUILD_ARGS` for a Make deployment. Direct frontend builds use
+`VITE_SHARED_LOGIN_DOMAIN`. This public setting is compiled into the frontend.
+Enable it only for a parent domain whose subdomains are all trusted.
+
 To fetch images locally, use the `fetch-images` Docker service.
 Once fetched, restart with `docker compose restart web` and the app will switch to local images.
 

@@ -5,8 +5,8 @@ FROM node:26.7.0-alpine@sha256:aadf416b2cdce311a8811ba3f0608a61b77dbf997500e2eaf
 ENV LC_ALL=C.UTF-8
 
 ARG ASSET_HOST=""
-# Use a domain-wide sign-in cookie in production and a host-only cookie for self-hosting.
-ARG AUTH_COOKIE_DOMAIN=""
+# Set a parent domain only when sign-in should be shared across its subdomains.
+ARG SHARED_LOGIN_DOMAIN=""
 
 RUN mkdir -p \
   /opt/arkham/src/backend/arkham-api \
@@ -22,7 +22,7 @@ COPY ./frontend /opt/arkham/src/frontend
 COPY ./contracts /opt/arkham/src/contracts
 COPY ./backend/arkham-api/i18n-emitted-keys.json /opt/arkham/src/backend/arkham-api/i18n-emitted-keys.json
 ENV VITE_ASSET_HOST=${ASSET_HOST}
-ENV VITE_AUTH_COOKIE_DOMAIN=${AUTH_COOKIE_DOMAIN}
+ENV VITE_SHARED_LOGIN_DOMAIN=${SHARED_LOGIN_DOMAIN}
 RUN env -i HOME=/nonexistent PATH=/usr/local/bin:/usr/bin:/bin /usr/local/bin/node scripts/locale-catalog/generator-launcher.mjs generate.mjs
 RUN /usr/local/bin/node /usr/local/lib/node_modules/npm/bin/npm-cli.js run build
 # The image copies `dist` out of this stage, so the catalog is verified here and

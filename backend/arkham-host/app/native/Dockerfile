@@ -2,7 +2,7 @@
 # The launcher supplies the game image. The interface target can build alone.
 ARG GAME=scratch
 FROM node:26.7.0-alpine@sha256:aadf416b2cdce311a8811ba3f0608a61b77dbf997500e2eafe781b51f6a0b019 AS interface
-ENV LC_ALL=C.UTF-8 VITE_ASSET_HOST="" VITE_AUTH_COOKIE_DOMAIN="" VITE_DEFAULT_LANGUAGE="zh-tw"
+ENV LC_ALL=C.UTF-8 VITE_ASSET_HOST="" VITE_SHARED_LOGIN_DOMAIN="" VITE_DEFAULT_LANGUAGE="zh-tw"
 WORKDIR /opt/arkham/src/frontend
 COPY --from=game-source /frontend/package.json /frontend/tsconfig.json /frontend/vite.config.js /frontend/eslint.config.js /frontend/package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci --ignore-scripts --prefer-offline

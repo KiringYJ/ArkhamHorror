@@ -1,12 +1,11 @@
-// The sign-in token lives in a cookie on the parent domain so other
-// arkhamhorror.app subdomains share the login. localStorage is
-// the fallback: tokens saved before the cookie existed load from there.
+// The sign-in cookie can be shared across subdomains when a parent domain
+// is configured. Tokens saved before the cookie existed load from localStorage.
 const KEY = 'arkham-token'
 const MAX_AGE = 60 * 60 * 24 * 365
 
-// e.g. ".arkhamhorror.app" in production; unset locally, where a cookie on
-// localhost is already visible to every port
-const cookieDomain = import.meta.env.VITE_AUTH_COOKIE_DOMAIN || ''
+// Leave the domain unset for a host-only cookie. Cookies are shared across
+// ports on the same host.
+const cookieDomain = import.meta.env.VITE_SHARED_LOGIN_DOMAIN || ''
 
 function cookieAttributes(maxAge: number): string {
   const domain = cookieDomain ? `; Domain=${cookieDomain}` : ''
