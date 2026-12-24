@@ -41,10 +41,16 @@ try {
     if ($rebuild -or -not (Test-Path -LiteralPath $manager -PathType Leaf)) {
         Write-Output 'Building the Haskell host manager...'
         Push-Location -LiteralPath 'backend/arkham-host'
+        $previousEncoding = [Console]::OutputEncoding
         try {
+            # Stack diagnostics can contain characters outside the Windows code page.
+            [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
             stack.exe build --copy-bins --local-bin-path bin
             if ($LASTEXITCODE -ne 0) { throw 'Host manager build failed.' }
-        } finally { Pop-Location }
+        } finally {
+            [Console]::OutputEncoding = $previousEncoding
+            Pop-Location
+        }
     }
     & $manager @managerArgs
     exit $LASTEXITCODE
