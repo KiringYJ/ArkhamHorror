@@ -185,6 +185,15 @@ PostgreSQL and imports `setup.sql`. Before starting the API on every launch,
 it applies pending migrations to the local database, including databases
 restored from backup.
 
+Before applying pending migrations to an existing database, the launcher
+saves a verified recovery copy at `backup/pre-migration.pending.dump`.
+Failed starts preserve this copy and both normal backups. After a healthy
+start, the launcher renames it to `backup/pre-migration.dump` and keeps it
+until the next successful shutdown backup. If validation or renaming fails,
+startup stops. Keep the pending file and check available space and backup
+directory permissions. Preserve a copy outside the package if you need to
+return to the earlier version.
+
 The offline database is separate from Docker's database. Its location
 depends on the operating system account, so two copies of the package run
 by the same user can share a live database.
@@ -196,9 +205,10 @@ On normal shutdown the launcher attempts to export the live database to
 `backup/latest.dump` at the package root and rotate the earlier dump to
 `backup/previous.dump`. Check for warning 4006 and verify that the dump
 is current before copying it to a safe location outside the package.
-When the live cluster is missing or invalid, startup tries the latest dump,
-then the previous dump, then a legacy `game/data/pgdata/` cluster before
-initializing a fresh database.
+When the live cluster is missing or invalid, startup tries the pending
+pre-migration dump first, then `latest.dump`, `previous.dump`, and the
+pre-migration archive. If none can be restored, it tries a legacy
+`game/data/pgdata/` cluster before initializing a fresh database.
 
 #### Updating the Linux package
 

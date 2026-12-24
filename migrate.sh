@@ -12,6 +12,15 @@
 #
 set -eu
 
+backup=""
+if [ "$#" -ne 0 ]; then
+  if [ "$#" -ne 2 ] || [ "$1" != "--backup-before-migration" ] || [ -z "$2" ]; then
+    echo "Usage: migrate.sh [--backup-before-migration FILE]" >&2
+    exit 1
+  fi
+  backup="$2"
+fi
+
 PGHOST="${PGHOST:-db}"
 PGUSER="${PGUSER:-arkham_pg_user}"
 PGDATABASE="${PGDATABASE:-arkham-horror-backend}"
@@ -54,6 +63,38 @@ FROM pg_catalog.pg_class c
 JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
 WHERE n.nspname = 'public' AND c.relkind IN ('r','p','f','v','m')")"
 
+applied=""
+if [ "$existed" = "t" ]; then
+  applied="$(q -c "SELECT string_agg(name, ' ') FROM arkham_schema_migrations")"
+fi
+
+backup_before_migration() (
+  umask 077
+  if [ -e "$backup" ] || [ -L "$backup" ]; then
+    # An interrupted upgrade may already have committed changes. Keep its
+    # original recovery point instead of backing up the partial upgrade.
+    [ ! -L "$backup" ] && [ -f "$backup" ] && [ -s "$backup" ] &&
+      pg_restore --file=/dev/null "$backup"
+    return
+  fi
+  tmp="$(mktemp "${backup}.XXXXXX")" || return 1
+  trap 'rm -f "$tmp"' EXIT
+  # Read the data blocks too. A truncated archive can still list its contents.
+  pg_dump -Fc -f "$tmp" && [ -s "$tmp" ] && pg_restore --file=/dev/null "$tmp" &&
+    mv "$tmp" "$backup"
+)
+
+if [ -n "$backup" ] && [ "$relation_count" != "0" ]; then
+  for n in $names; do
+    case " $applied " in *" $n "*) continue ;; esac
+    if ! backup_before_migration; then
+      echo "migrate: unable to save or verify the pre-migration backup: $backup" >&2
+      exit 1
+    fi
+    break
+  done
+fi
+
 if [ "$existed" != "t" ] && [ -f "$ROOT/setup.sql" ] && [ "$relation_count" = "0" ]; then
   echo "==> migrate: empty database — applying baseline setup.sql."
   psql -v ON_ERROR_STOP=1 --single-transaction -q -f "$ROOT/setup.sql"
@@ -72,7 +113,9 @@ if [ "$existed" != "t" ] && [ "${ARKHAM_FORCE_MIGRATIONS:-0}" != "1" ]; then
   q -c "INSERT INTO arkham_schema_migrations(name) VALUES $vals ON CONFLICT DO NOTHING;" >/dev/null
 fi
 
-applied="$(q -c "SELECT string_agg(name, ' ') FROM arkham_schema_migrations")"
+if [ "$existed" != "t" ]; then
+  applied="$(q -c "SELECT string_agg(name, ' ') FROM arkham_schema_migrations")"
+fi
 count=0
 for n in $names; do
   case " $applied " in *" $n "*) continue ;; esac

@@ -126,6 +126,9 @@ jobs:
         test -n "${pg_bin}"
         "${pg_bin}/postgres" --version
         echo "ARKHAM_TEST_PG_BIN=${pg_bin}" >> "${GITHUB_ENV}"
+    - name: Check offline database recovery
+      working-directory: ${{ github.workspace }}
+      run: python3 -B offline/scripts/test_migration_backups.py -v
     - name: Check disposable PostgreSQL launcher
       working-directory: ${{ github.workspace }}
       env:

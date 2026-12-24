@@ -76,6 +76,8 @@ BACKUP_DIR="$SCRIPT_DIR/../backup"
 PG_DUMP_FILE="$BACKUP_DIR/latest.dump"
 PG_DUMP_PREV="$BACKUP_DIR/previous.dump"
 PG_DUMP_TMP="$BACKUP_DIR/latest.dump.tmp"
+PG_DUMP_PENDING="$BACKUP_DIR/pre-migration.pending.dump"
+PG_DUMP_BEFORE="$BACKUP_DIR/pre-migration.dump"
 PG_DUMP_LOG="$DATA_DIR/pg_dump.log"
 PG_RESTORE_LOG="$DATA_DIR/pg_restore.log"
 VERSION_FILE="$PGDATA_OS_PARENT/pgdata_version"
@@ -234,12 +236,12 @@ warn_localhost_fallback_if_needed() {
 _CLEANUP_ON_EXIT=0
 _STARTUP_SUCCEEDED=0
 _cleanup_on_exit() {
-    release_start_lock
     if [ "$_CLEANUP_ON_EXIT" = "1" ]; then
         _CLEANUP_ON_EXIT=0          # Prevent re-triggering if do_stop itself fails
         warn "Startup did not finish; cleaning up any started services ..."
-        do_stop 2>/dev/null || true
+        (do_stop startup-failed) 2>/dev/null || true
     fi
+    release_start_lock
 }
 trap '_cleanup_on_exit' EXIT
 
@@ -354,7 +356,7 @@ cluster_is_valid() {
 dump_file_is_valid() {
     local dump_file="$1"
     [ -s "$dump_file" ] || return 1
-    pg_restore_cmd -l "$dump_file" > /dev/null 2>&1
+    pg_restore_cmd --file=/dev/null "$dump_file" 2>/dev/null
 }
 
 database_exists() {
@@ -397,7 +399,16 @@ backup_database_dump() {
 
     date +%s > "$VERSION_FILE"
     date +%s > "$VERSION_FILE_LOCAL"
+    rm -f "$PG_DUMP_BEFORE" || warn "Could not remove the superseded pre-migration backup"
     info "Database backup written to $PG_DUMP_FILE"
+}
+
+archive_pending_migration_backup() {
+    [ -e "$PG_DUMP_PENDING" ] || [ -L "$PG_DUMP_PENDING" ] || return 0
+    if [ -L "$PG_DUMP_PENDING" ] || [ ! -f "$PG_DUMP_PENDING" ] || ! dump_file_is_valid "$PG_DUMP_PENDING" ||
+       [ -d "$PG_DUMP_BEFORE" ] || ! mv -f "$PG_DUMP_PENDING" "$PG_DUMP_BEFORE"; then
+        die 2007 "Unable to archive $PG_DUMP_PENDING. Preserve the file and check backup permissions and available space."
+    fi
 }
 
 start_postgres() {
@@ -821,7 +832,9 @@ do_stop() {
     fi
     # Back up and stop only this package's PostgreSQL process.
     if get_pg_pid >/dev/null; then
-        backup_database_dump || true
+        if [ "${1:-}" != startup-failed ] && [ ! -e "$PG_DUMP_PENDING" ] && [ ! -L "$PG_DUMP_PENDING" ]; then
+            backup_database_dump || true
+        fi
         pg_ctl -D "$PG_DATA" -m fast -w stop || die 4004 "PostgreSQL did not stop"
         info "PostgreSQL stopped"
     fi
@@ -915,9 +928,6 @@ do_start() {
         fi
     done
 
-    # Enable cleanup protection: from here until startup fully succeeds, any abnormal exit triggers do_stop automatically
-    _CLEANUP_ON_EXIT=1
-
     # macOS: sign all binaries + clear quarantine (only performed at startup)
     ensure_macos_signing
 
@@ -931,14 +941,17 @@ do_start() {
 
     if ! acquire_start_lock; then
         wait_for_existing_startup || die 2010 "Another startup is already in progress"
-        _CLEANUP_ON_EXIT=0
         return 0
     fi
+    # Shut down partial startup while still holding the lock on failure.
+    _CLEANUP_ON_EXIT=1
 
     # ── Handle force_init.dump: forced re-initialization from a user-supplied dump ──
     local FORCE_INIT_DUMP="$BACKUP_DIR/force_init.dump"
     local is_fresh=0
     if [ -f "$FORCE_INIT_DUMP" ]; then
+        # An explicitly restored database starts a new migration attempt.
+        archive_pending_migration_backup
         info "Detected force_init.dump; will re-initialize the database cluster ..."
 
         # If the current cluster is valid, export a backup as old.dump before destroying it
@@ -990,8 +1003,8 @@ do_start() {
         [ -e "$PG_DATA" ] && cleanup_invalid_cluster "$PG_DATA"
 
         local restored=0
-        # Try latest.dump first, then fall back to previous.dump
-        for _dump_candidate in "$PG_DUMP_FILE" "$PG_DUMP_PREV"; do
+        # A pending checkpoint may be newer than the normal shutdown backups.
+        for _dump_candidate in "$PG_DUMP_PENDING" "$PG_DUMP_FILE" "$PG_DUMP_PREV" "$PG_DUMP_BEFORE"; do
             [ "$restored" = "1" ] && break
             if dump_file_is_valid "$_dump_candidate"; then
                 if restore_database_from_dump "$_dump_candidate"; then
@@ -1018,6 +1031,7 @@ do_start() {
                 date +%s > "$VERSION_FILE_LOCAL"
             fi
         fi
+        archive_pending_migration_backup
     fi
 
     # Check and repair pgdata permissions (PostgreSQL requires 0700 or 0750)
@@ -1059,6 +1073,7 @@ do_start() {
     info "Checking database migrations ..."
     PGHOST=127.0.0.1 PGPORT="$PG_PORT" PGUSER="$PG_USER" PGDATABASE="$PG_DB" \
         PGSSLMODE=disable ARKHAM_FORCE_MIGRATIONS=0 sh "$DATA_DIR/migrate.sh" \
+        --backup-before-migration "$PG_DUMP_PENDING" \
         >> "$DATA_DIR/psql.log" 2>&1 \
         || die 2007 "Database migration failed" "$DATA_DIR/psql.log"
 
@@ -1106,6 +1121,8 @@ do_start() {
     if ! is_pg_running;  then die 3004 "PostgreSQL crashed after startup" "$PG_LOG"; fi
     if ! is_api_running; then die 3005 "arkham-api crashed after startup" "$DATA_DIR/arkham-api.log"; fi
     if ! is_nginx_running; then die 3006 "nginx crashed after startup" "$NGINX_LOG_DIR/error.log"; fi
+
+    archive_pending_migration_backup
 
     # Startup succeeded completely; disable cleanup protection
     _CLEANUP_ON_EXIT=0
