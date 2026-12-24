@@ -28,6 +28,41 @@ All artifacts committed to a repository must be written in English: code, commen
 - Do not add dependencies, services, code generators, plugins, marketplace entries, or global configuration without an explicit project decision.
 - Treat project-local instructions as authoritative over generic guidance when they conflict.
 
+## PowerShell and WSL execution
+
+- When invoking Linux commands from PowerShell, always use `wsl.exe --exec`.
+  Distribution options go before `--exec`. Never substitute `--` for `--exec`.
+  WSL management commands such as `wsl.exe --list --verbose` are exempt.
+- Prefer direct executable invocation with separate arguments. For multiline
+  commands, use a standalone script via `wsl.exe --exec bash <script>` with
+  explicit arguments. Avoid inline `bash -c` and `bash -lc` command strings.
+  Never use them for destructive operations.
+- Never rely on quoting alone to prevent premature variable expansion across
+  runtimes. Apply these rules during setup, testing, cleanup, recovery and
+  failure handling. All isolation and cleanup safeguards still apply.
+
+## Safe test isolation and cleanup
+
+- Never compose destructive operations across shells or interpreters. Keep
+  target selection, validation and removal in one process. When crossing a
+  runtime boundary, use a standalone script with explicit argument values.
+  Never interpolate paths into command strings, eval or deferred shell code.
+- Prefer an explicit test data directory and a scoped temporary directory
+  API. The creator owns cleanup. Check creation succeeded before running
+  tests or registering cleanup. Retain the exact directory and its identity.
+- Never recursively delete a home, profile, workspace root, filesystem root
+  or shared temporary root. Never use HOME, USERPROFILE, a working directory
+  or another environment variable as the cleanup target. A child process
+  may receive an isolated environment, but cleanup must never derive its
+  scope from that environment or fall back to real user data.
+- Before recursive cleanup, verify the canonical absolute target is the
+  same directory created by this run and a strict descendant of the intended
+  temporary parent. Reject empty, ambiguous, redirected or replaced targets.
+  Never follow symlinks, junctions or other redirects outside the owned tree.
+- Apply the same checks on failure, interruption and exit. If isolation or
+  ownership is uncertain, skip the unsafe operation, preserve the files and
+  report the issue. Test failure paths with disposable fixtures only.
+
 ## Standard Work Loop
 
 1. Read `AGENTS.md` and follow its pointer to `AI_AGENT_GUIDE.md`.
@@ -289,6 +324,8 @@ Apply these defaults only to installed skills. A routing entry does not enable a
 | --- | --- | --- |
 | `commit-workflow` | `peripheral` | Parent-bound tool |
 | `guardrail-authoring` | `mixed` | Leader workflow |
+| `knowledge-audit` | `mixed` | Leader workflow |
+| `codebase-gardening` | `mixed` | Leader workflow |
 | `linus-review` | `mixed` | Bounded child |
 | `loop-until-done` | `technical` | Leader workflow |
 | `integrate-chatgpt-conversation` | `mixed` | Parent-bound tool |

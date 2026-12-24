@@ -1,0 +1,9 @@
+# Instruction ablation
+
+Use for a requested experiment or the instruction evaluation stage of a full run. Keep production files untouched. If isolated sessions, budget or independent assessment are unavailable, report the missing capability and a proposed protocol.
+
+1. Select one or two representative tasks with objective checks. Freeze the starting snapshot, scoring rubric, critical failures, minimum worthwhile improvement and allowed regression before seeing outputs. Include a task where the disputed instruction might matter.
+2. Compare current context (A), domain guidance only (B), minimal entry point without optional guidance (C) and the proposed revision (D). Preserve mandatory policies and permissions in every arm. Hold implementation, tests, model settings, tool access and resource limits constant. Separate simultaneous enforcement changes into another experiment.
+3. Budget tasks × arms × repetitions. Three fresh trials per arm per task are a pilot. Randomize order, reset workspace and conversation each time, and prevent cross-arm access. Record actual instruction loads and file reads when observable, hidden context, costs, time and interventions. Mark contamination or unavailable telemetry.
+4. Run identical checks. Remove arm labels and identifying metadata from randomized outputs. Have an independent evaluator, preferably a different model, score correctness, regressions, policy violations and unnecessary changes before revealing assignments. Disclose any failed blinding.
+5. Compare D to A per task and report failures and variability alongside cost. Use B and C to investigate dependence on context. Small samples, confounding or missing exposure evidence can leave the result inconclusive. Never infer equivalence from a tie or retire a rare safeguard based on non-use. Recommend checks for recurring failures.

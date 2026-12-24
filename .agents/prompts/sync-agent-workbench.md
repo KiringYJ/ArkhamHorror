@@ -152,7 +152,7 @@ Use only registered names. A compact list of names expands as follows.
 | `portable_prompts` | `prompts/<name>.md` |
 | `portable_skills` | `skills/<name>/SKILL.md` |
 
-Accept older `name: {path: ...}` maps per section. Templates always use explicit paths. Reject duplicate names, invalid entries, unsafe paths and symlinked managed resources. Compact names consist of lowercase letters and digits in hyphen-separated groups. Only module names may have multiple such components joined by `/`. Use the same rules as `skills/sync-agent-workbench/scripts/managed_paths.rb`. Keep this file beside both Ruby helpers when running them.
+Accept older `name: {path: ...}` maps per section. Each portable skill path must end in the exact filename `SKILL.md` so migration and mirror verification use the same entry point. Templates always use explicit paths. Reject duplicate names, invalid entries, unsafe paths and symlinked managed resources. Compact names consist of lowercase letters and digits in hyphen-separated groups. Only module names may have multiple such components joined by `/`. Use the same rules as `skills/sync-agent-workbench/scripts/managed_paths.rb`. Keep this file beside both Ruby helpers when running them.
 
 `legacy_prompts` lists former names for migration only. Never install or refresh these compatibility pointers. Existing downstream copies remain subject to the normal classification and confirmation rules. Direct users of retired prompts to their canonical skills. Report unavailable replacements if portable skills are disabled.
 
@@ -185,7 +185,15 @@ Lockfile shape:
   "manifestDigest": "sha256:<digest>",
   "profile": "base",
   "syncMode": "full|guide-only|entrypoints-only|portable-workflows|repair",
-  "targets": { "guide": true, "portable_prompts": true, "portable_skills": true },
+  "targets": {
+    "guide": true,
+    "claude": true,
+    "codex": true,
+    "antigravity": true,
+    "opencode": true,
+    "portable_prompts": true,
+    "portable_skills": true
+  },
   "scopes": {
     "guide": { "resolvedCommit": "<sha>", "manifestDigest": "sha256:<digest>", "lastReconciledAt": "<iso-8601>" },
     "entrypoints": { "resolvedCommit": "<sha>", "manifestDigest": "sha256:<digest>", "lastReconciledAt": "<iso-8601>" },
@@ -336,16 +344,18 @@ Rewrite `.agent-workbench.lock.json` only after all selected writes/deletes comp
 
 ## Profile and module resolution
 
-1. For a missing config, resolve `templates/agent-workbench.yaml.tpl` in memory with `profile: base` unless the user selects another profile. Persist it only during full sync, guide-only sync or repair. Keep existing project selections unless the user requests changes. Apply the mode-specific migrations above before inheriting defaults. Do not accept or synthesize an alias for `workspace-config`.
+1. Keep the saved profile unless the user requests a change. If no profile is set, use the user's named profile, choose a registered profile from project evidence when explicitly delegated, or default to `base`. Report the choice and its basis. For a missing config, apply the selection to `templates/agent-workbench.yaml.tpl` in memory. Persist it only during full sync, guide-only sync or repair. Apply the mode-specific migrations above before inheriting defaults. Do not accept or synthesize an alias for `workspace-config`.
 2. Resolve the selected profile through the manifest. Follow `extends` recursively, rejecting cycles, missing inputs and unregistered names. If resolution fails, report the affected scope and leave its outputs and baseline unchanged.
 3. Build the ordered module list, keeping the first occurrence of each name:
    - parent profile modules
    - child profile modules
    - explicit `modules:` additions from the project (default `[]`)
-4. Merge `targets` by key in the same order, ending with the project overrides (default `{}`). Values must be booleans. An explicit `false` always overrides an inherited `true`. Use this effective map everywhere below, including the ledger. Never write expanded defaults back into project settings or prune explicit entries from older configurations.
+4. Validate each profile's and the project's `targets` as a mapping of booleans before merging, including values overridden later. Merge by key in the same order, ending with the project overrides (default `{}`). An explicit `false` always overrides an inherited `true`. Use this effective map everywhere below, including the ledger. Never write expanded defaults back into project settings or prune explicit entries from older configurations.
 5. Intersect the selected mode with effective targets. Gate guide composition on `guide`, OpenCode and Codex configuration on their respective targets, bindings on their platform, prompts on `portable_prompts` and skills on `portable_skills`. A Claude skill mirror requires both `portable_skills` and `claude`. Preserve disabled outputs and report broken dependencies such as enabled loaders pointing to a missing guide. Never enable a target implicitly.
 
 ## AI_AGENT_GUIDE.md generation
+
+Always preserve marked manual blocks. Ignore the legacy `preserve.manual_blocks` setting without rewriting it. Warn if it is set to anything other than boolean `true`, including `false`. No setting authorizes dropping manual content.
 
 Generate `AI_AGENT_GUIDE.md` from `templates/AI_AGENT_GUIDE.md.tpl`.
 

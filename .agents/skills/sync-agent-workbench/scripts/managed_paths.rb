@@ -42,7 +42,11 @@ module AgentWorkbench
             raise Error, "manifest #{section}.#{name} must define a path"
           end
 
-          [name, normalize_path(entry.fetch("path"))]
+          path = normalize_path(entry.fetch("path"))
+          if section == "portable_skills" && File.basename(path) != "SKILL.md"
+            raise Error, "manifest #{section}.#{name} must point to SKILL.md"
+          end
+          [name, path]
         end
       end
 
@@ -52,6 +56,14 @@ module AgentWorkbench
                  else "a sequence of names or a mapping"
                  end
       raise Error, "manifest #{section} must be #{expected}"
+    end
+
+    def validated_targets(config, source)
+      targets = config.fetch("targets", {})
+      raise Error, "#{source} targets must be a mapping" unless targets.is_a?(Hash)
+      raise Error, "#{source} targets must be booleans" unless targets.values.all? { |v| v == true || v == false }
+
+      targets
     end
 
     # Project targets override the nearest profile, then its ancestors.
@@ -65,8 +77,7 @@ module AgentWorkbench
       profiles = manifest_paths(manifest, "profiles", required: false)
       name = config.fetch("profile", "base") unless profiles.empty?
       raise Error, "missing profile name" if !profiles.empty? && name.nil?
-      targets = config.fetch("targets", {})
-      raise Error, "targets must be a mapping" unless targets.is_a?(Hash)
+      targets = validated_targets(config, "project")
       seen = []
       until name.nil?
         raise Error, "profile cycle at #{name}" if seen.include?(name)
@@ -74,13 +85,11 @@ module AgentWorkbench
         path = safe_join(source_root, profiles.fetch(name) { raise Error, "unknown profile: #{name}" })
         raise Error, "symlinked profile: #{name}" if symlink_component?(path, source_root)
         profile = YAML.safe_load_file(path)
-        unless profile.is_a?(Hash) && profile.fetch("targets", {}).is_a?(Hash)
-          raise Error, "invalid profile: #{name}"
-        end
-        targets = profile.fetch("targets", {}).merge(targets)
+        raise Error, "invalid profile: #{name}" unless profile.is_a?(Hash)
+
+        targets = validated_targets(profile, "profile #{name}").merge(targets)
         name = profile["extends"]
       end
-      raise Error, "targets must be booleans" unless targets.values.all? { |v| v == true || v == false }
       config.merge("targets" => targets)
     rescue Psych::Exception, SystemCallError => e
       raise Error, e.message
