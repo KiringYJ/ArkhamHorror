@@ -24,7 +24,8 @@ from jsonschema.validators import validator_for
 from referencing import Registry, Resource
 
 ROOT = Path(__file__).resolve().parents[1]
-FRONTEND_DATA = ROOT / "frontend" / "src" / "arkham" / "data"
+SCENARIO_IMPORTS = "frontend/src/arkham/data/scenarios.ts"
+DECK_RESTRICTIONS = "frontend/src/arkham/deckRestrictions.ts"
 BACKEND_CATALOG = ROOT / "backend" / "arkham-api" / "data" / "campaign-catalog.json"
 SCHEMA_PATH = ROOT / "contracts" / "schemas" / "campaign-catalog.schema.json"
 NAME_REGISTRY = ROOT / "frontend" / "src" / "locales" / "en" / "gameBoard" / "catalogNames.json"
@@ -42,18 +43,7 @@ RETURN_TO_CAMPAIGN_SOURCES = (
 )
 EXPECTED_RETURN_TO_CAMPAIGN_IDS = {"50", "51", "52", "53", "54"}
 
-DATA_SOURCES = (
-    "frontend/src/arkham/data/campaigns.json",
-    "frontend/src/arkham/data/scenarios.ts",
-    "frontend/src/arkham/data/side-stories.json",
-    "frontend/src/arkham/deckRestrictions.ts",
-    *RETURN_TO_CAMPAIGN_SOURCES,
-)
 GAME_BOARD_MESSAGES = "frontend/src/locales/en/gameBoard/gameBoard.ts"
-GENERATOR_SOURCES = (
-    "scripts/build-campaign-catalog.py",
-    "scripts/strict_json.py",
-)
 
 _NAME_RE = re.compile(r"^import\s+(\w+)\s+from\s+'@/arkham/data/([^']+\.json)'", re.MULTILINE)
 _SPREAD_RE = re.compile(r"\.\.\.(\w+)")
@@ -137,13 +127,6 @@ def source_bytes(relative: str) -> bytes:
     return path.read_bytes()
 
 
-def source_digest_entries(paths: list[str] | tuple[str, ...]) -> list[dict[str, str]]:
-    return [
-        {"path": path, "sha256": sha256_hex(source_bytes(path))}
-        for path in sorted(paths)
-    ]
-
-
 def validate_id(kind: str, value: object) -> str:
     require(isinstance(value, str) and _ID_RE.fullmatch(value), f"{kind} id must be an identifier string, got {value!r}")
     return value
@@ -209,7 +192,7 @@ def add_name(registry: dict, key: str, value: str) -> None:
 
 
 def parse_scenario_imports() -> list[str]:
-    text = (FRONTEND_DATA / "scenarios.ts").read_text(encoding="utf-8")
+    text = source_bytes(SCENARIO_IMPORTS).decode("utf-8")
     imports = {var: path for var, path in _NAME_RE.findall(text)}
     require(imports, "scenarios.ts declared no JSON imports")
     spreads = _SPREAD_RE.findall(text)
@@ -242,7 +225,7 @@ def parse_quoted_code_list(scenario_id: str, raw_codes: str) -> list[str]:
 
 
 def parse_required_investigator_codes() -> dict[str, list[str]]:
-    text = source_bytes("frontend/src/arkham/deckRestrictions.ts").decode("utf-8")
+    text = source_bytes(DECK_RESTRICTIONS).decode("utf-8")
     block_match = re.search(r"const\s+challengeScenarioInvestigators\s*:[^{]+\{(?P<body>.*?)\n\}", text, re.S)
     require(block_match, "deckRestrictions.ts declared no challengeScenarioInvestigators map")
     body = block_match.group("body")
@@ -269,8 +252,8 @@ def parse_required_investigator_codes() -> dict[str, list[str]]:
     return result
 
 
-def parse_return_to_campaign_titles() -> dict[str, str]:
-    result: dict[str, str] = {}
+def parse_return_to_campaign_titles() -> dict[str, tuple[str, str]]:
+    result: dict[str, tuple[str, str]] = {}
     title_re = re.compile(r'CampaignId\s+"(?P<id>[0-9]+)"\)\s*\n\s*"(?P<title>(?:[^"\\]|\\.)*)"')
     for relative in RETURN_TO_CAMPAIGN_SOURCES:
         text = source_bytes(relative).decode("utf-8")
@@ -279,7 +262,8 @@ def parse_return_to_campaign_titles() -> dict[str, str]:
         campaign_id = validate_id("Return-to campaign", match.group("id"))
         require(campaign_id in EXPECTED_RETURN_TO_CAMPAIGN_IDS, f"unexpected Return-to campaign id {campaign_id} in {relative}")
         require(campaign_id not in result, f"duplicate Return-to campaign id {campaign_id}")
-        result[campaign_id] = validate_name(f"Return-to campaign {campaign_id}", ast.literal_eval(f'"{match.group("title")}"'))
+        title = validate_name(f"Return-to campaign {campaign_id}", ast.literal_eval(f'"{match.group("title")}"'))
+        result[campaign_id] = (relative, title)
     require(
         set(result) == EXPECTED_RETURN_TO_CAMPAIGN_IDS,
         "Return-to campaign definitions must cover ids 50-54 "
@@ -289,10 +273,9 @@ def parse_return_to_campaign_titles() -> dict[str, str]:
     return result
 
 
-def campaign_catalog(registry: dict) -> list[dict]:
+def campaign_catalog(registry: dict, return_to_campaign_titles: dict[str, str]) -> list[dict]:
     raw = read_json("frontend/src/arkham/data/campaigns.json")
     require(isinstance(raw, list) and raw, "campaigns.json must be a non-empty array")
-    return_to_campaign_titles = parse_return_to_campaign_titles()
     seen: set[str] = set()
     campaigns = []
     for item in raw:
@@ -411,36 +394,52 @@ def side_story_catalog(registry: dict, required_investigator_codes: dict[str, li
 def build_catalog() -> tuple[dict, dict]:
     scenario_paths = parse_scenario_imports()
     registry: dict = {}
-    campaigns = campaign_catalog(registry)
+    return_to = parse_return_to_campaign_titles()
+    campaigns = campaign_catalog(registry, {cid: title for cid, (_, title) in return_to.items()})
     scenarios = scenario_catalog(registry, scenario_paths)
     required_investigator_codes = parse_required_investigator_codes()
     side_stories = side_story_catalog(registry, required_investigator_codes)
 
-    data_source_paths = sorted({*DATA_SOURCES, *scenario_paths})
-    data_entries = [(path, source_bytes(path)) for path in data_source_paths]
-    generator_entries = [(path, source_bytes(path)) for path in GENERATOR_SOURCES]
+    # Only the extracted values in mixed-purpose modules feed this catalog.
+    # Keep the ordered import list and code lists, but ignore map key order.
+    json_paths = {
+        "frontend/src/arkham/data/campaigns.json",
+        "frontend/src/arkham/data/side-stories.json",
+        *scenario_paths,
+    }
+    data_entries = [(path, source_bytes(path)) for path in json_paths]
+    data_entries.append((SCENARIO_IMPORTS, canonical_bytes(scenario_paths)))
+    ordered_codes = dict(sorted(required_investigator_codes.items()))
+    data_entries.append((DECK_RESTRICTIONS, canonical_bytes(ordered_codes)))
+    for cid, (path, title) in return_to.items():
+        data_entries.append((path, canonical_bytes({"id": cid, "title": title})))
     schema_entries = [("contracts/schemas/campaign-catalog.schema.json", SCHEMA_PATH.read_bytes())]
     provenance_basis = {
         "generator": GENERATOR_NAME,
         "generatorVersion": GENERATOR_VERSION,
         "schemaVersion": SCHEMA_VERSION,
         "dataSourcesSha256": fileset_digest(data_entries),
-        "generatorSha256": fileset_digest(generator_entries),
+        "generatorSha256": sha256_hex(f"{GENERATOR_NAME}@{GENERATOR_VERSION}".encode("utf-8")),
         "schemasSha256": fileset_digest(schema_entries),
     }
-    provenance_sha = sha256_hex(canonical_bytes(provenance_basis))
-    catalog = {
-        "schemaVersion": SCHEMA_VERSION,
-        "catalogRevision": f"1.{provenance_sha[:32]}",
+    body = {
         "endpoint": ENDPOINT,
         "digestAlgorithm": "sha256",
         "campaigns": campaigns,
         "scenarios": scenarios,
         "sideStories": side_stories,
+    }
+    # The HTTP validator must also change when generator behavior changes the
+    # served data without any changes to the inputs or generator version.
+    provenance_sha = sha256_hex(canonical_bytes({**provenance_basis, **body}))
+    catalog = {
+        "schemaVersion": SCHEMA_VERSION,
+        "catalogRevision": f"1.{provenance_sha[:32]}",
+        **body,
         "provenance": {
             **provenance_basis,
             "sha256": provenance_sha,
-            "sources": source_digest_entries(data_source_paths),
+            "sources": [{"path": path, "sha256": sha256_hex(data)} for path, data in sorted(data_entries)],
         },
     }
     output_sha = sha256_hex(canonical_bytes(catalog))
@@ -502,7 +501,7 @@ def assert_name_keys_resolve_in_registry(catalog: dict, registry: dict, *, sourc
 
 
 def assert_return_to_campaign_titles_match_backend(catalog: dict, registry: dict) -> None:
-    expected = parse_return_to_campaign_titles()
+    expected = {cid: title for cid, (_, title) in parse_return_to_campaign_titles().items()}
     messages = {"catalogNames": registry}
     for campaign in catalog.get("campaigns", []):
         require(isinstance(campaign, dict), "self-test campaign entries must be objects")
@@ -604,18 +603,39 @@ def run_self_test() -> None:
     with with_source_override(GAME_BOARD_MESSAGES, renamed_mount.encode("utf-8")):
         expect_system_exit("renamed catalogNames gameBoard mount", assert_game_board_mounts_catalog_names)
 
-    # A web data edit must move the provenance that feeds the catalog revision.
+    # Editing unrelated code in a source module must leave both files intact.
+    for path in (SCENARIO_IMPORTS, DECK_RESTRICTIONS, *RETURN_TO_CAMPAIGN_SOURCES):
+        comment = b"\n-- unrelated change\n" if path.endswith(".hs") else b"\n// unrelated change\n"
+        with with_source_override(path, source_bytes(path) + comment):
+            unchanged, names = build_catalog()
+            require(
+                canonical_bytes(unchanged) == canonical_bytes(catalog) and canonical_bytes(names) == canonical_bytes(registry),
+                f"self-test failure: an unrelated edit to {path} changed generated artifacts",
+            )
+
+    # Exercise the actual generator, including both the per-source records
+    # and the revision that the backend exposes as an HTTP validator.
     campaign_path = "frontend/src/arkham/data/campaigns.json"
-    original = source_bytes(campaign_path)
-    mutated = original.replace(b"The Night of the Zealot", b"The Night of the Zealot!", 1)
-    require(mutated != original, "self-test could not mutate the campaign source title")
-    source_paths = [entry["path"] for entry in catalog["provenance"]["sources"]]
-    original_entries = [(path, source_bytes(path)) for path in source_paths]
-    mutated_entries = [(path, mutated if path == campaign_path else source_bytes(path)) for path in source_paths]
-    require(
-        fileset_digest(original_entries) != fileset_digest(mutated_entries),
-        "self-test failure: a web data name change did not move the source digest",
-    )
+    original_digests = {entry["path"]: entry["sha256"] for entry in catalog["provenance"]["sources"]}
+    for path, before, after in (
+        (campaign_path, b"The Night of the Zealot", b"The Night of the Zealot!"),
+        (DECK_RESTRICTIONS, b"['08007', '90062']", b"['08007', '90063']"),
+        (RETURN_TO_CAMPAIGN_SOURCES[0], b"Return to the Night of the Zealot", b"Return to the Night of the Zealot!"),
+        (SCENARIO_IMPORTS, b", ...theDunwichLegacy", b""),
+    ):
+        original = source_bytes(path)
+        mutated = original.replace(before, after, 1)
+        require(mutated != original, f"self-test could not mutate {path}")
+        with with_source_override(path, mutated):
+            changed, names = build_catalog()
+            assert_generated_name_keys_resolve(changed, names)
+        changed_digests = {entry["path"]: entry["sha256"] for entry in changed["provenance"]["sources"]}
+        require(
+            changed["catalogRevision"] != catalog["catalogRevision"]
+            and changed["provenance"]["dataSourcesSha256"] != catalog["provenance"]["dataSourcesSha256"]
+            and changed_digests[path] != original_digests[path],
+            f"self-test failure: a catalog data change in {path} did not move the source digests and revision",
+        )
 
     malformed_campaigns = copy.deepcopy(read_json(campaign_path))
     require(isinstance(malformed_campaigns, list) and malformed_campaigns, "self-test expected campaigns array")
@@ -623,7 +643,7 @@ def run_self_test() -> None:
     with with_source_override(campaign_path, canonical_bytes(malformed_campaigns)):
         expect_system_exit("malformed input", build_catalog)
 
-    deck_restrictions_path = "frontend/src/arkham/deckRestrictions.ts"
+    deck_restrictions_path = DECK_RESTRICTIONS
     deck_restrictions = source_bytes(deck_restrictions_path).decode("utf-8")
     missing_map = deck_restrictions.replace("const challengeScenarioInvestigators", "const missingChallengeScenarioInvestigators", 1)
     require(missing_map != deck_restrictions, "self-test could not remove challengeScenarioInvestigators map")
