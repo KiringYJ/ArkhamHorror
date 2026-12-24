@@ -27,7 +27,9 @@ import System.FilePath
 import System.IO (IOMode(..), withBinaryFile)
 import System.IO.Error (catchIOError, isDoesNotExistError)
 #ifndef mingw32_HOST_OS
-import System.Posix.Files (setFileMode)
+import Data.Bits ((.&.))
+import System.Posix.Files (fileGroup, fileMode, fileOwner, getFileStatus, setFileMode)
+import System.Posix.User (getEffectiveUserID)
 #endif
 import System.Process (StdStream(..))
 import Verify qualified
@@ -112,9 +114,31 @@ openStack application directory notify = do
 initialize :: FilePath -> FilePath -> (String -> IO ()) -> Bool -> Images.Images -> IO Stack
 initialize application directory notify test picked = do
   let config = directory </> "config"
-  mapM_ (createDirectoryIfMissing True . (directory </>)) ["config","img","backups"]
+  mapM_ (createDirectoryIfMissing True . (directory </>)) ["config","backups"]
 #ifndef mingw32_HOST_OS
   setFileMode config 0o700
+  -- The web container may own an existing custom directory. Never change
+  -- its permissions or assume it belongs to the parent directory's group.
+  if test then createDirectoryIfMissing True (directory </> "img") else do
+    let art = directory </> "img"
+        custom = art </> "custom"
+        checkDirectory path = do
+          linked <- pathIsSymbolicLink path
+          when linked $ problem "圖片資料夾不能是符號連結。"
+    existing <- doesDirectoryExist art
+    unless existing $ createDirectory art
+    checkDirectory art
+    status <- getFileStatus art
+    owner <- getEffectiveUserID
+    -- Repair the private directory made by older Linux launchers.
+    when (not existing || (fileOwner status == owner && fileMode status .&. 0o7777 == 0o700)) $
+      setFileMode art 0o2750
+    present <- doesDirectoryExist custom
+    if present then checkDirectory custom else do
+      createDirectory custom
+      setFileMode custom 0o2770
+#else
+  createDirectoryIfMissing True (directory </> "img")
 #endif
   BS.writeFile (config </> "empty.env") BS.empty
   r <- loadRoom config test
@@ -153,10 +177,16 @@ composeArgs :: Stack -> IO ([(String,String)], [String])
 composeArgs s = do
   active <- readIORef (selected s)
   art <- offline s
+#ifndef mingw32_HOST_OS
+  artGroup <- show . fileGroup <$> getFileStatus (root s </> "img")
+#endif
   let r = room active
       config = root s </> "config"
       path = map (\c -> if isPathSeparator c then '/' else c)
       vars = [("AH_PORT",show (port r)),("AH_DB_FILE",path (config </> "db.txt")),
+#ifndef mingw32_HOST_OS
+              ("AH_ART_GID",artGroup),
+#endif
               ("AH_IMAGES",path (root s </> "img")),("AH_ASSET_MODE",if art then "offline" else "online"),
               ("AH_WEB",Images.web (images active)),("AH_MIGRATE",Images.migrate (images active)),
               ("AH_JWT",jwt r),("AH_DATABASE",db r),("COMPOSE_ANSI","never"),("COMPOSE_MENU","false")]

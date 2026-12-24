@@ -20,7 +20,8 @@ import Network.HTTP.Types (status200)
 import Network.Wai qualified as Wai
 import Network.Wai.Handler.Warp qualified as Warp
 import System.Environment (getEnv, setEnv)
-import System.Posix.Files (setFileMode)
+import Data.Bits ((.&.))
+import System.Posix.Files (fileGroup, fileMode, getFileStatus, setFileMode)
 #endif
 
 check :: String -> Bool -> IO ()
@@ -52,6 +53,16 @@ runTests = do
     && not (validDump "../arkham_20260101_120000_123abc.dump")
     && not (completeBackup "other_arkham_games arkham_players arkham_schema_migrations")
   temp <- getTemporaryDirectory
+  withTempDir temp $ \base -> do
+    reject "replacement directory removed" $ withTempDir base $ \owned -> do
+      renameDirectory owned (base </> "original")
+      createDirectory owned
+      writeFile (owned </> "preserve") "untouched"
+    entries <- listDirectory base
+    case filter ("trial-" `isPrefixOf`) entries of
+      [replacement] -> doesFileExist (base </> replacement </> "preserve")
+        >>= check "replacement file preserved"
+      _ -> fail "Expected a preserved replacement directory"
   withTempDir temp $ \dir -> do
     let open = openStack "app" dir (const (pure ()))
         keyFile = dir </> "config/db.txt"
@@ -65,6 +76,24 @@ runTests = do
     check "secrets absent from state" $
       not (key `B.isInfixOf` response || B.pack (jwt (room original)) `B.isInfixOf` response)
     (vars, args) <- composeArgs live
+#ifndef mingw32_HOST_OS
+    art <- getFileStatus (dir </> "img")
+    custom <- getFileStatus (dir </> "img/custom")
+    config <- getFileStatus (dir </> "config")
+    check "web group can read artwork and write only custom artwork" $
+      lookup "AH_ART_GID" vars == Just (show (fileGroup art))
+      && fileGroup custom == fileGroup art
+      && fileMode art .&. 0o7777 == 0o2750
+      && fileMode custom .&. 0o7777 == 0o2770
+      && fileMode config .&. 0o777 == 0o700
+    setFileMode (dir </> "img") 0o700
+    setFileMode (dir </> "img/custom") 0o755
+    void open
+    repaired <- getFileStatus (dir </> "img")
+    preserved <- getFileStatus (dir </> "img/custom")
+    check "repair legacy private artwork without changing existing uploads" $
+      fileMode repaired .&. 0o7777 == 0o2750 && fileMode preserved .&. 0o7777 == 0o755
+#endif
     check "live Compose and asset defaults" $
       lookup "AH_ASSET_MODE" vars == Just "online" && takeFileName (last args) == "live.yaml"
     writeFile (dir </> "config/offline-assets") ""

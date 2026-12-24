@@ -14,6 +14,8 @@ common settings
     process, ram, text, time, uuid, wai, warp, websockets
   if !os(windows)
     build-depends: unix
+  else
+    c-sources: src/directory_identity.c
   other-modules: Common, Controller, Docker, Images, Stack, Tunnel, Verify
 
 executable arkham-host

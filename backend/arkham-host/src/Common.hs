@@ -1,8 +1,8 @@
-{-# LANGUAGE PackageImports #-}
+{-# LANGUAGE CPP, PackageImports #-}
 module Common where
 
 import Control.Exception
-import Control.Monad (filterM)
+import Control.Monad (filterM, unless)
 import Crypto.Hash (Digest, SHA256, hashlazy)
 import "crypton" Crypto.Random (getRandomBytes)
 import qualified Data.ByteString as BS
@@ -17,6 +17,12 @@ import System.Environment (getEnvironment, lookupEnv)
 import System.FilePath
 import System.Info (os)
 import System.IO
+#ifdef mingw32_HOST_OS
+import Foreign (Ptr, Word32, allocaArray, peekArray)
+import Foreign.C (CWString, CInt(..), withCWString)
+#else
+import qualified System.Posix.Files as Posix
+#endif
 
 data Problem = Problem String | NeedBuild String deriving Show
 instance Exception Problem
@@ -44,12 +50,40 @@ atomic path contents = bracketOnError
     renameFile tmp path
 
 withTempDir :: FilePath -> (FilePath -> IO a) -> IO a
-withTempDir parent = bracket create removeDirectoryRecursive
+withTempDir parent action = do
+  base <- canonicalizePath parent
+  bracket (create base) (cleanup base) (action . fst)
   where
-    create = do
-      path <- (parent </>) . ("trial-" ++) <$> token 12
+    create base = do
+      path <- (base </>) . ("trial-" ++) <$> token 12
       createDirectory path
-      pure path
+      identity <- directoryIdentity path
+      pure (path, identity)
+    cleanup base (path, original) = do
+      resolved <- canonicalizePath path
+      unless (resolved == path && takeDirectory resolved == base && resolved /= base) $
+        problem "暫存資料夾路徑已變更，已保留檔案。"
+      current <- directoryIdentity path
+      unless (current == original) $ problem "暫存資料夾已被替換，已保留檔案。"
+      removeDirectoryRecursive path
+
+-- Never follow a replacement link when checking the directory we created.
+#ifdef mingw32_HOST_OS
+foreign import ccall unsafe "host_directory_identity"
+  directoryId :: CWString -> Ptr Word32 -> IO CInt
+
+directoryIdentity :: FilePath -> IO [Word32]
+directoryIdentity path = withCWString path $ \name -> allocaArray 3 $ \buffer -> do
+  ok <- directoryId name buffer
+  unless (ok /= 0) $ problem "無法確認暫存資料夾的身分，已保留檔案。"
+  peekArray 3 buffer
+#else
+directoryIdentity :: FilePath -> IO (Integer, Integer)
+directoryIdentity path = do
+  status <- Posix.getSymbolicLinkStatus path
+  unless (Posix.isDirectory status) $ problem "暫存資料夾已被替換，已保留檔案。"
+  pure (fromIntegral (Posix.deviceID status), fromIntegral (Posix.fileID status))
+#endif
 
 cleanEnv :: IO [(String,String)]
 cleanEnv = filter safe <$> getEnvironment

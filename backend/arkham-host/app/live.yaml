@@ -3,6 +3,8 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
   web:
+    group_add:
+      - "${AH_ART_GID:-65534}"
     volumes:
       - type: bind
         source: "${AH_IMAGES:?missing image directory}"
