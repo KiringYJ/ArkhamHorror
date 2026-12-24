@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 
-import {computed, ref} from 'vue'
+import {computed} from 'vue'
 import {imgsrc} from '@/arkham/helpers'
 import { type Seal } from '@/arkham/types/Seal'
 

@@ -71,12 +71,6 @@ const blanks = computed<string[]>(() => {
   return sharedTextCatalogue().find((entry) => entry.key === held.key)?.params ?? Object.keys(held.params)
 })
 
-const setParam = (name: string, value: string) => {
-  const held = shared.value
-  if (!held) return
-  emit('update:modelValue', formatSharedLabel(held.key, { ...held.params, [name]: value }))
-}
-
 const setKey = (key: string) => {
   emit('update:modelValue', formatSharedLabel(key, shared.value?.params ?? {}))
   picking.value = false

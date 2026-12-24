@@ -26,7 +26,7 @@ import { type Enemy } from '@/arkham/types/Enemy';
 import { type ConcealedCard } from '@/arkham/types/ConcealedCard';
 import ConcealedCardView from '@/arkham/components/ConcealedCard.vue';
 import { type Position } from '@/arkham/types/Placement';
-import { type Card, cardId, cardImage, referenceCard } from '@/arkham/types/Card';
+import { type Card, cardId, referenceCard } from '@/arkham/types/Card';
 import { TarotCard, tarotCardImage } from '@/arkham/types/TarotCard';
 import { TokenType } from '@/arkham/types/Token';
 import { ModifierType, Hollow } from '@/arkham/types/Modifier';
@@ -1876,7 +1876,6 @@ const doShowCards = (cards: ComputedRef<Card[]>, title: string, isDiscards: bool
   revealingCards.value = revealed
 }
 const showRemovedFromPlay = () => doShowCards(removedFromPlay, t('scenario.removedFromPlay'), true)
-const showDiscards = () => doShowCards(discards, t('scenario.discards'), true)
 const hideCards = () => {
   showCards.ref = noCards
   revealingCards.value = false
@@ -2340,12 +2339,6 @@ const victoryDisplay = computed(() => props.scenario.victoryDisplay)
 
 const isMinimized_SkillTest = ref(false)
 provide('isMinimized_SkillTest', isMinimized_SkillTest)
-function minimize_SkillTest(isMinimized:boolean){
-  if (isMobile) {
-    isMinimized_SkillTest.value = isMinimized
-  }
-}
-
 const blessTokens = computed(() => props.scenario.chaosBag.chaosTokens.filter((t) => t.face === 'BlessToken'
 ).length)
 const curseTokens = computed(() => props.scenario.chaosBag.chaosTokens.filter((t) => t.face === 'CurseToken').length)

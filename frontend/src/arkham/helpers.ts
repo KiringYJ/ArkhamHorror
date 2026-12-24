@@ -20,7 +20,6 @@ interface ImageHelper {
   loaded: Ref<boolean>
 }
 
-const batchSize: number = 1000
 const defaultHelper: ImageHelper = { root: '', digests: new Set(), data: new Map(), loaded: ref(true) }
 const imgHelper: Map<string, ImageHelper> = new Map<string, ImageHelper>([
   ['it', { root: 'ita', digests: new Set(), data: new Map(), loaded: ref(false) }],

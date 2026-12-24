@@ -447,7 +447,6 @@ const tarotCardAbility = (card: TarotCard) => {
 
 const noCards = computed<ArkhamCard.Card[]>(() => [])
 
-// eslint-disable-next-line
 const showCards = reactive<RefWrapper<any>>({ ref: noCards })
 const cardRowTitle = ref("")
 

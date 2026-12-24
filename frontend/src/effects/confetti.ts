@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 // confetti.ts
 // TypeScript port of the provided IIFE module (browser-only).
 // Works in Vue: import confetti, { create, shapeFromPath, shapeFromText } from './confetti'
@@ -635,12 +633,11 @@ function workerMain(global: any, module: any, isWorker: boolean, workerSize: { w
       return f.tick < f.totalTicks;
     }
 
-    function animateW(canvas: OffscreenCanvas, fettis: any[], size: { width: number; height: number }, done: () => void) {
+    function animateW(canvas: OffscreenCanvas, fettis: any[], size: { width: number; height: number }) {
       let animating = fettis.slice();
       const ctx = canvas.getContext('2d')!;
-      let frame: any;
       return new Promise<void>((resolve) => {
-        const onDone = () => { frame = null; ctx.clearRect(0,0,size.width,size.height); done(); resolve(); };
+        const onDone = () => { ctx.clearRect(0,0,size.width,size.height); resolve(); };
         const update = () => {
           if (canvas.width !== workerSize.width || canvas.height !== workerSize.height) {
             canvas.width = workerSize.width || canvas.width;
@@ -649,14 +646,13 @@ function workerMain(global: any, module: any, isWorker: boolean, workerSize: { w
           }
           ctx.clearRect(0,0,size.width,size.height);
           animating = animating.filter((f) => updateFettiW(ctx as any, f));
-          if (animating.length) frame = rafW.frame(update); else onDone();
+          if (animating.length) rafW.frame(update); else onDone();
         };
-        frame = rafW.frame(update);
+        rafW.frame(update);
       });
     }
 
     function createW(canvas: OffscreenCanvas): (opts?: any) => Promise<void> & { reset(): void } {
-      let animation: { promise: Promise<void>; reset(): void } | null = null;
       const fire = (options?: any) => {
         const particleCount = onlyPositiveIntW(options?.particleCount ?? defaultsW.particleCount);
         const angle = Number(options?.angle ?? defaultsW.angle);
@@ -686,10 +682,7 @@ function workerMain(global: any, module: any, isWorker: boolean, workerSize: { w
           );
         }
         const size = { width: canvas.width, height: canvas.height };
-        const done = () => { animation = null; };
-        const promise = animateW(canvas, fettis, size, done);
-        animation = { promise, reset: () => {} };
-        return promise;
+        return animateW(canvas, fettis, size);
       };
       (fire as any).reset = () => { /* no-op in worker */ };
       return fire as any;

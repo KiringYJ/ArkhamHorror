@@ -171,7 +171,7 @@ function decodeMeta(meta: DeckMeta | undefined): Record<string, unknown> {
     try {
       const parsed = JSON.parse(meta)
       return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {}
-    } catch (_e) {
+    } catch {
       return {}
     }
   }

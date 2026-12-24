@@ -28,7 +28,6 @@ const pretty = (value: unknown) => JSON.stringify(value, null, 2)
 /* The def with what the card does not own taken out of it, which is what is
  * shown and what is compared against. Leaving them in would be an invitation to
  * edit something the next save overwrites without a word. */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const ownedBy = (def: Record<string, any>): Record<string, any> => {
   const own = { ...def }
   for (const key of DERIVED_CARD_KEYS) delete own[key]
@@ -42,7 +41,6 @@ const ownedBy = (def: Record<string, any>): Record<string, any> => {
 
 /* ...and put back as they were. They win over anything written in their place,
  * since what wrote them is what will write them again. */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const withHeld = (edited: Record<string, any>, from: Record<string, any>): Record<string, any> => {
   const whole = { ...edited }
   for (const key of DERIVED_CARD_KEYS) if (key in from) whole[key] = from[key]
@@ -57,7 +55,6 @@ const withHeld = (edited: Record<string, any>, from: Record<string, any>): Recor
 /** What is being held back, by the name it has in the def. */
 const heldKeys = (def: Record<string, unknown>) => [
   ...DERIVED_CARD_KEYS.filter((key) => key in def),
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   ...SET_STAMPED_META_KEYS.filter((key) => key in ((def as any).meta ?? {})).map((key) => `meta.${key}`),
 ]
 

@@ -101,17 +101,6 @@ const optionActive = (entry: RecordedContent) => {
   return true
 }
 
-const activeSettings = computed(() => {
-  return standaloneSettings.value.filter((setting) => {
-    const {ifRecorded} = setting
-    if (ifRecorded) {
-      return !ifRecorded.some((cond) => inactive(cond))
-    }
-
-    return true
-  })
-})
-
 const displayKey = (key: string) => {
   const prefix = scenarioToKeyI18n(props.scenario)
   return t(formatKey({tag: prefix, contents: key}))

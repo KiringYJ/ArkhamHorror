@@ -769,8 +769,6 @@ const cardType = (card: Arkham.CardDef) => {
   }
 }
 
-const cardSet = (card: Arkham.CardDef) => findCardSetByArt(card.art)
-
 const cycleSets = (cycle: CardCycle) => setsByCycle.get(cycle.cycle) ?? []
 
 const CYCLE_ICON_OVERRIDES: Record<number, string> = {

@@ -29,7 +29,6 @@ import {
   NARY_NAMES,
   propOptionsFor,
   stageProp,
-  queryType,
   unwindPipeline,
   windPipeline,
 } from '@/arkham/customCardExpressions'

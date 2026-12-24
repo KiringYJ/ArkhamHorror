@@ -1,6 +1,6 @@
 import * as JsonDecoder from 'ts.data.json'
 import { AbilityRef } from '@/arkham/types/Ability';
-import { Source, sourceDecoder } from '@/arkham/types/Source';
+import { sourceDecoder } from '@/arkham/types/Source';
 import { v2Optional } from '@/arkham/parser'
 
 type TargetContents = string | { face: string, id: string } | { ability: AbilityRef } | [Target, Target]

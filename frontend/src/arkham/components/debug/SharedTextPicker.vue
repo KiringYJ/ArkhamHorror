@@ -12,7 +12,7 @@ import { vFocus } from '@/arkham/components/debug/vFocus'
 import { formatContent } from '@/arkham/helpers'
 import { sharedTextCatalogue, type SharedText } from '@/arkham/customText'
 
-const props = defineProps<{ chosen?: string | null }>()
+defineProps<{ chosen?: string | null }>()
 const emit = defineEmits<{ pick: [key: string]; close: [] }>()
 
 const search = ref('')

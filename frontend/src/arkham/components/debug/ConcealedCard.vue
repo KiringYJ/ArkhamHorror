@@ -1,7 +1,6 @@
 <script lang="ts" setup>
 import Draggable from '@/components/Draggable.vue';
 import { computed } from 'vue';
-import { useDebug } from '@/arkham/debug';
 import { imgsrc } from '@/arkham/helpers';
 import type { Game } from '@/arkham/types/Game';
 import { concealedCardImagePath, type ConcealedCard } from '@/arkham/types/ConcealedCard';
@@ -18,8 +17,6 @@ const emit = defineEmits<{ close: [] }>()
 useEscape(() => emit('close'))
 
 const image = computed(() => imgsrc(concealedCardImagePath(props.card.kind)))
-
-const debug = useDebug()
 </script>
 
 <template>

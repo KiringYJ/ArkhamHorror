@@ -13,7 +13,7 @@
  * holds and still what "save image as" writes, which is the arrangement we
  * want: clean while you play, marked once it leaves the page.
  */
-import { computed, ref, watch, type Ref } from 'vue'
+import { ref, watch, type Ref } from 'vue'
 import markUrl from '../../watermark/watermark.png'
 
 /* Only a production build reverses anything.

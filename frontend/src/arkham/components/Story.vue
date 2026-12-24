@@ -108,7 +108,7 @@ const directAction = computed(() => {
 
 const civilians = computed(() => props.story.tokens[TokenType.Civilian])
 const storyTokens = computed(() => {
-  const { Civilian, ...rest } = props.story.tokens
+  const { Civilian: _civilian, ...rest } = props.story.tokens
   return rest
 })
 

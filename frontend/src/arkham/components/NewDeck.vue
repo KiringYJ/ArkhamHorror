@@ -219,7 +219,7 @@ const resolvedInvestigatorCode = (d: ArkhamDbDecklist) => {
     if (typeof d.meta !== 'string') return d.meta
     try {
       return JSON.parse(d.meta || '{}')
-    } catch (_e) {
+    } catch {
       return {}
     }
   })()

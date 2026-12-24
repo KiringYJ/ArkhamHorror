@@ -195,7 +195,7 @@ const usesTime = computed<boolean>(() => {
 
 const minXp = computed<number>(() => {
   if(!props.campaign) return 0
-  const time = props.campaign.log.recordedCounts.find(([c, v]) => c.tag === 'TheScarletKeysKey' && c.contents === 'Time')
+  const time = props.campaign.log.recordedCounts.find(([c]) => c.tag === 'TheScarletKeysKey' && c.contents === 'Time')
   if (time) return (35 - time[1])
   return investigators.value.reduce((acc: number, investigator: Investigator) => {
     const currentXp = investigator.xp

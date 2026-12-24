@@ -98,7 +98,6 @@ async function save() {
       )
       const before = cardText(card.def, language.value)
       if (asText(before) === asText(written_)) continue
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const meta = { ...((card.def as any).meta ?? {}) }
       const locale = { ...(meta[LOCALE_META_KEY] ?? {}) }
       if (Object.keys(written_).length) locale[language.value] = written_

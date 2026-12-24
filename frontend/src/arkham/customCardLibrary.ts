@@ -515,7 +515,6 @@ export async function exportCards(cards: CustomCard[], set?: LibrarySet): Promis
  * times. A loose card -- exported with no set — keeps its copy, which is the
  * whole reason it has one.
  */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 function withoutSetStamp(def: any, set?: LibrarySet): any {
   if (!set || !def?.meta) return def
   const { setTokens, setKeywords, ...meta } = def.meta

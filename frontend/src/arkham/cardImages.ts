@@ -2,7 +2,6 @@ import { cardImg, imgsrc } from '@/arkham/helpers'
 import {
   cardArtReference,
   customCardArt,
-  customCardDef,
   customCardFaceKnown,
   customCardPortrait,
   isCustomCardCode,

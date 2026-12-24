@@ -22,7 +22,7 @@ export type SkillTestStep
 
 export type Source = {
   tag: string;
-  contents: any; // eslint-disable-line
+  contents: any;
 }
 
 export const sourceDecoder = JsonDecoder.object<Source>({

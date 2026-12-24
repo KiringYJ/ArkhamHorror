@@ -154,7 +154,7 @@ onBeforeUnmount(() => {
   clickCount = 0
 })
 
-async function clicked(e: MouseEvent) {
+async function clicked() {
   clickCount++
   if (clickTimeout) {
     clearTimeout(clickTimeout)
@@ -309,7 +309,7 @@ const playerCardsUnderneath = computed(() => {
 })
 
 const locationTokens = computed(() => {
-  const { Clue, ...rest } = props.location.tokens
+  const { Clue: _clue, ...rest } = props.location.tokens
   return rest
 })
 const hasTokenPoolTokens = computed(() => Object.values(locationTokens.value).some((amount) => (amount ?? 0) > 0))

@@ -97,7 +97,7 @@ export type Scenario = {
   victoryDisplay: Card[];
   standaloneCampaignLog: LogContents | null;
   tokens: Tokens;
-  counts: Record<string, number>; // eslint-disable-line
+  counts: Record<string, number>;
   encounterDecks: Record<string, [CardContents[], CardContents[]]>;
   hasEncounterDeck: boolean;
   started: boolean;

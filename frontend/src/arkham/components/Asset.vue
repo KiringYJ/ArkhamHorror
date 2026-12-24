@@ -256,7 +256,7 @@ const settings = useSettings()
 const dragging = ref(false)
 
 const assetTokens = computed(() => {
-  const { Damage, Horror, ...rest } = props.asset.tokens
+  const { Damage: _damage, Horror: _horror, ...rest } = props.asset.tokens
   return rest
 })
 const damage = computed(() => (props.asset.tokens[TokenType.Damage] || 0) + props.asset.assignedHealthDamage - props.asset.assignedHealthHeal)

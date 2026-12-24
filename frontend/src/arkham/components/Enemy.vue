@@ -253,7 +253,7 @@ const cardDrop = cardDropHandlers(props.game.id, () => enemyTarget(props.enemy.i
 
 const enemyDamage = computed(() => (props.enemy.tokens[TokenType.Damage] || 0) + props.enemy.assignedDamage)
 const enemyTokens = computed(() => {
-  const { Damage, ...rest } = props.enemy.tokens
+  const { Damage: _damage, ...rest } = props.enemy.tokens
   return rest
 })
 const omnipotent = computed(() => {

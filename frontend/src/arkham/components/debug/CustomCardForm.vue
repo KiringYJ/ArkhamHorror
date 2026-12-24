@@ -366,8 +366,6 @@ const keywordChoices = computed(() =>
       ],
 )
 
-const setKeywordNames = computed(() => props.setKeywords.map((k) => k.name))
-
 const hasKeyword = (keyword: { name: string; fromSet: boolean }) =>
   keyword.fromSet
     ? form.keywordEffects.some((e: any) => e.keyword === keyword.name)

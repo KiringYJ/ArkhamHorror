@@ -145,11 +145,9 @@ export type CardTextAccess = {
   write: (key: string, value: string) => void
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Def = CardDef | Record<string, any>
 
 const localeBlock = (def: Def): Record<string, Record<string, string>> => {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const block = (def as any)?.meta?.[LOCALE_META_KEY]
   return block && typeof block === 'object' ? block : {}
 }
@@ -198,7 +196,6 @@ export const textScopeOf = (cardCode: string) =>
 export function publishCardText(defs: Def[]) {
   const byLanguage: Record<string, Record<string, unknown>> = {}
   for (const def of defs) {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const code = (def as any)?.cardCode
     if (typeof code !== 'string' || !code) continue
     const scope = textScopeOf(code).split('.')[1]
@@ -209,7 +206,6 @@ export function publishCardText(defs: Def[]) {
         if (typeof value === 'string') escaped[key] = escapeIconPlaceholders(value)
       }
       const bucket = (byLanguage[language] ??= {})
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const scoped = ((bucket as any)[TEXT_SCOPE] ??= {})
       scoped[scope] = { ...(scoped[scope] ?? {}), ...escaped }
     }

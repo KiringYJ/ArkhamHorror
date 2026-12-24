@@ -311,7 +311,7 @@ function overlayCount(card: Arkham.CardDef): number | null {
 const deckMeta = computed<Record<string, unknown>>(() => {
   try {
     return playList.value?.meta ? JSON.parse(playList.value.meta) as Record<string, unknown> : {}
-  } catch (_e) {
+  } catch {
     return {}
   }
 })

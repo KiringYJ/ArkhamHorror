@@ -178,7 +178,7 @@ export function deckInvestigatorCode(deckList: SelectableDeckList): string {
     try {
       const result = typeof deckList.meta === 'string' ? JSON.parse(deckList.meta) : deckList.meta
       if (result?.alternate_front) return normalizeCardCode(result.alternate_front)
-    } catch (e) {}
+    } catch {}
   }
   return normalizeCardCode(deckList.investigator_code)
 }

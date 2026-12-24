@@ -11,7 +11,7 @@ import { Game } from '@/arkham/types/Game'
 import { useI18n } from 'vue-i18n';
 import { useDbCardStore } from '@/stores/dbCards'
 
-const { t, te } = useI18n()
+const { t } = useI18n()
 const store = useDbCardStore()
 
 const props = defineProps<{

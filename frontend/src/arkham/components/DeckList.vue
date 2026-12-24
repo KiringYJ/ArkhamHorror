@@ -133,7 +133,7 @@ const attachments = computed<Record<string, Arkham.CardDef[]>>(() => {
     }
 
     return result
-  } catch (_e) {
+  } catch {
     return {}
   }
 })
@@ -265,24 +265,6 @@ const cardSetText = (card: Arkham.CardDef) => {
 const deckUrlToPage = (url: string): string => {
   return url.replace("https://arkhamdb.com", localizeArkhamDBBaseUrl()).replace("/api/public/decklist", "/decklist/view").replace("/api/public/deck", "/deck/view")
 }
-
-const deckInvestigator = computed(() => {
-  if (props.deck) {
-    if (props.deck.list.meta) {
-      try {
-        const result = JSON.parse(props.deck.list.meta)
-        if (result && result.alternate_front) {
-          return result.alternate_front
-        }
-      } catch (e) { console.log("No parse") }
-    }
-    return props.deck.list.investigator_code.replace('c', '')
-  }
-
-  return null
-})
-
-
 
 watch(deckRef, (el) => {
   if (el !== null) {

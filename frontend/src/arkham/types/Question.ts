@@ -565,7 +565,7 @@ export const pickScenarioSpecificDecoder = JsonDecoder.object<PickScenarioSpecif
 export const dropDownDecoder = JsonDecoder.object<DropDown>(
   {
     tag: JsonDecoder.literal(QuestionType.DROP_DOWN),
-    options: JsonDecoder.array(JsonDecoder.tuple([JsonDecoder.string(), JsonDecoder.succeed()], '[string, message]').map(([s,]) => s), 'string[]') //eslint-disable-line
+    options: JsonDecoder.array(JsonDecoder.tuple([JsonDecoder.string(), JsonDecoder.succeed()], '[string, message]').map(([s,]) => s), 'string[]')
   },
   'DropDown',
 );
