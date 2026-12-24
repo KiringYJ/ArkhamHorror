@@ -31,6 +31,15 @@ kubectl -n arkham get pods,svc,hpa
 
 The LB IP is exposed as `load_balancer_ip` once the DigitalOcean LB finishes provisioning. Point your DNS at it.
 
+## App image
+
+Terraform reconciles the Deployment's image to `app_image` on each apply. The
+default follows the fork's preview branch tag. The Make deploy targets roll out
+their own `deploy-…` image tags using kubectl. After a successful rollout, record
+the printed `app_image` value in your Terraform variables before the next plan
+or apply. Otherwise, the next apply switches the Deployment back to the
+configured image.
+
 ## HTTP/3
 
 The LB advertises HTTP/3 (QUIC) on UDP 443 alongside the existing HTTPS rule.

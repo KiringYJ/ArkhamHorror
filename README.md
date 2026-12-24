@@ -81,7 +81,8 @@ on the translations.
 
 ### Linux Users
 
-Install [Docker][docker]. Both images share a private GHCR package. Sign in with
+The published images target `linux/amd64`. Install [Docker][docker].
+Both images share a private GHCR package. Sign in with
 `docker login ghcr.io` using an account with package read access before
 running the installer. Without package access, build from a checkout using
 the [manual setup](#manual-setup-alternative).
@@ -167,9 +168,11 @@ During a build the branch may contain newer control files than the published
 images. To install an exact release, set both `ARKHAM_SOURCE_REF` and
 `ARKHAM_IMAGE_TAG` on every invocation using the same full commit SHA.
 
-For Kubernetes, set `domain` to a hostname you control. Terraform defaults to the same branch tag. Custom Make
-deployments publish separate `deploy-…` tags. Set Terraform's `app_image`
-to the deployed reference to retain it across applies. Provide your own
+For Kubernetes, set `domain` to a hostname you control. Terraform defaults to
+the same branch tag. Custom Make deployments publish separate `deploy-…` tags.
+After a successful rollout, save the printed `app_image` value in your
+[Terraform variables](terraform/README.md#app-image) before the next plan or
+apply. Provide your own
 `V2_ASSET_BUCKET` or set `ARKHAM_SKIP_ASSET_SYNC=1` to skip asset uploads.
 Set `ARKHAM_BUNDLE_HOST` on the web container to your own HTTPS CDN hostname
 if old browser tabs need bundles from earlier releases. Missing bundles

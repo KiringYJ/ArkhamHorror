@@ -139,7 +139,8 @@ v2-deploy: v2-buildx-setup v2-kubeconfig-ensure
 	  KUBECONFIG=$(V2_KUBECONFIG) kubectl -n $(V2_NAMESPACE) \
 	    set image deployment/$(V2_DEPLOYMENT) web="$(V2_IMAGE):$$TAG"; \
 	  KUBECONFIG=$(V2_KUBECONFIG) kubectl -n $(V2_NAMESPACE) \
-	    rollout status deployment/$(V2_DEPLOYMENT) --timeout=10m
+	    rollout status deployment/$(V2_DEPLOYMENT) --timeout=10m; \
+	  printf '>> Save app_image = "%s" in your Terraform variables before the next apply.\n' "$(V2_IMAGE):$$TAG"
 .PHONY: v2-deploy
 
 ## Same as v2-deploy, but build+push both linux/amd64 and linux/arm64
@@ -177,7 +178,8 @@ v2-deploy-committed: v2-buildx-setup v2-kubeconfig-ensure
 	  KUBECONFIG=$(V2_KUBECONFIG) kubectl -n $(V2_NAMESPACE) \
 	    set image deployment/$(V2_DEPLOYMENT) web="$(V2_IMAGE):$$TAG"; \
 	  KUBECONFIG=$(V2_KUBECONFIG) kubectl -n $(V2_NAMESPACE) \
-	    rollout status deployment/$(V2_DEPLOYMENT) --timeout=10m
+	    rollout status deployment/$(V2_DEPLOYMENT) --timeout=10m; \
+	  printf '>> Save app_image = "%s" in your Terraform variables before the next apply.\n' "$(V2_IMAGE):$$TAG"
 .PHONY: v2-deploy-committed
 
 ## Same as v2-deploy-committed, but build+push both linux/amd64 and linux/arm64
