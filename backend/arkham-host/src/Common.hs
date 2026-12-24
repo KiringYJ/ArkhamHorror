@@ -24,7 +24,7 @@ import Foreign.C (CWString, CInt(..), withCWString)
 import qualified System.Posix.Files as Posix
 #endif
 
-data Problem = Problem String | NeedBuild String deriving Show
+data Problem = Problem String | NeedBuild String | GhcrAuth String deriving Show
 instance Exception Problem
 
 problem, needBuild :: String -> IO a

@@ -6,8 +6,8 @@ module Images
   , snapshot, frontendIdentity
   ) where
 
-import Common (atomic, needBuild, problem, withTempDir)
-import Control.Exception (evaluate)
+import Common (Problem (GhcrAuth), atomic, needBuild, problem, withTempDir)
+import Control.Exception (evaluate, throwIO)
 import Control.Monad (foldM, forM, forM_, unless, void, when)
 import Crypto.Hash (Context, Digest, SHA256, hashFinalize, hashInit, hashUpdate, hashlazy)
 import Data.Aeson (FromJSON (..), eitherDecodeFileStrict, encode, object, withObject, (.:), (.=))
@@ -20,7 +20,7 @@ import Data.List (intercalate, sort, stripPrefix)
 import qualified Data.Set as Set
 import qualified Data.Text as T
 import qualified Data.Text.Encoding as TE
-import Docker (checked, docker)
+import Docker (checked, docker, explain, ghcrDenied)
 import System.Directory
 import System.Exit (ExitCode (..))
 import System.FilePath
@@ -211,9 +211,12 @@ pull note canBuild image title = do
     let args = ["pull","--platform","linux/amd64",image]
     if canBuild
       then do
-        (code, _) <- docker 2700 True ("下載" ++ title) args
-        unless (code == ExitSuccess) $
-          needBuild "無法下載遊戲映像，請確認網路及映像存取權限，或改用原始碼建置。"
+        (code, err) <- docker 2700 True ("下載" ++ title) args
+        unless (code == ExitSuccess) $ do
+          let reason = C.unpack err
+          if ghcrDenied reason
+            then throwIO $ GhcrAuth "GHCR 拒絕下載私有映像。請確認 Docker 的登入帳號與套件讀取權限。"
+            else needBuild $ "無法下載" ++ title ++ "。" ++ explain reason
       else void $ checked 2700 True ("下載" ++ title) args
 
 labels :: Images -> [(String, String)]

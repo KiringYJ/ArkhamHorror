@@ -25,6 +25,7 @@ export interface HostState {
   error: string
   tested: string
   build: boolean
+  ghcrAuth: boolean
   localSource: boolean
   release: boolean
   latest: string[]

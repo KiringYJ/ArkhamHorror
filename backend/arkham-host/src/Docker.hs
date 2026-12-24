@@ -1,4 +1,4 @@
-module Docker (docker, checked, compose, engine, localEndpoint) where
+module Docker (docker, checked, compose, engine, localEndpoint, ghcrDenied, explain) where
 
 import Common (cleanEnv, dockerPath, problem)
 import Control.Concurrent.Async (concurrently)
@@ -40,7 +40,11 @@ execute vars input output seconds title args = do
         { env = Just (vars ++ environment)
         , std_in = input
         , std_out = output
-        , std_err = case output of Inherit -> Inherit; _ -> CreatePipe
+        -- Keep pull progress on stdout and capture registry errors separately.
+        , std_err = case (args, output) of
+            ("pull":_, _) -> CreatePipe
+            (_, Inherit) -> Inherit
+            _ -> CreatePipe
         }
       drain = maybe (pure BS.empty) BS.hGetContents
       failure (_ :: IOException) = problem (title ++ "無法執行，請確認 Docker 已安裝。")
@@ -67,6 +71,11 @@ engine = do
   unless (B.strip info `elem` ["linux/x86_64","linux/amd64"]) $
     problem "此版本需要 x64 電腦，請使用 Linux 容器。"
   void $ checked 20 False "檢查 Docker Compose" ["compose","version"]
+
+ghcrDenied :: String -> Bool
+ghcrDenied raw = any (`isInfixOf` map toLower raw)
+  ["unauthorized", "403 forbidden", "authentication required", "insufficient_scope",
+   "pull access denied", "denied: denied", "denied: permission_denied", "\": denied"]
 
 explain :: String -> String
 explain raw

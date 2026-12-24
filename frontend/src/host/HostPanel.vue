@@ -11,6 +11,23 @@ const result = ref<HTMLInputElement | null>(null)
 const guide = ref<InstanceType<typeof HostGuide>>()
 const confirmation = ref<HTMLDialogElement>()
 const selected = ref('')
+const registryDenied = computed(() => {
+  const data = state.value
+  return !finished.value && data?.build && !data.up && !data.busy && data.ghcrAuth
+})
+const loginCommand = 'docker login ghcr.io'
+const loginHint = ref('')
+watch(registryDenied, () => {
+  loginHint.value = ''
+})
+async function copyLogin() {
+  try {
+    await navigator.clipboard.writeText(loginCommand)
+    loginHint.value = '已複製指令，請貼到終端機執行。'
+  } catch {
+    loginHint.value = '請手動選取並複製上方指令。'
+  }
+}
 watch(
   () => state.value?.latest,
   (files) => {
@@ -134,17 +151,47 @@ onUnmounted(() => window.clearInterval(timer))
             ? '已關閉控制台，可以關閉此分頁。'
             : state?.error || state?.status || '正在讀取本機狀態…'
         }}</span>
-        <div id="trouble" v-if="state?.error.includes('Docker')">
+        <div id="registry" v-if="registryDenied">
+          <p>
+            你可以直接從原始碼建置，無需登入 GHCR。若要下載私人映像，即使已登入 Docker
+            Desktop，仍需另外登入 GHCR。
+          </p>
+          <div class="line wrap">
+            <code>{{ loginCommand }}</code>
+            <button id="copyLogin" class="link" :disabled="disabled" @click="copyLogin">
+              <svg><use href="#copyIcon" /></svg>複製登入指令
+            </button>
+          </div>
+          <p v-if="loginHint">{{ loginHint }}</p>
+          <p>
+            在終端機執行上方指令，輸入有權讀取映像的 GitHub 帳號。看到
+            <code>Password:</code> 時，貼上自己已有且具備
+            <code>read:packages</code> 權限的個人存取權杖（classic）。
+          </p>
+        </div>
+        <div id="trouble" v-else-if="state?.error.includes('Docker')">
           <a href="https://docs.docker.com/get-started/get-docker/" target="_blank" rel="noreferrer"
             >Docker 安裝頁 ↗</a
           >
         </div>
-        <div id="compile" v-if="state?.build && !state.up && !state.busy">
+        <div id="compile" class="line wrap" v-if="state?.build && !state.up && !state.busy">
           <button id="build" :disabled="disabled" @click="ask('build')" class="subtle">
             {{ state.localSource ? '從本機原始碼建置' : '從發佈版本的原始碼建置' }}
           </button>
+          <button
+            v-if="registryDenied"
+            id="retryDownload"
+            class="primary subtle"
+            :disabled="disabled"
+            @click="state.release ? ask('release') : run('start')"
+          >
+            登入後重試下載
+          </button>
         </div>
-        <div id="releaseChoice" v-if="state?.release && !state.up && !state.busy">
+        <div
+          id="releaseChoice"
+          v-if="state?.release && !state.up && !state.busy && !registryDenied"
+        >
           <button id="release" :disabled="disabled" @click="ask('release')" class="subtle">
             改用已發佈版本
           </button>
@@ -157,9 +204,8 @@ onUnmounted(() => window.clearInterval(timer))
         <h2>本機遊戲</h2>
         <div id="off" v-if="!state?.up">
           <p>
-            首次下載私人映像前，請先在終端機執行
-            <code>docker login ghcr.io</code
-            >，使用有讀取權限的帳號登入。也可從原始碼建置。首次啟動會編譯繁中網頁。
+            啟動時會優先使用本機已有的映像。需要下載私人映像時，會沿用 Docker 的 GHCR
+            登入資訊。首次啟動會編譯繁中網頁。
           </p>
           <button class="primary full" id="start" :disabled="disabled" @click="run('start')">
             <svg><use href="#power" /></svg>啟動遊戲

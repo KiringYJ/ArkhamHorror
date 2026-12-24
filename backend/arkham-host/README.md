@@ -16,8 +16,9 @@ is complete.
    | Windows PowerShell | [`./Start-Host.ps1`](../../Start-Host.ps1) |
    | Linux | [`./start-host.sh`](../../start-host.sh) |
 
-3. Use `docker login ghcr.io` for the private images or
-   [build from source](docs/development.md#build-from-a-checkout).
+3. The launcher reuses cached images and Docker's existing GHCR login.
+   Without registry credentials, [build from a checkout](docs/development.md#build-from-a-checkout)
+   or see [private image access](docs/hosting.md#private-image-access).
 4. Start the game and run the three-player self-test before inviting friends.
    Keep the launcher window open and the admin URL private.
 

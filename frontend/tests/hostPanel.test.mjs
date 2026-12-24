@@ -164,9 +164,22 @@ test('the Vue panel reflects game availability, repairs, restore locks and shari
   }
   const down = await render({ build: true, error: 'Docker Desktop' })
   assert.ok(down.trouble && down.compile)
+  assert.ok(!down.registry && !down.retryDownload)
   assert.ok(!('disabled' in down.build))
   assert.ok(!('disabled' in down.start))
   assert.ok('disabled' in down.share)
+  const denied = { ghcrAuth: true, build: true, error: 'Docker unauthorized' }
+  for (const release of [false, true]) {
+    const repair = await render({ ...denied, release })
+    assert.ok(repair.registry && !repair.trouble && !repair.releaseChoice)
+    for (const id of ['copyLogin', 'retryDownload', 'build']) {
+      assert.ok(!('disabled' in repair[id]), id)
+    }
+  }
+  for (const overrides of [{ busy: 'start' }, { up: true }, { build: false }]) {
+    const unavailable = await render({ ...denied, ...overrides })
+    assert.ok(!unavailable.registry && !unavailable.retryDownload)
+  }
   const busy = await render({
     up: true,
     busy: 'restore',

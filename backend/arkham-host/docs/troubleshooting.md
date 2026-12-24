@@ -30,7 +30,8 @@ npm and Alpine repositories, then select Start game.
 ## Image downloads fail
 
 If a GitHub image download fails, check your network, free disk space and
-the account used by `docker login ghcr.io`. Both images require package read access. After a failed download, you can
+the account used by `docker login ghcr.io`. See [private image access](hosting.md#private-image-access)
+for login and retry steps. After a failed download, you can
 [build from a checkout](development.md#build-from-a-checkout) or use
 the pinned commit when launching outside a checkout.
 This requires Docker Buildx and may take tens of gigabytes and several

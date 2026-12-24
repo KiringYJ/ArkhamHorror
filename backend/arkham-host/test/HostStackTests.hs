@@ -36,6 +36,15 @@ reject name action = do
 
 runTests :: IO ()
 runTests = do
+  check "registry authentication errors" $ all Docker.ghcrDenied
+    [ "failed to fetch anonymous token: 401 Unauthorized"
+    , "Error response from daemon: Get \"https://ghcr.io/v2/example/manifests/sha256:123\": unauthorized"
+    , "unexpected status from HEAD request: 403 Forbidden"
+    , "denied: denied", "unauthorized: authentication required", "insufficient_scope" ]
+  check "unrelated failures must not prompt for credentials" $ not $ any Docker.ghcrDenied
+    [ "failed to authorize: failed to fetch anonymous token: TLS handshake timeout"
+    , "permission denied while trying to connect to the Docker API"
+    , "429 Too Many Requests", "sha256:401403", "no space left on device" ]
   check "local Docker sockets" $ Docker.localEndpoint "unix:///var/run/docker.sock"
     && Docker.localEndpoint "npipe:////./pipe/dockerDesktopLinuxEngine"
     && not (Docker.localEndpoint "ssh://host")

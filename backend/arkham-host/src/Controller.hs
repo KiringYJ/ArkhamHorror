@@ -25,7 +25,7 @@ instance FromJSON Action where
 
 data Status = Status
   { up :: Bool, busy :: String, failure :: String, tested :: String
-  , needsBuild :: Bool, misses :: Int, generation :: Int }
+  , needsBuild :: Bool, ghcrAuth :: Bool, misses :: Int, generation :: Int }
 
 data Room = Room
   { stack :: S.Stack, tunnel :: T.Tunnel, root :: FilePath
@@ -37,7 +37,7 @@ newRoom app home = do
   s <- S.openStack app home (note logRef)
   running <- S.reconnect s
   Room s <$> T.newTunnel <*> pure home
-    <*> newMVar (Status running "" "" "" False 0 0) <*> pure logRef <*> newEmptyMVar
+    <*> newMVar (Status running "" "" "" False False 0 0) <*> pure logRef <*> newEmptyMVar
 
 note :: IORef [(String,String)] -> String -> IO ()
 note ref msg = do
@@ -60,7 +60,7 @@ snapshot r = do
   pure $ object $ fields ++
     [ "up" .= up st, "busy" .= busy st, "public" .= link, "count" .= count
     , "error" .= err, "tested" .= tested st, "build" .= (needsBuild st || local)
-    , "status" .= msg, "exiting" .= (busy st == "exit")
+    , "ghcrAuth" .= ghcrAuth st, "status" .= msg, "exiting" .= (busy st == "exit")
     , "log" .= [object ["time" .= t, "text" .= m] | (t,m) <- logs] ]
 
 submit :: Room -> Action -> IO ()
@@ -98,7 +98,7 @@ submit r (Action a value) = modifyMVar_ (status r) $ \st -> do
     "files" -> pure $ openPath (S.backups s)
     "exit" -> pure $ T.close (tunnel r) >> putMVar (done r) ()
     _ -> problem "找不到此操作。"
-  let next = st { busy = a, failure = "", generation = generation st + 1
+  let next = st { busy = a, failure = "", ghcrAuth = False, generation = generation st + 1
                 , tested = case a of
                     "test" -> "running"
                     _ | elem a ["start","build","release"] -> ""
@@ -119,15 +119,16 @@ complete r st result = do
       , needsBuild = not started && needsBuild st
       , busy = if a == "exit" then "exit" else "" }
     Left e -> do
-      let (msg,build) = case fromException e of
-            Just (Problem m) -> (m,needsBuild st)
-            Just (NeedBuild m) -> (m,True)
-            Nothing -> ("操作中斷，請檢查 Docker 與網路。",needsBuild st)
+      let (msg,build,auth) = case fromException e of
+            Just (Problem m) -> (m,needsBuild st,False)
+            Just (NeedBuild m) -> (m,True,False)
+            Just (GhcrAuth m) -> (m,True,True)
+            Nothing -> ("操作中斷，請檢查 Docker 與網路。",needsBuild st,False)
       note (events r) msg
       running <- if started || elem a ["restore","stop"]
         then catch (S.online (stack r)) (\(_ :: SomeException) -> pure (up st))
         else pure (up st)
-      update idle { failure = msg, needsBuild = build, up = running
+      update idle { failure = msg, needsBuild = build, ghcrAuth = auth, up = running
                   , tested = if a == "test" then "failed" else tested st }
 
 watch :: Room -> IO ()
@@ -172,6 +173,7 @@ application dist host key room req respond
                 case res of
                   Left (Problem msg) -> json status409 (object ["message" .= msg])
                   Left (NeedBuild msg) -> json status409 (object ["message" .= msg])
+                  Left (GhcrAuth msg) -> json status409 (object ["message" .= msg])
                   Right () -> json status202 (object ["ok" .= True])
           _ -> json status400 (object [])
       _ -> reject

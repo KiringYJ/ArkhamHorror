@@ -14,10 +14,8 @@ reuse existing data. Keep your Docker volumes, original settings and backups.
    browser tab alone leaves the old process running. Keep Docker running.
 2. Follow the [quick start](../README.md) in your new checkout. If the old
    panel reopens, exit the old launcher before continuing.
-3. The game and migration images are private. Sign in with
-   `docker login ghcr.io` using an account with package read access. If you
-   have no access, [build from a checkout](development.md#build-from-a-checkout)
-   or use the source build option after a download fails.
+3. Keep using the same Docker account and context for cached images.
+   For a new machine, see [private image access](#private-image-access).
 4. Select Start game. When ready, run the three-player self-test. The update
    keeps your games, decks, accounts and progress. It reuses existing images
    when available. A routine upgrade does not require a restore. You can run
@@ -37,10 +35,9 @@ reuse existing data. Keep your Docker volumes, original settings and backups.
    should use the panel. Never send friends the admin URL or terminal
    screenshots. To reopen the panel, use the private URL in the terminal.
 
-3. The game and migration images are private. Sign in with
-   `docker login ghcr.io` using an account with package read access. If you
-   have no access, [build from a checkout](development.md#build-from-a-checkout)
-   or use the source build option after a download fails.
+3. Choose [build from a checkout](development.md#build-from-a-checkout)
+   to skip GHCR entirely, or start normally to reuse cached images and
+   Docker's existing registry login.
 4. Select Start game. The first launch downloads pinned software and
    dependencies from Docker Hub, GitHub, GitHub Container Registry
    and npm. Docker Buildx builds the Traditional Chinese site automatically.
@@ -49,6 +46,21 @@ reuse existing data. Keep your Docker volumes, original settings and backups.
    select Open game. Invitations require no router port forwarding.
 
 See [image caching and offline play](asset-cache.md) to prepare artwork before disconnecting.
+
+## Private image access
+
+The private game and migration images inherit access from
+`KiringYJ/ArkhamHorror`. Each collaborator must accept the repository
+invitation. Docker authenticates to GHCR separately from the browser
+and Docker Hub.
+
+If GHCR denies a download, choose the source build in the panel to continue
+without a registry credential. Alternatively, if you already have a
+[classic personal access token with read:packages](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry#authenticating-with-a-personal-access-token-classic),
+copy `docker login ghcr.io` from the panel and run it in a separate terminal.
+Enter your GitHub username and use your own token at the password prompt.
+Keep it out of the panel, commands and chat. After Docker reports success,
+retry the download in the panel. Only the host needs image access.
 
 ## Run the three-player self-test before inviting friends
 
