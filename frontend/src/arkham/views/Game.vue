@@ -34,9 +34,8 @@ import {
   RectangleStackIcon,
   TableCellsIcon,
 } from '@heroicons/vue/20/solid'
-import { LottieAnimation } from 'lottie-web-vue'
+import ProcessingAnimation from '@/arkham/components/ProcessingAnimation.vue'
 import * as JsonDecoder from 'ts.data.json'
-import processingJSON from '@/assets/processing.json'
 import api from '@/api'
 import { setMaintenance } from '@/maintenance'
 import { bugReportUrl } from '@/projectLinks'
@@ -2897,13 +2896,7 @@ onUnmounted(() => {
       </div>
     </Transition>
     <div v-if="showProcessing" class="processing">
-      <LottieAnimation
-        :animation-data="processingJSON"
-        :auto-play="true"
-        :loop="true"
-        :speed="1"
-        ref="anim"
-      />
+      <ProcessingAnimation />
     </div>
     <CardOverlay />
     <div

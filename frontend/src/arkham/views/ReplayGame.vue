@@ -1,9 +1,8 @@
 <script lang="ts" setup>
-import { LottieAnimation } from "lottie-web-vue"
+import ProcessingAnimation from '@/arkham/components/ProcessingAnimation.vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useNarrative } from '@/arkham/composables/useNarrative'
-import processingJSON from "@/assets/processing.json"
 import { ref, provide, watch, computed, onMounted, onUnmounted } from 'vue'
 import * as Arkham from '@/arkham/types/Game'
 import { fetchGameReplay } from '@/arkham/api'
@@ -136,12 +135,7 @@ onUnmounted(() => clearInterval(interval.value))
   </div>
   <div id="game" v-if="ready && game && playerId">
     <div v-if="processing" class="processing">
-      <LottieAnimation 
-        :animation-data="processingJSON"
-        :auto-play="true"
-        :loop="true"
-        :speed="1"
-        ref="anim" />
+      <ProcessingAnimation />
     </div>
     <div class="game">
       <Campaign
