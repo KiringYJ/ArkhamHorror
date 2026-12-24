@@ -1926,8 +1926,13 @@ repin to `0.1.65` before the server starts emitting `handCount`.
 
 #### LCG route inventory (revision 0.1.66)
 
-Revision `0.1.66` limits the route inventory to the LCG service. All LCG
-routes and their request and response formats remain unchanged.
+Revision `0.1.66` limits the route inventory to the LCG service. Existing LCG
+routes remain available. For authorized players, the legacy
+`POST /api/v1/arkham/games/{ArkhamGameId}/file-bug` endpoint returns
+`501` with `{"message":"Bug report uploads are disabled"}` unless the
+operator configures an S3 bucket through `ARKHAM_BUG_REPORT_BUCKET`.
+The web client opens the GitHub report form and offers a separate scenario
+export download. Review the file before choosing whether to share it.
 
 ### Locale catalog discovery
 
