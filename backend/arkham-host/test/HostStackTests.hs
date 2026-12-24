@@ -36,6 +36,20 @@ reject name action = do
 
 runTests :: IO ()
 runTests = do
+  check "Docker Hub pull and Buildx credential failures" $ all Docker.hubDenied
+    [ "Get \"https://registry-1.docker.io/v2/library/postgres/manifests/sha256:abc\": unauthorized"
+    , "failed to fetch oauth token: unexpected status from GET request to https://auth.docker.io/token: 401 Unauthorized" ]
+  check "other registries, throttling and unrelated errors cannot trigger anonymous retry" $
+    not $ any Docker.hubDenied
+      [ "https://ghcr.io/token: 401 Unauthorized", "https://auth.docker.io/token: 429 Too Many Requests"
+      , "https://auth.docker.io/token: TLS handshake timeout", "https://auth.docker.io.example.org/: unauthorized"
+      , "https://registry-1.docker.io/v2/\nhttps://ghcr.io/v2/: unauthorized" ]
+  check "anonymous retry keeps the local endpoint and isolates credentials and builder selection" $
+    Docker.anonymousEnv "temp" "unix:///local.sock"
+      [ ("Docker_Config","old"), ("DOCKER_HOST","tcp://remote"), ("DOCKER_CONTEXT","other")
+      , ("DOCKER_AUTH_CONFIG","old"), ("BUILDX_CONFIG","old"), ("BUILDX_BUILDER","other")
+      , ("BUILDKIT_HOST","tcp://remote"), ("PATH","bin") ]
+      == [("DOCKER_CONFIG","temp"), ("DOCKER_HOST","unix:///local.sock"), ("PATH","bin")]
   check "registry authentication errors" $ all Docker.ghcrDenied
     [ "failed to fetch anonymous token: 401 Unauthorized"
     , "Error response from daemon: Get \"https://ghcr.io/v2/example/manifests/sha256:123\": unauthorized"

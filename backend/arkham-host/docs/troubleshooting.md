@@ -29,6 +29,14 @@ npm and Alpine repositories, then select Start game.
 
 ## Image downloads fail
 
+The launcher uses your normal Docker settings first. If Docker Hub rejects
+the saved login while pulling PostgreSQL or resolving public build images,
+the launcher retries once with a temporary anonymous configuration on the
+same local engine. It leaves saved credentials unchanged. This retry does
+not apply to private GHCR pulls, rate limits or network failures. If Docker
+Hub also rejects the retry, check connectivity and your Docker Desktop
+sign-in before trying again.
+
 If a GitHub image download fails, check your network, free disk space and
 the account used by `docker login ghcr.io`. See [private image access](hosting.md#private-image-access)
 for login and retry steps. After a failed download, you can

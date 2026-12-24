@@ -8,7 +8,7 @@ module Images
 
 import Common (Problem (GhcrAuth), atomic, needBuild, problem, withTempDir)
 import Control.Exception (evaluate, throwIO)
-import Control.Monad (foldM, forM, forM_, unless, void, when)
+import Control.Monad (foldM, forM, forM_, unless, when)
 import Crypto.Hash (Context, Digest, SHA256, hashFinalize, hashInit, hashUpdate, hashlazy)
 import Data.Aeson (FromJSON (..), eitherDecodeFileStrict, encode, object, withObject, (.:), (.=))
 import Data.ByteArray (convert)
@@ -20,7 +20,7 @@ import Data.List (intercalate, sort, stripPrefix)
 import qualified Data.Set as Set
 import qualified Data.Text as T
 import qualified Data.Text.Encoding as TE
-import Docker (checked, docker, explain, ghcrDenied)
+import Docker (checked, docker, explain, ghcrDenied, publicImage)
 import System.Directory
 import System.Exit (ExitCode (..))
 import System.FilePath
@@ -217,7 +217,7 @@ pull note canBuild image title = do
           if ghcrDenied reason
             then throwIO $ GhcrAuth "GHCR 拒絕下載私有映像。請確認 Docker 的登入帳號與套件讀取權限。"
             else needBuild $ "無法下載" ++ title ++ "。" ++ explain reason
-      else void $ checked 2700 True ("下載" ++ title) args
+      else publicImage note 2700 ("下載" ++ title) args
 
 labels :: Images -> [(String, String)]
 labels images =
@@ -233,10 +233,10 @@ verify images image = do
   unless (C.unpack (C.strip actual) == intercalate "|" (map snd fields)) $
     problem "映像版本與指定的 Git 提交或資料格式不符，沒有啟動。"
 
-buildImage :: Images -> Int -> String -> [String] -> FilePath -> IO ()
-buildImage images seconds tag args context = do
+buildImage :: Note -> Images -> Int -> String -> [String] -> FilePath -> IO ()
+buildImage note images seconds tag args context = do
   let metadata = concat [["--label", k ++ "=" ++ v] | (k,v) <- labels images]
-  void $ checked seconds True "從原始碼建置" $
+  publicImage note seconds "從原始碼建置" $
     ["buildx","build","--platform","linux/amd64","--load","--progress","plain"] ++
     args ++ metadata ++ ["--tag",tag,context]
 
@@ -248,7 +248,7 @@ buildPair note images source =
       unless cached $ do
         note $ "正在從原始碼建置" ++ title ++ "，進度可看啟動視窗。"
         let dockerfile = if null (sourceKey images) then file else source </> file
-        buildImage images 28800 image ["--file",dockerfile] source
+        buildImage note images 28800 image ["--file",dockerfile] source
       verify images image
 
 localizedTag :: String -> String
@@ -262,7 +262,7 @@ localize native note images source = do
   unless cached $ do
     context <- maybe (needBuild "本機繁中網頁映像已移除，請重新建置。") pure source
     note "第一次要編譯繁中遊戲網頁，可能需要幾分鐘。進度顯示在啟動視窗。"
-    buildImage images 5400 image
+    buildImage note images 5400 image
       [ "--build-context", "game-source=" ++ context
       , "--build-arg", "GAME=" ++ web images
       , "--label", "io.arkhamhost.translation=" ++ key ] native
