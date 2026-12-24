@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "catalogRevision": "1.78fb7c320fe41270991a9ebb9c8a249e",
+  "catalogRevision": "1.c94643da54719bdaba2832490794c832",
   "endpoint": "/api/v1/arkham/campaign-catalog",
   "digestAlgorithm": "sha256",
   "campaigns": [
@@ -6961,10 +6961,10 @@
     "generator": "arkham-campaign-catalog",
     "generatorVersion": "1.0.0",
     "schemaVersion": "1.0.0",
-    "dataSourcesSha256": "ab4732b62cc56addf1cfc482f023cbb60528d193a28d1a0e4fd21050be09ea76",
+    "dataSourcesSha256": "ee65791ca5ec1d76265199c38b68dff418e8b059d860689e57e742ee3ab8cf83",
     "generatorSha256": "bc8fa53f3f692deb4b9a4eadc115a5c4d0b7b181106126f51ed82e3ccbeb6feb",
     "schemasSha256": "276ae5c0f46dcf6ac18f2257284153e11b2fb58d3098b410207fc653be65a80c",
-    "sha256": "78fb7c320fe41270991a9ebb9c8a249e53270966e4a2f5056d0f7abf63c4c332",
+    "sha256": "c94643da54719bdaba2832490794c83201f5068d15b821305b9f749f615bb2c8",
     "sources": [
       {
         "path": "backend/arkham-api/library/Arkham/Campaign/Campaigns/ReturnToNightOfTheZealot.hs",
@@ -7052,9 +7052,9 @@
       },
       {
         "path": "frontend/src/arkham/deckRestrictions.ts",
-        "sha256": "544cd7eafbad5f4497e09b5fb3b2ed55e6e1ed27c4f20ccf891746beb2c3c702"
+        "sha256": "d24aae7f7c3e29288fd8bca623803aa593703cf8861c922180c29a1893bd361c"
       }
     ],
-    "outputSha256": "2e21f5b5c13d699f7d22798d473fb667d4dcb8fc01d5adf9b3ed40e656a3d636"
+    "outputSha256": "24f3cab3e1b4edbb21de8980da7098c2a2f822e32dc725ab7d4c26f3900fac0c"
   }
 }
