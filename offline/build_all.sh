@@ -195,10 +195,10 @@ main() {
     fi
     echo ""
     info "Usage:"
-    echo "  1. Extract the tar.gz archive"
-    echo "  2. cd ArkhamHorror-${PLATFORM} && ./start.sh"
+    echo "  1. cd _dist/ArkhamHorror-${PLATFORM}"
+    echo "  2. Run ./start-host.sh (Windows PowerShell: ./Start-Host.ps1)"
     echo "  3. Open http://localhost:3000 in your browser"
-    echo "  4. Stop with Ctrl+C or ./stop.sh"
+    echo "  4. Stop with Ctrl+C or run the same launcher with --stop"
     echo ""
 }
 

@@ -4,7 +4,10 @@
 
 [Arkham Horror LCG](https://github.com/halogenandtoast/ArkhamHorror) is a web-based implementation of the Arkham Horror LCG card game.
 
-The upstream project is deployed with Docker. This offline build system provides an **offline build pipeline** that produces a **self-contained distribution package**. In other words, everything required at runtime is bundled during the build, so end users can simply extract the package and run it without installing additional development tools.
+The offline build bundles the API, frontend, PostgreSQL and nginx for local
+play without Docker. Windows runs the Linux package through WSL 2. Missing
+artwork may still need a network connection. See the [artwork FAQ](#faq)
+before playing without internet access.
 
 The original project source must not be modified permanently. Frontend source patches are allowed only temporarily during the build and must be restored before the build finishes.
 
@@ -27,7 +30,7 @@ The original project source must not be modified permanently. Frontend source pa
                     ┌──────────▼──────────────────┐
                     │   PostgreSQL (:5433)        │
                     │   Initialized via setup.sql │
-                    │   (full production DB dump) │
+                    │   + pending migrations     │
                     └─────────────────────────────┘
 ```
 
@@ -36,42 +39,36 @@ Key files:
 - `start.sh` → `PORT=3002 arkham-api & nginx ...`
 - `web-entrypoint.sh` → sets `ASSET_HOST` + `DATABASE_URL`
 - `prod.nginxconf` → Nginx config (`root /opt/arkham/src/frontend/dist`)
-- `setup.sql` → full PostgreSQL dump (includes `uuid-ossp`)
+- `setup.sql` supplies the PostgreSQL baseline, including `uuid-ossp`. The bundled migration plan supplies later changes.
 - `Dockerfile` → multi-stage build: frontend (Vite) + backend (Stack/GHC 9.14.1)
 
 ## Offline Distribution Architecture
 
-The generated distribution does not depend on Docker and can run directly after extraction.
+The Linux x86_64 archive contains these files at its root.
 
 ```text
- ArkhamHorror-{platform}.tar.gz
- └── ArkhamHorror-{platform}/
-     ├── bin/
-     │   ├── arkham-api          # Haskell backend (port 3002)
-     │   └── nginx               # Nginx (port 3000)
-     ├── lib/                    # Runtime dynamic libraries (libpq, libpcre, ...)
-     ├── frontend/dist/          # Frontend static files (Vite build)
-     ├── pgsql/                  # PostgreSQL 14.15 (built from source)
-     │   ├── bin/  (postgres, initdb, pg_ctl, pg_isready, psql, pg_dump, pg_restore)
-     │   ├── lib/
-     │   └── share/
-     ├── config/
-     │   ├── nginx.conf          # Generated at runtime
-     │   ├── mime.types          # Minimal built-in MIME types
-     │   └── settings.yml        # Yesod config
-     ├── setup.sql               # Full database schema/data import file
-     ├── start.sh                # Start script (--status / --stop)
-     ├── start.bat               # Windows launcher (double-click to use)
-     └── stop.sh                 # Stop shortcut
+├── Start-Host.ps1              # Windows PowerShell launcher for WSL 2
+├── start-host.sh               # Linux launcher
+├── backup/                     # Logical database dumps
+├── cards/                      # User-supplied card images
+├── cards_en/                   # English fallback images
+└── game/
+    ├── bin/                    # arkham-api and nginx
+    ├── lib/                    # Runtime libraries
+    ├── frontend/dist/          # Frontend static files
+    ├── pgsql/                  # PostgreSQL binaries, libraries and shared files
+    ├── config/                 # nginx and API configuration
+    ├── data/                   # setup.sql, migrate.sh, migrations and runtime logs
+    ├── start.sh                # Service startup, status and shutdown
+    └── update.sh               # Package updater
 ```
 
-Startup flow:
-
-`start.sh` → PostgreSQL → `arkham-api` (:3002) → Nginx (:3000)
+`game/start.sh` starts PostgreSQL, runs migrations, starts the API, then
+starts nginx. The default web address is <http://localhost:3000>.
 
 ## Tech Stack and Versions
 
-Versions are aligned with `docker-compose.yml` and `Dockerfile`. PostgreSQL uses the latest patch release in the 14.x series to satisfy Haskell build dependencies.
+The offline build uses the versions below.
 
 | Component | Technology | Version | Source |
 | --- | --- | --- | --- |
@@ -107,7 +104,7 @@ offline/
 │   ├── stack-work/
 │   └── arkham-api
 └── _dist/                       # Distribution packages (gitignored)
-    └── ArkhamHorror-{platform}.tar.gz
+    └── ArkhamHorror-{platform}/
 ```
 
 ## Usage
@@ -125,138 +122,112 @@ chmod +x build_all.sh scripts/*.sh
 
 ### Using the Distribution Package
 
-#### Linux / macOS
+Extract the archive into a new, writable directory. The release archive
+contains `game/` directly. The examples below use that directory as the
+**package root**. A local build produces the same layout under
+`offline/_dist/ArkhamHorror-{platform}/`.
+
+#### Linux and Windows
+
+Use the Linux x86_64 package for both systems. Run the command for your
+system from the package root. In a repository checkout the same scripts
+open the [Docker control panel](../backend/arkham-host/README.md) by default,
+so pass `--offline DIR` there. Supply the directory containing `game/`.
+
+| Where | Windows PowerShell | Linux |
+| --- | --- | --- |
+| Extracted package | `.\Start-Host.ps1` | `./start-host.sh` |
+| Repository checkout | `.\Start-Host.ps1 --offline "C:\Games\Arkham"` | `./start-host.sh --offline "$HOME/Games/Arkham"` |
+
+On Windows, extract the package to a local folder such as `C:\Games\Arkham`.
+PowerShell may reject an unsigned script run directly from a WSL network
+share. Keep your normal execution policy in place.
+
+Windows requires a working x64 Ubuntu distribution on WSL 2. Complete
+Ubuntu's first-run setup before launching. Run `wsl.exe --list --verbose`
+to check the distribution name and WSL version. If Ubuntu is not your
+default distribution, specify it with `--distribution NAME`. The launcher prefers an
+existing `arkham` Linux account and otherwise uses the distribution's default
+non-root user. You can select the distribution and user explicitly with
+`--distribution NAME` and `--user NAME`. For example, if both names exist:
+
+```powershell
+.\Start-Host.ps1 --distribution Ubuntu-24.04 --user arkham
+```
+
+The launcher does not install WSL or Ubuntu, create accounts or terminate
+the distribution. Use the same distribution and user for each action so
+the launcher finds the same database.
+
+Keep the startup terminal open and visit the address printed by the game.
+Append `--no-browser` to skip opening a browser. From another terminal, use
+the same launcher and package selection with `--status` or `--stop`. For
+example, run `.\Start-Host.ps1 --status` or `./start-host.sh --stop` from
+the package root. Stop the Docker game before switching to the package
+because the default ports overlap.
+
+#### Direct Linux and macOS launch
+
+Linux users can also run the service script directly. On macOS use the
+matching macOS archive. From the package root:
 
 ```bash
-tar -xzf ArkhamHorror-macos-arm64.tar.gz
-cd ArkhamHorror-macos-arm64
-bash start.sh
-bash start.sh --status
-bash start.sh --stop
-# Open http://localhost:3000
+bash game/start.sh
 ```
 
-On first run, `initdb` is executed automatically and `setup.sql` is imported. Later runs reuse existing data. The browser opens automatically after successful startup.
+Use `bash game/start.sh --status` or `bash game/start.sh --stop` in another
+terminal.
 
-#### Windows
+#### Data and backups
 
-**Just double-click `start.bat`.** It automatically handles WSL detection, installation, user creation, permission setup, and service startup.
+On first run with no existing data or backup, the launcher initializes
+PostgreSQL and imports `setup.sql`. Before starting the API on every launch,
+it applies pending migrations to the local database, including databases
+restored from backup.
 
-High-level first-start flow for Windows users:
+The offline database is separate from Docker's database. Its location
+depends on the operating system account, so two copies of the package run
+by the same user can share a live database.
 
-1. Double-click `start.bat`.
-2. If WSL is missing, install WSL + Ubuntu and reboot if required.
-3. Probe available Ubuntu distributions one by one.
-4. Ensure the `arkham` user exists.
-5. Convert the current Windows path with `wslpath`.
-6. Run `bash start.sh` inside WSL as user `arkham`.
-7. Place `pgdata` in the OS user data directory under ext4.
-8. Start PostgreSQL → `arkham-api` → Nginx.
-9. Open the browser automatically at `http://localhost:3000`.
-10. Keep the cmd window open to keep the WSL foreground session alive.
-11. Closing the window or pressing Ctrl+C automatically stops services, exports a logical backup, and clears logs.
+- Linux and WSL use `~/.local/share/ArkhamHorror/pgdata/`.
+- macOS uses `~/Library/Application Support/ArkhamHorror/pgdata/`.
 
-```text
-Windows first-run flow
-══════════════════════
+On normal shutdown the launcher attempts to export the live database to
+`backup/latest.dump` at the package root and rotate the earlier dump to
+`backup/previous.dump`. Check for warning 4006 and verify that the dump
+is current before copying it to a safe location outside the package.
+When the live cluster is missing or invalid, startup tries the latest dump,
+then the previous dump, then a legacy `game/data/pgdata/` cluster before
+initializing a fresh database.
 
-  Double-click start.bat
-       │
-       ▼
-  Is WSL installed?──No──→ Install WSL + Ubuntu automatically
-       │                  → Reboot Windows
-       │Yes               → Double-click start.bat again
-       ▼
-  Probe Ubuntu distros one by one
-  (wsl -d <name> -- echo ok)
-  Ubuntu -> Ubuntu-24.04 -> Ubuntu-22.04 -> ...
-       │
-       ├── All fail -> Install Ubuntu
-       └── Found a working distro ↓
-       │
-       ▼
-  Create arkham user (0002)
-       │
-       ▼
-  Convert path with wslpath (0003)
-       │
-       ▼
-  Run bash start.sh with wsl -u arkham
-       │
-       ▼
-  pgdata lives in the OS user data dir
-  (~/.local/share/ArkhamHorror/)
-  First start prefers the live cluster in the OS data dir
-  then restores from data/backup/latest.dump
-  then migrates legacy data/pgdata
-  then falls back to fresh initdb on ext4
-  Error codes 1xxx~3xxx
-       │
-       ▼
-  Start PostgreSQL (2xxx) -> arkham-api (3xxx) -> Nginx
-       │
-       ▼
-  Startup failed?──Yes──→ Restart Ubuntu and retry once
-       │                 → Still fails -> exit (0005)
-       ▼
-  Open browser automatically
-  http://localhost:3000
-       │
-       ▼
-  Keep the cmd window open
-  (to keep the WSL session alive)
-       │
-       ▼
-  Close window / Ctrl+C
-  -> auto stop + logical backup + log cleanup
-```
+#### Updating the Linux package
 
-
-How it works:
-
-1. `start.bat` is the Windows-side entry point. It checks/installs WSL + Ubuntu, creates the `arkham` user, and invokes `start.sh` with `-u arkham`.
-2. `start.sh` is the Linux-side entry point. It validates the live cluster, restores from a logical backup when needed, starts all services, and opens the browser automatically.
-3. `pgdata` is stored in the OS user data directory:
-   - macOS: `~/Library/Application Support/ArkhamHorror/`
-   - Linux / WSL: `~/.local/share/ArkhamHorror/`
-4. On first start, if `data/backup/latest.dump` exists and the live cluster is missing or invalid, it is restored automatically into a fresh cluster.
-5. Legacy package-side physical backups under `data/pgdata` are still migrated automatically for compatibility with older builds.
-6. On every normal shutdown, a logical backup is exported to `data/backup/latest.dump`.
-7. `pgdata_version` stores a timestamp to help track data version changes.
-8. After successful startup, the cmd window intentionally remains open so WSL 2 does not terminate background services due to idle timeout.
-9. Closing the cmd window or pressing Ctrl+C stops services automatically through the `trap` logic in `start.sh`.
-10. If startup fails, cleanup is automatic: `start.sh` uses an EXIT trap to call `do_stop()`, and `start.bat` also falls back to `start.sh --stop` on the failure path.
-11. Everything always runs as user `arkham`, avoiding PostgreSQL refusal to run as root.
-12. Concurrent launches are serialized with a startup lock so a second launcher does not race with initialization or attach a second controlling window.
-
-Data backup:
-
-Actual game data lives in the OS user data directory:
-
-- macOS: `~/Library/Application Support/ArkhamHorror/pgdata/`
-- Linux / WSL: `~/.local/share/ArkhamHorror/pgdata/`
-
-On every normal shutdown, a logical backup is also written to `data/backup/latest.dump` inside the distribution package. Copying either the OS data directory or the `data/backup/` folder is enough for recovery. Older builds may still contain `data/pgdata/`; the launcher migrates that legacy physical backup automatically on first run.
+1. Stop the game and save a copy of the latest backup outside the package.
+2. Place the new, trusted `ArkhamHorror-linux-x86_64-vYYYYMMDD.N.tar.gz`
+   archive beside `game/`. Leave it compressed and keep other release
+   archives out of that directory. The updater needs a versioned filename.
+3. From the package root, run `.\Start-Host.ps1 --update` or
+   `./start-host.sh --update`. From a checkout, include `--offline DIR`.
+4. Start the game again after a successful update. The updater replaces
+   `game/` and leaves `backup/`, `cards/` and `cards_en/` in place. Keep
+   custom artwork in those card directories because files inside `game/`
+   can be replaced.
 
 ## Error Code Quick Reference
 
-### `start.bat`
-
-`start.bat` only exits with `0` (services started successfully) or `1` (WSL setup or service startup failed). On failure, scroll up in the cmd window to see which stage failed — the underlying `start.sh` error (1xxx/2xxx/3xxx) is printed before `start.bat` returns.
-
-### `start.sh` (1xxx: environment preparation)
+### `game/start.sh` (1xxx: environment preparation)
 
 | Code | Meaning | Related Log |
 | --- | --- | --- |
-| 1001 | Refused to run as root | — |
-| 1002 | `bin/arkham-api` not found | — |
-| 1003 | `bin/nginx` not found | — |
-| 1004 | `pgsql/bin/` not found | — |
-| 1005 | `frontend/dist/` not found | — |
-| 1008 | Failed to create `data/` directory | — |
+| 1002 | `game/bin/arkham-api` missing or not executable | — |
+| 1003 | `game/bin/nginx` missing or not executable | — |
+| 1004 | `game/pgsql/bin/` not found | — |
+| 1005 | `game/frontend/dist/` not found | — |
+| 1008 | Failed to create a required directory | — |
+| 1010 | A required port is occupied or a service is already running | — |
 | 1099 | Unknown command-line argument | — |
 
-### `start.sh` (2xxx: PostgreSQL)
+### `game/start.sh` (2xxx: PostgreSQL)
 
 | Code | Meaning | Related Log |
 | --- | --- | --- |
@@ -266,12 +237,12 @@ On every normal shutdown, a logical backup is also written to `data/backup/lates
 | 2004 | `pg_ctl` start failed | `pg.log` |
 | 2005 | `pg_ready` wait timed out | `pg.log` |
 | 2006 | `CREATE DATABASE` failed | `psql.log` |
-| 2007 | `setup.sql` import failed | `psql.log` |
+| 2007 | `setup.sql` import or database migration failed | `psql.log` |
 | 2008 | Invalid PostgreSQL cluster cleanup failed | — |
-| 2009 | Logical backup restore failed | `pg_restore.log` |
+| 2009 | A different PostgreSQL instance is using the port | — |
 | 2010 | Another startup is already in progress | — |
 
-### `start.sh` (3xxx: application services)
+### `game/start.sh` (3xxx: application services)
 
 | Code | Meaning | Related Log |
 | --- | --- | --- |
@@ -281,21 +252,18 @@ On every normal shutdown, a logical backup is also written to `data/backup/lates
 | 3005 | API crashed after startup validation | `arkham-api.log` |
 | 3006 | nginx crashed after startup validation | `error.log` |
 
-### `start.sh` (4xxx: stop / cleanup, warning level)
+### `game/start.sh` (4xxx: stop / cleanup, warning level)
 
 | Code | Meaning |
 | --- | --- |
-| 4004 | Ports still occupied after shutdown (forced cleanup with SIGKILL) |
-| 4005 | Legacy `pgdata` backup warning |
+| 4004 | The package's PostgreSQL process did not stop |
 | 4006 | Logical backup export failed |
 
-Log file locations:
-
-All logs live under the distribution package `data/` directory:
+Look for service logs in `game/data/` under the package root.
 
 - `pg.log` (PostgreSQL)
 - `initdb.log` (initialization)
-- `psql.log` (SQL import)
+- `psql.log` (SQL import and migrations)
 - `pg_dump.log` (logical backup export)
 - `pg_restore.log` (logical backup restore)
 - `arkham-api.log` (backend API)
@@ -308,7 +276,7 @@ Logs are cleared automatically after a normal Ctrl+C shutdown. They are preserve
 
 **Q: Where are image assets loaded from?**
 
-A: nginx implements a hybrid strategy: local-first with CDN fallback. Requests under `/img/` are served from disk if the file exists locally; otherwise nginx transparently proxies the request to the CDN. Local images live under `frontend/dist/img/` inside the distribution package, and user-supplied card overrides live under `cards/` and `cards_en/`.
+A: nginx implements a hybrid strategy: local-first with CDN fallback. Requests under `/img/` are served from disk if the file exists locally; otherwise nginx transparently proxies the request to the CDN. Local images live under `game/frontend/dist/img/` inside the distribution package, and user-supplied card overrides live under `cards/` and `cards_en/`.
 
 ```text
 cards/
@@ -317,7 +285,7 @@ cards/
 cards_en/
 └── ...              # User-supplied English fallback card overrides
 
-frontend/dist/img/arkham/
+game/frontend/dist/img/arkham/
 ├── cards/            # English cards (for example 01116.avif)
 ├── zh/cards/         # Chinese translated cards
 ├── fr/cards/         # French translated cards
@@ -336,8 +304,8 @@ The offline package keeps nginx minimal, but now leaves the regex-related suppor
 
 1. `cards/`
 2. `cards_en/`
-3. `frontend/dist/img/arkham/<language>/cards/`
-4. `frontend/dist/img/arkham/cards/`
+3. `game/frontend/dist/img/arkham/<language>/cards/`
+4. `game/frontend/dist/img/arkham/cards/`
 5. CDN fallback
 
 The current frontend generates these card image request forms:
@@ -349,26 +317,10 @@ The current frontend generates these card image request forms:
 - `/img/arkham/ko/cards/...`
 - `/img/arkham/ita/cards/...`
 
-nginx matches those paths with regex locations in `start.sh` and applies the local-first fallback chain directly.
+nginx matches those paths with regex locations in `game/start.sh` and applies the local-first fallback chain directly.
 
-To fetch images, run `scripts/fetch-assets.sh en` (English, about 1.3 GB) or `scripts/fetch-assets.sh en+zh` (English + Chinese, about 1.5 GB) from the repository root, then copy `frontend/public/img/` into `frontend/dist/img/` in the distribution package. You do not have to download everything; nginx automatically falls back to the CDN for missing files.
+To fetch images, run `scripts/fetch-assets.sh en` (English, about 1.3 GB) or `scripts/fetch-assets.sh en+zh` (English + Chinese, about 1.5 GB) from the repository root, then copy `frontend/public/img/` into `game/frontend/dist/img/` in the distribution package. You do not have to download everything; nginx automatically falls back to the CDN for missing files.
 
 **Q: What if `initdb` reports `invalid permissions` on WSL/NTFS?**
 
 A: NTFS does not provide Unix file permissions by default. In the current design, `pgdata` has been moved into WSL ext4 (`~/.local/share/ArkhamHorror/pgdata/`), so the old NTFS metadata fix path is no longer required for normal usage. If the package still lives on an unsupported filesystem such as exFAT or FAT32, move the whole folder to an NTFS partition first.
-
-**Q: Why does `start.bat` request administrator privileges on first launch?**
-
-A: If WSL is not yet installed, `start.bat` runs `wsl --install -d Ubuntu`, which requires elevation. After installation and the required reboot, double-click `start.bat` again and it should start normally.
-
-**Q: Why does `start.bat` say no Ubuntu distribution was found?**
-
-A: WSL may be installed but Ubuntu has not completed installation yet. The script automatically runs `wsl --install -d Ubuntu`; after Ubuntu finishes installing and the initial user setup is complete, double-click `start.bat` again.
-
-**Q: Do I need `sudo` inside WSL?**
-
-A: Normally no. Because `pgdata` is now stored under WSL ext4 instead of NTFS, startup through `start.bat` does not require password prompts in the normal flow.
-
-**Q: Why does the cmd window stay open after double-clicking `start.bat`?**
-
-A: This is expected. The cmd window stays open to keep a foreground WSL session alive; otherwise WSL 2 may reclaim the virtual machine after an idle timeout and kill background services. Closing the window or pressing Ctrl+C stops all services automatically.

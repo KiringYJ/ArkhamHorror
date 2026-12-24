@@ -39,14 +39,11 @@ generate_launch_script() {
 set -euo pipefail
 
 # ── Root check: PostgreSQL must not run as root ───────────────────────────────
-# Windows: Start-ArkhamHorror.bat already ensures a non-root user through -u arkham
-# macOS/Linux: users normally run as a regular user; this is only a safety fallback
 if [ "$(id -u)" = "0" ]; then
     echo "[ARKHAM] Error: running as root is not allowed." >&2
     echo "         PostgreSQL refuses to run initdb/pg_ctl as root." >&2
     if grep -qi microsoft /proc/version 2>/dev/null; then
-        echo "         Please launch via Start-ArkhamHorror.bat (it runs automatically as user arkham)," >&2
-        echo "         or specify the user manually: su arkham -c 'bash start.sh'" >&2
+        echo "         Run ./Start-Host.ps1 --user NAME with a non-root WSL account." >&2
     else
         echo "         Please run as a regular user: bash start.sh" >&2
     fi
@@ -127,12 +124,13 @@ die() {
 
 # Open a URL in the default browser (cross-platform, silently ignore failures)
 open_browser() {
-    local url="$1"
+    [ "$NO_BROWSER" = 0 ] || return 0
+    warn_localhost_fallback_if_needed
+    local url
+    url="$(get_browser_url)"
     if grep -qi microsoft /proc/version 2>/dev/null; then
-        # WSL: use /init to invoke cmd.exe. This bypasses binfmt_misc interop
-        # which is often unavailable for non-default users (e.g. arkham).
-        # /init is always present and can always call Windows executables.
-        /init /mnt/c/Windows/System32/cmd.exe /c start "" "$url" >/dev/null 2>&1 || true
+        # /init consumes the executable path. Supply argv[0] before the URL.
+        /init /mnt/c/Windows/explorer.exe explorer.exe "$url" >/dev/null 2>&1 || warn "Open $url in your browser."
     elif [ "$(uname -s)" = "Darwin" ]; then
         open "$url" >/dev/null 2>&1 || true
     elif command -v xdg-open >/dev/null 2>&1; then
@@ -194,7 +192,7 @@ can_host_reach_localhost() {
     # users) and correctly propagates exit codes.
     # curl.exe is guaranteed present on Windows 10 1803+; WSL2 requires 1903+.
     if is_wsl; then
-        /init /mnt/c/Windows/System32/curl.exe -sI --max-time 3 \
+        /init /mnt/c/Windows/System32/curl.exe curl.exe -sI --max-time 3 \
             "http://localhost:${NGINX_PORT}" >/dev/null 2>&1 && return 0 || return 1
     fi
     return 0
@@ -404,10 +402,7 @@ backup_database_dump() {
 
 start_postgres() {
     if pg_ready; then
-        # Verify it is actually our instance (trust auth, no password required)
-        if pg_port_is_foreign "$PG_PORT"; then
-            die 2009 "Port $PG_PORT has a foreign PostgreSQL instance (requires password); cannot start"
-        fi
+        get_pg_pid >/dev/null || die 2009 "PostgreSQL port $PG_PORT belongs to another host"
         return 0
     fi
 
@@ -607,114 +602,28 @@ ensure_macos_signing() {
     touch "$marker"
 }
 
-is_pg_running()   { pg_ready; }
-is_api_running()  {
-    if [ -f "$API_PID_FILE" ]; then
-        local p; p="$(cat "$API_PID_FILE" 2>/dev/null)"
-        [ -n "$p" ] && kill -0 "$p" 2>/dev/null && return 0
-    fi
-    # Fallback: probe the port directly (PID files may be inaccessible across users)
-    (echo >/dev/tcp/127.0.0.1/$API_PORT) 2>/dev/null
-}
-is_nginx_running() {
-    if [ -f "$NGINX_PID" ]; then
-        local p; p="$(cat "$NGINX_PID" 2>/dev/null)"
-        [ -n "$p" ] && kill -0 "$p" 2>/dev/null && return 0
-    fi
-    (echo >/dev/tcp/127.0.0.1/$NGINX_PORT) 2>/dev/null
-}
-
-# Check whether all three services are healthy
-is_all_services_running() { is_pg_running && is_api_running && is_nginx_running; }
-
-# Get the PID for each running service (used for status output)
-get_pg_pid() {
-    # Prefer the PID file when the service was started by the same user
-    if [ -f "$PG_DATA/postmaster.pid" ]; then
-        local pid_val; pid_val="$(head -1 "$PG_DATA/postmaster.pid" 2>/dev/null)"
-        [ -n "$pid_val" ] && echo "$pid_val" && return
-    fi
-    # Cross-user case: read the first line of postmaster.pid via SQL (PostgreSQL can read its own files internally)
-    local pid_val; pid_val="$(psql_cmd -d postgres -tAc \
-        "SELECT split_part(pg_read_file('postmaster.pid'), E'\n', 1);" 2>/dev/null | tr -d ' ')"
-    if [ -n "$pid_val" ] && [ "$pid_val" != "" ]; then
-        echo "$pid_val" && return
-    fi
-    # Final fallback: try lsof / ss
-    local p=""
-    p="$(lsof -ti ":$PG_PORT" -sTCP:LISTEN 2>/dev/null | head -1)"
-    [ -n "$p" ] && echo "$p" && return
-    p="$(ss -tlnp 2>/dev/null | grep ":${PG_PORT} " | grep -oP 'pid=\K[0-9]+' | head -1)"
-    [ -n "$p" ] && echo "$p" && return
-    echo "?"
-}
-get_api_pid() {
-    if [ -f "$API_PID_FILE" ]; then
-        cat "$API_PID_FILE" 2>/dev/null && return
-    fi
-    local p=""
-    p="$(lsof -ti ":$API_PORT" -sTCP:LISTEN 2>/dev/null | head -1)"
-    [ -n "$p" ] && echo "$p" && return
-    p="$(ss -tlnp 2>/dev/null | grep ":${API_PORT} " | grep -oP 'pid=\K[0-9]+' | head -1)"
-    [ -n "$p" ] && echo "$p" && return
-    echo "?"
-}
-get_nginx_pid() {
-    if [ -f "$NGINX_PID" ]; then
-        cat "$NGINX_PID" 2>/dev/null && return
-    fi
-    local p=""
-    p="$(lsof -ti ":$NGINX_PORT" -sTCP:LISTEN 2>/dev/null | head -1)"
-    [ -n "$p" ] && echo "$p" && return
-    p="$(ss -tlnp 2>/dev/null | grep ":${NGINX_PORT} " | grep -oP 'pid=\K[0-9]+' | head -1)"
-    [ -n "$p" ] && echo "$p" && return
-    echo "?"
-}
-
-# Find and terminate the process holding a port (fallback when PID files are missing)
-# Send SIGTERM first → wait 5 seconds → escalate to SIGKILL if needed
-kill_port_holder() {
-    local port="$1" label="${2:-}"
-    local pids=""
-    if [ "$(uname -s)" = "Darwin" ]; then
-        pids="$(lsof -ti ":$port" -sTCP:LISTEN 2>/dev/null || true)"
+# A Docker host or a second package can listen on the same default ports.
+# Only manage processes belonging to the executables in this package.
+owned_pid() {
+    local file="$1" binary="$2" pid
+    [ -f "$file" ] || return 1
+    pid="$(head -n 1 "$file")" || return 1
+    [[ "$pid" =~ ^[1-9][0-9]+$ ]] && [ "$pid" -gt 1 ] || return 1
+    if [ "$(uname -s)" = Linux ]; then
+        [ "/proc/$pid/exe" -ef "$binary" ] || return 1
     else
-        pids="$(ss -tlnp 2>/dev/null | grep ":${port} " | grep -o 'pid=[0-9]*' | sed 's/pid=//' | sort -u || true)"
+        [ "$(ps -p "$pid" -o comm=)" = "$binary" ] || return 1
     fi
-    [ -z "$pids" ] && return 0
-    local pid
-    # First pass: SIGTERM (graceful shutdown)
-    for pid in $pids; do
-        [ "$pid" = "$$" ] && continue
-        kill "$pid" 2>/dev/null && \
-            warn "Sent SIGTERM via port ${port} (PID $pid)${label:+ [$label]}"
-    done
-    # Wait for the port to be released (up to 10 seconds)
-    local i=0
-    while is_port_in_use "$port" && [ $i -lt 10 ]; do
-        i=$((i + 1)); sleep 1
-    done
-    sleep 2
-    # Second pass: SIGKILL (force stop after SIGTERM timeout)
-    if is_port_in_use "$port"; then
-        if [ "$(uname -s)" = "Darwin" ]; then
-            pids="$(lsof -ti ":$port" -sTCP:LISTEN 2>/dev/null || true)"
-        else
-            pids="$(ss -tlnp 2>/dev/null | grep ":${port} " | grep -o 'pid=[0-9]*' | sed 's/pid=//' | sort -u || true)"
-        fi
-        for pid in $pids; do
-            [ "$pid" = "$$" ] && continue
-            kill -9 "$pid" 2>/dev/null && \
-                warn "SIGTERM timed out on port ${port}; sent SIGKILL (PID $pid)${label:+ [$label]}"
-        done
-        # Wait for SIGKILL to take effect (up to 3 seconds)
-        i=0
-        while is_port_in_use "$port" && [ $i -lt 6 ]; do
-            i=$((i + 1)); sleep 1
-        done
-        sleep 2
-    fi
+    printf '%s\n' "$pid"
 }
+
+get_pg_pid()    { owned_pid "$PG_DATA/postmaster.pid" "$(pg_bin)/postgres"; }
+get_api_pid()   { owned_pid "$API_PID_FILE" "$SCRIPT_DIR/bin/arkham-api"; }
+get_nginx_pid() { owned_pid "$NGINX_PID" "$SCRIPT_DIR/bin/nginx"; }
+is_pg_running()    { get_pg_pid >/dev/null && pg_ready; }
+is_api_running()   { get_api_pid >/dev/null; }
+is_nginx_running() { get_nginx_pid >/dev/null; }
+is_all_services_running() { is_pg_running && is_api_running && is_nginx_running; }
 
 # Wait for a PID to exit (up to max_wait seconds), then force-kill with SIGKILL on timeout
 wait_pid_exit() {
@@ -738,63 +647,10 @@ is_port_in_use() {
     if [ "$(uname -s)" = "Darwin" ]; then
         lsof -i ":$1" -sTCP:LISTEN >/dev/null 2>&1
     else
-        ss -tln 2>/dev/null | grep -q ":$1 "
+        ( : >"/dev/tcp/127.0.0.1/$1" ) 2>/dev/null
     fi
 }
 
-# Find an available port starting from the given base, incrementing up to max_attempts times
-# Usage: find_available_port <base_port> <label> <max_attempts>
-# Prints the available port to stdout; dies if all attempts fail
-find_available_port() {
-    local base="$1" label="$2" max_attempts="${3:-3}"
-    local port="$base" attempt=0
-    while [ $attempt -lt $max_attempts ]; do
-        if ! is_port_in_use "$port"; then
-            echo "$port"
-            return 0
-        fi
-        warn "Port $port ($label) is already in use; trying $((port + 1)) ..."
-        port=$((port + 1))
-        attempt=$((attempt + 1))
-    done
-    die 1010 "All ports $base-$((base + max_attempts - 1)) ($label) are occupied; cannot start"
-}
-
-# Check if a PostgreSQL instance on the given port requires authentication.
-# Our own instance uses trust auth (no password); if a password is required,
-# it means the port is occupied by a foreign PostgreSQL instance.
-pg_port_is_foreign() {
-    local port="$1"
-    # Not listening at all → not foreign
-    is_port_in_use "$port" || return 1
-    # Server not accepting connections → not a PG instance we can test
-    "$(pg_bin)/pg_isready" -h 127.0.0.1 -p "$port" -q 2>/dev/null || return 1
-    # Attempt a passwordless query using -w (--no-password) so psql exits immediately
-    # instead of waiting for interactive password input when auth is required
-    ! "$(pg_bin)/psql" -w -h 127.0.0.1 -p "$port" -U "$PG_USER" -d postgres -tAc "SELECT 1" >/dev/null 2>&1
-}
-
-# Find an available PostgreSQL port: skip ports that are occupied OR running a foreign instance
-# Usage: find_available_pg_port <base_port> <max_attempts>
-find_available_pg_port() {
-    local base="$1" max_attempts="${2:-3}"
-    local port="$base" attempt=0
-    while [ $attempt -lt $max_attempts ]; do
-        if is_port_in_use "$port"; then
-            if pg_port_is_foreign "$port"; then
-                warn "Port $port (PostgreSQL) belongs to a foreign instance (requires password); trying $((port + 1)) ..."
-            else
-                warn "Port $port (PostgreSQL) is already in use; trying $((port + 1)) ..."
-            fi
-        else
-            echo "$port"
-            return 0
-        fi
-        port=$((port + 1))
-        attempt=$((attempt + 1))
-    done
-    die 1010 "All ports $base-$((base + max_attempts - 1)) (PostgreSQL) are occupied or foreign; cannot start"
-}
 
 # Detect system DNS resolvers for nginx.
 # Prefers non-loopback entries from /etc/resolv.conf (Linux/WSL),
@@ -948,49 +804,27 @@ do_stop() {
     info "Stopping services ..."
 
     # --- nginx ---
-    if is_nginx_running; then
-        local nginx_pid
-        nginx_pid="$(cat "$NGINX_PID" 2>/dev/null || echo "")"
+    local nginx_pid api_pid
+    if nginx_pid="$(get_nginx_pid)"; then
         "$SCRIPT_DIR/bin/nginx" -e "$NGINX_LOG_DIR/error.log" \
             -c "$SCRIPT_DIR/config/nginx.conf" -s stop 2>/dev/null || true
         [ -n "$nginx_pid" ] && wait_pid_exit "$nginx_pid" "nginx" 5
         info "nginx stopped"
     fi
-    # Port-based fallback: clean up leftover nginx when the PID file is missing
-    if is_port_in_use "$NGINX_PORT"; then
-        kill_port_holder "$NGINX_PORT" "nginx"
-    fi
-    rm -f "$NGINX_PID"
 
     # --- arkham-api ---
-    if is_api_running; then
-        local api_pid
-        api_pid="$(cat "$API_PID_FILE" 2>/dev/null || echo "")"
+    if api_pid="$(get_api_pid)"; then
         kill "$api_pid" 2>/dev/null || true
         [ -n "$api_pid" ] && wait_pid_exit "$api_pid" "arkham-api" 5
+        rm -f "$API_PID_FILE"
         info "arkham-api stopped"
     fi
-    if is_port_in_use "$API_PORT"; then
-        kill_port_holder "$API_PORT" "arkham-api"
-    fi
-    rm -f "$API_PID_FILE"
-
-    # Export the logical backup while PostgreSQL is still running and the backend is already stopped.
-    backup_database_dump || true
-
-    # --- PostgreSQL ---
-    if [ -f "$PG_DATA/postmaster.pid" ]; then
-        # -m fast: roll back active transactions and disconnect clients; -w: wait for shutdown to complete
-        pg_ctl -D "$PG_DATA" -m fast -w stop 2>/dev/null || true
+    # Back up and stop only this package's PostgreSQL process.
+    if get_pg_pid >/dev/null; then
+        backup_database_dump || true
+        pg_ctl -D "$PG_DATA" -m fast -w stop || die 4004 "PostgreSQL did not stop"
         info "PostgreSQL stopped"
     fi
-    if is_port_in_use "$PG_PORT"; then
-        kill_port_holder "$PG_PORT" "postgresql"
-    fi
-    # Clean up leftover PostgreSQL PID and socket files
-    rm -f "$PG_DATA/postmaster.pid" 2>/dev/null
-    rm -f "$PG_SOCKET_DIR/.s.PGSQL.${PG_PORT}" 2>/dev/null
-    rm -f "$PG_SOCKET_DIR/.s.PGSQL.${PG_PORT}.lock" 2>/dev/null
 
     # Clear runtime logs after a normal shutdown (keep them when startup fails for troubleshooting)
     if [ "$_STARTUP_SUCCEEDED" = "1" ]; then
@@ -1006,17 +840,6 @@ do_stop() {
         done
     fi
 
-    # --- Final verification: ensure all ports have been released ---
-    local still_occupied=""
-    is_port_in_use "$NGINX_PORT" && still_occupied="${still_occupied} ${NGINX_PORT}(nginx)"
-    is_port_in_use "$API_PORT"   && still_occupied="${still_occupied} ${API_PORT}(api)"
-    is_port_in_use "$PG_PORT"    && still_occupied="${still_occupied} ${PG_PORT}(pg)"
-    if [ -n "$still_occupied" ]; then
-        warn "[4004] These ports are still in use:${still_occupied}; attempting forced cleanup with SIGKILL ..."
-        is_port_in_use "$NGINX_PORT" && kill_port_holder "$NGINX_PORT" "nginx"
-        is_port_in_use "$API_PORT"   && kill_port_holder "$API_PORT" "arkham-api"
-        is_port_in_use "$PG_PORT"    && kill_port_holder "$PG_PORT" "postgresql"
-    fi
 
     # WSL/NTFS: file handles may linger briefly after process exit, so wait a bit
     if grep -qi microsoft /proc/version 2>/dev/null; then
@@ -1083,17 +906,14 @@ do_start() {
     [ -d "$SCRIPT_DIR/pgsql/bin" ]      || die 1004 "pgsql/bin/ not found"
     [ -d "$SCRIPT_DIR/frontend/dist" ]  || die 1005 "frontend/dist/ not found"
 
-    if is_nginx_running || is_api_running || is_pg_running \
-       || is_port_in_use "$NGINX_PORT" || is_port_in_use "$API_PORT" || is_port_in_use "$PG_PORT"; then
-        warn "Detected occupied services or ports; cleaning up first ..."
-        do_stop; sleep 1
+    if is_nginx_running || is_api_running || get_pg_pid >/dev/null; then
+        die 1010 "Part of this package is running. Use --stop before restarting."
     fi
-
-    # Auto-increment ports if still occupied by external processes (up to 3 attempts each)
-    # PostgreSQL uses a dedicated check that also detects foreign instances requiring authentication
-    PG_PORT="$(find_available_pg_port "$PG_PORT" 3)"
-    API_PORT="$(find_available_port "$API_PORT" "arkham-api" 3)"
-    NGINX_PORT="$(find_available_port "$NGINX_PORT" "nginx" 3)"
+    for port in "$NGINX_PORT" "$API_PORT" "$PG_PORT"; do
+        if is_port_in_use "$port"; then
+            die 1010 "Port $port is already occupied. Stop the other host before starting this package."
+        fi
+    done
 
     # Enable cleanup protection: from here until startup fully succeeds, any abnormal exit triggers do_stop automatically
     _CLEANUP_ON_EXIT=1
@@ -1303,10 +1123,10 @@ do_start() {
     printf '  %-14s PID %-8s Port %s\n' "arkham-api" "$(get_api_pid)" "$API_PORT"
     printf '  %-14s PID %-8s Port %s\n' "nginx" "$(get_nginx_pid)" "$NGINX_PORT"
     echo ""
-    local pkg_name; pkg_name="$(basename "$(dirname "$SCRIPT_DIR")")"
-    local dir_name; dir_name="$(basename "$SCRIPT_DIR")"
-    printf '  Status: %sbash %s/%s/start.sh --status%s\n' "$CYAN" "$pkg_name" "$dir_name" "$RESET"
-    printf '  Stop:   %sbash %s/%s/start.sh --stop%s\n' "$CYAN" "$pkg_name" "$dir_name" "$RESET"
+    local launcher=./start-host.sh
+    if is_wsl; then launcher=./Start-Host.ps1; fi
+    printf '  Status: %s%s --status%s\n' "$CYAN" "$launcher" "$RESET"
+    printf '  Stop:   %s%s --stop%s\n' "$CYAN" "$launcher" "$RESET"
 
     # Display current version from marker file (absent before first update → show "dev")
     local _cur_ver="dev"
@@ -1323,8 +1143,7 @@ do_start() {
     echo ""
 
     # Open the browser automatically (silent; failure does not affect services)
-    warn_localhost_fallback_if_needed
-    open_browser "$(get_browser_url)"
+    open_browser
 }
 
 # ── Foreground keepalive: keep the terminal window open and stop all services automatically when the window closes ─
@@ -1364,11 +1183,16 @@ run_foreground() {
     #
     # Why not `read -t N </dev/tty`: bash's read -t uses alarm()/SIGALRM internally.
     # On WSL2 bash, when redirected from a pty device, SIGALRM can escape the internal
-    # handler and kill the script (exit 142), breaking Start-ArkhamHorror.bat's retry logic.
+    # handler and kill the script (exit 142).
     #
     # Cost: one fork(sleep) every 5s — negligible next to PG + API + nginx.
     while true; do
         sleep 5 || true
+        # A second launcher can stop the package from another terminal.
+        if ! is_api_running && ! is_nginx_running && ! get_pg_pid >/dev/null; then
+            trap - EXIT
+            return 0
+        fi
         if ! : < /dev/tty 2>/dev/null; then
             exec >/dev/null 2>&1
             info "Terminal disconnected (window closed), stopping all services ..."
@@ -1384,12 +1208,14 @@ run_foreground() {
 configure_runtime_env
 
 ACTION="start"
+NO_BROWSER=0
 while [ $# -gt 0 ]; do
     case "$1" in
+        --no-browser) NO_BROWSER=1; shift ;;
         --stop)   ACTION="stop"; shift ;;
         --status) ACTION="status"; shift ;;
         --help|-h)
-            echo "Usage: bash start.sh [--stop|--status|--help]"; exit 0 ;;
+            echo "Usage: bash start.sh [--no-browser|--stop|--status|--help]"; exit 0 ;;
         *) die 1099 "Unknown argument: $1" ;;
     esac
 done
@@ -1412,8 +1238,7 @@ case "$ACTION" in
             echo ""
             printf '  This window will close automatically in 10 seconds.\n'
             echo ""
-            warn_localhost_fallback_if_needed
-            open_browser "$(get_browser_url)"
+            open_browser
             sleep 10
             close_terminal_window_if_needed
             exit 10
@@ -1423,8 +1248,7 @@ case "$ACTION" in
                 echo ""
                 printf '  Services are already running. This window will close automatically in 10 seconds.\n'
                 echo ""
-                warn_localhost_fallback_if_needed
-                open_browser "$(get_browser_url)"
+                open_browser
                 sleep 10
                 close_terminal_window_if_needed
                 exit 10
@@ -1439,182 +1263,6 @@ LAUNCHSCRIPT
 
     chmod +x "${PKG_DIR}/game/start.sh"
     info "  ✓ start.sh generated"
-}
-
-# ── Generate Start-ArkhamHorror.bat (Windows launcher) ────────────────────────
-
-generate_start_bat() {
-    cat > "${PKG_DIR}/Start-ArkhamHorror.bat" << 'BATSCRIPT'
-@echo off
-chcp 65001 >nul 2>&1
-setlocal EnableDelayedExpansion
-
-title Arkham Horror LCG
-
-echo.
-echo   ============================================
-echo     Arkham Horror LCG - Windows Offline Launcher
-echo   ============================================
-echo.
-
-REM ---- 1. Check whether WSL is installed ----
-where wsl >nul 2>&1
-if %ERRORLEVEL% neq 0 goto :NO_WSL
-goto :HAS_WSL
-
-:NO_WSL
-echo [^!] WSL is not installed. Starting installation...
-echo     Administrator privileges are required, and a reboot will be needed after installation.
-echo.
-powershell -Command "Start-Process cmd -ArgumentList '/c wsl --install -d Ubuntu && pause' -Verb RunAs"
-echo.
-echo [^!] WSL installation has been launched in an elevated window.
-echo     After installation finishes and the computer is restarted, double-click Start-ArkhamHorror.bat again.
-echo.
-pause
-exit /b 0
-
-:HAS_WSL
-REM ---- 2. Probe Ubuntu distributions one by one ----
-echo [*] Detecting Ubuntu distributions...
-set "WSL_DISTRO="
-
-wsl -d Ubuntu -- echo ok >nul 2>&1
-if !ERRORLEVEL! equ 0 (set "WSL_DISTRO=Ubuntu"& goto :FOUND_DISTRO)
-
-wsl -d Ubuntu-24.04 -- echo ok >nul 2>&1
-if !ERRORLEVEL! equ 0 (set "WSL_DISTRO=Ubuntu-24.04"& goto :FOUND_DISTRO)
-
-wsl -d Ubuntu-22.04 -- echo ok >nul 2>&1
-if !ERRORLEVEL! equ 0 (set "WSL_DISTRO=Ubuntu-22.04"& goto :FOUND_DISTRO)
-
-wsl -d Ubuntu-20.04 -- echo ok >nul 2>&1
-if !ERRORLEVEL! equ 0 (set "WSL_DISTRO=Ubuntu-20.04"& goto :FOUND_DISTRO)
-
-wsl -d Ubuntu-18.04 -- echo ok >nul 2>&1
-if !ERRORLEVEL! equ 0 (set "WSL_DISTRO=Ubuntu-18.04"& goto :FOUND_DISTRO)
-
-REM All probes failed; try installing Ubuntu
-goto :NO_UBUNTU
-
-:NO_UBUNTU
-echo [^!] No Ubuntu distribution was found. Installing one now...
-echo.
-wsl --install -d Ubuntu
-if !ERRORLEVEL! neq 0 goto :INSTALL_FAILED
-echo.
-echo [^!] Ubuntu installation completed. Please double-click Start-ArkhamHorror.bat again.
-echo.
-pause
-exit /b 0
-
-:INSTALL_FAILED
-echo.
-echo [^!] Ubuntu installation failed. Please install it manually:
-echo     Open PowerShell and run: wsl --install -d Ubuntu
-echo.
-pause
-exit /b 1
-
-:FOUND_DISTRO
-echo [*] Using distribution: !WSL_DISTRO!
-echo.
-
-REM ---- 2.5. Ensure the arkham user exists (PostgreSQL does not allow root) ----
-wsl -d !WSL_DISTRO! -u root -- id arkham >nul 2>&1
-if !ERRORLEVEL! equ 0 goto :HASUSER
-echo [*] Creating arkham user...
-wsl -d !WSL_DISTRO! -u root -- useradd -m -s /bin/bash arkham
-wsl -d !WSL_DISTRO! -u root -- id arkham >nul 2>&1
-if !ERRORLEVEL! neq 0 goto :USER_FAILED
-echo [*] arkham user created
-goto :HASUSER
-
-:USER_FAILED
-echo.
-echo [^!] Failed to create the arkham user. Please run manually:
-echo     wsl -d !WSL_DISTRO! -u root -- useradd -m -s /bin/bash arkham
-echo.
-pause
-exit /b 1
-
-:HASUSER
-REM ---- 3. Get the WSL path for the current directory ----
-set "WIN_DIR=%~dp0"
-if "!WIN_DIR:~-1!"=="\" set "WIN_DIR=!WIN_DIR:~0,-1!"
-
-for /f "tokens=*" %%i in ('wsl -d !WSL_DISTRO! wslpath -u "!WIN_DIR!" 2^>nul') do set "WSL_DIR=%%i"
-if "!WSL_DIR!"=="" goto :PATH_FAILED
-goto :PATH_OK
-
-:PATH_FAILED
-echo.
-echo [^!] WSL path conversion failed. The path may contain special characters.
-echo     Please move the folder to a path without special characters (for example, C:\ArkhamHorror\).
-echo.
-pause
-exit /b 1
-
-:PATH_OK
-echo [*] Package path: !WIN_DIR!
-echo [*] WSL path:    !WSL_DIR!
-echo.
-
-REM ---- 4. Start services ----
-echo [*] Starting Arkham Horror LCG ...
-echo.
-wsl -d !WSL_DISTRO! -u arkham -- bash -c "cd '!WSL_DIR!/game' && bash start.sh"
-set START_EXIT=!ERRORLEVEL!
-
-if !START_EXIT! equ 10 goto :ALREADY_RUNNING
-if !START_EXIT! equ 0 goto :START_OK
-goto :START_RETRY
-
-REM ---- 5. Startup failed: retry after restart ----
-:START_RETRY
-echo.
-echo [^!] Startup failed (exit code: !START_EXIT!). Restarting !WSL_DISTRO! and retrying...
-echo.
-wsl -d !WSL_DISTRO! -u arkham -- bash -c "cd '!WSL_DIR!/game' && bash start.sh --stop" 2>nul
-wsl --terminate !WSL_DISTRO! >nul 2>nul
-timeout /t 2 /nobreak >nul
-echo [*] Starting services again...
-echo.
-wsl -d !WSL_DISTRO! -u arkham -- bash -c "cd '!WSL_DIR!/game' && bash start.sh"
-set START_EXIT=!ERRORLEVEL!
-if !START_EXIT! equ 10 goto :ALREADY_RUNNING
-if !START_EXIT! equ 0 goto :START_OK
-
-echo.
-echo [^!] It still failed after restart (exit code: !START_EXIT!). Please check the error messages above.
-echo.
-wsl -d !WSL_DISTRO! -u arkham -- bash -c "cd '!WSL_DIR!/game' && bash start.sh --stop" 2>nul
-goto :END
-
-:START_OK
-echo.
-goto :END
-
-:ALREADY_RUNNING
-echo.
-echo [*] Services are already running. Closing this window now.
-echo.
-goto :END_NO_PAUSE
-
-:END
-pause
-
-:END_NO_PAUSE
-BATSCRIPT
-
-    # The bat file must use CRLF line endings (required on Windows)
-    if command -v unix2dos >/dev/null 2>&1; then
-        unix2dos "${PKG_DIR}/Start-ArkhamHorror.bat" 2>/dev/null || true
-    elif command -v sed >/dev/null 2>&1; then
-        sed -i.bak 's/$/\r/' "${PKG_DIR}/Start-ArkhamHorror.bat" 2>/dev/null && rm -f "${PKG_DIR}/Start-ArkhamHorror.bat.bak" || true
-    fi
-
-    info "  ✓ Start-ArkhamHorror.bat generated"
 }
 
 # ── Generate mime.types ───────────────────────────────────────────────────────
@@ -1669,17 +1317,8 @@ generate_update_script() {
 # =============================================================================
 # update.sh — In-place upgrade for Arkham Horror LCG offline distribution
 #
-# This script is designed to be copied to a temporary location and executed
-# from there (by the platform-specific update launcher), because it renames
-# the game/ directory during the upgrade process.
-#
-# Flow:
-#   1. Stop running services (via start.sh --stop)
-#   2. Read current version from game/current_v* marker file
-#   3. Find the latest release archive in BASE_DIR
-#   4. Rename game/ → game_v{old_version}
-#   5. Extract only game/ from the new archive
-#   6. Done — cards/, cards_en/, backup/ are untouched
+# Validate the archive before stopping the game. Preserve the previous game/
+# directory and keep cards/, cards_en/ and backup/ in place.
 # =============================================================================
 set -euo pipefail
 
@@ -1711,14 +1350,6 @@ echo "  ============================================"
 echo "    Arkham Horror LCG — Update"
 echo "  ============================================"
 echo ""
-
-# ── 1. Stop running services ────────────────────────────────────────────────
-if [ -f "${GAME_DIR}/start.sh" ]; then
-    info "Stopping running services ..."
-    bash "${GAME_DIR}/start.sh" --stop 2>/dev/null || true
-    # Give processes time to release file handles
-    sleep 1
-fi
 
 # ── 2. Read current version ─────────────────────────────────────────────────
 # Version is stored as a marker filename: game/current_v<VERSION>
@@ -1807,6 +1438,8 @@ if [ ! -d "${TMPDIR_UPDATE}/game" ] || [ ! -f "${TMPDIR_UPDATE}/game/start.sh" ]
 fi
 
 ok "Archive validated: game/ directory with start.sh confirmed"
+info "Stopping running services ..."
+bash "${GAME_DIR}/start.sh" --stop || die "Could not stop the current game"
 echo ""
 
 # ── 4. Rename game/ → game_v{old_version} ───────────────────────────────────
@@ -1875,95 +1508,6 @@ UPDATESCRIPT
 }
 
 # ═════════════════════════════════════════════════════════════════════════════
-# Generate Update-ArkhamHorror.bat (Windows/WSL launcher for update)
-# ═════════════════════════════════════════════════════════════════════════════
-
-generate_update_bat() {
-    cat > "${PKG_DIR}/Update-ArkhamHorror.bat" << 'BATSCRIPT'
-@echo off
-chcp 65001 >nul 2>&1
-setlocal EnableDelayedExpansion
-
-title Arkham Horror LCG - Update
-
-echo.
-echo   ============================================
-echo     Arkham Horror LCG - Update
-echo   ============================================
-echo.
-
-REM ---- 1. Check WSL ----
-where wsl >nul 2>&1
-if %ERRORLEVEL% neq 0 (
-    echo [^!] WSL is not installed. Please install WSL first by running Start-ArkhamHorror.bat.
-    pause
-    exit /b 1
-)
-
-REM ---- 2. Probe Ubuntu distributions ----
-set "WSL_DISTRO="
-
-wsl -d Ubuntu -- echo ok >nul 2>&1
-if !ERRORLEVEL! equ 0 (set "WSL_DISTRO=Ubuntu"& goto :FOUND_DISTRO)
-
-wsl -d Ubuntu-24.04 -- echo ok >nul 2>&1
-if !ERRORLEVEL! equ 0 (set "WSL_DISTRO=Ubuntu-24.04"& goto :FOUND_DISTRO)
-
-wsl -d Ubuntu-22.04 -- echo ok >nul 2>&1
-if !ERRORLEVEL! equ 0 (set "WSL_DISTRO=Ubuntu-22.04"& goto :FOUND_DISTRO)
-
-wsl -d Ubuntu-20.04 -- echo ok >nul 2>&1
-if !ERRORLEVEL! equ 0 (set "WSL_DISTRO=Ubuntu-20.04"& goto :FOUND_DISTRO)
-
-echo [^!] No Ubuntu distribution found. Please run Start-ArkhamHorror.bat first.
-pause
-exit /b 1
-
-:FOUND_DISTRO
-echo [*] Using distribution: !WSL_DISTRO!
-echo.
-
-REM ---- 3. Get WSL path ----
-set "WIN_DIR=%~dp0"
-if "!WIN_DIR:~-1!"=="\" set "WIN_DIR=!WIN_DIR:~0,-1!"
-
-for /f "tokens=*" %%i in ('wsl -d !WSL_DISTRO! wslpath -u "!WIN_DIR!" 2^>nul') do set "WSL_DIR=%%i"
-if "!WSL_DIR!"=="" (
-    echo [^!] WSL path conversion failed.
-    pause
-    exit /b 1
-)
-
-echo [*] Package path: !WIN_DIR!
-echo [*] WSL path:    !WSL_DIR!
-echo.
-
-REM ---- 4. Copy update.sh to temp and execute ----
-echo [*] Starting update ...
-echo.
-wsl -d !WSL_DISTRO! -u arkham -- bash -c "cp '!WSL_DIR!/game/update.sh' /tmp/arkham-update.sh && bash /tmp/arkham-update.sh '!WSL_DIR!'; ret=$?; rm -f /tmp/arkham-update.sh; exit $ret"
-set UPDATE_EXIT=!ERRORLEVEL!
-
-if !UPDATE_EXIT! neq 0 (
-    echo.
-    echo [^!] Update failed (exit code: !UPDATE_EXIT!^). Please check the error messages above.
-    echo.
-)
-
-pause
-BATSCRIPT
-
-    # CRLF line endings for Windows
-    if command -v unix2dos >/dev/null 2>&1; then
-        unix2dos "${PKG_DIR}/Update-ArkhamHorror.bat" 2>/dev/null || true
-    elif command -v sed >/dev/null 2>&1; then
-        sed -i.bak 's/$/\r/' "${PKG_DIR}/Update-ArkhamHorror.bat" 2>/dev/null && rm -f "${PKG_DIR}/Update-ArkhamHorror.bat.bak" || true
-    fi
-
-    info "  ✓ Update-ArkhamHorror.bat generated"
-}
-
-# ═════════════════════════════════════════════════════════════════════════════
 # Generate Update-ArkhamHorror.command (macOS launcher for update)
 # ═════════════════════════════════════════════════════════════════════════════
 
@@ -2008,7 +1552,7 @@ main() {
     fi
 
     # Remove old distribution directory
-    # Problem: Start-ArkhamHorror.bat runs PostgreSQL initdb as the arkham user (UID 1001),
+    # Older Windows packages ran PostgreSQL initdb as a separate arkham user,
     # so the created pgdata directory is 0700 and owned by arkham; the current dev user may not be allowed to delete it.
     # Solution: try normal rm first, then fall back to sudo rm if needed.
     if [ -d "$PKG_DIR" ]; then
@@ -2065,18 +1609,18 @@ main() {
     generate_mime_types
     generate_launch_script
 
-    # Generate user-facing launch shortcuts (per target platform)
+    # Use the same host entry points in checkouts and extracted packages.
+    cp "$PROJECT_ROOT/start-host.sh" "$PKG_DIR/"
+    chmod +x "$PKG_DIR/start-host.sh"
     if [ "$OS" = "linux" ]; then
-        generate_start_bat
+        cp "$PROJECT_ROOT/Start-Host.ps1" "$PKG_DIR/"
     elif [ "$OS" = "macos" ]; then
         generate_macos_command
     fi
 
     # Generate update scripts
     generate_update_script
-    if [ "$OS" = "linux" ]; then
-        generate_update_bat
-    elif [ "$OS" = "macos" ]; then
+    if [ "$OS" = "macos" ]; then
         generate_update_command
     fi
 
@@ -2237,8 +1781,9 @@ main() {
     echo ""
     substep "Verifying distribution integrity ..."
     local required=("game/bin/arkham-api" "game/bin/nginx" "game/pgsql/bin/postgres" "game/pgsql/bin/initdb" "game/pgsql/bin/pg_ctl" "game/pgsql/bin/pg_dump" "game/pgsql/bin/pg_restore" "game/frontend/dist/index.html" "game/start.sh" "game/update.sh")
+    required+=("start-host.sh")
     if [ "$OS" = "linux" ]; then
-        required+=("Start-ArkhamHorror.bat" "Update-ArkhamHorror.bat")
+        required+=("Start-Host.ps1")
     elif [ "$OS" = "macos" ]; then
         required+=("Start-ArkhamHorror.command" "Update-ArkhamHorror.command")
     fi
@@ -2256,7 +1801,7 @@ main() {
     local sz; sz="$(du -sh "$PKG_DIR" | cut -f1)"
     info "  ✓ Distribution ready: ${PKG_DIR} ($sz)"
     echo ""
-    info "Usage: cd ${PKG_NAME}/game && bash start.sh"
+    info "Usage: cd ${PKG_NAME} && ./start-host.sh"
 }
 
 main "$@"

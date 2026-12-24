@@ -72,10 +72,18 @@ please [file a bug](https://github.com/KiringYJ/ArkhamHorror/issues/new/choose).
 
 ### Arkham Host for Windows and Linux
 
-For a Traditional Chinese control panel, backups and optional invitations
-through Cloudflare, follow the [Arkham Host quick start](backend/arkham-host/README.md).
-From a checkout, run `./Start-Host.ps1` on Windows or `./start-host.sh` on
-Linux. The host still needs Docker. Friends join in a browser.
+Run `.\Start-Host.ps1` in Windows PowerShell or `./start-host.sh` on Linux.
+The default mode depends on where the script is installed.
+
+- **Repository checkout** opens the [Docker host panel](backend/arkham-host/README.md)
+  with Traditional Chinese controls, backups and optional Cloudflare invitations.
+- **Extracted Linux x86_64 package** starts the game directly without Docker.
+  Windows requires an existing x64 Ubuntu installation on [WSL 2][wsl2].
+  From a checkout, append `--offline DIR` to use the extracted directory
+  containing `game/`. This mode uses a separate database. See the
+  [offline guide](offline/README.md#using-the-distribution-package) for
+  startup, backups and updates.
+
 See [Traditional Chinese localization](docs/localization/zh-tw.md) to work
 on the translations.
 
@@ -217,7 +225,7 @@ To switch back to CDN at any time, add this to the `web` service environment in 
       - ASSET_HOST=https://assets.arkhamhorror.app
 ```
 
-### Updating
+### Updating a Docker installation
 
 Use the upgrade script. It auto-detects your install type (Docker or git
 checkout), refreshes control files, pulls the latest images, applies database

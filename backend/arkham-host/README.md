@@ -1,9 +1,11 @@
 # Arkham Host for Windows and Linux
 
-Run Arkham Horror: The Card Game locally and invite friends through their
-browsers. The host needs a local x64 Linux Docker engine with Compose and
-Buildx. Docker remains required until [issue #1](https://github.com/KiringYJ/ArkhamHorror/issues/1)
-is complete.
+From a checkout, the launchers open the Docker control panel by default.
+To run a packaged game directly, see [Offline package](#offline-package).
+
+## Docker control panel
+
+The panel needs a local x64 Linux Docker engine with Compose and Buildx.
 
 1. Start Docker Desktop in Linux container mode on Windows or Docker Engine
    on Linux. If you have an older launcher, [back up and close it first](docs/hosting.md#upgrading-from-an-earlier-launcher).
@@ -13,7 +15,7 @@ is complete.
 
    | System | Command |
    | --- | --- |
-   | Windows PowerShell | [`./Start-Host.ps1`](../../Start-Host.ps1) |
+   | Windows PowerShell | [`.\Start-Host.ps1`](../../Start-Host.ps1) |
    | Linux | [`./start-host.sh`](../../start-host.sh) |
 
 3. The launcher reuses cached images and Docker's existing GHCR login.
@@ -25,6 +27,23 @@ is complete.
 Open the help button at the top of the host panel for instructions in
 Traditional Chinese. If the panel fails to open, see the
 [startup checks](docs/troubleshooting.md#the-panel-does-not-open).
+
+## Offline package
+
+Extract the Linux x86_64 archive into its own directory. From that directory,
+run `.\Start-Host.ps1` in PowerShell or `./start-host.sh` on Linux. Both
+start the bundled game without building the panel or starting Docker.
+Windows requires an existing WSL 2 x64 Ubuntu distribution with a non-root
+user.
+
+From a checkout, point `--offline` at the extracted directory containing
+`game/`. For example, run `.\Start-Host.ps1 --offline "C:\Games\Arkham"`
+or `./start-host.sh --offline "$HOME/Games/Arkham"`. Add `--status`,
+`--stop` or `--update` to select an action, or `--no-browser` when starting.
+
+The offline database and backups are separate from Docker's. Stop one mode
+before starting the other. See the [package guide](../../offline/README.md#using-the-distribution-package)
+for WSL user selection, backup locations and versioned archive updates.
 
 ## Guides
 
