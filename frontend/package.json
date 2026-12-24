@@ -11,6 +11,7 @@
     "serve": "vite serve",
     "prebuild": "node ./scripts/slim-cards.cjs && node ./scripts/locale-catalog/generator-launcher.mjs generate.mjs --check",
     "build": "vite build",
+    "build:host": "vite build --config vite.host.config.js",
     "postbuild": "node ./scripts/precompress.cjs",
     "precompress": "node ./scripts/precompress.cjs",
     "tc": "vue-tsc --noEmit -p tsconfig.json --composite false",

@@ -1,0 +1,10 @@
+*.dump
+*.dump.sha256
+.env
+/config/
+/backups/
+/img/
+/bin/
+/app/native/local/*
+!/app/native/local/README.txt
+.stack-work/

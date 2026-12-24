@@ -26,7 +26,13 @@ on:
       - main
       - zh-tw-windows-v1.2.1
     paths-ignore:
-      - "tools/ArkhamHost/**"
+      - "backend/arkham-host/**"
+      - "frontend/src/host/**"
+      - "frontend/tests/hostPanel.test.mjs"
+      - "frontend/vite.host.config.js"
+      - "start-host.sh"
+      - "Start-Host.ps1"
+      - "scripts/test_host_asset_cache.py"
       - "**/*.md"
   workflow_dispatch:
     inputs:
@@ -421,7 +427,13 @@ jobs:
               # Launcher and documentation pushes do not start replacement builds.
               git fetch --no-tags --depth=1 origin "${current_head}"
               if ! git diff --quiet "${GIT_SHA}" "${current_head}" -- . \
-                ':(exclude,glob)tools/ArkhamHost/**' ':(exclude,glob)**/*.md'; then
+                ':(exclude,glob)backend/arkham-host/**' \
+                ':(exclude,glob)frontend/src/host/**' \
+                ':(exclude,glob)frontend/tests/hostPanel.test.mjs' \
+                ':(exclude,glob)frontend/vite.host.config.js' \
+                ':(exclude,glob)start-host.sh' \
+                ':(exclude,glob)Start-Host.ps1' \
+                ':(exclude,glob)scripts/test_host_asset_cache.py' ':(exclude,glob)**/*.md'; then
                 echo "Skipping branch tags because build inputs changed at ${current_head}."
                 exit 0
               fi

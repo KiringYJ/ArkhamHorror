@@ -29,3 +29,4 @@ pnpm-debug.log*
 
 # The offline packager and the custom-output-directory CI step build here
 dist-custom/
+dist-host/

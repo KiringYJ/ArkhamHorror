@@ -70,6 +70,15 @@ please [file a bug](https://github.com/KiringYJ/ArkhamHorror/issues/new/choose).
 
 ## I just want to try this out on my computer
 
+### Arkham Host for Windows and Linux
+
+For a Traditional Chinese control panel, backups and optional invitations
+through Cloudflare, follow the [Arkham Host quick start](backend/arkham-host/README.md).
+From a checkout, run `./Start-Host.ps1` on Windows or `./start-host.sh` on
+Linux. The host still needs Docker. Friends join in a browser.
+See [Traditional Chinese localization](docs/localization/zh-tw.md) to work
+on the translations.
+
 ### Linux Users
 
 Install [Docker][docker]. Both images share a private GHCR package. Sign in with
@@ -90,10 +99,6 @@ The script will ask if you want to download game images (~2.9 GB). If you skip
 this step, the app loads images from the CDN automatically — no extra setup needed.
 
 ### Windows Users
-
-For the Windows x64 Traditional Chinese preview, follow the [Arkham Host
-quick start](tools/ArkhamHost/README.md). To work on the translations, see
-[Traditional Chinese localization](docs/localization/zh-tw.md).
 
 For the Compose installation through WSL, follow these steps.
 

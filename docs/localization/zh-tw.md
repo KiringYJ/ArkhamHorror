@@ -6,7 +6,7 @@ language options remain available. To make Traditional Chinese the
 default for a self-hosted deployment, set `VITE_DEFAULT_LANGUAGE=zh-tw` before
 building. A language saved in the browser takes precedence.
 
-For setup and invitations, see the [Windows host guide](../../tools/ArkhamHost/docs/hosting.md).
+For setup and invitations, see the [Arkham Host guide](../../backend/arkham-host/docs/hosting.md).
 The paths and commands below are relative to `frontend/`.
 
 ## Where translations live

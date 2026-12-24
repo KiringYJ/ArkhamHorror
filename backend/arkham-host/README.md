@@ -1,0 +1,35 @@
+# Arkham Host for Windows and Linux
+
+Run Arkham Horror: The Card Game locally and invite friends through their
+browsers. The host needs a local x64 Linux Docker engine with Compose and
+Buildx. Docker remains required until [issue #1](https://github.com/KiringYJ/ArkhamHorror/issues/1)
+is complete.
+
+1. Start Docker Desktop in Linux container mode on Windows or Docker Engine
+   on Linux. If you have an older launcher, [back up and close it first](docs/hosting.md#upgrading-from-an-earlier-launcher).
+2. For this unreleased version, use a checkout with [Node.js, npm and
+   Haskell Stack](docs/development.md#build-the-host). Run the script for
+   your system from the repository root.
+
+   | System | Command |
+   | --- | --- |
+   | Windows PowerShell | [`./Start-Host.ps1`](../../Start-Host.ps1) |
+   | Linux | [`./start-host.sh`](../../start-host.sh) |
+
+3. Use `docker login ghcr.io` for the private images or
+   [build from source](docs/development.md#build-from-a-checkout).
+4. Start the game and run the three-player self-test before inviting friends.
+   Keep the launcher window open and the admin URL private.
+
+Open the help button at the top of the host panel for instructions in
+Traditional Chinese. If the panel fails to open, see the
+[startup checks](docs/troubleshooting.md#the-panel-does-not-open).
+
+## Guides
+
+- [Hosting](docs/hosting.md) covers setup, invitations, starter decks, backups and restores.
+- [Image caching and offline play](docs/asset-cache.md) explains how to play without the artwork CDN.
+- [Troubleshooting](docs/troubleshooting.md) covers startup, artwork and remote access, including an open registration issue.
+- [Development](docs/development.md) explains how to build and test the host and select a game build.
+- [Dependencies](docs/dependencies.md) lists image sources, runtime checksums and translation sources.
+- [Release notes](CHANGELOG.md) record the 1.2.1 fixes and verification results.
