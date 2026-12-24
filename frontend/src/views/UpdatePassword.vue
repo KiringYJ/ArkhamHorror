@@ -36,6 +36,7 @@ const toast = useToast()
         <input
           v-model="reset.password"
           type="password"
+          :aria-label="$t('newPassword')"
           :placeholder="$t('newPassword')"
         />
       </div>

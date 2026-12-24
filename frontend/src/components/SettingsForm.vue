@@ -155,7 +155,7 @@ const updateLanguage = async (a: Event) => {
         <section class="box column">
           <h3>{{ $t('language') }}</h3>
           <p>{{ $t('settingsForm.languageHelp') }}</p>
-          <select :value="language" @change="updateLanguage">
+          <select :aria-label="$t('language')" :value="language" @change="updateLanguage">
             <option value="de">Deutsch/German</option>
             <option value="en">English</option>
             <option value="es">Español/Spanish</option>

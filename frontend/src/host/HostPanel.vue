@@ -200,7 +200,7 @@ onUnmounted(() => window.clearInterval(timer))
     </div>
     <div class="grid" id="controls">
       <section class="card">
-        <div class="kicker">01 <i></i> HOST</div>
+        <div class="kicker">01 <i></i> 開房</div>
         <h2>本機遊戲</h2>
         <div id="off" v-if="!state?.up">
           <p>
@@ -283,7 +283,7 @@ onUnmounted(() => window.clearInterval(timer))
         </div>
       </section>
       <section class="card">
-        <div class="kicker">02 <i></i> INVITE</div>
+        <div class="kicker">02 <i></i> 邀請</div>
         <h2>邀請朋友</h2>
         <div id="privatePanel" v-if="!state?.public">
           <label for="emails">朋友的電子郵件地址</label>

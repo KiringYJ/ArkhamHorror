@@ -6,15 +6,14 @@ defineExpose({ open: () => guide.value?.showModal() })
 <template>
   <dialog ref="guide" id="guide" aria-labelledby="guideTitle">
     <form method="dialog"><button aria-label="關閉" class="link">×</button></form>
-    <div class="kicker">FIELD GUIDE</div>
+    <div class="kicker">操作指南</div>
     <h2 id="guideTitle">開房說明</h2>
     <ol>
       <li>
         啟動遊戲，先按「三人自測」可檢查本機連線、匯入試玩牌組、開始戰役與備份還原。這會另開測試資料庫，無須找朋友或填信箱。
       </li>
       <li>
-        按「開啟遊戲」並註冊本機遊戲帳號。建立新遊戲時選總人數與「與好友一起」（<b>With Friends</b
-        >）。例如你和兩位朋友一起玩，就選 3。
+        按「開啟遊戲」並註冊本機遊戲帳號。建立新遊戲時選總人數與「與好友一起」。例如你和兩位朋友一起玩，就選 3。
       </li>
       <li>
         在遊戲大廳複製邀請，回控制台填朋友信箱，按「開放邀請」。把大廳連結貼進欄位，複製轉換後的網址給朋友。

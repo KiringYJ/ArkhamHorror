@@ -116,7 +116,9 @@ build_frontend() {
     var b=document.createElement("span");
     b.innerHTML=cloudSVG;
     var linkUrl=arkhamDbUrl(code);
-    b.title="CDN image — click to view on ArkhamDB\n"+linkUrl;
+    b.title=(localStorage.getItem('language')==='zh-tw'
+      ? '此圖片來自 CDN。點擊以在 ArkhamDB 查看。'
+      : 'CDN image — click to view on ArkhamDB')+'\n'+linkUrl;
     b.setAttribute("style","position:absolute;top:4px;right:4px;width:22px;height:22px;background:rgba(255,255,255,0.82);border-radius:4px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#555;font-size:12px;z-index:100;box-shadow:0 1px 3px rgba(0,0,0,0.12)");
     b.onclick=function(e){e.stopPropagation();window.open(linkUrl,"_blank")};
     wrap.appendChild(b);
@@ -284,7 +286,14 @@ CDNJS
   // Inject settings section when on /settings page (hash mode: /#/settings)
   function injectSettingsUI(){
     if(!/\/settings/.test(location.hash||location.pathname))return;
-    if(document.getElementById('zoom-settings'))return;
+    var traditional=localStorage.getItem('language')==='zh-tw';
+    var language=traditional?'zh-tw':'en';
+    var existing=document.getElementById('zoom-settings');
+    if(existing){
+      if(existing.lang===language)return;
+      existing.remove();
+      document.getElementById('cdn-badge-settings')?.remove();
+    }
     var container=document.querySelector('.page-content');
     if(!container)return;
     var sections=container.querySelectorAll('section.box');
@@ -294,12 +303,13 @@ CDNJS
     var current=+(localStorage.getItem(KEY)||DEFAULT);
     var section=document.createElement('section');
     section.id='zoom-settings';
+    section.lang=language;
     section.className='box column';
-    section.innerHTML='<h3 style="font-size:1.4em;font-weight:bold;color:var(--title);text-transform:uppercase;font-family:teutonic,sans-serif">Card Hover Zoom</h3>'
-      +'<p style="color:var(--title);opacity:0.8">Scale percentage when hovering over card images in game</p>'
+    section.innerHTML='<h3 style="font-size:1.4em;font-weight:bold;color:var(--title);text-transform:uppercase;font-family:teutonic,sans-serif">'+(traditional?'滑鼠懸停時放大卡牌':'Card Hover Zoom')+'</h3>'
+      +'<p style="color:var(--title);opacity:0.8">'+(traditional?'遊戲中將游標移到卡牌上時，卡圖會依所選比例放大。':'Scale percentage when hovering over card images in game')+'</p>'
       +'<div class="row" style="gap:12px;flex-wrap:wrap">'+OPTIONS.map(function(v){
         var checked=v===current?' checked':'';
-        return '<label style="display:flex;align-items:center;gap:6px;color:var(--title);cursor:pointer"><input type="radio" name="cardZoom" value="'+v+'"'+checked+'>'+(v===0?'Off':'+'+v+'%')+'</label>';
+        return '<label style="display:flex;align-items:center;gap:6px;color:var(--title);cursor:pointer"><input type="radio" name="cardZoom" value="'+v+'"'+checked+'>'+(v===0?(traditional?'關閉':'Off'):'+'+v+'%')+'</label>';
       }).join('')+'</div>';
 
     sections[0].after(section);
@@ -315,13 +325,14 @@ CDNJS
     if(!document.getElementById('cdn-badge-settings')){
       var cdnSection=document.createElement('section');
       cdnSection.id='cdn-badge-settings';
+      cdnSection.lang=language;
       cdnSection.className='box column';
       var cdnEnabled=localStorage.getItem('arkham_show_cdn_badge')==='1';
-      cdnSection.innerHTML='<h3 style="font-size:1.4em;font-weight:bold;color:var(--title);text-transform:uppercase;font-family:teutonic,sans-serif">CDN Badge</h3>'
-        +'<p style="color:var(--title);opacity:0.8">Show a cloud icon on card images loaded from CDN (click to open ArkhamDB)</p>'
+      cdnSection.innerHTML='<h3 style="font-size:1.4em;font-weight:bold;color:var(--title);text-transform:uppercase;font-family:teutonic,sans-serif">'+(traditional?'CDN 圖示':'CDN Badge')+'</h3>'
+        +'<p style="color:var(--title);opacity:0.8">'+(traditional?'在從 CDN 載入的卡圖上顯示雲朵圖示。點擊圖示即可開啟 ArkhamDB。':'Show a cloud icon on card images loaded from CDN (click to open ArkhamDB)')+'</p>'
         +'<label style="display:flex;align-items:center;gap:8px;color:var(--title);cursor:pointer">'
         +'<input type="checkbox" id="cdn-badge-toggle"'+(cdnEnabled?' checked':'')+' style="accent-color:var(--spooky-green)">'
-        +'Show CDN badge</label>';
+        +(traditional?'顯示 CDN 圖示':'Show CDN badge')+'</label>';
       section.after(cdnSection);
       cdnSection.querySelector('#cdn-badge-toggle').addEventListener('change',function(){
         localStorage.setItem('arkham_show_cdn_badge',this.checked?'1':'0');

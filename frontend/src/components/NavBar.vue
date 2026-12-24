@@ -59,7 +59,7 @@ async function logout() {
 
 <template>
   <header id="nav">
-    <button v-if="currentUser" class="mobile-menu-btn" @click="mobileOpen = !mobileOpen">
+    <button v-if="currentUser" class="mobile-menu-btn" :aria-label="$t('chrome.menu')" :aria-expanded="mobileOpen" @click="mobileOpen = !mobileOpen">
       <font-awesome-icon icon="bars" />
     </button>
 
@@ -82,18 +82,18 @@ async function logout() {
     <OnClickOutside @trigger="expanded = false">
       <div class="user-links">
         <template v-if="currentUser">
-          <button class="user-btn" :class="{ open: expanded }" @click="expanded = !expanded">
+          <button class="user-btn" :aria-expanded="expanded" :class="{ open: expanded }" @click="expanded = !expanded">
             <span>{{currentUser.username}}</span>
             <font-awesome-icon icon="angle-down" class="dropdown-icon" :class="{ open: expanded }" />
           </button>
           <div v-if="expanded" class="user-dropdown">
             <router-link @click="expanded = false" to="/settings">{{$t('settings')}}</router-link>
-            <a href="#" @click="logout">Logout</a>
+            <a href="#" @click="logout">{{ $t('chrome.logOut') }}</a>
           </div>
         </template>
         <template v-else>
-          <router-link to="/sign-in">Login</router-link>
-          <router-link to="/sign-up">Register</router-link>
+          <router-link to="/sign-in">{{ $t('logIn') }}</router-link>
+          <router-link to="/sign-up">{{ $t('register') }}</router-link>
         </template>
       </div>
     </OnClickOutside>

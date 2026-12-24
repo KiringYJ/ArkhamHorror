@@ -67,6 +67,7 @@ onBeforeRouteLeave(() => {
         <input
           v-model="credentials.email"
           type="email"
+          :aria-label="$t('email')"
           :placeholder="$t('email')"
         />
       </div>
@@ -74,6 +75,7 @@ onBeforeRouteLeave(() => {
         <input
           v-model="credentials.password"
           type="password"
+          :aria-label="$t('password')"
           :placeholder="$t('password')"
         />
       </div>
