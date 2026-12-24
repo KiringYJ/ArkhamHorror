@@ -360,12 +360,13 @@ function updateFetti(ctx: CanvasRenderingContext2D, f: Fetti): boolean {
     let rot = Math.PI / 2 * 3;
     const innerRadius = 4 * f.scalar;
     const outerRadius = 8 * f.scalar;
-    let x = f.x, y = f.y;
     let spikes = 5;
     const step = Math.PI / spikes;
     while (spikes--) {
-      x = f.x + Math.cos(rot) * outerRadius; y = f.y + Math.sin(rot) * outerRadius; ctx.lineTo(x, y); rot += step;
-      x = f.x + Math.cos(rot) * innerRadius; y = f.y + Math.sin(rot) * innerRadius; ctx.lineTo(x, y); rot += step;
+      ctx.lineTo(f.x + Math.cos(rot) * outerRadius, f.y + Math.sin(rot) * outerRadius);
+      rot += step;
+      ctx.lineTo(f.x + Math.cos(rot) * innerRadius, f.y + Math.sin(rot) * innerRadius);
+      rot += step;
     }
   } else { // 'square' fallback as skewed quad
     ctx.moveTo(Math.floor(f.x), Math.floor(f.y));
@@ -616,10 +617,12 @@ function workerMain(global: any, module: any, isWorker: boolean, workerSize: { w
       } else if (f.shape === 'star') {
         let rot = Math.PI / 2 * 3;
         const ir = 4 * f.scalar, or = 8 * f.scalar;
-        let x = f.x, y = f.y; let spikes = 5; const step = Math.PI / spikes;
+        let spikes = 5; const step = Math.PI / spikes;
         while (spikes--) {
-          x = f.x + Math.cos(rot) * or; y = f.y + Math.sin(rot) * or; ctx.lineTo(x, y); rot += step;
-          x = f.x + Math.cos(rot) * ir; y = f.y + Math.sin(rot) * ir; ctx.lineTo(x, y); rot += step;
+          ctx.lineTo(f.x + Math.cos(rot) * or, f.y + Math.sin(rot) * or);
+          rot += step;
+          ctx.lineTo(f.x + Math.cos(rot) * ir, f.y + Math.sin(rot) * ir);
+          rot += step;
         }
       } else {
         ctx.moveTo(Math.floor(f.x), Math.floor(f.y));

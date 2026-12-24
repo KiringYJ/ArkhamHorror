@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { computed, ref, nextTick, onUnmounted } from 'vue'
+import { computed, ref, nextTick, onUnmounted, useId } from 'vue'
 import PoolItem from '@/arkham/components/PoolItem.vue'
 import { customTokenSlug, type Token, type Tokens } from '@/arkham/types/Token'
 import { customSetToken } from '@/arkham/customCards'
@@ -8,8 +8,7 @@ import { draggedOff, removeDragAttrs, type RemoveTarget } from '@/arkham/debugCa
 
 // Unique per TokenPool instance, so view-transition-names never collide between
 // different cards' pools.
-let tokenPoolUidCounter = 0
-const uid = tokenPoolUidCounter++
+const uid = useId()
 const vtName = (key: string | number) =>
   `tp-${uid}-${String(key).replace(/[^a-zA-Z0-9_-]/g, '-')}`
 
