@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { watch, ref, computed, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n'
-import { cardImg, localizeArkhamDBBaseUrl } from '@/arkham/helpers';
+import { cardImg, deckUrlToPage, localizeArkhamDBBaseUrl } from '@/arkham/helpers';
 import * as Arkham from '@/arkham/types/CardDef';
 import type { Deck} from '@/arkham/types/Deck';
 import { useDbCardStore, ArkhamDBCard } from '@/stores/dbCards'
@@ -262,10 +262,6 @@ const cardSetText = (card: Arkham.CardDef) => {
 
   if (setName) return `${setName} ${setNumber % 500}`
   else return t('deck.unknownSet')
-}
-
-const deckUrlToPage = (url: string): string => {
-  return url.replace("https://arkhamdb.com", localizeArkhamDBBaseUrl()).replace("/api/public/decklist", "/decklist/view").replace("/api/public/deck", "/deck/view")
 }
 
 watch(deckRef, (el) => {

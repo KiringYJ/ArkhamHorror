@@ -15,7 +15,7 @@ import { hasLibraryCards, libraryCards } from '@/arkham/customCardLibrary'
 import OverlayEditor from '@/arkham/components/debug/OverlayEditor.vue'
 import { customCardDef, isCustomCardCode, stripCardCodePrefix } from '@/arkham/customCards'
 import { loadLibrary } from '@/arkham/customCardLibrary'
-import { cardImg, localizeArkhamDBBaseUrl } from '@/arkham/helpers';
+import { cardImg, deckUrlToPage } from '@/arkham/helpers';
 import * as Arkham from '@/arkham/types/CardDef';
 import type {Deck} from '@/arkham/types/Deck';
 import * as DeckHelpers from '@/arkham/types/Deck';
@@ -455,10 +455,6 @@ async function saveUrl() {
   } finally {
     savingUrl.value = false
   }
-}
-
-const deckUrlToPage = (url: string): string => {
-  return url.replace("https://arkhamdb.com", localizeArkhamDBBaseUrl()).replace("/api/public/decklist", "/decklist/view").replace("/api/public/deck", "/deck/view")
 }
 
 // An overlay that swaps the investigator swaps the face of the deck with it,

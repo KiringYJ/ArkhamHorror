@@ -368,12 +368,26 @@ export function localizeArkhamDBBaseUrl() {
 
   const baseUrl = new URL('https://arkhamdb.com');
   if (language === "en") return baseUrl.origin;
-  if (language === 'zh-tw') return 'https://zh.arkhamdb.com'
   if (!['de', 'es', 'fr', 'it', 'ko', 'pl', 'po', 'ru', 'uk', 'zh'].includes(language))
     return baseUrl.origin;
 
   baseUrl.hostname = `${language}.${baseUrl.hostname}`;
   return baseUrl.origin;
+}
+
+export function normalizeDeckUrl(url: string): string {
+  // Saved decks may still point to a localized host from an earlier import.
+  if (localStorage.getItem('language') === 'zh-tw') {
+    return url.replace(/^https:\/\/[a-z0-9-]+\.arkhamdb\.com\//i, 'https://arkhamdb.com/')
+  }
+  return url
+}
+
+export function deckUrlToPage(url: string): string {
+  return normalizeDeckUrl(url)
+    .replace(/^https:\/\/arkhamdb\.com\//, localizeArkhamDBBaseUrl() + '/')
+    .replace('/api/public/decklist', '/decklist/view')
+    .replace('/api/public/deck', '/deck/view')
 }
 
 export function processArkhamBuildDeck<T extends { slots?: Record<string, number> }>(

@@ -4,7 +4,7 @@ import { portraitImage } from '@/arkham/cardImages'
 import { ref, computed, inject } from 'vue';
 import { fetchGame, upgradeDeck } from '@/arkham/api';
 import { useStepPoller } from '@/arkham/composables/useStepPoller';
-import { localizeArkhamDBBaseUrl, processArkhamBuildDeck } from '@/arkham/helpers';
+import { localizeArkhamDBBaseUrl, normalizeDeckUrl, processArkhamBuildDeck } from '@/arkham/helpers';
 import { ArkhamDbDecklist } from '@/arkham/types/Deck';
 import { Game } from '@/arkham/types/Game';
 import { Investigator } from '@/arkham/types/Investigator';
@@ -135,8 +135,8 @@ const error = computed(() => {
 })
 
 const currentDeckUrl = computed(() => {
-  if (!investigator.value) { return null }
-  return investigator.value.deckUrl
+  const url = investigator.value?.deckUrl
+  return url ? normalizeDeckUrl(url) : null
 })
 
 const isArkhamDBDeck = computed(() => {
@@ -260,7 +260,7 @@ async function followUpgradeChain(
 
 async function syncUpgrade() {
   if(error.value) return
-  const startUrl = investigator.value?.deckUrl
+  const startUrl = currentDeckUrl.value
   if (!startUrl) return;
   submitError.value = null
 

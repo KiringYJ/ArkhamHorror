@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { displayTabooId } from '@/arkham/taboo';
-import {cardImg, localizeArkhamDBBaseUrl, investigatorClass} from '@/arkham/helpers';
+import {cardImg, deckUrlToPage, investigatorClass} from '@/arkham/helpers';
 import * as Arkham from '@/arkham/types/Deck'
 import { overlayIsEmpty } from '@/arkham/deckOverlay'
 
@@ -19,13 +19,6 @@ const router = useRouter()
 
 function navigateToDeck() {
   router.push({ name: 'Deck', params: { deckId: props.deck.id } })
-}
-
-const deckUrlToPage = (url: string): string => {
-  return url
-    .replace("https://arkhamdb.com", localizeArkhamDBBaseUrl())
-    .replace("/api/public/decklist", "/decklist/view")
-    .replace("/api/public/deck", "/deck/view")
 }
 
 // An overlay can replace the investigator, so the row follows the play list.
