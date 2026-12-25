@@ -397,7 +397,7 @@ mergeVaryValues values = case uniqueVaryTokens $ concatMap varyTokens values of
 
 makeLogWare :: AppSettings -> LoggerSet -> IO Middleware
 makeLogWare settings requestLogger =
-  skipArkhamDBLogging <$> mkRequestLogger
+  skipCredentialLogging <$> mkRequestLogger
     def
       { outputFormat =
           if appDetailedRequestLogging settings
@@ -411,13 +411,10 @@ makeLogWare settings requestLogger =
       , destination = Logger requestLogger
       }
 
--- OAuth query parameters and completion JSON are credentials. Detailed logging
--- captures both, so never pass these routes through the request logger. That
--- covers ArkhamDB linking and arkham.build: its login callback carries the
--- authorization code and state in the query, and its authorize and verify
--- bodies are logged in Detailed mode.
-skipArkhamDBLogging :: Middleware -> Middleware
-skipArkhamDBLogging logWare app req sendResponse
+-- OAuth links and registration invitations are credentials. Detailed logging
+-- captures query parameters and request bodies, so exclude these routes.
+skipCredentialLogging :: Middleware -> Middleware
+skipCredentialLogging logWare app req sendResponse
   | any isCredentialPath credentialViews = app req sendResponse
   | isIrregularCredentialPath (pathInfo req) (rawPathInfo req) = app req sendResponse
   | otherwise = logWare app req sendResponse
@@ -426,6 +423,8 @@ skipArkhamDBLogging logWare app req sendResponse
     [ ["api", "v1", "arkham", "arkhamdb"]
     , ["api", "auth", "arkham-build"]
     , ["api", "v1", "arkham-build"]
+    , ["api", "v1", "register"]
+    , ["api", "v1", "admin", "registration-invites"]
     ]
   -- WAI has decoded each segment already. Treat encoded separators and case
   -- variants conservatively for privacy, without changing route dispatch or
@@ -476,7 +475,7 @@ skipArkhamDBLogging logWare app req sendResponse
   resolveSegment segments ".." = drop 1 segments
   resolveSegment segments segment = segment : segments
 
--- Fail-closed backstop for skipArkhamDBLogging: skip logging an irregular path
+-- Fail-closed backstop for skipCredentialLogging: skip logging an irregular path
 -- that mentions a credential route name anywhere, whatever a proxy would
 -- normalise it to. Irregular: a decoded segment other than a single trailing
 -- empty one is "", "." or "..", or contains a character outside safePchar.
@@ -504,7 +503,7 @@ isIrregularCredentialPath decodedSegments rawPath = irregular && mentionsCredent
     isAsciiLower c || isAsciiUpper c || isDigit c || c `elem` ("-._~!$&'()*+,=:@" :: String)
   isNameChar c = isAsciiLower c || isDigit c || c == '-'
   mentionsCredentialName =
-    any (`elem` ["arkhamdb", "arkham-build"])
+    any (`elem` ["arkhamdb", "arkham-build", "register", "registration-invites"])
       $ T.split (not . isNameChar)
       $ T.toCaseFold (decodeUtf8 (fullyDecoded (8 :: Int) rawPath))
   fullyDecoded rounds path

@@ -15,9 +15,9 @@ import Test.Hspec
 
 spec :: Spec
 spec = for_ [True, False] \detailed ->
-  describe (if detailed then "ArkhamDB Detailed logger exclusion" else "ArkhamDB Apache logger exclusion") do
+  describe (if detailed then "Credential Detailed logger exclusion" else "Credential Apache logger exclusion") do
     for_ protectedPaths \path ->
-      it ("excludes OAuth query and completion body at " <> toString (decodeUtf8 path :: Text)) do
+      it ("excludes query and request body at " <> toString (decodeUtf8 path :: Text)) do
         output <- captureLog detailed path
         output `shouldBe` ""
     for_ ordinaryPaths \path ->
@@ -26,7 +26,7 @@ spec = for_ [True, False] \detailed ->
         output `shouldSatisfy` BS.isInfixOf (loggedPath path)
         when detailed $ output `shouldSatisfy` BS.isInfixOf "probe-completion-secret"
     for_ rawProtectedPaths \path ->
-      it ("excludes OAuth query and completion body at raw " <> toString (decodeUtf8 path :: Text)) do
+      it ("excludes query and request body at raw " <> toString (decodeUtf8 path :: Text)) do
         output <- captureRawLog detailed path
         output `shouldBe` ""
     for_ rawOrdinaryPaths \path ->
@@ -72,6 +72,9 @@ protectedPaths =
   , "/api/V1/ARKHAM-BUILD/verify"
   , "/api/auth/%61rkham-build/callback"
   , "/api/auth%2Farkham-build/callback"
+  , "/api/v1/register"
+  , "/api/v1/admin/registration-invites"
+  , "/api/v1/admin/registration-invites;param=1"
   ]
     <> dotSegmentPaths
 
