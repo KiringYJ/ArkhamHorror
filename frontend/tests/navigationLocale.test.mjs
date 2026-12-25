@@ -24,16 +24,27 @@ test('guest navigation resolves both account links using the startup messages', 
   const { default: routes } = await server.ssrLoadModule('/src/routes/index.ts')
   for (const locale of ['en', 'zh-tw']) {
     const messages = await startupMessages(locale, true)
-    const app = createSSRApp(NavBar)
-    app.component('font-awesome-icon', () => null)
-    app.use(createPinia())
-    app.use(createRouter({ history: createMemoryHistory(), routes }))
-    app.use(createI18n({ legacy: false, locale, messages, fallbackLocale: false }))
-    const html = await renderToString(app)
+    const router = createRouter({ history: createMemoryHistory(), routes })
+    function renderNav() {
+      const app = createSSRApp(NavBar)
+      app.component('font-awesome-icon', () => null)
+      app.use(createPinia())
+      app.use(router)
+      app.use(createI18n({ legacy: false, locale, messages, fallbackLocale: false }))
+      return renderToString(app)
+    }
+    const html = await renderNav()
     for (const [path, key] of [['/sign-in', 'logIn'], ['/sign-up', 'register']]) {
       const label = messages[locale][key]
       assert.ok(label)
       assert.match(html, new RegExp('href="' + path + '"[^>]*>' + label + '</a>'))
+    }
+    const nextUrl = '/games/abc/join?event=example'
+    for (const [from, to] of [['/sign-in', '/sign-up'], ['/sign-up', '/sign-in']]) {
+      await router.push({ path: from, query: { nextUrl, unrelated: 'discard' } })
+      const links = await renderNav()
+      const href = links.match(new RegExp('href="(' + to + '[^"]*)"'))[1]
+      assert.deepEqual(router.resolve(href).query, { nextUrl })
     }
   }
 })

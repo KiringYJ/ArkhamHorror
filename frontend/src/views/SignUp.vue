@@ -1,9 +1,9 @@
 <script lang="ts" setup>
 import { ref, reactive } from 'vue'
+import { authErrorKey } from '@/authErrors'
 import { useUserStore } from '@/stores/user'
 import { useRoute, useRouter } from 'vue-router'
 import type { Registration } from '@/types'
-import { useI18n } from 'vue-i18n'
 
 const route = useRoute()
 const router = useRouter()
@@ -13,22 +13,24 @@ const registration = reactive<Registration>({
   email: '',
   password: '',
 })
-const signUpError = ref<string|null>(null)
-
-const { t } = useI18n()
+const submitting = ref(false)
+const signUpError = ref<string | null>(null)
 
 async function register() {
+  if (submitting.value) return
+  submitting.value = true
   signUpError.value = null
   try {
-    await store.register(registration)
-    const { nextUrl } = route.query
-    if (nextUrl) {
-      router.push({ path: nextUrl as string })
-    } else {
-      router.push({ path: '/' })
+    try {
+      await store.register(registration)
+    } catch (error) {
+      signUpError.value = authErrorKey(error, 'register')
+      return
     }
-  } catch {
-    signUpError.value = t("usernameOrEmailAlreadyTaken")
+    const { nextUrl } = route.query
+    await router.push(typeof nextUrl === 'string' && nextUrl.startsWith('/') && !nextUrl.startsWith('//') ? nextUrl : '/')
+  } finally {
+    submitting.value = false
   }
 }
 </script>
@@ -36,9 +38,11 @@ async function register() {
 <template>
   <form @submit.prevent="register">
     <header><i class="secret"></i></header>
+    <div v-if="signUpError" class="error" role="alert">{{ $t(signUpError) }}</div>
     <section>
       <div>
         <input
+          required
           v-model="registration.username"
           type="text"
           :aria-label="$t('username')"
@@ -47,6 +51,7 @@ async function register() {
       </div>
       <div>
         <input
+          required
           v-model="registration.email"
           type="email"
           :aria-label="$t('email')"
@@ -55,6 +60,7 @@ async function register() {
       </div>
       <div>
         <input
+          required
           v-model="registration.password"
           type="password"
           :aria-label="$t('password')"
@@ -62,7 +68,7 @@ async function register() {
         />
       </div>
       <div>
-        <button>{{$t('register')}}</button>
+        <button :disabled="submitting">{{$t('register')}}</button>
       </div>
     </section>
   </form>
@@ -83,6 +89,14 @@ section {
 
 header {
   text-align: center;
+}
+
+.error {
+  background: #e3cccd;
+  color: #900000;
+  border-radius: 5px;
+  margin: 10px 5px;
+  padding: 5px 10px;
 }
 
 input {

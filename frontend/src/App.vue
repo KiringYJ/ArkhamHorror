@@ -1,5 +1,12 @@
 <template>
-  <div v-if="maintenanceActive" class="error-message maintenance container">
+  <div v-if="verificationRequired" class="error-message maintenance container" role="alert">
+    <header><h2 class="title">{{ $t('tunnelVerificationTitle') }}</h2></header>
+    <section class="box">
+      <p>{{ $t('tunnelVerificationHelp') }}</p>
+      <button @click="retry">{{ $t('tunnelVerificationRetry') }}</button>
+    </section>
+  </div>
+  <div v-else-if="maintenanceActive" class="error-message maintenance container">
     <header><h2 class="title">{{ $t('maintenance.title') }}</h2></header>
     <section class="box">
       <p>{{ maintenanceMessage || $t('maintenance.body') }}</p>
@@ -46,6 +53,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { useSiteSettingsStore } from '@/stores/site_settings'
 import { maintenanceActive, maintenanceMessage } from '@/maintenance'
+import { verificationRequired } from '@/tunnelAccess'
 import { checkImageExists } from '@/arkham/helpers'
 import { hideAppLoading } from '@/appLoading'
 import { primeWatermark } from '@/arkham/unwatermark'
@@ -53,6 +61,9 @@ import NavBar from '@/components/NavBar.vue'
 import Toasts from '@/components/Toasts.vue'
 
 const settingsStore = useSiteSettingsStore()
+watchEffect(() => {
+  if (verificationRequired.value) hideAppLoading()
+})
 
 /* Vue Router reuses one component instance when only a route param changes, so
  * opening a second game in the same tab kept the first game's `Game.vue` alive

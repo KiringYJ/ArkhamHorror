@@ -42,6 +42,10 @@ const CUSTOM_CARDS_SUBMENU = [
  * records, not path prefixes. The section is named here instead, and the main
  * link is marked active from it. */
 const routeName = computed(() => String(route.name ?? ''))
+const authQuery = computed(() => {
+  const { nextUrl } = route.query
+  return route.meta.guest && typeof nextUrl === 'string' ? { nextUrl } : {}
+})
 
 const inCustomCards = computed(() =>
   CUSTOM_CARDS_SUBMENU.some((entry) => entry.covers.includes(routeName.value)),
@@ -92,8 +96,8 @@ async function logout() {
           </div>
         </template>
         <template v-else>
-          <router-link to="/sign-in">{{ $t('logIn') }}</router-link>
-          <router-link to="/sign-up">{{ $t('register') }}</router-link>
+          <router-link :to="{ path: '/sign-in', query: authQuery }">{{ $t('logIn') }}</router-link>
+          <router-link :to="{ path: '/sign-up', query: authQuery }">{{ $t('register') }}</router-link>
         </template>
       </div>
     </OnClickOutside>

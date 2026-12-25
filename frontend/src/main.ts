@@ -20,6 +20,7 @@ import { preferredLanguage } from '@/locales/language'
 import mitt from 'mitt';
 import { installChunkRecovery, reloadIfStaleChunk } from '@/chunkRecovery'
 import { hideAppLoading } from '@/appLoading'
+import { verificationRequired } from '@/tunnelAccess'
 
 library.add(faCode, faFilter, faBan, faLocationDot, faCircleExclamation, faGhost, faSearch, faList, faImage, faAngleDown, faExpeditedssl, faUndo, faTrash, faEye, faCopy, faExternalLink, faRefresh, faBook, faChevronLeft, faChevronRight, faBars, faTimes, faShieldHeart, faWrench, faPaperclip, faArrowLeft, faArrowUp, faStore, faTriangleExclamation, faShuffle, faTrophy, faGear, faLayerGroup, faDownload, faUpload, faCheckDouble, faFlask, faBug, faPen, faThumbsUp, faHourglassHalf, faCircleXmark, faCircleCheck, faClipboardCheck, faChartSimple, faRectangleList, faCircleQuestion, faBullhorn, faBoxArchive, faUserGear, faPlus, faLink, faLinkSlash, faUsers, faLock, faUnlock)
 
@@ -97,7 +98,7 @@ async function bootstrap() {
   api.interceptors.response.use(undefined, (error) => {
     const path = window.location.hash.replace(/^#/, '') || '/'
     const onAuthPage = path.startsWith('/sign-in') || path.startsWith('/sign-up')
-    if (error.response?.status === 401 && !onAuthPage) {
+    if (error.response?.status === 401 && !onAuthPage && !verificationRequired.value) {
       const store = useUserStore()
       store.logout()
       store.sessionExpired = true

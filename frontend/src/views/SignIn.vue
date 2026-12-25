@@ -1,11 +1,11 @@
 <script lang="ts" setup>
+import { authErrorKey } from '@/authErrors'
+import { checkGameHealth, verificationRequired } from '@/tunnelAccess'
 import { useUserStore } from '@/stores/user'
 import { useRoute, useRouter, onBeforeRouteLeave } from 'vue-router'
 import { computed, ref, reactive, onUnmounted } from 'vue'
 import { Credentials } from '../types'
-import { useI18n } from 'vue-i18n'
 
-const { t } = useI18n()
 const store = useUserStore()
 const route = useRoute()
 const router = useRouter()
@@ -13,38 +13,35 @@ const credentials = reactive<Credentials>({
   email: '',
   password: '',
 })
-const signInError = ref<string|null>(null)
+const submitting = ref(false)
+const signInError = ref<string | null>(null)
 const expired = computed(() => store.sessionExpired)
 
 const health = ref<boolean>(true)
 
 const timeoutId = ref<ReturnType<typeof setTimeout> | null>(null)
 const checkHealth = async () => {
-  try {
-    const response = await fetch("/health")
-    health.value = response.ok
-  } catch {
-    health.value = false
-  }
-
-  timeoutId.value = setTimeout(checkHealth, 5000)
+  health.value = await checkGameHealth()
+  if (!verificationRequired.value) timeoutId.value = setTimeout(checkHealth, 5000)
 }
 
 await checkHealth()
 
 async function authenticate() {
+  if (submitting.value) return
+  submitting.value = true
   signInError.value = null
   try {
-    await store.authenticate(credentials)
-    store.sessionExpired = false
-    const { nextUrl } = route.query
-    if (nextUrl) {
-      router.push({ path: nextUrl as string })
-    } else {
-      router.push({ path: '/' })
+    try {
+      await store.authenticate(credentials)
+    } catch (error) {
+      signInError.value = authErrorKey(error, 'authenticate')
+      return
     }
-  } catch {
-    signInError.value = t("invalidEmailOrPassword")
+    const { nextUrl } = route.query
+    await router.push(typeof nextUrl === 'string' && nextUrl.startsWith('/') && !nextUrl.startsWith('//') ? nextUrl : '/')
+  } finally {
+    submitting.value = false
   }
 }
 
@@ -61,10 +58,11 @@ onBeforeRouteLeave(() => {
   <form v-if="health" @submit.prevent="authenticate">
     <header><i class="secret"></i></header>
     <div class="notice" v-if="expired && !signInError">{{$t('sessionExpired')}}</div>
-    <div class="error" v-if="signInError">{{signInError}}</div>
+    <div v-if="signInError" class="error" role="alert">{{ $t(signInError) }}</div>
     <section>
       <div>
         <input
+          required
           v-model="credentials.email"
           type="email"
           :aria-label="$t('email')"
@@ -73,6 +71,7 @@ onBeforeRouteLeave(() => {
       </div>
       <div>
         <input
+          required
           v-model="credentials.password"
           type="password"
           :aria-label="$t('password')"
@@ -80,7 +79,7 @@ onBeforeRouteLeave(() => {
         />
       </div>
       <div>
-        <button>{{$t('logIn')}}</button>
+        <button :disabled="submitting">{{$t('logIn')}}</button>
       </div>
     </section>
     <section>

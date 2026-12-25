@@ -1,6 +1,7 @@
 import { createRouter, createWebHashHistory, RouteRecordRaw } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { getToken } from '@/authToken'
+import { verificationRequired } from '@/tunnelAccess'
 import { reloadIfStaleChunk } from '@/chunkRecovery'
 import baseRoutes from '@/routes';
 import arkhamRoutes from '@/arkham/routes';
@@ -22,6 +23,7 @@ const router = createRouter({
 router.beforeEach(async (to) => {
   const store = useUserStore()
   await store.loadUserFromStorage()
+  if (verificationRequired.value) return false
 
   const flagged = (flag: 'requiresAuth' | 'requiresAdmin' | 'guest') =>
     to.matched.some((record) => record.meta && record.meta[flag])

@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { setMaintenance, maintenanceFromResponse } from '@/maintenance';
+import { checkGameHealth, isQuickTunnel, verificationRequired } from '@/tunnelAccess'
 
 const host = import.meta.env.VITE_API_HOST || '';
 const api = axios.create({
@@ -30,7 +31,10 @@ api.interceptors.response.use(
     }
     return response;
   },
-  (error) => {
+  async (error) => {
+    if ((!error.response || error.response.status === 401) && isQuickTunnel() && !verificationRequired.value) {
+      await checkGameHealth()
+    }
     const message = maintenanceFromResponse(error?.response?.data);
     if (message !== undefined) {
       maintenanceActiveSeen = true;
