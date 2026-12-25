@@ -28,6 +28,19 @@ The paths and commands below are relative to `frontend/`.
   and community translations under each project's `locales/zh-tw/` directory.
   These work without the Windows control panel or external data.
 
+## Translation references
+
+Use [Arkham Cards Traditional Chinese translations](https://github.com/zzorba/arkham-cards-data/tree/master/i18n/zh)
+as a key reference when translating or reviewing campaign names, scenarios,
+achievements and rules. For achievements, look in the relevant `campaign.po`
+under `campaigns/` or `return_campaigns/`. Match the English `msgid` to the
+entry in this project and compare the corresponding `msgstr`.
+
+Treat these as community translations. Preserve confirmed project terminology
+and check gameplay conditions against the English source and game behavior.
+If a translation is missing or conflicts with the current rules, translate
+from the English source using the glossary below.
+
 ## Traditional Chinese terminology
 
 Translate new prompts from the English message and check the control or rule
@@ -40,6 +53,7 @@ plural branches. For example, the English `and` message says “or”, but
 | --- | --- | --- |
 | investigator / lead investigator | 調查員 / 調查員隊長 | Player characters |
 | campaign / scenario | 戰役 / 劇本 | Game structure |
+| Ultimatums / Boons | 究極試煉 / 恩惠 | Game setup, deck rules and achievements |
 | act / agenda | 場景 / 密謀 | Add 卡 when referring to the card |
 | asset / story asset | 支援卡 / 劇情支援卡 | Card type |
 | basic weakness | 基礎弱點 | Random weakness pool |
