@@ -12,6 +12,7 @@ on:
       - "install.sh"
       - "upgrade.sh"
       - "scripts/test-self-host-release.sh"
+      - "scripts/host-smoke/**"
       - "backend/arkham-api/config/**"
       - "infra/**"
       - "migrate.sh"
@@ -119,6 +120,7 @@ jobs:
         if: github.event_name != 'workflow_dispatch'
         run: |
           bash scripts/test-self-host-release.sh
+          python3 -B offline/scripts/test_host_launchers.py
           images="$(docker compose config --images web migrate)"
           grep -Fx "${WEB_IMAGE}:main" <<< "$images"
           grep -Fx "${WEB_IMAGE}:migrate-main" <<< "$images"
@@ -375,6 +377,14 @@ jobs:
           )
           PY
 
+      - name: Verify Arkham Host startup
+        env:
+          GIT_SHA: ${{ steps.meta.outputs.git-sha }}
+          SCHEMA_REVISION: ${{ steps.meta.outputs.schema-revision }}
+          WEB_SHA: ${{ steps.meta.outputs.web-sha }}
+          MIGRATE_SHA: ${{ steps.meta.outputs.migrate-sha }}
+        run: bash scripts/host-smoke/startup.sh
+
       - name: Log in to GHCR
         if: github.event_name != 'pull_request'
         env:
@@ -382,6 +392,7 @@ jobs:
         run: echo "${GHCR_TOKEN}" | docker login ghcr.io -u "${GITHUB_ACTOR}" --password-stdin
 
       - name: Push images
+        id: push
         if: github.event_name != 'pull_request'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -449,12 +460,15 @@ jobs:
             else
               docker push --platform linux/amd64 "${MIGRATE_BRANCH}"
             fi
+            echo "published=true" >> "$GITHUB_OUTPUT"
           else
             echo "Skipping moving branch tags; workflow_dispatch publishes sha tags only."
           fi
 
   publish:
     name: Build, smoke test and publish private images
+    outputs:
+      published: ${{ steps.push.outputs.published }}
     if: github.event_name != 'pull_request' && github.repository == 'KiringYJ/ArkhamHorror'
     runs-on: ubuntu-latest
     timeout-minutes: 360
@@ -462,3 +476,35 @@ jobs:
       contents: read
       packages: write
     steps: *image_steps
+
+  host-startup:
+    name: Start the published pair in a fresh room
+    needs: publish
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.publish.outputs.published == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: haskell-actions/setup@bda9c527d4136f7759733016190c34a24c84f4f4
+        with:
+          ghc-version: '9.14.1'
+          stack-version: '3.7.1'
+      - name: Authenticate the disposable runner for read-only pulls
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: Launch published main with Arkham Host
+        working-directory: backend/arkham-host
+        env:
+          ARKHAM_HOST_SMOKE_REVISION: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          stack build --system-ghc --test --no-run-tests
+          dist="$(stack path --system-ghc --dist-dir)"
+          "$dist/build/host-tests/host-tests" 2>&1 | tee "$RUNNER_TEMP/host-startup.log"
+          grep -F "Published Host startup passed for $GITHUB_SHA" "$RUNNER_TEMP/host-startup.log"
