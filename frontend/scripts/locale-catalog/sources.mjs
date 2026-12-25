@@ -320,6 +320,8 @@ async function bundleLocaleSources(build, frontendDir, outDir, extraPlugins = []
     ],
     build: {
       ssr: true,
+      // This temporary bundle is imported by Node and never serves public assets.
+      copyPublicDir: false,
       minify: false,
       outDir,
       emptyOutDir: true,

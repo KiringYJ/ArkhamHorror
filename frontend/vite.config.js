@@ -132,6 +132,12 @@ export default defineConfig({
     }
   },
   server: {
+    // Vite drops an inline watch: null when merging into this server block.
+    // Test servers only load modules. Dev servers still watch source edits,
+    // but must not race the catalog generator's temporary files on Windows.
+    watch: process.env.NODE_TEST_CONTEXT
+      ? null
+      : { ignored: /(?:^|[\\/])\.locale-catalog-build-[^\\/]+(?:[\\/]|$)/ },
     port: 8080,
     proxy: {
       "^/api": {

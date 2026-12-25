@@ -140,7 +140,7 @@ test('management access failures disable controls until the next good poll', asy
 test('the Vue panel reflects game availability, repairs, restore locks and sharing', async (t) => {
   const server = await createServer({
     configFile: 'vite.host.config.js',
-    server: { middlewareMode: true },
+    server: { middlewareMode: true, hmr: false, watch: null },
     appType: 'custom',
     logLevel: 'silent',
   })
