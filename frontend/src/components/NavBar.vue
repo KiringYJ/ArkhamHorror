@@ -86,7 +86,7 @@ async function logout() {
       <router-link v-if="currentUser && currentUser.admin" to="/admin" class="nav-link">{{$t('nav.admin')}}</router-link>
     </nav>
 
-    <OnClickOutside @trigger="expanded = false">
+    <OnClickOutside v-if="currentUser || routeName !== 'SignIn'" @trigger="expanded = false">
       <div class="user-links">
         <template v-if="currentUser">
           <button class="user-btn" :aria-expanded="expanded" :class="{ open: expanded }" @click="expanded = !expanded">
@@ -101,10 +101,7 @@ async function logout() {
             <a href="#" @click="logout">{{ $t('chrome.logOut') }}</a>
           </div>
         </template>
-        <template v-else>
-          <router-link :to="{ path: '/sign-in', query: authQuery }">{{ $t('logIn') }}</router-link>
-          <router-link :to="{ path: '/sign-up', query: authQuery }">{{ $t('register') }}</router-link>
-        </template>
+        <router-link v-else :to="{ path: '/sign-in', query: authQuery }">{{ $t('logIn') }}</router-link>
       </div>
     </OnClickOutside>
 

@@ -34,7 +34,7 @@ export default [
     path: '/about',
     name: 'About',
     component: () => import('@/views/About.vue'),
-    meta: { requiresAuth: false, titleKey: 'nav.about' },
+    meta: { requiresAuth: true, titleKey: 'nav.about' },
   },
   {
     path: '/admin',

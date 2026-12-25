@@ -7,7 +7,7 @@ import { renderToString } from 'vue/server-renderer'
 import { createI18n } from 'vue-i18n'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
-test('navigation resolves account links and shows invitations for players with a grant', async t => {
+test('navigation hides redundant guest links and shows invitations for players with a grant', async t => {
   const server = await createServer({
     appType: 'custom', logLevel: 'silent',
     server: { middlewareMode: true, watch: null, hmr: false, ws: false },
@@ -24,9 +24,12 @@ test('navigation resolves account links and shows invitations for players with a
   const { default: routes } = await server.ssrLoadModule('/src/routes/index.ts')
   const { default: arkhamRoutes } = await server.ssrLoadModule('/src/arkham/routes/index.ts')
   const { useUserStore } = await server.ssrLoadModule('/src/stores/user.ts')
+  const router = createRouter({ history: createMemoryHistory(), routes: [...routes, ...arkhamRoutes] })
+  for (const path of ['/about', '/about?support']) {
+    assert.equal(router.resolve(path).meta.requiresAuth, true, path)
+  }
   for (const locale of ['en', 'zh-tw']) {
     const messages = await startupMessages(locale, true)
-    const router = createRouter({ history: createMemoryHistory(), routes: [...routes, ...arkhamRoutes] })
     function renderNav(user = null) {
       const nav = {
         ...NavBar,
@@ -45,17 +48,17 @@ test('navigation resolves account links and shows invitations for players with a
       app.use(createI18n({ legacy: false, locale, messages, fallbackLocale: false }))
       return renderToString(app)
     }
-    const html = await renderNav()
-    for (const [path, key] of [['/sign-in', 'logIn'], ['/sign-up', 'register']]) {
-      const label = messages[locale][key]
-      assert.ok(label)
-      assert.match(html, new RegExp('href="' + path + '"[^>]*>' + label + '</a>'))
-    }
     const nextUrl = '/games/abc/join?event=example'
-    for (const [from, to] of [['/sign-in', '/sign-up'], ['/sign-up', '/sign-in']]) {
-      await router.push({ path: from, query: { nextUrl, unrelated: 'discard' } })
+    await router.push({ path: '/sign-in', query: { nextUrl } })
+    const html = await renderNav()
+    assert.match(html, /href="\/"/)
+    assert.doesNotMatch(html, /href="\/sign-(in|up)/)
+    for (const path of ['/sign-up', '/password-reset']) {
+      await router.push({ path, query: { nextUrl, invite: 'private' } })
       const links = await renderNav()
-      const href = links.match(new RegExp('href="(' + to + '[^"]*)"'))[1]
+      assert.doesNotMatch(links, /href="\/sign-up/)
+      const [, href, label] = links.match(/href="(\/sign-in[^"]*)"[^>]*>([^<]+)<\/a>/)
+      assert.equal(label, messages[locale].logIn)
       assert.deepEqual(router.resolve(href).query, { nextUrl })
     }
     const player = { username: 'player', email: 'player@example.com', admin: false, beta: false }
