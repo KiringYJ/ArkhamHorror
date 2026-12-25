@@ -63,7 +63,7 @@ import Settings (ArkhamDBSettings (..))
 import System.Environment qualified as Environment
 import System.Timeout (timeout)
 import Test.Hspec
-import UnliftIO.Async (link, wait, withAsync)
+import UnliftIO.Async (concurrently, link, wait, withAsync)
 
 data SmokeRollback = SmokeRollback deriving stock (Show)
 instance Exception SmokeRollback
@@ -72,6 +72,7 @@ main :: IO ()
 main = withHarness \harness -> withProductionApp harness \app ->
   hspec do
     Harness.spec harness
+    registrationSpec app
     spec harness app
     WriteBackSQL.spec harness app remote (writeBackSeed app)
       (\connection uid label -> do
@@ -95,6 +96,48 @@ main = withHarness \harness -> withProductionApp harness \app ->
     CustomCardArtSQL.spec harness app
     RedactRestSQL.spec harness app seedUser
     LogAudienceSQL.spec harness app seedUser
+
+registrationSpec :: App -> Spec
+registrationSpec app = describe "Account registration" do
+  it "rejects each blank field" do
+    let status username email password = fst <$> register username email password
+    status " " "registration-blank@example.com" "test-password" `shouldReturn` status400
+    status "registration-blank" " " "test-password" `shouldReturn` status400
+    status "registration-blank" "registration-blank@example.com" " " `shouldReturn` status400
+
+  it "returns a conflict for either duplicate and preserves the original login" do
+    let username = "registration-unique"
+        email :: Text
+        email = "registration-unique@example.com"
+        password :: Text
+        password = "test-password"
+        conflict result = do
+          let (status, body) = result
+          status `shouldBe` status409
+          decode body `shouldBe` Just (object
+            [ "code" .= ("registrationConflict" :: Text)
+            , "message" .= ("Username or email already taken" :: Text)
+            ])
+    fst <$> register username email password `shouldReturn` status200
+    conflict =<< register username "registration-other@example.com" "another-password"
+    conflict =<< register "registration-other" email "another-password"
+    (status, body) <- routeRequest app "POST" "/api/v1/authenticate" jsonHeaders $
+      encode $ object ["email" .= email, "password" .= password]
+    status `shouldBe` status200
+    (Map.lookup "token" =<< decode @(Map Text Text) body) `shouldSatisfy` maybe False (not . T.null)
+
+  it "allows only one of two simultaneous registrations with the same email" do
+    let email = "registration-concurrent@example.com"
+    (first, second) <- concurrently
+      (register "registration-first" email "test-password")
+      (register "registration-second" email "test-password")
+    [fst first, fst second] `shouldMatchList` [status200, status409]
+ where
+  jsonHeaders = [("Content-Type", "application/json"), ("Accept", "application/json")]
+
+  register :: Text -> Text -> Text -> IO (Status, LByteString)
+  register username email password = routeRequest app "POST" "/api/v1/register" jsonHeaders $
+    encode $ object ["username" .= username, "email" .= email, "password" .= password]
 
 writeBackSeed :: App -> WriteBackSQL.Seed
 writeBackSeed app connection label = do

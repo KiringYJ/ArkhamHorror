@@ -1943,6 +1943,13 @@ operator configures an S3 bucket through `ARKHAM_BUG_REPORT_BUCKET`.
 The web client opens the GitHub report form and offers a separate scenario
 export download. Review the file before choosing whether to share it.
 
+#### Registration errors (revision 0.1.67)
+
+`POST /register` returns `400` for a malformed request or a blank field, and
+`409` with the JSON code `registrationConflict` when the username or email
+is already in use. Successful registration still returns the API token.
+The minimum native client revision remains `0.1.57`.
+
 ### Locale catalog discovery
 
 `GET /capabilities` advertises a catalog with the `i18n.locale-catalog.v1`

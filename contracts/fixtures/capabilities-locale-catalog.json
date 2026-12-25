@@ -1,5 +1,5 @@
 {
-  "schemaRevision": "0.1.66",
+  "schemaRevision": "0.1.67",
   "status": "baseline-incomplete",
   "apiBasePath": "/api/v1",
   "nativeClientMinimumRevision": "0.1.57",
@@ -20,7 +20,7 @@
   },
   "localeCatalog": {
     "manifestUrl": "/locale-catalog/manifest.json",
-    "catalogRevision": "1.edd31eebdaef5f029b2f1cc94494e96b",
+    "catalogRevision": "1.54113168b234813832e30101b10764e9",
     "schemaVersion": "1.0.0",
     "defaultLocale": "en",
     "supportedLocales": [
@@ -29,6 +29,6 @@
       "pl",
       "pt-BR"
     ],
-    "manifestSha256": "121c821127440a95bef2b35746badbf2e67fbeaab43dd832adcb6d7f7dffe105"
+    "manifestSha256": "4009c37a2afaaf98fc29fa4439d142e98dc6a2c3ee894e5d47e18852f396a1a9"
   }
 }

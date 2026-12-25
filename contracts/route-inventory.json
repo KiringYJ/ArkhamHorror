@@ -12,14 +12,6 @@
     },
     {
       "method": "GET",
-      "path": "/error",
-      "resource": "ErrorR",
-      "surface": "diagnostics",
-      "scope": "diagnostic",
-      "coverage": "excluded"
-    },
-    {
-      "method": "GET",
       "path": "/api/auth/arkham-build/callback",
       "resource": "ApiAuthArkhamBuildCallbackR",
       "surface": "decks",

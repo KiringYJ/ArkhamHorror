@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Arkham Horror API
-  version: 0.1.10
+  version: 0.1.11
   description: |
     Initial native-client contract baseline. Only documented operations are
     covered; undocumented /api/v1 routes retain their existing behavior.
@@ -46,6 +46,22 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Token"
+        "400":
+          description: The request is malformed or a registration field is blank
+        "409":
+          description: The username or email is already in use
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [code, message]
+                properties:
+                  code:
+                    type: string
+                    const: registrationConflict
+                  message:
+                    type: string
   /password-reset:
     post:
       operationId: requestPasswordReset
@@ -1423,6 +1439,7 @@ components:
         password:
           type: string
     Registration:
+      description: All fields must contain at least one non-whitespace character.
       type: object
       additionalProperties: false
       required:
@@ -1433,10 +1450,13 @@ components:
         email:
           type: string
           format: email
+          minLength: 1
         username:
           type: string
+          minLength: 1
         password:
           type: string
+          minLength: 1
     Token:
       type: object
       additionalProperties: false
