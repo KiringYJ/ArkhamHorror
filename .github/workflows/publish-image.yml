@@ -12,7 +12,7 @@ on:
       - "install.sh"
       - "upgrade.sh"
       - "scripts/test-self-host-release.sh"
-      - "scripts/host-smoke/**"
+      - "tools/host-smoke/**"
       - "backend/arkham-api/config/**"
       - "infra/**"
       - "migrate.sh"
@@ -383,7 +383,7 @@ jobs:
           SCHEMA_REVISION: ${{ steps.meta.outputs.schema-revision }}
           WEB_SHA: ${{ steps.meta.outputs.web-sha }}
           MIGRATE_SHA: ${{ steps.meta.outputs.migrate-sha }}
-        run: bash scripts/host-smoke/startup.sh
+        run: bash tools/host-smoke/startup.sh
 
       - name: Log in to GHCR
         if: github.event_name != 'pull_request'

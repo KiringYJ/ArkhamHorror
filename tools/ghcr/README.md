@@ -16,7 +16,7 @@ To preview cleanup, authenticate `gh` and Docker for read access to the
 private package and run this command with the full published main SHA.
 
 ```sh
-python3 -B scripts/ghcr/cleanup_images.py <main-sha>
+python3 -B tools/ghcr/cleanup_images.py <main-sha>
 ```
 
 Only the workflow passes `--apply` during routine operation. If deletion

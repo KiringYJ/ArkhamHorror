@@ -33,7 +33,7 @@ jobs:
           persist-credentials: false
 
       - name: Test cleanup policy
-        run: python3 -B -m unittest discover -s scripts/ghcr -p 'test_*.py'
+        run: python3 -B -m unittest discover -s tools/ghcr -p 'test_*.py'
 
       - name: Retire superseded image pairs
         env:
@@ -41,4 +41,4 @@ jobs:
           RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          python3 -B scripts/ghcr/cleanup_images.py "$RELEASE_SHA" --apply
+          python3 -B tools/ghcr/cleanup_images.py "$RELEASE_SHA" --apply
