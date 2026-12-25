@@ -130,6 +130,7 @@
     /admin AdminP:
       / ApiV1AdminR GET
       /stats ApiV1AdminStatsR GET
+      /registration-invites ApiV1AdminRegistrationInvitesR GET POST DELETE
       /metrics ApiV1AdminMetricsR GET DELETE
       /rooms ApiV1AdminRoomsP:
         / ApiV1AdminRoomsR GET

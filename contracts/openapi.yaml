@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Arkham Horror API
-  version: 0.1.11
+  version: 0.1.12
   description: |
     Initial native-client contract baseline. Only documented operations are
     covered; undocumented /api/v1 routes retain their existing behavior.
@@ -32,6 +32,9 @@ paths:
     post:
       operationId: register
       summary: Create an account and return an API token
+      description: |
+        When the server requires invitations, supply the single-use code from
+        a registration link. Creating the account consumes the code.
       security: []
       requestBody:
         required: true
@@ -48,6 +51,18 @@ paths:
                 $ref: "#/components/schemas/Token"
         "400":
           description: The request is malformed or a registration field is blank
+        "403":
+          description: An invitation is required and its code is missing, invalid or no longer usable
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [code]
+                properties:
+                  code:
+                    type: string
+                    const: registrationInvitationRequired
         "409":
           description: The username or email is already in use
           content:
@@ -1457,6 +1472,9 @@ components:
         password:
           type: string
           minLength: 1
+        invitationCode:
+          type: string
+          description: Single-use registration code from an invitation link. Ignored in open registration mode.
     Token:
       type: object
       additionalProperties: false

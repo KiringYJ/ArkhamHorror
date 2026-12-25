@@ -21,7 +21,8 @@ import Base.Api.Types.LocaleCatalog
   )
 import Control.Exception qualified as Exception
 import Data.Aeson
-  (FromJSON(..), Key, Object, Result(..), Value, fromJSON, withObject, (.!=), (.:), (.:?))
+  (FromJSON(..), Key, Object, Result(..), Value, fromJSON, withObject, withText, (.!=), (.:), (.:?))
+import Data.Aeson.KeyMap qualified as KeyMap
 import Data.Aeson.Types (Parser)
 import Data.ByteString.Char8 qualified as BS8
 import Data.ByteString.Base64 qualified as B64
@@ -99,12 +100,22 @@ parseArkhamDBSettings o = do
     when (T.null $ T.strip baseUrl) $ fail "ARKHAMDB_BASE_URL must not be empty"
     pure $ ArkhamDBSettings <$> clientId <*> clientSecret <*> tokenKey <*> Just baseUrl <*> publicServerBase
 
+data RegistrationMode = OpenRegistration | InviteOnlyRegistration
+    deriving stock (Eq, Show)
+
+instance FromJSON RegistrationMode where
+    parseJSON = withText "ARKHAM_REGISTRATION_MODE" $ \case
+        "open" -> pure OpenRegistration
+        "invite" -> pure InviteOnlyRegistration
+        _ -> fail "ARKHAM_REGISTRATION_MODE must be open or invite"
+
 -- | Runtime settings to configure this application. These settings can be
 -- loaded from various sources: defaults, environment variables, config files,
 -- theoretically even a database.
 data AppSettings = AppSettings
     { appDatabaseConf           :: PostgresConf
     -- ^ Configuration settings for accessing the database.
+    , appRegistrationMode      :: RegistrationMode
     , appRoot                   :: Maybe Text
     -- ^ Base for all generated URLs. If @Nothing@, determined
     -- from the request headers.
@@ -210,6 +221,7 @@ instance FromJSON AppSettings where
 #endif
         poolSize                  <- o .: "database-pool-size"
         appDatabaseConf           <- fromDatabaseUrl poolSize =<< (o .: "database-url")
+        appRegistrationMode      <- maybe (pure OpenRegistration) parseJSON $ KeyMap.lookup "registration-mode" o
         appRoot                   <- o .:? "approot"
         appHost                   <- fromString <$> o .: "host"
         appPort                   <- o .: "port"

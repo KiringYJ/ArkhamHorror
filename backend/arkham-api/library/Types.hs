@@ -5,7 +5,7 @@ module Types where
 import Data.Text
 import GHC.Generics
 import Json
-import Prelude (Maybe (Just), ($))
+import Prelude (Bool (True), Maybe (Just), ($))
 
 newtype Token = Token {getToken :: Text}
 
@@ -16,12 +16,13 @@ data Registration = Registration
   { registrationEmail :: Text
   , registrationUsername :: Text
   , registrationPassword :: Text
+  , registrationInvitationCode :: Maybe Text
   }
   deriving stock (Generic)
 
 instance ToJSON Registration where
-  toJSON = genericToJSON $ aesonOptions $ Just "registration"
-  toEncoding = genericToEncoding $ aesonOptions $ Just "registration"
+  toJSON = genericToJSON $ (aesonOptions $ Just "registration") {omitNothingFields = True}
+  toEncoding = genericToEncoding $ (aesonOptions $ Just "registration") {omitNothingFields = True}
 
 instance FromJSON Registration where
   parseJSON = genericParseJSON $ aesonOptions $ Just "registration"

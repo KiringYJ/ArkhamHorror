@@ -15,6 +15,7 @@ import Api.Handler.Arkham.ArkhamDB (runArkhamDB)
 import Api.Handler.Arkham.Decks
   ( saveDeckOverlay, savePublicSyncedDeck
   , validatePlayableDecklist )
+import Auth.ApiKey qualified as ApiKey
 import Arkham.ArkhamDB.WriteBack
 import Arkham.ArkhamDB.Service
 import Arkham.Custom.Overlay (DeckOverlay (..))
@@ -22,7 +23,11 @@ import Arkham.Decklist (ArkhamDBDecklist (..))
 import Arkham.Decklist qualified as Decklist
 import Control.Concurrent.MVar qualified as MVar
 import Control.Exception (throwIO)
+import Config (applyEnvValue)
 import Data.Aeson (Value (Bool), decode, encode, object, toJSON, (.=))
+import Data.Aeson qualified as Aeson
+import Data.Aeson.KeyMap qualified as KeyMap
+import Data.Aeson.Types (parseMaybe)
 import Data.Map.Strict qualified as Map
 import Data.Text qualified as T
 import Data.Time.Clock (UTCTime, addUTCTime)
@@ -35,9 +40,10 @@ import Entity.Arkham.ArkhamDBAccount
 import Entity.Arkham.Deck
 import Entity.Arkham.Game
 import Entity.User (UserId)
-import Foundation (App (appMaintenance), Handler, unsafeHandler)
+import Entity.User qualified as User
+import Foundation (App (appMaintenance, appSettings), Handler, unsafeHandler)
 import GHC.Clock (getMonotonicTime)
-import Network.HTTP.Types (Status, status200, status400, status401, status404, status405, status409, status502, status503)
+import Network.HTTP.Types (Header, Method, Status, status200, status400, status401, status403, status404, status405, status409, status502, status503)
 import Network.Wai (rawPathInfo, requestMethod, responseLBS)
 import Network.Wai.Handler.Warp qualified as Warp
 import Postgres.ArchiveSpec qualified as ArchiveSQL
@@ -59,7 +65,7 @@ import Postgres.Production
 import Postgres.RedactRestSpec qualified as RedactRestSQL
 import Postgres.WriteBackSpec qualified as WriteBackSQL
 import Relude hiding (first, second)
-import Settings (ArkhamDBSettings (..))
+import Settings (AppSettings (appRegistrationMode), ArkhamDBSettings (..), RegistrationMode (..), configSettingsYmlValue)
 import System.Environment qualified as Environment
 import System.Timeout (timeout)
 import Test.Hspec
@@ -73,6 +79,7 @@ main = withHarness \harness -> withProductionApp harness \app ->
   hspec do
     Harness.spec harness
     registrationSpec app
+    registrationInvitationSpec harness app
     spec harness app
     WriteBackSQL.spec harness app remote (writeBackSeed app)
       (\connection uid label -> do
@@ -138,6 +145,123 @@ registrationSpec app = describe "Account registration" do
   register :: Text -> Text -> Text -> IO (Status, LByteString)
   register username email password = routeRequest app "POST" "/api/v1/register" jsonHeaders $
     encode $ object ["username" .= username, "email" .= email, "password" .= password]
+
+registrationInvitationSpec :: Harness -> App -> Spec
+registrationInvitationSpec harness app = describe "Registration invitations" do
+  it "defaults to open and rejects unknown, empty, and null environment values" do
+    let parseMode environment =
+          appRegistrationMode <$> Aeson.fromJSON (applyEnvValue False environment configSettingsYmlValue)
+    parseMode mempty `shouldBe` Aeson.Success OpenRegistration
+    parseMode (KeyMap.singleton "ARKHAM_REGISTRATION_MODE" "invite") `shouldBe` Aeson.Success InviteOnlyRegistration
+    for_ ["invalid", "", "null"] \mode -> case parseMode (KeyMap.singleton "ARKHAM_REGISTRATION_MODE" mode) of
+      Aeson.Error _ -> pure ()
+      Aeson.Success parsed -> expectationFailure $ "Unexpected registration mode " <> show parsed
+
+  it "requires admin credentials for every invitation operation" $
+    withConnection harness \connection -> do
+      ordinaryAccount <- seedUser connection "invite-ordinary"
+      ordinaryHeader <- authorizationFor app ordinaryAccount
+      for_ ["GET", "POST", "DELETE"] \method -> do
+        fst <$> adminRequest restrictedApp method [] (object []) `shouldReturn` status401
+        fst <$> adminRequest restrictedApp method [ordinaryHeader] (object []) `shouldReturn` status403
+
+  beforeAll seedAdmin do
+    it "leaves the management endpoint disabled in open mode" \admin -> do
+      (status, body) <- adminRequest app "GET" [admin] (object [])
+      status `shouldBe` status200
+      decode body `shouldBe` Just (object ["enabled" .= False, "invitations" .= ([] :: [Value])])
+      fst <$> adminRequest app "POST" [admin] (object []) `shouldReturn` status403
+      fst <$> adminRequest app "DELETE" [admin] (object []) `shouldReturn` status403
+
+    it "requires an invitation and never creates a user on rejection" \_ -> do
+      let invalidCode = T.replicate 64 "0"
+      for_ [Nothing, Just "malformed", Just invalidCode] \code ->
+        register restrictedApp "invite-denied" code >>= assertInvitationRequired
+      withConnection harness \connection ->
+        transaction connection (isNothing <$> P.getBy (User.UniqueEmail "invite-denied@example.com")) `shouldReturn` True
+
+    it "lists only IDs and expiry times and can revoke a link" \admin -> do
+      (invitationId, code) <- createInvitation admin
+      stored <- withConnection harness \connection -> transaction connection $
+        rawSql "SELECT id::text FROM registration_invitations WHERE code_digest = ?"
+          [toPersistValue $ ApiKey.digestOf code]
+      [identifier | Single identifier <- stored] `shouldBe` [invitationId]
+      (status, body) <- adminRequest restrictedApp "GET" [admin] (object [])
+      status `shouldBe` status200
+      invitations <- decodeInvitations body
+      map fst invitations `shouldContain` [invitationId]
+      replicateM_ 2 $
+        fst <$> adminRequest restrictedApp "DELETE" [admin] (object ["id" .= invitationId]) `shouldReturn` status200
+      register restrictedApp "invite-revoked" (Just code) >>= assertInvitationRequired
+
+    it "omits expired links and refuses their registration" \admin -> do
+      (_, code) <- createInvitation admin
+      withConnection harness \connection -> transaction connection $
+        rawExecute
+          "UPDATE registration_invitations SET expires_at = CURRENT_TIMESTAMP - interval '1 second' WHERE code_digest = ?"
+          [toPersistValue $ ApiKey.digestOf code]
+      (_, body) <- adminRequest restrictedApp "GET" [admin] (object [])
+      decodeInvitations body `shouldReturn` []
+      register restrictedApp "invite-expired" (Just code) >>= assertInvitationRequired
+
+    it "preserves a valid invitation after a conflict and consumes it once on success" \admin -> do
+      (_, code) <- createInvitation admin
+      fst <$> register app "invite-duplicate" Nothing `shouldReturn` status200
+      fst <$> register restrictedApp "invite-duplicate" (Just code) `shouldReturn` status409
+      fst <$> register restrictedApp "invite-corrected" (Just code) `shouldReturn` status200
+      register restrictedApp "invite-used" (Just code) >>= assertInvitationRequired
+
+    it "allows just one of two concurrent sign-ups using the same invitation" \admin -> do
+      (_, code) <- createInvitation admin
+      (first, second) <- concurrently
+        (register restrictedApp "invite-concurrent-first" (Just code))
+        (register restrictedApp "invite-concurrent-second" (Just code))
+      [fst first, fst second] `shouldMatchList` [status200, status403]
+ where
+  restrictedApp = app {appSettings = (appSettings app) {appRegistrationMode = InviteOnlyRegistration}}
+  jsonHeaders = [("Content-Type", "application/json"), ("Accept", "application/json")]
+
+  seedAdmin = withConnection harness \connection -> do
+    uid <- seedUser connection "invite-admin"
+    transaction connection $ P.update uid [User.UserAdmin P.=. True]
+    authorizationFor app uid
+
+  adminRequest :: App -> Method -> [Header] -> Value -> IO (Status, LByteString)
+  adminRequest site method headers body =
+    routeRequest site method "/api/v1/admin/registration-invites" (headers <> jsonHeaders) (encode body)
+
+  register :: App -> Text -> Maybe Text -> IO (Status, LByteString)
+  register site username code = routeRequest site "POST" "/api/v1/register" jsonHeaders $
+    encode $ object $
+      [ "username" .= username
+      , "email" .= (username <> "@example.com")
+      , "password" .= ("test-password" :: Text)
+      ] <> maybe [] (\value -> ["invitationCode" .= value]) code
+
+  createInvitation :: Header -> IO (Text, Text)
+  createInvitation admin = do
+    (status, body) <- adminRequest restrictedApp "POST" [admin] (object [])
+    status `shouldBe` status200
+    let metadata = do
+          fields <- decode @(Map Text Text) body
+          (,) <$> Map.lookup "id" fields <*> Map.lookup "code" fields
+    maybe (fail "Expected an invitation identifier and code") pure metadata
+
+  decodeInvitations :: LByteString -> IO [(Text, UTCTime)]
+  decodeInvitations body =
+    maybe (fail "Expected only invitation metadata") pure $ decode @Value body >>= parseMaybe parser
+   where
+    parser = Aeson.withObject "invitation list" \payload -> do
+      enabled <- payload Aeson..: "enabled"
+      unless enabled $ fail "Expected invitation mode to be enabled"
+      entries <- payload Aeson..: "invitations"
+      forM entries $ Aeson.withObject "invitation" \entry -> do
+        unless (KeyMap.size entry == 2) $ fail "Expected only ID and expiry"
+        (,) <$> entry Aeson..: "id" <*> entry Aeson..: "expiresAt"
+
+  assertInvitationRequired (status, body) = do
+    status `shouldBe` status403
+    decode body `shouldBe` Just (object ["code" .= ("registrationInvitationRequired" :: Text)])
 
 writeBackSeed :: App -> WriteBackSQL.Seed
 writeBackSeed app connection label = do

@@ -1950,6 +1950,27 @@ export download. Review the file before choosing whether to share it.
 is already in use. Successful registration still returns the API token.
 The minimum native client revision remains `0.1.57`.
 
+#### Registration invitations (revision 0.1.68)
+
+When an operator enables invitation-only registration, `POST /register`
+requires an unused, unexpired `invitationCode`. A missing or unusable code
+returns `403` with `{"code":"registrationInvitationRequired"}`. Creating the
+account consumes the code. A registration conflict leaves the code available
+for another attempt. Open registration ignores this field.
+
+`/api/v1/admin/registration-invites` requires an administrator token and is
+outside the native client API. It accepts these operations.
+
+| Method | Request | Success response |
+| --- | --- | --- |
+| GET | No body | `200` with `enabled` and an `invitations` array. Each active entry contains its UUID `id` and UTC `expiresAt`. Open registration returns an empty array. |
+| POST | `{}` | `200` with the UUID `id` and `code`, a lowercase 64-character hexadecimal string shown only when issued. The code expires after seven days. |
+| DELETE | `{"id":"<uuid>"}` | Empty `200`. Revoking an already absent invitation succeeds. |
+
+POST and DELETE return `403` with `{"code":"registrationInvitationsDisabled"}`
+in open registration mode. An invalid revoke payload returns `400` when
+invitations are enabled.
+
 ### Locale catalog discovery
 
 `GET /capabilities` advertises a catalog with the `i18n.locale-catalog.v1`

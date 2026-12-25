@@ -1076,6 +1076,30 @@
     },
     {
       "method": "GET",
+      "path": "/api/v1/admin/registration-invites",
+      "resource": "ApiV1AdminRegistrationInvitesR",
+      "surface": "administration",
+      "scope": "administrator",
+      "coverage": "excluded"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/registration-invites",
+      "resource": "ApiV1AdminRegistrationInvitesR",
+      "surface": "administration",
+      "scope": "administrator",
+      "coverage": "excluded"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/admin/registration-invites",
+      "resource": "ApiV1AdminRegistrationInvitesR",
+      "surface": "administration",
+      "scope": "administrator",
+      "coverage": "excluded"
+    },
+    {
+      "method": "GET",
       "path": "/api/v1/admin/metrics",
       "resource": "ApiV1AdminMetricsR",
       "surface": "administration",
