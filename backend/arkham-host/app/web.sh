@@ -22,10 +22,23 @@ sed -e '/^http {/a\
 ' -e '/^    location \^~ \/mcp {/,/^    }/c\
     location ^~ /mcp { return 404; }
 ' -e '/^    location \^~ \/api {/a\
+        error_log /dev/null;\
         proxy_read_timeout 3600s;
 ' -e '/^    location \/ {/i\
     include /opt/room-assets-server.conf;
 ' "$source_file" > /tmp/room-nginx.conf
 nginx -t -c /tmp/room-nginx.conf
+if [ "${1:-}" = "--supervise" ]; then
+  # The VPS uses Bash and Docker restart policies. Exit when either service
+  # fails so a surviving nginx cannot mask a dead game server.
+  PORT=3002 /opt/arkham/bin/arkham-api &
+  api=$!
+  nginx -c /tmp/room-nginx.conf -g 'daemon off;' &
+  proxy=$!
+  trap 'kill "$api" "$proxy" 2>/dev/null || true; wait' EXIT
+  trap 'exit 0' TERM INT
+  wait -n
+  exit 1
+fi
 PORT=3002 /opt/arkham/bin/arkham-api &
 exec nginx -c /tmp/room-nginx.conf -g 'daemon off;'

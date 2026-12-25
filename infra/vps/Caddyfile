@@ -1,0 +1,18 @@
+# Replace the hostname with the VPS domain before use.
+game.example.com {
+	# WebSocket URLs may contain Arkham login tokens.
+	log_skip
+
+	handle /mcp* {
+		respond 404
+	}
+	handle {
+		reverse_proxy 127.0.0.1:3000
+	}
+
+	# Return proxy failures without writing their request URLs to error logs at
+	# the default log level. Leave global debug logging disabled on this server.
+	handle_errors {
+		respond "{err.status_code} {err.status_text}"
+	}
+}

@@ -1,0 +1,15 @@
+# The VPS keeps the Host database, artwork and game available after restart.
+services:
+  db:
+    restart: unless-stopped
+  web:
+    restart: unless-stopped
+    command: ["/bin/bash", "/opt/room-web.sh", "--supervise"]
+    stop_signal: SIGTERM
+    environment:
+      ARKHAM_REGISTRATION_MODE: invite
+    volumes:
+      - type: bind
+        source: ./native/try-decks
+        target: /opt/arkham/src/frontend/dist/try-decks
+        read_only: true
