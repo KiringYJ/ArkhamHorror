@@ -100,7 +100,7 @@ needs to be edited into the launcher.
 
 The [cleanup workflow](../../../.github/workflows/cleanup-images.yml) checks
 the successful main push runs and both startup tests before retiring older
-image pairs. See the [deployment guide](../../../README.md#image-retention)
+image pairs. See the [deployment guide](../../../docs/setup.md#image-retention)
 before depending on an old image tag.
 
 ## Offline tests
