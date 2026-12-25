@@ -7,6 +7,7 @@ module Base.Api.Handler.Registration
   ) where
 
 import Auth.ApiKey (digestOf)
+import Auth.Feature qualified as Feature
 import Crypto.BCrypt
 import Crypto.Random (getRandomBytes)
 import Data.Aeson qualified as Aeson
@@ -16,7 +17,7 @@ import Data.Text qualified as T
 import Data.Text.Encoding qualified as TE
 import Data.Time.Clock (UTCTime)
 import Data.UUID qualified as UUID
-import Database.Persist.Sql (Single (..), rawExecute, rawExecuteCount, rawSql)
+import Database.Persist.Sql (Single (..), SqlPersistT, rawExecute, rawExecuteCount, rawSql)
 import Database.PostgreSQL.Simple (sqlState)
 import Import
 import Network.HTTP.Types.Status (status403, status409)
@@ -91,15 +92,31 @@ requireInvitationsEnabled = do
   unless enabled $ sendStatusJSON status403 $ object
     ["code" .= ("registrationInvitationsDisabled" :: Text)]
 
+withInvitationManager :: (UserId -> Bool -> SqlPersistT Handler a) -> Handler a
+withInvitationManager action = do
+  userId <- getRequestUserId
+  runDB $ do
+    -- Hold the same user row that the grant update writes. A concurrent
+    -- revocation either removes the newly created link or prevents creation.
+    users <- rawSql "SELECT ?? FROM users WHERE id = ? FOR SHARE" [toPersistValue userId]
+    case users of
+      [Entity _ user] -> do
+        let admin = userAdmin user
+        unless (admin || Feature.hasFeature Feature.registrationInvites (userFeatures user))
+          $ lift $ permissionDenied "That feature is not enabled for your account"
+        action userId admin
+      _ -> lift notFound
+
 getApiV1AdminRegistrationInvitesR :: Handler Aeson.Value
 getApiV1AdminRegistrationInvitesR = do
   addHeader "Cache-Control" "no-store"
   enabled <- invitationsEnabled
-  invitations <- if enabled
-    then runDB $ rawSql
-      "SELECT id::text, expires_at FROM registration_invitations WHERE expires_at > CURRENT_TIMESTAMP ORDER BY expires_at, id"
-      []
-    else pure []
+  invitations <- withInvitationManager $ \userId admin ->
+    if enabled
+      then rawSql
+        "SELECT id::text, expires_at FROM registration_invitations WHERE expires_at > CURRENT_TIMESTAMP AND (? OR created_by = ?) ORDER BY expires_at, id"
+        [toPersistValue admin, toPersistValue userId]
+      else pure []
   pure $ object
     [ "enabled" .= enabled
     , "invitations" .= map renderInvitation invitations
@@ -115,11 +132,13 @@ postApiV1AdminRegistrationInvitesR = do
   requireInvitationsEnabled
   void (requireCheckJsonBody :: Handler Aeson.Object)
   code <- TE.decodeUtf8 . B16.encode <$> liftIO (getRandomBytes 32)
-  created <- runDB $ do
-    rawExecute "DELETE FROM registration_invitations WHERE expires_at <= CURRENT_TIMESTAMP" []
+  created <- withInvitationManager $ \userId admin -> do
+    rawExecute
+      "DELETE FROM registration_invitations WHERE expires_at <= CURRENT_TIMESTAMP AND (? OR created_by = ?)"
+      [toPersistValue admin, toPersistValue userId]
     rawSql
-      "INSERT INTO registration_invitations (code_digest, expires_at) VALUES (?, CURRENT_TIMESTAMP + interval '7 days') RETURNING id::text"
-      [toPersistValue $ digestOf code]
+      "INSERT INTO registration_invitations (code_digest, expires_at, created_by) VALUES (?, CURRENT_TIMESTAMP + interval '7 days', ?) RETURNING id::text"
+      [toPersistValue $ digestOf code, toPersistValue userId]
   case created of
     [Single invitationId] -> pure $ object ["id" .= (invitationId :: Text), "code" .= code]
     _ -> liftIO $ fail "Expected one created registration invitation"
@@ -131,5 +150,6 @@ deleteApiV1AdminRegistrationInvitesR = do
   payload <- requireCheckJsonBody :: Handler Aeson.Object
   invitationId <- maybe (invalidArgs ["A valid invitation ID is required"]) pure
     $ UUID.fromText =<< parseMaybe (Aeson..: "id") payload
-  runDB $ rawExecute "DELETE FROM registration_invitations WHERE id = ?::uuid"
-    [toPersistValue $ UUID.toText invitationId]
+  withInvitationManager $ \userId admin -> rawExecute
+    "DELETE FROM registration_invitations WHERE id = ?::uuid AND (? OR created_by = ?)"
+    [toPersistValue $ UUID.toText invitationId, toPersistValue admin, toPersistValue userId]

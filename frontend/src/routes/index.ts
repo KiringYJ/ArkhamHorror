@@ -24,6 +24,13 @@ export default [
     meta: { requiresAuth: true, titleKey: 'settings' },
   },
   {
+    path: '/registration-invitations',
+    name: 'RegistrationInvitations',
+    component: () => import('@/components/admin/RegistrationInvites.vue'),
+    props: { standalone: true },
+    meta: { requiresAuth: true, titleKey: 'registrationInvites.title' },
+  },
+  {
     path: '/about',
     name: 'About',
     component: () => import('@/views/About.vue'),

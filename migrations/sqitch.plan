@@ -53,3 +53,4 @@ allow_spectators [arkham_games users] 2026-10-18T01:00:00Z Claude <noreply@anthr
 add_admin_to_users [users] 2026-11-04T03:00:00Z David Jensenius <david@jensenius.com> # Add the admin column that setup.sql and the User entity already have
 arkham_players_game_index [arkham_players] 2026-11-06T09:36:31Z David Jensenius <david@jensenius.com> # Index arkham_players by game for per-game seat lookups
 registration_invitations [arkham_games] 2026-12-25T08:44:00Z Arkham Horror Online <noreply@arkhamhorror.app> # Expiring single-use links for invite-only account registration
+invitation_owners [registration_invitations users] 2026-12-25T19:30:00Z Arkham Horror Online <noreply@arkhamhorror.app> # Scope registration invitations to their creators

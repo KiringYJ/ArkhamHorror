@@ -139,7 +139,12 @@ putApiV1AdminUserFeaturesR userId = do
   user <- runDB do
     void $ get404 userId
     P.update userId [UserFeatures P.=. Feature.renderFeatures features]
-    get404 userId
+    updated <- get404 userId
+    -- The UPDATE holds the account row lock through deletion. Invitation
+    -- creation checks the grant while holding a conflicting lock.
+    unless (updated.admin || Feature.registrationInvites `elem` features)
+      $ rawExecute "DELETE FROM registration_invitations WHERE created_by = ?" [toPersistValue userId]
+    pure updated
   pure $ toRow (Entity userId user)
 
 {- | How many of an account's games to report, most recently played first.

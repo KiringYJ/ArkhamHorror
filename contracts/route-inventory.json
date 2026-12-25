@@ -1079,7 +1079,7 @@
       "path": "/api/v1/admin/registration-invites",
       "resource": "ApiV1AdminRegistrationInvitesR",
       "surface": "administration",
-      "scope": "administrator",
+      "scope": "invitation-manager",
       "coverage": "excluded"
     },
     {
@@ -1087,7 +1087,7 @@
       "path": "/api/v1/admin/registration-invites",
       "resource": "ApiV1AdminRegistrationInvitesR",
       "surface": "administration",
-      "scope": "administrator",
+      "scope": "invitation-manager",
       "coverage": "excluded"
     },
     {
@@ -1095,7 +1095,7 @@
       "path": "/api/v1/admin/registration-invites",
       "resource": "ApiV1AdminRegistrationInvitesR",
       "surface": "administration",
-      "scope": "administrator",
+      "scope": "invitation-manager",
       "coverage": "excluded"
     },
     {

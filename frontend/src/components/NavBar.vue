@@ -13,6 +13,9 @@ const route = useRoute()
 const router = useRouter()
 const store = useUserStore()
 const currentUser = computed<User | null>(() => store.currentUser)
+const canManageOwnInvites = computed(() =>
+  currentUser.value?.features?.includes('registrationInvites') && !currentUser.value.admin,
+)
 const { customCardsEnabled } = storeToRefs(useSettings())
 
 /* The pages that are halves of one section get a bar of their own under the main
@@ -92,6 +95,9 @@ async function logout() {
           </button>
           <div v-if="expanded" class="user-dropdown">
             <router-link @click="expanded = false" to="/settings">{{$t('settings')}}</router-link>
+            <router-link v-if="canManageOwnInvites" :to="{ name: 'RegistrationInvitations' }" @click="expanded = false">
+              {{ $t('registrationInvites.title') }}
+            </router-link>
             <a href="#" @click="logout">{{ $t('chrome.logOut') }}</a>
           </div>
         </template>
@@ -109,6 +115,9 @@ async function logout() {
       <router-link v-if="customCardsEnabled" to="/card-builder">{{$t('nav.cardBuilder')}}</router-link>
       <router-link to="/about">{{$t('nav.about')}}</router-link>
       <router-link to="/about?support">{{$t('nav.support')}}</router-link>
+      <router-link v-if="canManageOwnInvites" :to="{ name: 'RegistrationInvitations' }">
+        {{ $t('registrationInvites.title') }}
+      </router-link>
       <router-link v-if="currentUser && currentUser.admin" to="/admin">{{$t('nav.admin')}}</router-link>
     </div>
   </header>

@@ -90,11 +90,13 @@ case "$1" in
   stop) compose stop --timeout 45 ;;
   bootstrap)
     # Only the VPS operator can create this first link. Never promote the first visitor.
+    [[ $(sql -c 'SELECT EXISTS (SELECT FROM users)') == f ]] ||
+      die "Bootstrap is only available before the first account."
     code=$(openssl rand -hex 32)
     digest=$(printf %s "$code" | sha256sum)
     created=$(sql -v digest="${digest%% *}" <<'SQL'
 BEGIN;
-LOCK TABLE registration_invitations, users IN EXCLUSIVE MODE;
+LOCK TABLE registration_invitations, users IN EXCLUSIVE MODE NOWAIT;
 DELETE FROM registration_invitations WHERE NOT EXISTS (SELECT FROM users);
 INSERT INTO registration_invitations(code_digest, expires_at)
 SELECT :'digest', CURRENT_TIMESTAMP + INTERVAL '15 minutes'

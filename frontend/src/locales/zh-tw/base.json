@@ -1785,6 +1785,7 @@
     "granted": "{username} 現在可以使用「{feature}」。",
     "revoked": "{username} 已無法使用「{feature}」。",
     "saveFailed": "無法變更這項授權。",
+    "invitationGrantHelp": "取得邀請權限的玩家可以建立及撤銷自己的註冊連結。取消授權後，該玩家尚未使用的邀請連結會失效。",
     "showGames": "遊戲",
     "hideGames": "隱藏遊戲",
     "gamesLoading": "正在載入遊戲…",
@@ -1797,11 +1798,15 @@
     "lastPlayed": "上次遊玩時間：{at}",
     "gamesTruncated": "顯示最近玩過的 {shown} 場遊戲，共 {total} 場。",
     "feature": {
-      "apiKeys": "API 金鑰"
+      "apiKeys": "API 金鑰",
+      "registrationInvites": "註冊邀請"
     }
   },
   "registrationInvites": {
     "title": "註冊邀請",
+    "loading": "正在載入註冊邀請…",
+    "accessDenied": "你的帳號沒有管理註冊邀請的權限。",
+    "disabled": "這個伺服器未啟用註冊邀請。",
     "help": "每個連結只能使用一次，七天後失效。請私下分享給你想邀請的玩家。",
     "create": "建立邀請",
     "link": "新的註冊連結",

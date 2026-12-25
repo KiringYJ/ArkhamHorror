@@ -1828,6 +1828,7 @@
     "granted": "{username} can now use {feature}.",
     "revoked": "{username} can no longer use {feature}.",
     "saveFailed": "Could not change that grant.",
+    "invitationGrantHelp": "Players with the invitation grant can create and revoke their own registration links. Removing the grant invalidates their unused links.",
     "showGames": "Games",
     "hideGames": "Hide games",
     "gamesLoading": "Loading games\u2026",
@@ -1840,11 +1841,15 @@
     "lastPlayed": "Last played {at}",
     "gamesTruncated": "Showing the {shown} most recently played of {total}.",
     "feature": {
-      "apiKeys": "API keys"
+      "apiKeys": "API keys",
+      "registrationInvites": "Registration invitations"
     }
   },
   "registrationInvites": {
     "title": "Registration invitations",
+    "loading": "Loading registration invitations…",
+    "accessDenied": "Your account does not have permission to manage registration invitations.",
+    "disabled": "Registration invitations are disabled on this server.",
     "help": "Each link can be used once and expires after seven days. Share it privately with the player you want to invite.",
     "create": "Create invitation",
     "link": "New registration link",

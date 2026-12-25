@@ -32,7 +32,7 @@ SURFACES = frozenset(
     }
 )
 SCOPES = frozenset(
-    {"administrator", "diagnostic", "native-client", "server-operator"}
+    {"administrator", "invitation-manager", "diagnostic", "native-client", "server-operator"}
 )
 COVERAGE_STATES = frozenset({"documented", "excluded", "required"})
 INVENTORY_FIELDS = frozenset(

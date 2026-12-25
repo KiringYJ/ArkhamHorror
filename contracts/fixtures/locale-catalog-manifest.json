@@ -1,9 +1,9 @@
 {
   "schemaVersion": "1.0.0",
-  "catalogRevision": "1.722bdeaca4d59e4c8e7b8b901851993e",
+  "catalogRevision": "1.8aeb7d76ead5fd416fa7563fc9918ccf",
   "basePath": "/locale-catalog",
   "manifestPath": "/locale-catalog/manifest.json",
-  "revisionManifestPath": "/locale-catalog/r/1.722bdeaca4d59e4c8e7b8b901851993e/manifest.json",
+  "revisionManifestPath": "/locale-catalog/r/1.8aeb7d76ead5fd416fa7563fc9918ccf/manifest.json",
   "chunkPathPrefix": "/locale-catalog/c/",
   "digestAlgorithm": "sha256",
   "defaultLocale": "en",
@@ -144,13 +144,13 @@
     "unknownVariableTypes": []
   },
   "provenance": {
-    "sha256": "722bdeaca4d59e4c8e7b8b901851993ebf462d0379b7b60e91deb740f2464874",
+    "sha256": "8aeb7d76ead5fd416fa7563fc9918ccf607fb569cd150e6cad4e6203b5272aa4",
     "outputSha256": "1d6ffefb0335b6d8cfbddb14420e9ab4cb9a4e1146f1d27211c6e9b63f05d161",
     "generator": {
       "name": "arkham-locale-catalog",
       "version": "1.0.0"
     },
-    "contractRevision": "0.1.68",
+    "contractRevision": "0.1.69",
     "fixtureKeys": [
       "addToken",
       "continue",

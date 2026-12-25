@@ -30,11 +30,12 @@ import Data.Aeson.KeyMap qualified as KeyMap
 import Data.Aeson.Types (parseMaybe)
 import Data.Map.Strict qualified as Map
 import Data.Text qualified as T
+import Data.Text.Encoding qualified as TE
 import Data.Time.Clock (UTCTime, addUTCTime)
 import Data.UUID qualified as UUID
 import Database.Persist (Entity (..), entityKey, toPersistValue)
 import Database.Persist qualified as P
-import Database.Persist.Sql (Single (..), SqlBackend, rawExecute, rawSql, runSqlConn, toSqlKey)
+import Database.Persist.Sql (Single (..), SqlBackend, fromSqlKey, rawExecute, rawSql, runSqlConn, toSqlKey)
 import Database.Persist.Types (PersistValue (..))
 import Entity.Arkham.ArkhamDBAccount
 import Entity.Arkham.Deck
@@ -157,7 +158,7 @@ registrationInvitationSpec harness app = describe "Registration invitations" do
       Aeson.Error _ -> pure ()
       Aeson.Success parsed -> expectationFailure $ "Unexpected registration mode " <> show parsed
 
-  it "requires admin credentials for every invitation operation" $
+  it "requires authentication and an invitation grant or admin role" $
     withConnection harness \connection -> do
       ordinaryAccount <- seedUser connection "invite-ordinary"
       ordinaryHeader <- authorizationFor app ordinaryAccount
@@ -217,6 +218,34 @@ registrationInvitationSpec harness app = describe "Registration invitations" do
         (register restrictedApp "invite-concurrent-first" (Just code))
         (register restrictedApp "invite-concurrent-second" (Just code))
       [fst first, fst second] `shouldMatchList` [status200, status403]
+
+    it "isolates invitations from other delegated players" \admin -> do
+      (ownerId, owner) <- seedPlayer "invite-owner"
+      (peerId, peer) <- seedPlayer "invite-peer"
+      setGrant admin ownerId True `shouldReturn` status200
+      setGrant admin peerId True `shouldReturn` status200
+      (invitationId, code) <- createInvitation owner
+      (_, body) <- adminRequest restrictedApp "GET" [peer] (object [])
+      decodeInvitations body `shouldReturn` []
+      fst <$> adminRequest restrictedApp "DELETE" [peer] (object ["id" .= invitationId]) `shouldReturn` status200
+      fst <$> register restrictedApp "invite-peer-isolated" (Just code) `shouldReturn` status200
+
+    it "leaves no usable invitation when creation races with revoking its issuer's grant" \admin -> do
+      (issuerId, issuer) <- seedPlayer "invite-racing-issuer"
+      setGrant admin issuerId True `shouldReturn` status200
+      ((status, body), revoked) <- concurrently
+        (adminRequest restrictedApp "POST" [issuer] (object []))
+        (setGrant admin issuerId False)
+      revoked `shouldBe` status200
+      if status == status200
+        then do
+          let code = Map.lookup "code" =<< decode @(Map Text Text) body
+          code `shouldSatisfy` isJust
+          register restrictedApp "invite-racing-recipient" code >>= assertInvitationRequired
+        else status `shouldBe` status403
+      (_, listed) <- adminRequest restrictedApp "GET" [admin] (object [])
+      decodeInvitations listed `shouldReturn` []
+      fst <$> adminRequest restrictedApp "POST" [issuer] (object []) `shouldReturn` status403
  where
   restrictedApp = app {appSettings = (appSettings app) {appRegistrationMode = InviteOnlyRegistration}}
   jsonHeaders = [("Content-Type", "application/json"), ("Accept", "application/json")]
@@ -225,6 +254,16 @@ registrationInvitationSpec harness app = describe "Registration invitations" do
     uid <- seedUser connection "invite-admin"
     transaction connection $ P.update uid [User.UserAdmin P.=. True]
     authorizationFor app uid
+
+  seedPlayer label = withConnection harness \connection -> do
+    uid <- seedUser connection label
+    (uid,) <$> authorizationFor app uid
+
+  setGrant admin uid enabled =
+    fmap fst $ routeRequest restrictedApp "PUT" endpoint (admin : jsonHeaders) $
+      encode $ object ["features" .= (["registrationInvites" | enabled] :: [Text])]
+   where
+    endpoint = "/api/v1/admin/users/" <> TE.encodeUtf8 (show $ fromSqlKey uid) <> "/features"
 
   adminRequest :: App -> Method -> [Header] -> Value -> IO (Status, LByteString)
   adminRequest site method headers body =

@@ -86,6 +86,15 @@ within seven days. The server keeps the digest, so a lost link must be
 revoked and replaced. Revoking an unused link has no effect on existing
 accounts.
 
+To let another player invite people, open **Admin → Users**, search by
+username or email and select **Registration invitations** for that account.
+The change saves immediately. The player can refresh the page and open
+**Registration invitations** from their account menu. They can create
+single-use links and revoke their own links. They cannot manage other
+players' links or grant access to anyone else. Clear the checkbox to
+withdraw access and invalidate that player's unused links. Accounts already
+registered through those links remain active.
+
 Players open their link in a signed-out browser and choose a username,
 email and password. The email is their login identifier. It is not verified.
 Use a unique password and keep it safe. The default deployment has no

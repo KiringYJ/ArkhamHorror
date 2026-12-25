@@ -118,10 +118,51 @@ call('POST','register',dict(guest,invitationCode=code),status=403)
 code=call('POST',endpoint,{},token)['code']
 guest_token=call('POST','register',dict(guest,invitationCode=code))['token']
 call('POST','register',dict(guest,invitationCode=code),status=403)
-call('POST',endpoint,{},guest_token,status=403)
 assert not call('GET',endpoint,token=token)['invitations']
+
+def invite_ids(credential):
+    return {entry['id'] for entry in call('GET',endpoint,token=credential)['invitations']}
+
+guest_row,=call('GET','admin/users?q=guest',token=token)['users']
+grant_endpoint=f"admin/users/{guest_row['id']}/features"
+grant=dict(features=['registrationInvites'])
+call('POST',endpoint,{},guest_token,status=403)
+call('PUT',grant_endpoint,grant,guest_token,status=403)
+assert call('PUT',grant_endpoint,grant,token)['features']==grant['features']
+guest_profile=call('GET','whoami',token=guest_token)
+assert not guest_profile['admin'] and 'registrationInvites' in guest_profile['features']
+call('GET','admin/users',token=guest_token,status=403)
+call('GET','api-keys',token=guest_token,status=403)
+call('PUT',grant_endpoint,dict(features=[]),guest_token,status=403)
+
+admin_invite=call('POST',endpoint,{},token)
+guest_invite=call('POST',endpoint,{},guest_token)
+assert invite_ids(guest_token)=={guest_invite['id']}
+assert invite_ids(token)=={admin_invite['id'], guest_invite['id']}
+call('DELETE',endpoint,{'id':admin_invite['id']},guest_token)
+assert admin_invite['id'] in invite_ids(token)
+call('DELETE',endpoint,{'id':guest_invite['id']},guest_token)
+assert not invite_ids(guest_token)
+
+friend=dict(username='friend',email='friend@example.com',password=secrets.token_hex(20))
+delegated_link=call('POST',endpoint,{},guest_token)['code']
+friend_token=call('POST','register',dict(friend,invitationCode=delegated_link))['token']
+call('POST','register',dict(friend,invitationCode=delegated_link),status=403)
+
+pending=call('POST',endpoint,{},guest_token)
+assert call('PUT',grant_endpoint,dict(features=[]),token)['features']==[]
+call('GET',endpoint,token=guest_token,status=403)
+call('POST',endpoint,{},guest_token,status=403)
+call('DELETE',endpoint,{'id':pending['id']},guest_token,status=403)
+assert invite_ids(token)=={admin_invite['id']}
+assert call('GET','whoami',token=friend_token)['username']==friend['username']
+new_player=dict(username='new-player',email='new-player@example.com',password=secrets.token_hex(20))
+call('POST','register',dict(new_player,invitationCode=pending['code']),status=403)
+call('POST','register',dict(new_player,invitationCode=admin_invite['code']))
+assert not invite_ids(token)
+
 (scratch/'auth').write_text('Authorization: Token '+guest_token+'\n')
-print('Verified closed registration, initial administrator, revocation, single use and role checks')
+print('Verified closed registration, administrator bootstrap and delegated invitation permissions')
 PY
 vps backup
 # Terminate only the API process in the disposable project's own web

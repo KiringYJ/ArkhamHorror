@@ -35,6 +35,7 @@ const loading = ref(true)
 const error = ref<string | null>(null)
 const status = ref<string | null>(null)
 const busy = ref<number | null>(null)
+const registrationInvites = ref<InstanceType<typeof RegistrationInvites>>()
 
 const query = ref('')
 const searching = ref(false)
@@ -132,7 +133,7 @@ function has(row: Api.AdminUser, feature: string) {
 }
 
 async function toggle(row: Api.AdminUser, feature: string) {
-  if (row.admin) return
+  if (row.admin || busy.value !== null) return
   const next = row.features.includes(feature)
     ? row.features.filter((f) => f !== feature)
     : [...row.features, feature]
@@ -143,9 +144,13 @@ async function toggle(row: Api.AdminUser, feature: string) {
   try {
     const updated = await Api.updateUserFeatures(row.id, next)
     rows.value = rows.value.map((r) => (r.id === updated.id ? updated : r))
+    const featureName = t(`${K}feature.${feature}`)
     status.value = updated.features.includes(feature)
-      ? t(`${K}granted`, { feature, username: updated.username })
-      : t(`${K}revoked`, { feature, username: updated.username })
+      ? t(`${K}granted`, { feature: featureName, username: updated.username })
+      : t(`${K}revoked`, { feature: featureName, username: updated.username })
+    if (feature === 'registrationInvites' && !updated.features.includes(feature)) {
+      await registrationInvites.value?.loadInvites()
+    }
   } catch (e) {
     console.error(e)
     error.value = t(`${K}saveFailed`)
@@ -156,7 +161,7 @@ async function toggle(row: Api.AdminUser, feature: string) {
 </script>
 
 <template>
-  <RegistrationInvites />
+  <RegistrationInvites ref="registrationInvites" />
   <section class="admin-block">
     <header class="section-header">
       <h2>{{ t(`${K}title`) }}</h2>
@@ -164,6 +169,9 @@ async function toggle(row: Api.AdminUser, feature: string) {
     </header>
 
     <p class="section-note">{{ t(`${K}note`) }}</p>
+    <p v-if="allFeatures.includes('registrationInvites')" class="section-note">
+      {{ t(`${K}invitationGrantHelp`) }}
+    </p>
 
     <p v-if="status" class="status">{{ status }}</p>
     <p v-if="error" class="error">{{ error }}</p>
@@ -215,8 +223,8 @@ async function toggle(row: Api.AdminUser, feature: string) {
             <input
               type="checkbox"
               :checked="has(row, feature)"
-              :disabled="row.admin || busy === row.id"
-              @change="toggle(row, feature)"
+              :disabled="row.admin || busy !== null"
+              @click.prevent="toggle(row, feature)"
             />
             <span>{{ t(`${K}feature.${feature}`) }}</span>
           </label>

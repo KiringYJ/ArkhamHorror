@@ -16,6 +16,7 @@ someone can turn on is no way to roll something out to a few people at a time.
 module Auth.Feature (
   Feature,
   apiKeys,
+  registrationInvites,
   allFeatures,
   parseFeatures,
   renderFeatures,
@@ -35,6 +36,10 @@ it, and because every write it can make lands in the real library.
 apiKeys :: Feature
 apiKeys = "apiKeys"
 
+-- | Create and manage the account's own registration invitations.
+registrationInvites :: Feature
+registrationInvites = "registrationInvites"
+
 {- | Every feature that can be granted.
 
 A name outside this list is dropped on the way in and ignored on the way out, so
@@ -42,7 +47,7 @@ a feature that has gone general -- or been renamed -- cannot go on quietly
 granting itself to whichever accounts happen to still name it.
 -}
 allFeatures :: [Feature]
-allFeatures = [apiKeys]
+allFeatures = [apiKeys, registrationInvites]
 
 parseFeatures :: Text -> [Feature]
 parseFeatures = filter (`elem` allFeatures) . T.words

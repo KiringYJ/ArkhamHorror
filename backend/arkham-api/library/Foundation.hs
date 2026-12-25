@@ -490,6 +490,9 @@ instance Yesod App where
     -- its own; what it may do comes from the state it carries.
     ApiAuthArkhamBuildCallbackR -> pure Authorized
     ApiV1P v1 -> case v1 of
+      AdminP ApiV1AdminRegistrationInvitesR -> do
+        _ <- getFeatureUser Feature.registrationInvites
+        pure Authorized
       AdminP _ -> do
         _ <- getAdminUser
         pure Authorized

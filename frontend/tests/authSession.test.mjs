@@ -15,7 +15,7 @@ const server = await createServer({
   optimizeDeps: { noDiscovery: true },
   resolve: { alias: { '@': fileURLToPath(new URL('../src', import.meta.url)) } },
   plugins: [vue()],
-  server: { middlewareMode: true, hmr: false, watch: null },
+  server: { middlewareMode: true, hmr: false, ws: false, watch: null },
   appType: 'custom',
 })
 after(() => server.close())
@@ -222,7 +222,7 @@ test('registration stays locked while the invitation route is loading', async ()
   assert.equal(router.currentRoute.value.fullPath, '/join?event=example')
 })
 
-test('admin can create and revoke one-time links only when invitation registration is enabled', async () => {
+test('the invitation panel handles disabled registration, invite management, and revoked access', async () => {
   const { default: component } = await server.ssrLoadModule('/src/components/admin/RegistrationInvites.vue')
   const code = 'test-code+&'
   const invite = { id: 'f10caea4-e959-4b96-b270-510e49acfd9d', expiresAt: '2027-01-01T01:00:00Z' }
@@ -233,12 +233,13 @@ test('admin can create and revoke one-time links only when invitation registrati
   })
   await router.push('/sign-up')
 
-  async function render(enabled, act, getFailures = 0) {
+  async function render(enabled, act, { getFailures = 0, standalone = false, revoked = false } = {}) {
     let entries = enabled ? [earlier] : []
     const requests = []
     api.defaults.adapter = async config => {
       assert.equal(config.url, 'admin/registration-invites')
       requests.push(config.method)
+      if (revoked) throw failure(403)
       if (config.method === 'post') {
         assert.deepEqual(JSON.parse(config.data), {})
         entries.push(invite)
@@ -262,11 +263,11 @@ test('admin can create and revoke one-time links only when invitation registrati
       async setup(props, context) {
         const state = await component.setup(props, context)
         await state.loadInvites()
-        await act(state)
+        await act(state, () => { revoked = true })
         return state
       },
     }
-    const app = createSSRApp(panel).use(router)
+    const app = createSSRApp(panel, { standalone }).use(router)
       .use(createI18n({ legacy: false, missingWarn: false, fallbackWarn: false }))
     return { html: await renderToString(app), requests }
   }
@@ -275,7 +276,7 @@ test('admin can create and revoke one-time links only when invitation registrati
   assert.deepEqual(disabled.requests, ['get'])
   assert.doesNotMatch(disabled.html, /registration-invites-title/)
 
-  const unavailable = await render(true, state => state.createInvite(), 1)
+  const unavailable = await render(true, state => state.createInvite(), { getFailures: 1 })
   assert.deepEqual(unavailable.requests, ['get'])
   assert.match(unavailable.html, /role="alert"[^>]*>registrationInvites.loadFailed/)
   assert.match(unavailable.html, /registrationInvites.retry/)
@@ -284,7 +285,7 @@ test('admin can create and revoke one-time links only when invitation registrati
   const created = await render(true, async state => {
     await state.loadInvites()
     await state.createInvite()
-  }, 1)
+  }, { getFailures: 1 })
   assert.deepEqual(created.requests, ['get', 'get', 'post', 'get'])
   assert.match(created.html, new RegExp('registrationInvites.id <code[^>]*>' + invite.id))
   assert.match(created.html, new RegExp('class="current-invite"[^>]*><code[^>]*>' + invite.id))
@@ -300,4 +301,22 @@ test('admin can create and revoke one-time links only when invitation registrati
   })
   assert.deepEqual(revoked.requests, ['get', 'post', 'get', 'delete', 'get', 'delete', 'get'])
   assert.doesNotMatch(revoked.html, new RegExp(invite.id + '|registration-invite-link'))
+
+  const inviter = await render(true, state => state.createInvite(), { standalone: true })
+  assert.deepEqual(inviter.requests, ['get', 'post', 'get'])
+  assert.match(inviter.html, /registration-invite-link/)
+
+  const noGrant = await render(true, state => state.createInvite(), { standalone: true, revoked: true })
+  assert.deepEqual(noGrant.requests, ['get'])
+  assert.match(noGrant.html, /role="alert"[^>]*>registrationInvites.accessDenied/)
+  assert.doesNotMatch(noGrant.html, /registrationInvites.create|registration-invite-link/)
+
+  const lostGrant = await render(true, async (state, revokeGrant) => {
+    await state.createInvite()
+    revokeGrant()
+    await state.revokeInvite(earlier.id)
+  }, { standalone: true })
+  assert.deepEqual(lostGrant.requests, ['get', 'post', 'get', 'delete'])
+  assert.match(lostGrant.html, /role="alert"[^>]*>registrationInvites.accessDenied/)
+  assert.doesNotMatch(lostGrant.html, new RegExp(invite.id + '|' + earlier.id + '|registration-invite-link'))
 })

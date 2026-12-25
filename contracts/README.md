@@ -1958,8 +1958,13 @@ returns `403` with `{"code":"registrationInvitationRequired"}`. Creating the
 account consumes the code. A registration conflict leaves the code available
 for another attempt. Open registration ignores this field.
 
-`/api/v1/admin/registration-invites` requires an administrator token and is
-outside the native client API. It accepts these operations.
+`/api/v1/admin/registration-invites` accepts a signed-in administrator or a
+player with the `registrationInvites` grant. It remains outside the native
+client API. Administrators can list and revoke all active invitations.
+Delegates can list and revoke only their own. Deleting another player's
+invitation has the same effect and response as deleting an absent invitation.
+Only administrators can change grants. Revoking the grant invalidates the
+player's unused links without affecting registered accounts.
 
 | Method | Request | Success response |
 | --- | --- | --- |
@@ -2204,8 +2209,8 @@ Coverage is classified manually:
 - `documented`: already represented in the current OpenAPI baseline.
 - `required`: belongs in eventual native-client parity but is not fully
   documented yet.
-- `excluded`: an administrator, operator-maintenance, or diagnostic surface
-  that is outside native-client parity.
+- `excluded`: administration, delegated invitation management, operator
+  maintenance, or diagnostics outside native-client parity.
 
 Epic Multiplayer organizer routes, replay, player game import,
 standard/scenario export, and bug filing remain required player-facing coverage.
