@@ -2,25 +2,30 @@
 
 module Images
   ( Images, web, migrate, revision, schema, sourceKey
-  , loadImages, prepare, checkoutAvailable, reconnect
+  , loadImages, prepare, rememberRelease, sourceRelease, checkoutAvailable, reconnect
   , snapshot, frontendIdentity, cleanupWorktrees
   ) where
 
 import Common (Problem (GhcrAuth), atomic, needBuild, problem, withTempDir)
-import Control.Exception (catch, evaluate, throwIO)
+import Control.Exception (catch, evaluate, throwIO, try)
 import Control.Monad (foldM, forM, forM_, unless, when)
 import Crypto.Hash (Context, Digest, SHA256, hashFinalize, hashInit, hashUpdate, hashlazy)
-import Data.Aeson (FromJSON (..), eitherDecodeFileStrict, encode, object, withObject, (.:), (.=))
+import Data.Aeson (FromJSON (..), decode, decodeStrict', eitherDecodeFileStrict, encode, object, withObject, (.:), (.=))
+import Data.Aeson.Types (parseMaybe)
 import Data.ByteArray (convert)
 import qualified Data.ByteString as B
 import qualified Data.ByteString.Char8 as C
 import qualified Data.ByteString.Lazy as L
 import qualified Data.ByteString.Lazy.Char8 as LC
-import Data.List (intercalate, sort, stripPrefix)
+import Data.List (intercalate, isPrefixOf, sort, stripPrefix)
+import Data.Maybe (fromMaybe)
 import qualified Data.Set as Set
 import qualified Data.Text as T
 import qualified Data.Text.Encoding as TE
 import Docker (checked, docker, explain, ghcrDenied, publicImage)
+import Network.HTTP.Client qualified as HTTP
+import Network.HTTP.Client.TLS (tlsManagerSettings)
+import Network.HTTP.Types.Status (status200)
 import System.Directory
 import System.Exit (ExitCode (..))
 import System.FilePath
@@ -39,28 +44,46 @@ data Images = Images
   , sourceKey :: String
   , web :: String
   , migrate :: String
+  , baseWeb :: String
   }
 
-release :: Images
-release = Images "2dac6776766981d36a9a51d6f8276726aee227fc" "0.1.66" ""
-  "ghcr.io/kiringyj/arkham-horror@sha256:98b8433b8593c0e2b618fc5847f8cd752623e6b0fb9ee55a7dced969a194e704"
-  "ghcr.io/kiringyj/arkham-horror@sha256:9de6447148d1df52d3ec35b5ee0565fbcfdb0e207cc5bc3039f53842a9e0b5f3"
+repository, webMain, migrateMain :: String
+repository = "ghcr.io/kiringyj/arkham-horror"
+webMain = repository ++ ":main"
+migrateMain = repository ++ ":migrate-main"
+
+-- Compose needs image references for inspection before the first launch.
+-- An empty revision marks this pair as unresolved and cannot start a room.
+pendingRelease :: Images
+pendingRelease = Images "" "" "" webMain migrateMain webMain
+
+sourceRepository :: String
+sourceRepository = "https://github.com/KiringYJ/ArkhamHorror.git"
 
 postgres :: String
 postgres = "postgres@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93"
 
-releaseSource :: String
-releaseSource = "https://github.com/KiringYJ/ArkhamHorror.git#" ++ revision release
+releaseSource :: Images -> String
+releaseSource images = sourceRepository ++ "#" ++ revision images
 
 localTags :: Images -> Images
 localTags images = images
-  { web = "arkham-room-web:" ++ tag, migrate = "arkham-room-migrate:" ++ tag }
+  { web = localWeb, migrate = "arkham-room-migrate:" ++ tag, baseWeb = localWeb }
  where
+  localWeb = "arkham-room-web:" ++ tag
   tag | null (sourceKey images) = "sha-" ++ revision images
       | otherwise = "worktree-" ++ sourceKey images
 
 hex :: String -> Bool
 hex = all (`elem` ("0123456789abcdef" :: String))
+
+validRevision :: String -> Bool
+validRevision rev = length rev == 40 && hex rev
+
+validRegistryDigest :: String -> Bool
+validRegistryDigest ref = case stripPrefix (repository ++ "@sha256:") ref of
+  Just digest -> length digest == 64 && hex digest
+  Nothing -> False
 
 validSchema :: String -> Bool
 validSchema s = length parts == 3 && all (\p -> not (T.null p) && T.all (\c -> c >= '0' && c <= '9') p) parts
@@ -73,25 +96,58 @@ instance FromJSON Images where
     rev <- obj .: "revision"
     ver <- obj .: "schema"
     key <- obj .: "source_key"
-    unless (length rev == 40 && hex rev && validSchema ver && length key == 64 && hex key) $
+    unless (validRevision rev && validSchema ver && length key == 64 && hex key) $
       fail "Invalid worktree metadata"
-    pure $ localTags (Images rev ver key "" "")
+    pure $ localTags (Images rev ver key "" "" "")
 
-selection, built :: FilePath -> FilePath
+selection, releaseCache :: FilePath -> FilePath
 selection root = root </> "config" </> "worktree-build.json"
-built root = root </> "config" </> ("built-" ++ revision release)
+releaseCache root = root </> "config" </> "release.json"
 
-loadRelease :: FilePath -> IO Images
+newtype CachedRelease = CachedRelease Images
+
+sourceRelease :: Images -> Bool
+sourceRelease images =
+  null (sourceKey images) && validRevision (revision images)
+  && baseWeb images == web local && migrate images == migrate local
+ where
+  local = localTags images
+
+instance FromJSON CachedRelease where
+  parseJSON = withObject "CachedRelease" $ \obj -> do
+    rev <- obj .: "revision"
+    ver <- obj .: "schema"
+    game <- obj .: "web"
+    tool <- obj .: "migrate"
+    let images = Images rev ver "" game tool game
+        registryPair = validRegistryDigest game && validRegistryDigest tool && game /= tool
+    unless (validRevision rev && validSchema ver && (registryPair || sourceRelease images)) $
+      fail "Invalid cached release image pair"
+    pure $ CachedRelease images
+
+loadRelease :: FilePath -> IO (Maybe Images)
 loadRelease root = do
-  local <- doesFileExist (built root)
-  pure $ if local then localTags release else release
+  let path = releaseCache root
+  exists <- doesFileExist path
+  if exists then do
+    result <- eitherDecodeFileStrict path
+    pure $ case result of
+      Right (CachedRelease images) -> Just images
+      Left _ -> Nothing
+  else pure Nothing
+
+rememberRelease :: FilePath -> Images -> IO ()
+rememberRelease root images = when (null (sourceKey images) && validRevision (revision images)) $
+  atomic (releaseCache root) $ LC.unpack $ encode $ object
+    ["revision" .= revision images, "schema" .= schema images,
+     "web" .= baseWeb images, "migrate" .= migrate images]
 
 loadImages :: FilePath -> IO Images
 loadImages root = do
   saved <- doesFileExist (selection root)
   if saved
     then eitherDecodeFileStrict (selection root) >>= either (const (problem "本機原始碼建置的設定無法讀取。")) pure
-    else loadRelease root
+    else fromMaybe pendingRelease <$> loadRelease root
 
 schemaFile :: FilePath
 schemaFile = "backend/arkham-api/library/Base/Api/Types/Capabilities.hs"
@@ -133,7 +189,7 @@ stageCheckout root dest = flip catchIOError (\_ -> problem "無法讀取本機�
 -- All three builds must use exactly the same bytes, including uncommitted edits.
 snapshot :: FilePath -> FilePath -> String -> [FilePath] -> IO Images
 snapshot root dest rev names = do
-  unless (length rev == 40 && hex rev) $ problem "無法確認遊戲版本。"
+  unless (validRevision rev) $ problem "無法確認遊戲版本。"
   let files = Set.toAscList (Set.fromList names)
   forM_ files $ \path -> unless (not (null path) && isRelative path && not (hasDrive path) &&
       all (\s -> s /= ".." && s /= ".") (splitDirectories path)) $
@@ -143,11 +199,8 @@ snapshot root dest rev names = do
   let parents = Set.fromList [dir | p <- files, dir <- init (scanl1 (</>) (splitDirectories p))]
   forM_ parents $ \dir -> rejectLink (root </> dir)
   digest <- foldM stage (hashUpdate hashInit (C.pack rev)) files
-  contents <- B.readFile (dest </> schemaFile)
-  let (_, found) = B.breakSubstring "schemaRevision = \"" contents
-      ver = C.unpack (C.takeWhile (/= '"') (B.drop (B.length "schemaRevision = \"") found))
-  unless (validSchema ver) $ problem "無法讀取本機遊戲的資料格式版本。"
-  pure $ localTags (Images rev ver (finish digest) "" "")
+  ver <- B.readFile (dest </> schemaFile) >>= schemaFrom
+  pure $ localTags (Images rev ver (finish digest) "" "" "")
  where
   stage ctx path = do
     let source = root </> path
@@ -163,6 +216,14 @@ snapshot root dest rev names = do
       mode <- fromIntegral . (.&. 0o111) . fileMode <$> getFileStatus target
 #endif
       addFile ctx path (B.singleton mode) target
+
+schemaFrom :: B.ByteString -> IO String
+schemaFrom contents = do
+  let marker = "schemaRevision = \""
+      (_, found) = B.breakSubstring marker contents
+      ver = C.unpack (C.takeWhile (/= '"') (B.drop (B.length marker) found))
+  unless (validSchema ver) $ problem "無法讀取遊戲的資料格式版本。"
+  pure ver
 
 rejectLink :: FilePath -> IO ()
 rejectLink path = do
@@ -206,39 +267,98 @@ present image = (== ExitSuccess) . fst <$> docker 30 False "檢查映像" ["imag
 pull :: Note -> Bool -> String -> String -> IO ()
 pull note canBuild image title = do
   cached <- present image
-  unless cached $ do
-    note $ "正在下載" ++ title ++ "，下載進度可看啟動視窗。"
-    let args = ["pull","--platform","linux/amd64",image]
-    if canBuild
-      then do
-        (code, err) <- docker 2700 True ("下載" ++ title) args
-        unless (code == ExitSuccess) $ do
-          let reason = C.unpack err
-          if ghcrDenied reason
-            then throwIO $ GhcrAuth "GHCR 拒絕下載私有映像。請確認 Docker 的登入帳號與套件讀取權限。"
-            else needBuild $ "無法下載" ++ title ++ "。" ++ explain reason
-      else publicImage note 2700 ("下載" ++ title) args
+  unless cached $ download note canBuild image title
+
+download :: Note -> Bool -> String -> String -> IO ()
+download note canBuild image title = do
+  note $ "正在下載" ++ title ++ "，下載進度可看啟動視窗。"
+  let args = ["pull","--platform","linux/amd64",image]
+  if canBuild
+    then do
+      (code, err) <- docker 2700 True ("下載" ++ title) args
+      unless (code == ExitSuccess) $ do
+        let reason = C.unpack err
+        if ghcrDenied reason
+          then throwIO $ GhcrAuth "GHCR 拒絕下載私有映像。請確認 Docker 的登入帳號與套件讀取權限。"
+          else needBuild $ "無法下載" ++ title ++ "。" ++ explain reason
+    else publicImage note 2700 ("下載" ++ title) args
+
+revisionLabel, schemaLabel :: String
+revisionLabel = "org.opencontainers.image.revision"
+schemaLabel = "io.arkhamhorror.schemaRevision"
 
 labels :: Images -> [(String, String)]
 labels images =
-  [ ("org.opencontainers.image.revision", revision images)
-  , ("io.arkhamhorror.schemaRevision", schema images)
+  [ (revisionLabel, revision images)
+  , (schemaLabel, schema images)
   ] ++ [("io.arkhamhost.source", sourceKey images) | not (null (sourceKey images))]
+
+readLabels :: [String] -> String -> IO B.ByteString
+readLabels fields image = do
+  let template = intercalate "|" ["{{index .Config.Labels " ++ show k ++ "}}" | k <- fields]
+  C.strip <$> checked 30 False "核對版本" ["image","inspect","--format",template,image]
 
 verify :: Images -> String -> IO ()
 verify images image = do
   let fields = labels images
-      template = intercalate "|" ["{{index .Config.Labels " ++ show k ++ "}}" | (k,_) <- fields]
-  actual <- checked 30 False "核對版本" ["image","inspect","--format",template,image]
-  unless (C.unpack (C.strip actual) == intercalate "|" (map snd fields)) $
+  actual <- readLabels (map fst fields) image
+  unless (C.unpack actual == intercalate "|" (map snd fields)) $
     problem "映像版本與指定的 Git 提交或資料格式不符，沒有啟動。"
+
+publishedRelease :: Note -> IO Images
+publishedRelease note = do
+  -- Pull the moving tags on every release start. Compose and Buildx receive
+  -- immutable references after this step, even if the publisher moves a tag.
+  game <- resolve webMain "遊戲映像"
+  tool <- resolve migrateMain "資料庫工具"
+  gameLabels <- readLabels [revisionLabel, schemaLabel] game
+  toolLabels <- readLabels [revisionLabel, schemaLabel] tool
+  case map C.unpack (C.split '|' gameLabels) of
+    [rev, ver] | game /= tool && toolLabels == gameLabels && validRevision rev && validSchema ver ->
+      pure $ Images rev ver "" game tool game
+    _ -> needBuild "遊戲與資料庫工具版本不一致。請等待完整映像發佈後重試。"
+ where
+  resolve tag title = do
+    download note True tag title
+    refs <- checked 30 False "核對映像摘要"
+      ["image","inspect","--format","{{json .RepoDigests}}",tag]
+    let repositoryDigests = Set.toList . Set.fromList . filter validRegistryDigest
+    case repositoryDigests <$> decodeStrict' refs of
+      Just [ref] -> pure ref
+      _ -> needBuild "無法確認已發佈映像的唯一摘要，沒有啟動。"
+
+-- A standalone host can still build the current source without GHCR access.
+-- Resolve main once and read the schema from that exact commit.
+standaloneSource :: IO Images
+standaloneSource = fetchSource `catch` \(_ :: HTTP.HttpException) ->
+  needBuild "無法讀取 GitHub 上的遊戲原始碼。請檢查網路，或使用本機 Git 專案。"
+ where
+  fetchSource = do
+    client <- HTTP.newManager tlsManagerSettings
+    let get url = do
+          req <- HTTP.parseRequest url
+          response <- HTTP.httpLbs req
+            { HTTP.requestHeaders = [("User-Agent","ArkhamHost")]
+            , HTTP.responseTimeout = HTTP.responseTimeoutMicro 15000000
+            , HTTP.redirectCount = 0
+            } client
+          unless (HTTP.responseStatus response == status200) $
+            needBuild "無法讀取 GitHub 上的遊戲原始碼。請稍後重試。"
+          pure (HTTP.responseBody response)
+    metadata <- get "https://api.github.com/repos/KiringYJ/ArkhamHorror/commits/main"
+    rev <- case decode metadata >>= parseMaybe (withObject "GitHub commit" (.: "sha")) of
+      Just sha | validRevision sha -> pure sha
+      _ -> problem "無法確認遊戲原始碼的 Git 版本。"
+    ver <- get ("https://raw.githubusercontent.com/KiringYJ/ArkhamHorror/" ++ rev ++ "/" ++ schemaFile)
+      >>= schemaFrom . L.toStrict
+    pure $ localTags (Images rev ver "" "" "" "")
 
 ownerLabel :: String
 ownerLabel = "io.arkhamhost.project"
 
 buildImage :: String -> Note -> Images -> Int -> String -> [String] -> FilePath -> IO ()
 buildImage owner note images seconds tag args context = do
-  let owned = [(ownerLabel, owner) | not (null (sourceKey images))]
+  let owned = [(ownerLabel, owner) | not (null (sourceKey images)) || "ahtest" `isPrefixOf` owner]
       metadata = concat [["--label", k ++ "=" ++ v] | (k,v) <- owned ++ labels images]
   publicImage note seconds "從原始碼建置" $
     ["buildx","build","--platform","linux/amd64","--load","--progress","plain"] ++
@@ -281,17 +401,20 @@ localize owner native note images source = do
 prepare :: String -> FilePath -> FilePath -> Note -> String -> IO Images
 prepare owner app root note action = do
   pull note False postgres "資料庫"
-  images <- if action == "release" then loadRelease root else loadImages root
+  images <- if action == "release" then pure pendingRelease else loadImages root
   available <- checkoutAvailable app
   if action == "build"
-    then if available then fromCheckout else fromRelease True
-    else if null (sourceKey images) then fromRelease False else do
+    then if available then fromCheckout else fromSource
+    else if sourceRelease images then do
+      cached <- try (useCached images)
+      case cached of
+        Right ready -> pure ready
+        Left (_ :: Problem) -> fromRelease
+    else if null (sourceKey images) then fromRelease else do
       key <- frontendIdentity native images
       cached <- and <$> mapM present [web images, migrate images, localizedTag key]
-      if cached then do
-        mapM_ (verify images) [web images, migrate images]
-        localize owner native note images Nothing
-      else if available then fromCheckout else fromRelease False
+      if cached then useCached images
+      else if available then fromCheckout else fromRelease
  where
   native = app </> "native"
   fromCheckout = do
@@ -304,22 +427,26 @@ prepare owner app root note action = do
       atomic (selection root) $ LC.unpack $ encode $ object
         ["revision" .= revision images, "schema" .= schema images, "source_key" .= sourceKey images]
       pure ready
-  fromRelease build = do
-    images <- if build then do
-      let tags = localTags release
-      buildPair owner note tags releaseSource
-      atomic (built root) (revision release)
-      pure tags
-    else do
-      selected <- loadRelease root
-      pair <- if web selected == web release then pure release else do
-        cached <- and <$> mapM present [web selected, migrate selected]
-        if cached then pure selected else removeFile (built root) >> pure release
-      forM_ [(migrate pair, "資料庫工具"), (web pair, "遊戲映像")] $ \(image, title) -> do
-        pull note True image title
-        verify pair image
-      pure pair
-    localize owner native note images (Just releaseSource)
+  fromSource = do
+    images <- standaloneSource
+    let context = releaseSource images
+    buildPair owner note images context
+    localize owner native note images (Just context)
+  fromRelease = do
+    published <- try (publishedRelease note)
+    case published of
+      Right images -> localize owner native note images (Just (releaseSource images))
+      Left (failure :: Problem) -> do
+        cached <- loadRelease root
+        case cached of
+          Nothing -> throwIO failure
+          Just images -> do
+            ready <- useCached images `catch` \(_ :: Problem) -> throwIO failure
+            note "無法取得完整的新版映像，正在使用上次通過檢查的本機版本。"
+            pure ready
+  useCached images = do
+    mapM_ (verify images) [web images, migrate images]
+    localize owner native note images Nothing
 
 -- Several rooms can share an engine. Repository names alone do not prove ownership.
 cleanupWorktrees :: ([String] -> IO B.ByteString) -> Note -> String -> Images -> IO ()

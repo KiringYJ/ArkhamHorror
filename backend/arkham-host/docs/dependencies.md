@@ -2,15 +2,18 @@
 
 ## Game and migration images
 
-The [launcher configuration](../src/Images.hs) selects the game and
-migration images from the private `ghcr.io/kiringyj/arkham-horror` package
-by digest. The [release run](https://github.com/KiringYJ/ArkhamHorror/actions/runs/51457997388)
-published both for [commit 2dac677676](https://github.com/KiringYJ/ArkhamHorror/commit/2dac6776766981d36a9a51d6f8276726aee227fc). The launcher verifies the Git revision
-and schema labels on both images. The [publication workflow](../../../.github/workflows/publish-image.yml)
-tests the pair before pushing it. If GHCR is unavailable, the standalone
-launcher can build from the pinned KiringYJ/ArkhamHorror revision. A
-[local checkout](development.md#build-from-a-checkout) can supply all three
-builds directly.
+The [launcher](../src/Images.hs) and Docker Compose share the private
+`ghcr.io/kiringyj/arkham-horror:main` and `:migrate-main` images. On a
+release launch, the host pulls both tags, resolves their immutable digests
+and checks that the Git revision and schema labels match. It builds the
+Traditional Chinese client locally from that revision. The client image
+stays on the host computer.
+
+After the game passes its startup checks, `config/release.json` records the
+pair. If a download fails or the published tags disagree, the host can use
+the last verified pair and matching client already in Docker. Keep these
+images for offline play. A [local checkout](development.md#build-from-a-checkout)
+can supply all three builds without GHCR.
 
 ## Native Traditional Chinese localization
 

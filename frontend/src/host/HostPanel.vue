@@ -70,7 +70,7 @@ function ask(action: ConfirmAction) {
   if (action === 'build') {
     const source = state.value?.localSource
       ? 'Docker 會使用這個 Git 專案目前的原始碼，包含尚未提交的修改。'
-      : 'Docker 會使用 KiringYJ 已發佈版本的原始碼。'
+      : 'Docker 會使用 KiringYJ 專案 main 分支目前的原始碼。'
     detail = source + detail
   }
   if (action === 'restore') detail = '即將還原 ' + timeName(value) + ' 的所有帳號和戰役。' + detail
@@ -176,7 +176,7 @@ onUnmounted(() => window.clearInterval(timer))
         </div>
         <div id="compile" class="line wrap" v-if="state?.build && !state.up && !state.busy">
           <button id="build" :disabled="disabled" @click="ask('build')" class="subtle">
-            {{ state.localSource ? '從本機原始碼建置' : '從發佈版本的原始碼建置' }}
+            {{ state.localSource ? '從本機原始碼建置' : '從 main 原始碼建置' }}
           </button>
           <button
             v-if="registryDenied"
@@ -204,8 +204,8 @@ onUnmounted(() => window.clearInterval(timer))
         <h2>本機遊戲</h2>
         <div id="off" v-if="!state?.up">
           <p>
-            啟動時會優先使用本機已有的映像。需要下載私人映像時，會沿用 Docker 的 GHCR
-            登入資訊。首次啟動會編譯繁中網頁。
+            啟動已發佈版本時，會用 Docker 的 GHCR 登入資訊檢查 main 的遊戲與資料庫映像。
+            無法取得完整新版時，會嘗試使用上次驗證成功的本機快取。首次啟動會編譯繁中網頁。
           </p>
           <button class="primary full" id="start" :disabled="disabled" @click="run('start')">
             <svg><use href="#power" /></svg>啟動遊戲

@@ -12,7 +12,8 @@ reuse existing data. Keep your Docker volumes, original settings and backups.
 1. In the old panel, select Back up and close. Wait for it to finish, then
    close the panel using the button at the bottom of the page. Closing the
    browser tab alone leaves the old process running. Keep Docker running.
-2. Follow the [quick start](../README.md) in your new checkout. If the old
+2. Follow the [quick start](../README.md) in your new checkout. Pass
+   `--rebuild` once to replace the old launcher and panel. If the old
    panel reopens, exit the old launcher before continuing.
 3. Keep using the same Docker account and context for cached images.
    For a new machine, see [private image access](#private-image-access).
@@ -36,9 +37,11 @@ reuse existing data. Keep your Docker volumes, original settings and backups.
    screenshots. To reopen the panel, use the private URL in the terminal.
 
 3. Choose [build from a checkout](development.md#build-from-a-checkout)
-   to skip GHCR entirely, or start normally to reuse cached images and
-   Docker's existing registry login.
-4. Select Start game. The first launch downloads pinned software and
+   to skip GHCR, or start normally to check the published pair using
+   Docker's existing registry login. Start keeps a selected source build
+   while its images remain available. Choose the release button to return
+   to the published pair.
+4. Select Start game. The first launch downloads software and
    dependencies from Docker Hub, GitHub, GitHub Container Registry
    and npm. Docker Buildx builds the Traditional Chinese site automatically.
    Allow time and disk space for this step. Later launches reuse the build.

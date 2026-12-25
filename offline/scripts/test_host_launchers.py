@@ -53,6 +53,34 @@ class LauncherTest(unittest.TestCase):
         self.assertEqual(self.launch("--stop", checkout=True), (17, b"start:1:--stop"))
         self.assertEqual(self.launch("--update"), (0, b"update"))
 
+    @unittest.skipIf(WINDOWS, "POSIX launcher fixture")
+    def test_checkout_refreshes_an_obsolete_image_resolver_once(self):
+        checkout = self.package / "checkout"
+        host = checkout / "backend/arkham-host"
+        manager = host / "bin/arkham-host"
+        panel = checkout / "frontend/dist-host"
+        tools = checkout / "tools"
+        for directory in (manager.parent, host / "src", panel, tools):
+            directory.mkdir(parents=True)
+        shutil.copyfile(ROOT / "start-host.sh", checkout / "start-host.sh")
+        for asset in ("index.html", "panel.js", "panel.css", "mark.svg"):
+            (panel / asset).touch()
+        manager.write_text("#!/bin/sh\necho obsolete\n")
+        manager.chmod(0o700)
+        os.utime(manager, (1, 1))
+        (host / "src/Images.hs").touch()
+        (tools / "npm").write_text("#!/bin/sh\nexit 0\n")
+        (tools / "stack").write_text(
+            "#!/bin/sh\nset -eu\nprintf '#!/bin/sh\\necho current\\n' > bin/arkham-host\n"
+        )
+        for tool in tools.iterdir():
+            tool.chmod(0o700)
+        env = dict(os.environ, PATH=f"{tools}:/usr/bin:/bin")
+        def start():
+            return subprocess.check_output(["sh", checkout / "start-host.sh"], env=env, text=True)
+        self.assertTrue(start().endswith("current\n"))
+        self.assertEqual(start(), "current\n")
+
     def test_conflicting_options_never_launch(self):
         for options in (("--status", "--stop"), ("--update", "--no-browser"), ("--rebuild",)):
             status, output = self.launch(*options)

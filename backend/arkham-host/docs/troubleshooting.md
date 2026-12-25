@@ -39,9 +39,12 @@ sign-in before trying again.
 
 If a GitHub image download fails, check your network, free disk space and
 the account used by `docker login ghcr.io`. See [private image access](hosting.md#private-image-access)
-for login and retry steps. After a failed download, you can
-[build from a checkout](development.md#build-from-a-checkout) or use
-the pinned commit when launching outside a checkout.
+for login and retry steps. During publication the two tags may briefly
+disagree. Retry once publication finishes. If the host falls back to a
+cached release, the panel log reports it. You can also
+[build from a checkout](development.md#build-from-a-checkout). Outside a
+checkout, a source build resolves the fork's current `main` commit once
+and uses it for the game, migrations and client.
 This requires Docker Buildx and may take tens of gigabytes and several
 hours. If the PostgreSQL download fails, restore Docker Hub access first.
 

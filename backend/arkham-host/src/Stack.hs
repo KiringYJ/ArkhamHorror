@@ -168,10 +168,12 @@ state s = do
   latest <- take 100 <$> listDumps s
   let choice = images active
       key = Images.sourceKey choice
-      version = take 10 (Images.revision choice) ++ if null key then "" else "（本機 " ++ take 8 key ++ "）"
+      rev = Images.revision choice
+      version = if null rev then "main" else take 10 rev ++ if null key then "" else "（本機 " ++ take 8 key ++ "）"
   pure ["local" .= url s, "project" .= identity s, "latest" .= latest,
         "version" .= version, "schema" .= Images.schema choice, "art" .= art,
-        "translation" .= translation active, "localSource" .= local, "release" .= release]
+        "translation" .= translation active, "localSource" .= local,
+        "release" .= (release || Images.sourceRelease choice)]
 
 composeArgs :: Stack -> IO ([(String,String)], [String])
 composeArgs s = do
@@ -318,6 +320,8 @@ launch s action = do
   picked <- Images.prepare (identity s) (app s) (root s) (note s) action
   modifyIORef' (selected s) (\active -> active {images = picked, translation = Nothing})
   start s
+  Images.rememberRelease (root s) picked `catchIOError` \_ ->
+    note s "遊戲已啟動，但無法儲存已驗證的映像紀錄。"
   Images.cleanupWorktrees (Docker.checked 30 False "清除舊版映像") (note s) (identity s) picked
 
 pauseWeb :: Stack -> IO ()
@@ -327,6 +331,7 @@ start :: Stack -> IO ()
 start s = do
   note s "正在啟動資料庫與繁中遊戲服務。"
   picked <- images <$> readIORef (selected s)
+  when (null (Images.revision picked)) $ problem "尚未核對遊戲與資料庫工具的版本。"
   expected <- migrationPlan s
   let applied = activeMigrations expected <$> appliedMigrations s
       matches = health s (Just (Images.schema picked))

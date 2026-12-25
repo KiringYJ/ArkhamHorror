@@ -15,7 +15,9 @@ for game translations.
 Install the Node.js version in [package.json](../../../frontend/package.json),
 npm and Haskell Stack. [stack.yaml](../stack.yaml) selects GHC 9.14.1.
 The [launcher for your platform](../README.md) builds missing components
-and reuses existing builds. Pass `--rebuild` after editing the host. Pass
+and reuses existing builds. It rebuilds when `src/Images.hs` is newer than
+the manager binary. Pass `--rebuild` after other host edits or when copying
+a checkout with preserved timestamps. Pass
 `--no-browser` to open the private URL yourself. To build both components
 manually, start in the repository root.
 
@@ -74,10 +76,20 @@ For isolated tests, record new image IDs and the test project before
 disposing of the test directory. Remove the test project's remaining new
 tags only after checking their IDs, ownership and container references.
 
-For a standalone release, publish the matching image pair first. Update
-the revision, schema and both image references together in
-[Images.hs](../src/Images.hs). The frontend uses that same fork revision
-directly. No translation patch needs to be generated or applied.
+## Published releases
+
+The [publication workflow](../../../.github/workflows/publish-image.yml)
+starts the candidate pair with the Host Compose files before publishing.
+On a fresh runner, it then launches the published pair through the Haskell
+manager with a private test project and an in-memory database. The test
+requires the published commit, matching schema, migration ledger, HTML,
+health endpoint and Traditional Chinese coverage report. No release digest
+needs to be edited into the launcher.
+
+The [cleanup workflow](../../../.github/workflows/cleanup-images.yml) checks
+the successful main push runs and both startup tests before retiring older
+image pairs. See the [deployment guide](../../../README.md#image-retention)
+before depending on an old image tag.
 
 ## Offline tests
 

@@ -18,7 +18,9 @@ The panel needs a local x64 Linux Docker engine with Compose and Buildx.
    | Windows PowerShell | [`.\Start-Host.ps1`](../../Start-Host.ps1) |
    | Linux | [`./start-host.sh`](../../start-host.sh) |
 
-3. The launcher reuses cached images and Docker's existing GHCR login.
+3. Release launches check the same `main` and `migrate-main` images as
+   Docker Compose using Docker's existing GHCR login. Keep the last
+   successfully launched images for offline use.
    Without registry credentials, [build from a checkout](docs/development.md#build-from-a-checkout)
    or see [private image access](docs/hosting.md#private-image-access).
 4. Start the game and run the three-player self-test before inviting friends.

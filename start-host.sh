@@ -53,6 +53,12 @@ fi
 if [ -n "$action" ]; then echo 'Select a package with --offline DIRECTORY.' >&2; exit 2; fi
 cd "$root"
 
+manager=backend/arkham-host/bin/arkham-host
+# A checkout update can retire the registry digests embedded in an old binary.
+if [ -f "$manager" ] && [ backend/arkham-host/src/Images.hs -nt "$manager" ]; then
+    rebuild=true
+fi
+
 for file in index.html panel.js panel.css mark.svg; do
     if [ "$rebuild" = true ] || [ ! -f "frontend/dist-host/$file" ]; then
         echo 'Building the Vue host panel...'
@@ -65,7 +71,6 @@ for file in index.html panel.js panel.css mark.svg; do
     fi
 done
 
-manager=backend/arkham-host/bin/arkham-host
 if [ "$rebuild" = true ] || [ ! -x "$manager" ]; then
     echo 'Building the Haskell host manager...'
     (

@@ -16,6 +16,7 @@ import System.Directory
 import System.FilePath
 #ifndef mingw32_HOST_OS
 import Control.Exception (bracket)
+import Data.Aeson ((.=))
 import Network.HTTP.Types (status200)
 import Network.Wai qualified as Wai
 import Network.Wai.Handler.Warp qualified as Warp
@@ -99,6 +100,10 @@ runTests = do
     check "secrets absent from state" $
       not (key `B.isInfixOf` response || B.pack (jwt (room original)) `B.isInfixOf` response)
     (vars, args) <- composeArgs live
+    check "Compose can inspect an unresolved release without pinning an old version" $
+      lookup "AH_WEB" vars == Just "ghcr.io/kiringyj/arkham-horror:main"
+      && lookup "AH_MIGRATE" vars == Just "ghcr.io/kiringyj/arkham-horror:migrate-main"
+    reject "an unresolved release cannot start" (start live)
 #ifndef mingw32_HOST_OS
     art <- getFileStatus (dir </> "img")
     custom <- getFileStatus (dir </> "img/custom")
@@ -146,10 +151,15 @@ testBackups :: Stack -> IO ()
 testBackups live = Warp.testWithApplication (pure game) $ \p -> do
   let dir = root live
       binary = dir </> "docker"
-      s = live {url = "http://127.0.0.1:" ++ show p}
       readDB stack = db . room <$> readIORef (selected stack)
       reopen = openStack "app" dir (const (pure ())) >>= readDB
       control mode = writeFile (dir </> "mode") (mode ++ "\n")
+      ref digit = "ghcr.io/kiringyj/arkham-horror@sha256:" ++ replicate 64 digit
+  BL.writeFile (dir </> "config/release.json") $ encode $ object
+    ["revision" .= replicate 40 'a', "schema" .= ("0.1.66" :: String),
+     "web" .= ref 'a', "migrate" .= ref 'b']
+  prepared <- openStack "app" dir (const (pure ()))
+  let s = prepared {url = "http://127.0.0.1:" ++ show p}
   writeFile binary $ unlines
     [ "#!/bin/sh"
     , "read mode < \"$PATH/mode\""

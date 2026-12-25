@@ -86,6 +86,12 @@ if ($action -or $distribution -or $linuxUser) { throw 'Select a package with --o
 Push-Location -LiteralPath $PSScriptRoot
 try {
     $manager = Join-Path $PSScriptRoot 'backend/arkham-host/bin/arkham-host.exe'
+    # A checkout update can retire the registry digests embedded in an old binary.
+    $imageSource = 'backend/arkham-host/src/Images.hs'
+    if ((Test-Path -LiteralPath $manager -PathType Leaf) -and (Test-Path -LiteralPath $imageSource -PathType Leaf) -and
+        (Get-Item -LiteralPath $imageSource).LastWriteTimeUtc -gt (Get-Item -LiteralPath $manager).LastWriteTimeUtc) {
+        $rebuild = $true
+    }
     $missing = @('index.html', 'panel.js', 'panel.css', 'mark.svg') |
         Where-Object { -not (Test-Path -LiteralPath "frontend/dist-host/$_" -PathType Leaf) }
     if ($rebuild -or $missing) {
