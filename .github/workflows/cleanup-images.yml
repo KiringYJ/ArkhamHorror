@@ -1,0 +1,44 @@
+name: Clean up superseded container images
+
+on:
+  workflow_run:
+    workflows: [Publish container images, Haskell CI, Contract CI, Locale catalog, Hadolint]
+    branches: [main]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  cleanup:
+    if: >-
+      github.repository == 'KiringYJ/ArkhamHorror' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.conclusion == 'success'
+    concurrency:
+      group: cleanup-main-container-images-${{ github.event.workflow_run.head_sha }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          # workflow_run uses the default branch commit. No triggering code
+          # or artifacts are used by this write-enabled job.
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Test cleanup policy
+        run: python3 -B -m unittest discover -s scripts/ghcr -p 'test_*.py'
+
+      - name: Retire superseded image pairs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          python3 -B scripts/ghcr/cleanup_images.py "$RELEASE_SHA" --apply

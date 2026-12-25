@@ -198,6 +198,22 @@ When upgrading a shared-login deployment, pass the previous
 Leaving it unset makes new cookies host-only. Signing out also expires
 older shared login cookies visible on the current host.
 
+### Image retention
+
+Arkham Host and Compose use the same `main` and `migrate-main` pair.
+The [cleanup workflow](.github/workflows/cleanup-images.yml) retires older
+pairs from successful main pushes only after CI and both Host startup
+checks pass for the new pair. It verifies the current tags and digests
+before deletion. Manual builds, custom tags and versions with uncertain
+ownership are retained.
+
+SHA tags identify a build but do not guarantee permanent availability.
+If you need a particular build for rollback or a pinned deployment, keep a
+private copy of **both** images before updating. Cleanup leaves local Docker
+images, game data and backups alone.
+
+### Local artwork
+
 To fetch images locally, use the `fetch-images` Docker service.
 Once fetched, restart with `docker compose restart web` and the app will switch to local images.
 
