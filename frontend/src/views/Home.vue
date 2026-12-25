@@ -435,14 +435,21 @@ header {
 
 .header-actions {
   display: flex;
-  align-items: center;
   gap: 8px;
   flex-wrap: wrap;
   justify-content: flex-end;
+
+  & > * {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: stretch;
+    height: auto;
+    line-height: 1.4;
+  }
 }
 
 .secondary-cta {
-  align-self: center;
   background: transparent;
   border: 1px solid var(--box-border);
   border-radius: 3px;
@@ -597,10 +604,7 @@ header {
   max-width: 360px;
 }
 
-/* A link wearing a button's clothes, so it needs the centring a button has. */
 .watch-cta {
-  display: inline-flex;
-  align-items: center;
   gap: 6px;
   text-decoration: none;
 }
