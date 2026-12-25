@@ -119,18 +119,30 @@ exercise note app url project restore = do
   manager <- HTTP.newManager (HTTP.managerSetProxy HTTP.noProxy HTTP.defaultManagerSettings)
   let rpc = call manager port
       get path = rpc "GET" path Nothing
-      register = do
+      registerAndSignIn = do
         user <- ("trial" ++) <$> token 5
         password <- token 16
-        reply <- rpc "POST" "register" (Just (object
-          ["username" .= user, "email" .= (user ++ "@example.com"), "password" .= password])) ""
-        auth <- field "token" reply
-        when (null auth) $ problem "測試帳號登入失敗。"
-        void (get "whoami" auth)
+        let email = user ++ "@example.com"
+            checkIdentity auth = do
+              identity <- get "whoami" auth
+              actualEmail <- field "email" identity
+              actualUser <- field "username" identity
+              unless (actualEmail == email && actualUser == user) $
+                problem "測試帳號的身分與預期不符。"
+        registered <- rpc "POST" "register" (Just (object
+          ["username" .= user, "email" .= email, "password" .= password])) ""
+        registrationToken <- field "token" registered
+        when (null registrationToken) $ problem "註冊未回傳測試帳號的登入憑證。"
+        checkIdentity registrationToken
+        authenticated <- rpc "POST" "authenticate" (Just (object
+          ["email" .= email, "password" .= password])) ""
+        auth <- field "token" authenticated
+        when (null auth) $ problem "密碼登入未回傳測試帳號的登入憑證。"
+        checkIdentity auth
         pure auth
-  note "測試 1／6　建立三組臨時帳號。"
-  owner <- register
-  guests <- replicateM 2 register
+  note "測試 1／6　建立三組臨時帳號並以密碼登入。"
+  owner <- registerAndSignIn
+  guests <- replicateM 2 registerAndSignIn
   let tokens = owner : guests
   note "測試 2／6　建立三人房間，讓兩位玩家分別加入。"
   game <- rpc "POST" "arkham/games" (Just room) owner
@@ -195,4 +207,4 @@ exercise note app url project restore = do
   forM_ (zip tokens decks) $ \(auth, (deckId, deck)) -> do
     item <- get ("arkham/decks/" ++ deckId) auth
     void (checkDeck item deck "還原後" (Just deckId))
-  pure "本機三人自測通過。已檢查入座、WebSocket、匯入牌組與開始核心戰役。還原後三個座位、調查員、牌組內容及進度相符。"
+  pure "本機三人自測通過。已檢查註冊、密碼登入、入座、WebSocket、匯入牌組與開始核心戰役。還原後三個座位、調查員、牌組內容及進度相符。"

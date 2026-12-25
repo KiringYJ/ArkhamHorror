@@ -71,6 +71,19 @@ and sign-in. Use a second game account to test a second seat.
 
 An invited player passed email verification and reached the registration page. In one attempt, submitting the form left the player on that page. Sign-in attempts also produced an incorrect email or password message and repeated connection errors. Two remote players still need to verify that they can take seats and continue playing together.
 
-1. [SignUp.vue](../../../frontend/src/views/SignUp.vue) sets `signUpError` on failure, but the template does not display it. [SignIn.vue](../../../frontend/src/views/SignIn.vue) checks `/health` every five seconds and reports any authentication request exception as invalid credentials. No response codes were captured to identify the cause.
+In a separate test with two local players and one invited browser, the
+invited browser registered, signed in and joined through the protected
+Quick Tunnel. A minimal browser client reproduced a redirect on public
+health and capabilities requests within ten seconds while local requests
+still succeeded. A later game update returned HTTP 401 even as an existing
+WebSocket continued receiving updates. A successful handshake or campaign
+start alone does not establish that play can continue.
+
+If the game asks for invitation verification again, complete the email
+check and reopen the original table link in the same browser. If the
+prompt keeps returning, stop sharing and compare the checks below before
+resuming play. Keep email protection enabled.
+
+1. No response codes were captured during the original incident. The forms now distinguish rejected credentials, registration conflicts and connection failures. If the game reports that the account was created but sign-in failed, sign in with that account. The local three-player test checks registration, password sign-in and account identity directly through the API. It does not exercise the browser forms or the remote access gate.
 2. Compare `GET /health` and `GET /api/v1/capabilities` in the local and invited browsers at the same time. Check whether `POST /api/v1/register`, `POST /api/v1/authenticate` and `GET /api/v1/whoami` reach the service. Check the response status and any redirects.
 3. Record only timestamps, endpoint paths and status codes. Keep request bodies, headers, credentials, full URLs, personal email addresses and unredacted browser network logs private.

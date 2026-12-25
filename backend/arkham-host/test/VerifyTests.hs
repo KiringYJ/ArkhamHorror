@@ -60,6 +60,10 @@ runTests = do
 protocol :: IO ()
 protocol = do
   gid <- UUID.toText <$> UUID.nextRandom
+  accounts <- newIORef Map.empty
+  identities <- newIORef Map.empty
+  authenticated <- newIORef Set.empty
+  identityChecks <- newIORef Set.empty
   chosen <- newIORef Set.empty
   decks <- newIORef Map.empty
   reloaded <- newIORef Set.empty
@@ -77,10 +81,31 @@ protocol = do
         count <- Set.size <$> readIORef chosen
         let game = ["api", "v1", "arkham", "games", gid]
         case (Wai.requestMethod req, Wai.pathInfo req, body) of
-          ("POST", ["api", "v1", "register"], _) -> do
-            auth <- UUID.toText <$> UUID.nextRandom
+          ("POST", ["api", "v1", "register"], Just (Object fields)) -> do
+            Just email <- pure (KM.lookup "email" fields)
+            Just user <- pure (KM.lookup "username" fields)
+            Just password <- pure (KM.lookup "password" fields)
+            modifyIORef' accounts (Map.insert email (user, password))
+            auth <- String . UUID.toText <$> UUID.nextRandom
+            modifyIORef' identities (Map.insert auth (email, user))
             reply (object ["token" .= auth])
-          ("GET", ["api", "v1", "whoami"], _) -> reply (object [])
+          ("POST", ["api", "v1", "authenticate"], Just (Object fields)) -> do
+            assert (player == Nothing) "Password login sent an authorization token"
+            Just email <- pure (KM.lookup "email" fields)
+            Just password <- pure (KM.lookup "password" fields)
+            registered <- readIORef accounts
+            Just (user, expected) <- pure (Map.lookup email registered)
+            assert (password == expected) "Password login did not use the registration password"
+            auth <- String . UUID.toText <$> UUID.nextRandom
+            modifyIORef' identities (Map.insert auth (email, user))
+            modifyIORef' authenticated (Set.insert (Just auth))
+            reply (object ["token" .= auth])
+          ("GET", ["api", "v1", "whoami"], _) -> do
+            Just auth <- pure player
+            issued <- readIORef identities
+            Just (email, user) <- pure (Map.lookup auth issued)
+            modifyIORef' identityChecks (Set.insert auth)
+            reply (object ["email" .= email, "username" .= user])
           ("POST", ["api", "v1", "arkham", "games"], Just (Object fields)) -> do
             assert (KM.lookup "playerCount" fields == Just (Number 3)
               && KM.lookup "multiplayerVariant" fields == Just "WithFriends") "Wrong room options"
@@ -120,6 +145,14 @@ protocol = do
   testWithApplication (pure (websocketsOr WS.defaultConnectionOptions socket web)) $ \port -> do
     result <- exercise (const (pure ())) "app" ("http://127.0.0.1:" ++ show port) "ahtest0123456789ab" restore
     assert ("通過" `isInfixOf` result) "Rehearsal failed"
+    registered <- readIORef accounts
+    issued <- readIORef identities
+    logins <- readIORef authenticated
+    checked <- readIORef identityChecks
+    seats <- readIORef chosen
+    assert (Map.size registered == 3 && Set.size logins == 3) "Expected three registrations and three password logins"
+    assert (Set.size checked == 6 && checked == Map.keysSet issued) "Expected an identity check for each issued token"
+    assert (seats == logins) "Expected seats to use password login tokens"
     n <- readIORef sockets
     assert (n == 3) "Expected three WebSocket connections"
     saved <- readIORef decks
