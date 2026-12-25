@@ -23,13 +23,13 @@ COPY ./contracts /opt/arkham/src/contracts
 COPY ./backend/arkham-api/i18n-emitted-keys.json /opt/arkham/src/backend/arkham-api/i18n-emitted-keys.json
 ENV VITE_ASSET_HOST=${ASSET_HOST}
 ENV VITE_SHARED_LOGIN_DOMAIN=${SHARED_LOGIN_DOMAIN}
-RUN env -i HOME=/nonexistent PATH=/usr/local/bin:/usr/bin:/bin /usr/local/bin/node scripts/locale-catalog/generator-launcher.mjs generate.mjs
-RUN /usr/local/bin/node /usr/local/lib/node_modules/npm/bin/npm-cli.js run build
 # The image copies `dist` out of this stage, so the catalog is verified here and
 # republished from the verified buffers: what the next stage copies — and what
 # nginx serves — is exactly what passed, not an intermediate tree that happened
 # to be correct when the build finished.
-RUN env -i HOME=/nonexistent PATH=/usr/local/bin:/usr/bin:/bin /usr/local/bin/node scripts/locale-catalog/generator-launcher.mjs verify-dist.mjs --publish
+RUN env -i HOME=/nonexistent PATH=/usr/local/bin:/usr/bin:/bin /usr/local/bin/node scripts/locale-catalog/generator-launcher.mjs generate.mjs && \
+    /usr/local/bin/node /usr/local/lib/node_modules/npm/bin/npm-cli.js run build && \
+    env -i HOME=/nonexistent PATH=/usr/local/bin:/usr/bin:/bin /usr/local/bin/node scripts/locale-catalog/generator-launcher.mjs verify-dist.mjs --publish
 
 # The frontend's content-hashed bundles and nothing else, exported by
 # scripts/publish-frontend-assets.sh so a deploy can upload them to the CDN
@@ -51,29 +51,29 @@ ARG DEBIAN_FRONTEND=noninteractive
 ENV LC_ALL=C.UTF-8
 ENV TZ=UTC
 
-# install dependencies
+# Pin the Jammy package series while allowing distribution security revisions.
 RUN \
     ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone && \
     apt-get update -y && \
     apt-get install -y --no-install-recommends --fix-missing \
-        libpq-dev \
-        curl \
-        libtinfo6 \
-        libnuma-dev \
-        zlib1g-dev \
-        libgmp-dev \
-        libgmp10 \
-        libtinfo-dev \
-        git \
-        wget \
-        lsb-release \
-        software-properties-common \
-        gnupg2 \
-        apt-transport-https \
-        gcc \
-        autoconf \
-        automake \
-        build-essential && \
+        "libpq-dev=14.*" \
+        "curl=7.81.*" \
+        "libtinfo6=6.3-*" \
+        "libnuma-dev=2.0.*" \
+        "zlib1g-dev=1:1.2.*" \
+        "libgmp-dev=2:6.2.*" \
+        "libgmp10=2:6.2.*" \
+        "libtinfo-dev=6.3-*" \
+        "git=1:2.34.*" \
+        "wget=1.21.*" \
+        "lsb-release=11.1.*" \
+        "software-properties-common=0.99.*" \
+        "gnupg2=2.2.*" \
+        "apt-transport-https=2.4.*" \
+        "gcc=4:11.*" \
+        "autoconf=2.71-*" \
+        "automake=1:1.16.*" \
+        "build-essential=12.9ubuntu*" && \
   rm -rf /var/lib/apt/lists/*
 
 ARG TARGETARCH
@@ -160,11 +160,11 @@ RUN --mount=type=cache,id=stack-home-${CACHE_ID},target=/root/.stack \
 RUN set -eu; \
     runtime_dir=/opt/arkham/api-runtime-libs; \
     mkdir -p "$runtime_dir"; \
-    source_path="$(ldconfig -p | awk '$1 == "libpq.so.5" { print $NF; exit }')"; \
-    install -m 0644 "$source_path" "$runtime_dir/libpq.so.5"; \
+    multiarch="$(gcc -print-multiarch)"; \
+    install -m 0644 "/usr/lib/$multiarch/libpq.so.5" "$runtime_dir/libpq.so.5"; \
     dependencies="$(LD_LIBRARY_PATH="$runtime_dir" ldd /opt/arkham/bin/arkham-api)"; \
     printf '%s\n' "$dependencies"; \
-    ! printf '%s\n' "$dependencies" | grep -F 'not found'
+    case "$dependencies" in *"not found"*) exit 1;; esac
 
 # The custom-card MCP server's DSL reference, generated from the Haskell that runs
 # it. Generated here rather than committed: the step and expression languages are
@@ -172,7 +172,7 @@ RUN set -eu; \
 # is the copy that goes stale.
 FROM ubuntu:22.04@sha256:2edbbc5dc405e9612ba3584ce95480277e3eb374407b5505fe26f17df77c7dbc AS mcp
 RUN apt-get update && \
-  apt-get install -y --assume-yes --no-install-recommends python3 && \
+  apt-get install -y --assume-yes --no-install-recommends "python3=3.10.*" && \
   rm -rf /var/lib/apt/lists/*
 COPY ./mcp /opt/arkham/mcp
 # The whole tree, because the extraction needs more than the DSL modules: every
@@ -195,7 +195,7 @@ ENV LC_ALL=C.UTF-8
 LABEL org.opencontainers.image.nginx-runtime-reference="nginx:1.27.5@sha256:6784fb0834aa7dbbe12e3d7471e69c290df3e6ba810dc38b34ae33d3c1c05f7d"
 
 RUN apt-get update && \
-  apt-get install -y --assume-yes --no-install-recommends python3 && \
+  apt-get install -y --assume-yes --no-install-recommends "python3=3.11.*" && \
   rm -rf /var/lib/apt/lists/*
 
 RUN mkdir -p \
@@ -224,7 +224,7 @@ RUN useradd -ms /bin/bash yesod && \
   chmod a+x /opt/arkham/src/backend/arkham-api/start.sh /web-entrypoint.sh && \
   api_dependencies="$(ldd /opt/arkham/bin/arkham-api)" && \
   printf '%s\n' "$api_dependencies" && \
-  ! printf '%s\n' "$api_dependencies" | grep -F 'not found'
+  case "$api_dependencies" in *"not found"*) exit 1;; esac
 USER yesod
 ENV PATH="$PATH:/opt/stack/bin:/opt/arkham/bin"
 

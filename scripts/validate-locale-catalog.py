@@ -1225,36 +1225,19 @@ def validate_deployment_wiring(manifest: dict) -> None:
         "the container build does not provide the backend emitted-key registry the generator requires",
     )
     require(
-        re.search(
-            r"^\s*RUN\s+env\s+-i\s+HOME=/nonexistent\s+.*?/usr/local/bin/node\s+scripts/locale-catalog/generator-launcher\.mjs\s+generate\.mjs\s*$",
-            dockerfile,
-            re.MULTILINE,
-        )
-        is not None,
-        "the container build does not generate the catalog through the sealed Node launcher",
-    )
-    require(
         re.search(r"^\s*RUN\s+.*\bnpm\s+ci\b.*--ignore-scripts", dockerfile, re.MULTILINE)
         is not None,
         "the container build does not install frontend dependencies with npm lifecycle scripts disabled",
     )
-    require(
-        re.search(
-            r"^\s*RUN\s+/usr/local/bin/node\s+/usr/local/lib/node_modules/npm/bin/npm-cli\.js\s+run\s+build\s*$",
-            dockerfile,
-            re.MULTILINE,
-        )
-        is not None,
-        "the container build does not run npm build through the sealed Node/npm binaries",
+    launcher = (
+        "env -i HOME=/nonexistent PATH=/usr/local/bin:/usr/bin:/bin "
+        "/usr/local/bin/node scripts/locale-catalog/generator-launcher.mjs"
     )
+    build = "/usr/local/bin/node /usr/local/lib/node_modules/npm/bin/npm-cli.js run build"
     require(
-        re.search(
-            r"^\s*RUN\s+.*\bnode\s+scripts/locale-catalog/generator-launcher\.mjs\s+verify-dist\.mjs\s+--publish\s*$",
-            dockerfile,
-            re.MULTILINE,
-        )
-        is not None,
-        "the container build does not verify and publish the built locale catalog",
+        f"RUN {launcher} generate.mjs && {build} && {launcher} verify-dist.mjs --publish"
+        in re.sub(r"\\\n[ \t]*", "", dockerfile).splitlines(),
+        "the container build must generate, build and publish in order through the sealed launchers",
     )
     require(
         "ARG GHC=9.14.1" in dockerfile
@@ -1273,7 +1256,7 @@ def validate_deployment_wiring(manifest: dict) -> None:
         app_stage = app_stage_match.group("body") if app_stage_match else ""
         require(
             re.search(
-                r"^\s*RUN\s+apt-get\s+update\s+&&\s*\\\n\s*apt-get\s+install\s+.*--no-install-recommends\s+python3\b",
+                r"^\s*RUN\s+apt-get\s+update\s+&&\s*\\\n\s*apt-get\s+install\s+.*--no-install-recommends\s+\"python3=3\.11\.\*\"",
                 app_stage,
                 re.MULTILINE,
             )

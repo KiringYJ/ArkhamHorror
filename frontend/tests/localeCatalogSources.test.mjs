@@ -266,10 +266,10 @@ test('production builds consume a previously attested catalog', () => {
     /COPY \.\/backend\/arkham-api\/i18n-emitted-keys\.json \/opt\/arkham\/src\/backend\/arkham-api\/i18n-emitted-keys\.json/,
   )
   assert.match(
-    dockerfile,
+    dockerfile.replace(/\\\r?\n\s*/g, ''),
     /RUN .*\bnode scripts\/locale-catalog\/generator-launcher\.mjs verify-dist\.mjs --publish/,
   )
   assert.match(dockerfile, /COPY --from=mcp \/opt\/arkham\/mcp \/opt\/arkham\/mcp/)
   const appStage = dockerfile.slice(dockerfile.indexOf('FROM nginx:1.27.5@sha256:'))
-  assert.match(appStage, /apt-get install .*--no-install-recommends python3/)
+  assert.match(appStage, /apt-get install .*--no-install-recommends "python3=3\.11\.\*"/)
 })
