@@ -323,6 +323,7 @@
   "passwordUpdatedSuccessfully": "已更新密碼。",
   "updatePassword": "更新密碼",
   "usernameOrEmailAlreadyTaken": "使用者名稱或電子信箱已有人使用。",
+  "registrationInvitationRequired": "註冊需要有效的邀請連結。請重開收到的連結，或向管理員索取新的連結。",
   "name": "{name}",
   "waitingForPlayer": "等待 {name}…",
   "readyToBegin": "準備好了，可以開始遊戲。",
@@ -1798,6 +1799,23 @@
     "feature": {
       "apiKeys": "API 金鑰"
     }
+  },
+  "registrationInvites": {
+    "title": "註冊邀請",
+    "help": "每個連結只能使用一次，七天後失效。請私下分享給你想邀請的玩家。",
+    "create": "建立邀請",
+    "link": "新的註冊連結",
+    "id": "邀請識別碼",
+    "copy": "複製連結",
+    "copied": "已複製邀請連結。",
+    "hide": "隱藏連結",
+    "expires": "將於 {date} 到期",
+    "revoke": "撤銷",
+    "empty": "目前沒有有效的註冊邀請。",
+    "loadFailed": "無法載入註冊邀請清單。",
+    "retry": "重試",
+    "createFailed": "無法建立邀請。",
+    "revokeFailed": "無法撤銷這項邀請。"
   },
   "adminNotifications": {
     "title": "網站通知",

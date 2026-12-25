@@ -71,6 +71,7 @@
   "updatePassword": "Update Password",
   "username": "Username",
   "usernameOrEmailAlreadyTaken": "Username or Email already taken",
+  "registrationInvitationRequired": "Registration requires a valid invitation link. Reopen the link you received or ask an administrator for a new one.",
   "tooltips": {
     "attacksYou": "{name} attacks you",
     "takeControlOfKey": "Take control of {key} key",
@@ -1841,6 +1842,23 @@
     "feature": {
       "apiKeys": "API keys"
     }
+  },
+  "registrationInvites": {
+    "title": "Registration invitations",
+    "help": "Each link can be used once and expires after seven days. Share it privately with the player you want to invite.",
+    "create": "Create invitation",
+    "link": "New registration link",
+    "id": "Invitation ID",
+    "copy": "Copy link",
+    "copied": "Invitation link copied.",
+    "hide": "Hide link",
+    "expires": "Expires {date}",
+    "revoke": "Revoke",
+    "empty": "No active registration invitations.",
+    "loadFailed": "Could not load the registration invitations.",
+    "retry": "Retry",
+    "createFailed": "Could not create an invitation.",
+    "revokeFailed": "Could not revoke this invitation."
   },
   "adminNotifications": {
     "title": "Site Notifications",

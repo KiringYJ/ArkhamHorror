@@ -17,7 +17,12 @@ export function authErrorKey(error: unknown, action: 'register' | 'authenticate'
     if (typeof data === 'string' && data.trimStart().startsWith('<')) return 'authUnexpectedResponse'
     return 'invalidEmailOrPassword'
   }
-  if (status === 403) return 'authAccessDenied'
+  if (status === 403) {
+    if (action === 'register' && data?.code === 'registrationInvitationRequired') {
+      return 'registrationInvitationRequired'
+    }
+    return 'authAccessDenied'
+  }
   if (status === 409 && action === 'register' && data?.code === 'registrationConflict') {
     return 'usernameOrEmailAlreadyTaken'
   }

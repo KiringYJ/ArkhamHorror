@@ -22,7 +22,11 @@ async function register() {
   signUpError.value = null
   try {
     try {
-      await store.register(registration)
+      const invite = route.query.invite
+      await store.register({
+        ...registration,
+        ...(typeof invite === 'string' && invite ? { invitationCode: invite } : {}),
+      })
     } catch (error) {
       signUpError.value = authErrorKey(error, 'register')
       return

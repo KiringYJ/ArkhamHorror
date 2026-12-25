@@ -24,6 +24,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import * as Api from '@/arkham/api'
 import GameRow from '@/arkham/components/GameRow.vue'
+import RegistrationInvites from '@/components/admin/RegistrationInvites.vue'
 
 const { t } = useI18n()
 const K = 'adminUsers.'
@@ -155,6 +156,7 @@ async function toggle(row: Api.AdminUser, feature: string) {
 </script>
 
 <template>
+  <RegistrationInvites />
   <section class="admin-block">
     <header class="section-header">
       <h2>{{ t(`${K}title`) }}</h2>

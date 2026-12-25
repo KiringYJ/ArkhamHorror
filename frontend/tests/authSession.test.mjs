@@ -7,6 +7,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { createServer } from 'vite'
 import { createSSRApp, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
+import { createI18n } from 'vue-i18n'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
 
 const server = await createServer({
@@ -31,7 +32,7 @@ beforeEach(() => {
   setActivePinia(createPinia())
   Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { setItem() {} } })
   globalThis.document = { cookie: '' }
-  globalThis.window = { location: { protocol: 'https:', hostname: 'example.com' } }
+  globalThis.window = { location: { protocol: 'https:', hostname: 'example.com', origin: 'https://example.com' } }
   delete api.defaults.headers.common.Authorization
 })
 
@@ -75,6 +76,8 @@ test('only explicit account conflicts and rejected login credentials get specifi
   assert.equal(authErrorKey(failure(401), 'authenticate'), 'invalidEmailOrPassword')
   assert.equal(authErrorKey(failure(401, '<html>'), 'authenticate'), 'authUnexpectedResponse')
   assert.equal(authErrorKey(failure(401), 'register'), 'authUnexpectedResponse')
+  assert.equal(authErrorKey(failure(403, { code: 'registrationInvitationRequired' }), 'register'), 'registrationInvitationRequired')
+  assert.equal(authErrorKey(failure(403, { code: 'registrationInvitationRequired' }), 'authenticate'), 'authAccessDenied')
   assert.equal(authErrorKey(failure(409), 'register'), 'authUnexpectedResponse')
 })
 
@@ -148,12 +151,18 @@ for (const action of ['register', 'authenticate']) {
 
 for (const [view, action, error, key] of [
   ['SignUp', 'register', failure(409, { code: 'registrationConflict' }), 'usernameOrEmailAlreadyTaken'],
+  ['SignUp', 'register', failure(403, { code: 'registrationInvitationRequired' }), 'registrationInvitationRequired'],
   ['SignIn', 'authenticate', failure(503), 'serviceUnavailable'],
 ]) {
-  test(view + ' renders a failed submission as an alert and stays on the form', async t => {
+  test(view + ' renders ' + key + ' as an alert and stays on the form', async t => {
     t.mock.method(globalThis, 'fetch', async () => ({ ok: true }))
     t.mock.timers.enable({ apis: ['setTimeout'] })
-    api.defaults.adapter = async () => { throw error }
+    api.defaults.adapter = async config => {
+      if (action === 'register') {
+        assert.deepEqual(JSON.parse(config.data), { username: '', email: '', password: '' })
+      }
+      throw error
+    }
     const { default: component } = await server.ssrLoadModule('/src/views/' + view + '.vue')
     const form = {
       ...component,
@@ -174,10 +183,10 @@ for (const [view, action, error, key] of [
 }
 
 test('registration stays locked while the invitation route is loading', async () => {
-  let registrations = 0
+  const registrations = []
   api.defaults.adapter = async config => {
     if (config.url === 'whoami') return { data: profile }
-    registrations++
+    registrations.push(JSON.parse(config.data))
     return { data: { token: 'candidate' } }
   }
   const { default: component } = await server.ssrLoadModule('/src/views/SignUp.vue')
@@ -205,10 +214,90 @@ test('registration stays locked while the invitation route is loading', async ()
       } },
     ],
   })
-  await router.push({ path: '/form', query: { nextUrl: '/join?event=example' } })
+  await router.push({ path: '/form', query: { nextUrl: '/join?event=example', invite: 'test-code+&' } })
   const app = createSSRApp(() => h(RouterView)).use(router).use(createPinia())
   app.config.globalProperties.$t = k => k
   await renderToString(app)
-  assert.equal(registrations, 1)
+  assert.deepEqual(registrations, [{ username: '', email: '', password: '', invitationCode: 'test-code+&' }])
   assert.equal(router.currentRoute.value.fullPath, '/join?event=example')
+})
+
+test('admin can create and revoke one-time links only when invitation registration is enabled', async () => {
+  const { default: component } = await server.ssrLoadModule('/src/components/admin/RegistrationInvites.vue')
+  const code = 'test-code+&'
+  const invite = { id: 'f10caea4-e959-4b96-b270-510e49acfd9d', expiresAt: '2027-01-01T01:00:00Z' }
+  const earlier = { id: '9ed5ee2c-c8b6-4a91-bea2-296be5b99226', expiresAt: '2026-12-31T01:00:00Z' }
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [{ path: '/sign-up', name: 'SignUp', component: {} }],
+  })
+  await router.push('/sign-up')
+
+  async function render(enabled, act, getFailures = 0) {
+    let entries = enabled ? [earlier] : []
+    const requests = []
+    api.defaults.adapter = async config => {
+      assert.equal(config.url, 'admin/registration-invites')
+      requests.push(config.method)
+      if (config.method === 'post') {
+        assert.deepEqual(JSON.parse(config.data), {})
+        entries.push(invite)
+        return { data: { code, id: invite.id } }
+      }
+      if (config.method === 'delete') {
+        const id = JSON.parse(config.data).id
+        assert.ok(entries.some(entry => entry.id === id))
+        entries = entries.filter(entry => entry.id !== id)
+        return { data: null }
+      }
+      assert.equal(config.method, 'get')
+      if (getFailures > 0) {
+        getFailures--
+        throw failure(503)
+      }
+      return { data: { enabled, invitations: entries } }
+    }
+    const panel = {
+      ...component,
+      async setup(props, context) {
+        const state = await component.setup(props, context)
+        await state.loadInvites()
+        await act(state)
+        return state
+      },
+    }
+    const app = createSSRApp(panel).use(router)
+      .use(createI18n({ legacy: false, missingWarn: false, fallbackWarn: false }))
+    return { html: await renderToString(app), requests }
+  }
+
+  const disabled = await render(false, state => state.createInvite())
+  assert.deepEqual(disabled.requests, ['get'])
+  assert.doesNotMatch(disabled.html, /registration-invites-title/)
+
+  const unavailable = await render(true, state => state.createInvite(), 1)
+  assert.deepEqual(unavailable.requests, ['get'])
+  assert.match(unavailable.html, /role="alert"[^>]*>registrationInvites.loadFailed/)
+  assert.match(unavailable.html, /registrationInvites.retry/)
+  assert.doesNotMatch(unavailable.html, /registrationInvites.create/)
+
+  const created = await render(true, async state => {
+    await state.loadInvites()
+    await state.createInvite()
+  }, 1)
+  assert.deepEqual(created.requests, ['get', 'get', 'post', 'get'])
+  assert.match(created.html, new RegExp('registrationInvites.id <code[^>]*>' + invite.id))
+  assert.match(created.html, new RegExp('class="current-invite"[^>]*><code[^>]*>' + invite.id))
+  assert.doesNotMatch(created.html, /registrationInvites.loadFailed/)
+  const link = created.html.match(/value="(https:\/\/example\.com\/#\/sign-up\?invite=[^"]+)"/)[1]
+  assert.equal(router.resolve(new URL(link).hash.slice(1)).query.invite, code)
+
+  const revoked = await render(true, async state => {
+    await state.createInvite()
+    await state.revokeInvite(earlier.id)
+    assert.equal(state.generated.value.id, invite.id)
+    await state.revokeInvite(invite.id)
+  })
+  assert.deepEqual(revoked.requests, ['get', 'post', 'get', 'delete', 'get', 'delete', 'get'])
+  assert.doesNotMatch(revoked.html, new RegExp(invite.id + '|registration-invite-link'))
 })
