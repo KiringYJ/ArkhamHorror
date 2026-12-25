@@ -56,8 +56,6 @@ RUN \
     ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone && \
     apt-get update -y && \
     apt-get install -y --no-install-recommends --fix-missing \
-        libpcre3 \
-        libpcre3-dev \
         libpq-dev \
         curl \
         libtinfo6 \
@@ -158,19 +156,12 @@ RUN --mount=type=cache,id=stack-home-${CACHE_ID},target=/root/.stack \
     --mount=type=cache,id=stack-discover-hie-${CACHE_ID},target=/opt/arkham/src/backend/cards-discover/.hie \
   sh /opt/arkham/src/backend/scripts/docker-build-api.sh
 
-# The pinned nginx runtime image already supplies every transitive dependency
-# of libpq and libpcre, but not those two SONAMEs themselves. Copy their exact
-# bytes from the API build environment into a private directory so nginx keeps
-# its separately governed loaded-library closure.
+# Supply libpq privately for the API without changing nginx's library search path.
 RUN set -eu; \
     runtime_dir=/opt/arkham/api-runtime-libs; \
     mkdir -p "$runtime_dir"; \
-    for soname in libpq.so.5 libpcre.so.3; do \
-      source_path="$(ldconfig -p | awk -v soname="$soname" '$1 == soname { print $NF; exit }')"; \
-      test -n "$source_path" && test -f "$source_path"; \
-      cp -L "$source_path" "${runtime_dir}/${soname}"; \
-      chmod 0644 "${runtime_dir}/${soname}"; \
-    done; \
+    source_path="$(ldconfig -p | awk '$1 == "libpq.so.5" { print $NF; exit }')"; \
+    install -m 0644 "$source_path" "$runtime_dir/libpq.so.5"; \
     dependencies="$(LD_LIBRARY_PATH="$runtime_dir" ldd /opt/arkham/bin/arkham-api)"; \
     printf '%s\n' "$dependencies"; \
     ! printf '%s\n' "$dependencies" | grep -F 'not found'

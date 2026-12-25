@@ -16,7 +16,6 @@ import Config (makeYesodLogger)
 import Control.Concurrent.MVar qualified as MVar
 import Control.Exception (bracket)
 import Data.Aeson.Encoding (encodingToLazyByteString, unsafeToEncoding)
-import Data.Bugsnag.Settings qualified as Bugsnag
 import Data.Time.Clock (getCurrentTime)
 import Database.Persist.Postgresql (pgConnStr, pgPoolSize)
 import Database.Persist.Sql (SqlBackend, runSqlConn)
@@ -61,17 +60,7 @@ withProductionApp harness action =
         appArchiveThreads = []
         appPodId = "arkhamdb-postgres-tests"
         appArkhamDBClient = Nothing
-        appBugsnag = quietBugsnag
     action App {..}
-
--- WAI-dispatched requests run bugsnagYesodMiddleware. No release stage is
--- enabled and every exception is ignored, so an unexpected 500 in a test is
--- never reported over the network (the API key is also empty).
-quietBugsnag :: Bugsnag.Settings
-quietBugsnag = (Bugsnag.defaultSettings "")
-  { Bugsnag.settings_enabledReleaseStages = []
-  , Bugsnag.settings_ignoreException = const True
-  }
 
 -- Match normal runDB boundaries: each store action commits independently,
 -- except withRefreshLock, whose production callback reuses its locked backend.
@@ -126,7 +115,7 @@ withRequest request action = HandlerFor \environment ->
     {handlerRequest = (handlerRequest environment) {reqWaiRequest = request}}
 
 -- The production WAI application as Yesod.Core.toWaiAppPlain builds it: route
--- dispatch (404/405), yesodMiddleware (maintenance, Bugsnag and
+-- dispatch (404/405), yesodMiddleware (maintenance and
 -- defaultYesodMiddleware) and isAuthorized. Unlike toWaiAppPlain there is no
 -- session backend: the API authenticates with JWT headers only, and the
 -- client-session backend would read (or create) config/client_session_key.aes

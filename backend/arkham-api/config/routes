@@ -1,5 +1,4 @@
 /health HealthR GET
-/error ErrorR GET
 /api ApiP:
   /auth/arkham-build/callback ApiAuthArkhamBuildCallbackR GET
   /v1 ApiV1P:

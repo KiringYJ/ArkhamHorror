@@ -185,27 +185,6 @@ build_backend() {
         die "  ✗ pg_config missing: ${pg_config_bin} (please run 01-check-project-deps.sh first)"
     fi
 
-    # pcre: required by the pcre-light package
-    local pcre_ok=false
-    if pcre-config --version >/dev/null 2>&1; then
-        info "  ✓ pcre available ($(pcre-config --version 2>/dev/null))"
-        pcre_ok=true
-    elif [ -f /opt/homebrew/opt/pcre/lib/libpcre.dylib ] || [ -f /usr/local/opt/pcre/lib/libpcre.dylib ]; then
-        info "  ✓ pcre installed (Homebrew)"
-        pcre_ok=true
-    elif ldconfig -p 2>/dev/null | grep -q libpcre; then
-        info "  ✓ pcre installed (system)"
-        pcre_ok=true
-    fi
-    if [ "$pcre_ok" = false ]; then
-        echo ""
-        warn "Missing pcre (required by the pcre-light Haskell package)"
-        warn "  macOS: brew install pcre"
-        warn "  Linux:  sudo apt install -y libpcre3-dev"
-        die "Missing pcre"
-    fi
-    echo ""
-
     # Stack build (the first run downloads GHC and all Haskell dependencies and may take 10-30 minutes)
     echo ""
     info "Starting Stack build — the first run will download GHC and all Haskell dependencies"
@@ -224,7 +203,7 @@ build_backend() {
     export PKG_CONFIG_PATH="${DEPS_DIR}/postgres/lib/pkgconfig:${PKG_CONFIG_PATH:-}"
 
     if [ "$OS" = "macos" ]; then
-        # macOS: add Homebrew paths (system libraries such as pcre usually come from Homebrew)
+        # macOS: add Homebrew paths (system libraries such as GMP usually come from Homebrew)
         local brew_prefix=""
         if [ -d /opt/homebrew ]; then
             brew_prefix="/opt/homebrew"

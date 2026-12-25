@@ -54,7 +54,7 @@ jobs:
 
   build:
     name: stack / ghc ${{ matrix.ghc }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     strategy:
       matrix:
         stack: ["3.7.1"]
@@ -108,9 +108,9 @@ jobs:
           ${{ runner.os }}-build-
           ${{ runner.os }}-
 
-    - name: Install pcre and PostgreSQL server tools
+    - name: Install PostgreSQL server tools
       run: |
-        sudo apt-get install -y libpcre3 libpcre3-dev postgresql
+        sudo apt-get install -y libpq-dev postgresql
     - name: Resolve PostgreSQL server binaries
       run: |
         set -eu

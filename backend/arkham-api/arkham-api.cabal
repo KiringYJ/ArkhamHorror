@@ -9607,9 +9607,6 @@ library
     , base16-bytestring
     , base64-bytestring
     , bcrypt
-    , bugsnag
-    , bugsnag-hs
-    , bugsnag-yesod
     , bytestring
     , case-insensitive
     , classy-prelude
@@ -9894,7 +9891,6 @@ test-suite arkhamdb-postgres
     , amazonka-core
     , arkham-api
     , base
-    , bugsnag
     , bytestring
     , containers
     , directory

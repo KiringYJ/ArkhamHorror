@@ -109,6 +109,14 @@ writeBackSeed app connection label = do
 
 spec :: Harness -> App -> Spec
 spec harness app = describe "ArkhamDB production PostgreSQL stores" do
+  it "keeps health probes available during maintenance and removes the public error trigger" do
+    since <- currentTimeMicros
+    maintenance <- newTVarIO $ Just $ Maintenance since Nothing
+    let probe site path = fst <$> routeRequest site "GET" path [] ""
+    probe app "/health" `shouldReturn` status200
+    probe app {appMaintenance = maintenance} "/health" `shouldReturn` status200
+    probe app "/error" `shouldReturn` status404
+
   it "claims and finalizes a nonce exactly once using migrated tables" $
     withConnection harness \connection -> do
       now <- currentTimeMicros

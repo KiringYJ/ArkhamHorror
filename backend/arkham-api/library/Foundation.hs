@@ -1,7 +1,6 @@
 {-# LANGUAGE InstanceSigs #-}
 {-# LANGUAGE MultiParamTypeClasses #-}
 {-# LANGUAGE OverloadedStrings #-}
-{-# LANGUAGE PackageImports #-}
 {-# LANGUAGE RankNTypes #-}
 {-# LANGUAGE TemplateHaskell #-}
 {-# LANGUAGE TypeFamilies #-}
@@ -44,7 +43,6 @@ import Auth.JWT qualified as JWT
 import Control.Concurrent (ThreadId)
 import Control.Monad.Logger (LogSource)
 import Data.Aeson (Result (Success), fromJSON)
-import Data.Bugsnag.Settings qualified as Bugsnag
 import Data.ByteString.Lazy qualified as BSL
 import Data.Time.Clock (UTCTime, diffUTCTime, getCurrentTime)
 import Data.Traversable (for)
@@ -60,15 +58,11 @@ import Database.Redis (
   RedisChannel,
  )
 import GHC.Records
-import Network.Bugsnag.Exception (AsException (..))
-import Network.Bugsnag.Yesod (bugsnagYesodMiddleware)
 import Network.HTTP.Client.Conduit (HasHttpManager (..), Manager)
 import Network.HTTP.Types (status429, status503)
 import Orphans ()
 import Yesod.Core.Types (Logger)
 import Yesod.Core.Unsafe qualified as Unsafe
-import "bugsnag" Network.Bugsnag qualified as Bugsnag
-import "bugsnag-hs" Network.Bugsnag qualified as Bugsnag (Exception)
 
 {- | Per-subscriber bounded queue. When the queue fills up we treat the
 subscriber as unable to keep up and drop further writes for it. The
@@ -415,7 +409,6 @@ data App = App
   is a cache of a shared decision rather than per-pod state. Enforced by
   'maintenanceMiddleware'.
   -}
-  , appBugsnag :: Bugsnag.Settings
   , appPodId :: Text
   {- ^ Which replica this is, for the cross-pod room ops in
   "Api.Arkham.RoomOps". An admin looking at a room needs to know that three
@@ -479,7 +472,7 @@ instance Yesod App where
   -- For details, see the CSRF documentation in the Yesod.Core.Handler module of the yesod-core package.
   yesodMiddleware :: ToTypedContent res => Handler res -> Handler res
   yesodMiddleware =
-    maintenanceMiddleware . bugsnagYesodMiddleware appBugsnag . defaultYesodMiddleware
+    maintenanceMiddleware . defaultYesodMiddleware
 
   defaultLayout :: Widget -> Handler Html
   defaultLayout _ = pure ""
@@ -492,7 +485,6 @@ instance Yesod App where
     -> Handler AuthResult
   -- Routes not requiring authentication.
   isAuthorized HealthR _ = pure Authorized
-  isAuthorized ErrorR _ = pure Authorized
   isAuthorized (ApiP api) _ = case api of
     -- The OAuth callback arrives as a browser redirect with no credentials of
     -- its own; what it may do comes from the state it carries.
@@ -563,17 +555,6 @@ instance Yesod App where
 
 class Monad m => CanRunDB m where
   runDB :: SqlPersistT m a -> m a
-
-bugsnag :: (HasBugsnag m, MonadIO m) => Bugsnag.Exception -> m ()
-bugsnag e = do
-  settings <- bugsnagSettings
-  liftIO $ Bugsnag.notifyBugsnag settings (AsException e)
-
-class HasBugsnag m where
-  bugsnagSettings :: m Bugsnag.Settings
-
-instance HasApp m => HasBugsnag m where
-  bugsnagSettings = getsApp appBugsnag
 
 instance HasApp (HandlerFor App) where
   getApp = getYesod
@@ -798,10 +779,6 @@ chargeApiKey now keyId key isWrite = do
        ]
 
 {- | Refuse every request with a 503 while maintenance mode is on.
-
-Composed OUTSIDE 'bugsnagYesodMiddleware' on purpose: a planned 503 is not an
-error report, and six replicas refusing traffic for an hour would bury the real
-exceptions under tens of thousands of them.
 
 The allow-list is not a convenience, it is what keeps the site reachable at
 all. All three Kubernetes probes AND the DigitalOcean load balancer health

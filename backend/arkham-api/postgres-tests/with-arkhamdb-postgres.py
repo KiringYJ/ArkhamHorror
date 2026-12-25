@@ -32,7 +32,7 @@ Run all backend tests (also used by Haskell CI):
     --timeout 600 -- mise exec -- stack test --system-ghc
 
 The child runs in backend/, with PG* and ARKHAMDB_TEST_* set by this launcher.
-Set MISE_ENV=haskell and the lane's libpq/pcre environment before invoking it.
+Set MISE_ENV=haskell and the lane's libpq environment before invoking it.
 Build outside the launcher: its default command deadline is 180 seconds.
 PostgreSQL server binaries must be on PATH or in ARKHAM_TEST_PG_BIN/--pg-bin.
 Use one server installation, not the client-only Homebrew libpq bin/.

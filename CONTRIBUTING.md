@@ -33,7 +33,7 @@ GHC or Stack. To install them locally, run:
 MISE_ENV=haskell mise install
 ```
 
-On macOS, backend builds also need Homebrew `pcre` and keg-only `libpq` visible
+On macOS, backend builds also need keg-only Homebrew `libpq` visible
 to Stack. A typical shell setup is:
 
 ```sh

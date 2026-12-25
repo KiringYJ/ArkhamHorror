@@ -39,8 +39,8 @@ jobs:
             ${{ runner.os }}-notz-coverage-${{ env.cache-name }}-
             ${{ runner.os }}-build-${{ env.cache-name }}-
             ${{ runner.os }}-build-
-      - name: Install pcre
-        run: sudo apt-get install -y libpcre3 libpcre3-dev
+      - name: Install PostgreSQL client headers
+        run: sudo apt-get install -y libpq-dev
       - name: Generate recordings and verify summary drift
         env:
           ARKHAM_NOTZ_COVERAGE_DIR: ${{ github.workspace }}/contracts/coverage/night-of-the-zealot/generated

@@ -66,13 +66,13 @@ jobs:
       # ── System dependencies (the only step that varies by platform) ──────
       - name: Install system C library dependencies (macOS)
         if: runner.os == 'macOS'
-        run: brew install pcre gmp
+        run: brew install gmp
 
       - name: Install system C library dependencies (Linux)
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq build-essential curl unzip libgmp-dev uuid-dev libpcre3-dev
+          sudo apt-get install -y -qq build-essential curl unzip libgmp-dev uuid-dev
 
       - name: Restore toolchain cache
         uses: actions/cache@v4

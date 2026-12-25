@@ -47,7 +47,6 @@ import Control.Concurrent (forkIO, killThread)
 import Control.Concurrent.MVar (newMVar)
 import Control.Exception qualified as Exception
 import Control.Monad.Logger (liftLoc, runLoggingT)
-import Data.Bugsnag.Settings qualified as Bugsnag
 import Data.ByteString.Char8 qualified as BS8
 import Data.CaseInsensitive (foldCase, mk)
 import Data.Char (isAsciiLower, isAsciiUpper, isDigit)
@@ -188,7 +187,6 @@ makeFoundation appSettings = do
   appHttpManager <- getGlobalManager
   let appArkhamDBClient = fmap (\settings -> httpArkhamDBClient appHttpManager settings.arkhamDBBaseUrl settings.arkhamDBClientId settings.arkhamDBClientSecret) (appArkhamDB appSettings)
   appLogger <- newStdoutLoggerSet defaultBufSize >>= makeYesodLogger
-  let appBugsnag = Bugsnag.defaultSettings (appBugsnagApiKey appSettings)
 
   appGameRooms <- newMVar mempty
   appEventRooms <- newMVar mempty

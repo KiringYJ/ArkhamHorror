@@ -128,7 +128,6 @@ data AppSettings = AppSettings
     , appRedisConnectionInfo :: Maybe Text
     -- ^ Redis Connection Info
     , appMailtrapApiToken :: Token
-    , appBugsnagApiKey :: Text
     , appBugReportBucket :: Maybe Text
     -- ^ S3 bucket for opt-in uploads via the legacy bug-report API.
     , appAssetHost :: Maybe Text
@@ -225,7 +224,6 @@ instance FromJSON AppSettings where
         appJwtSecret <- o .: "jwt-secret"
         appRedisConnectionInfo <- o .:? "redis-conn"
         appMailtrapApiToken <- o .: "mailtrap-api-token"
-        appBugsnagApiKey <- o .: "bugsnag-api-token"
         appBugReportBucket <- nonEmpty' <$> o .:? "bug-report-bucket"
         appAssetHost <- o .:? "asset-host"
         appArkhamDB <- parseArkhamDBSettings o
