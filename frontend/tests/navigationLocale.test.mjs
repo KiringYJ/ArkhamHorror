@@ -26,7 +26,8 @@ test('navigation hides redundant guest links and shows invitations for players w
   const { useUserStore } = await server.ssrLoadModule('/src/stores/user.ts')
   const router = createRouter({ history: createMemoryHistory(), routes: [...routes, ...arkhamRoutes] })
   for (const path of ['/about', '/about?support']) {
-    assert.equal(router.resolve(path).meta.requiresAuth, true, path)
+    await router.push(path)
+    assert.equal(router.currentRoute.value.fullPath, '/', path)
   }
   for (const locale of ['en', 'zh-tw']) {
     const messages = await startupMessages(locale, true)
@@ -62,7 +63,9 @@ test('navigation hides redundant guest links and shows invitations for players w
       assert.deepEqual(router.resolve(href).query, { nextUrl })
     }
     const player = { username: 'player', email: 'player@example.com', admin: false, beta: false }
-    assert.doesNotMatch(await renderNav(player), /href="\/registration-invitations"/)
+    const playerNav = await renderNav(player)
+    assert.doesNotMatch(playerNav, /href="\/about/)
+    assert.doesNotMatch(playerNav, /href="\/registration-invitations"/)
     const inviter = await renderNav({ ...player, features: ['registrationInvites'] })
     assert.match(inviter, /href="\/registration-invitations"/)
     assert.match(inviter, new RegExp(messages[locale].registrationInvites.title))

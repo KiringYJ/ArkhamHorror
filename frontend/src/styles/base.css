@@ -87,20 +87,6 @@ button:active:not(:disabled):not(.new-campaign-content button):not(.card-builder
   transform: scale(0.97);
 }
 
-footer {
-  margin: 0 auto;
-  font-size: 0.5em;
-  color: var(--title);
-  position: fixed;
-  bottom: 0;
-  width: 100%;
-  text-align: center;
-  z-index: var(--z-index-100);
-  @media (max-width: 800px) and (orientation: portrait) {
-    display: none;
-  }
-}
-
 :nth-child(1) {
   --index: 1;
 }

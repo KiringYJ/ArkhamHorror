@@ -21,10 +21,10 @@ before(async () => {
 })
 after(async () => { await server?.close() })
 
-async function render(page, locale) {
-  const { default: component } = await server.ssrLoadModule('/src/views/' + page + '.vue')
+async function render(path, locale, params = {}) {
+  const { default: component } = await server.ssrLoadModule(path)
   const app = createSSRApp(component)
-  app.provide(routeLocationKey, { query: {} })
+  app.provide(routeLocationKey, { query: {}, params })
   app.use(createPinia())
   const i18n = createI18n({
     legacy: false, locale, messages, fallbackLocale: 'en',
@@ -34,25 +34,22 @@ async function render(page, locale) {
   return { html: await renderToString(app), t: i18n.global.t }
 }
 
-test('About renders the localized paragraphs with three fixed credit links, including on fallback', async () => {
+test('the footer renders the localized copyright notice outside games only', async () => {
+  const footer = '/src/components/CopyrightFooter.vue'
   for (const locale of Object.keys(messages)) {
-    const { html, t } = await render('About', locale)
+    const { html, t } = await render(footer, locale)
     const text = html.replace(/<[^>]*>/g, '')
-    for (const key of ['about.copyrightBody', 'about.projectBody']) {
-      assert.ok(text.includes(t(key)), locale + ' ' + key)
-    }
-    const links = [...html.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g)]
-    assert.deepEqual(links.slice(-3).map(([, url, label]) => [url, label]), [
-      ['https://www.fantasyflightgames.com/en/products/arkham-horror-the-card-game/', t('about.links.game')],
-      ['https://github.com/halogenandtoast', t('about.links.author')],
-      ['https://github.com/KiringYJ/ArkhamHorror', t('about.links.repository')],
-    ])
+    assert.equal(text, t('about.copyrightBody') + t('about.copyrightArtwork'), locale)
+    assert.ok(text.includes(t('about.links.game')), locale)
+    assert.doesNotMatch(html, /href=/)
+    const game = await render(footer, locale, { gameId: 'abc' })
+    assert.doesNotMatch(game.html, /<footer/)
   }
 })
 
 test('the notification composer shows sample markup literally without creating a link', async () => {
   for (const locale of ['en', 'zh-cn']) {
-    const { html } = await render('AdminNotifications', locale)
+    const { html } = await render('/src/views/AdminNotifications.vue', locale)
     const hint = html.match(/<p class="hint"[^>]*>(.*?)<\/p>/)?.[1]
     assert.match(hint, /&lt;a href=&quot;…&quot;&gt;.+&lt;\/a&gt;.*&lt;strong&gt;.+&lt;\/strong&gt;/)
   }

@@ -32,9 +32,7 @@ export default [
   },
   {
     path: '/about',
-    name: 'About',
-    component: () => import('@/views/About.vue'),
-    meta: { requiresAuth: true, titleKey: 'nav.about' },
+    redirect: { name: 'Home', query: {} },
   },
   {
     path: '/admin',

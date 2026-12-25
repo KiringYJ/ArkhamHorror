@@ -37,13 +37,7 @@
     <ModalsContainer />
   </template>
   <Toasts />
-  <footer>
-    <i18n-t keypath="chrome.footer" scope="global">
-      <template #game><a href="https://www.fantasyflightgames.com/en/products/arkham-horror-the-card-game/" rel="noreferrer" target="_blank" tabindex="-1">{{ $t('chrome.game') }}</a></template>
-      <template #publisher><a href="https://www.fantasyflightgames.com" rel="noreferrer" target="_blank" tabindex="-1">Fantasy Flight Games (FFG)</a></template>
-    </i18n-t>
-    <router-link to="/about">{{ $t('nav.about') }}</router-link>
-  </footer>
+  <CopyrightFooter />
 </template>
 
 <script lang="ts" setup>
@@ -58,6 +52,7 @@ import { checkImageExists } from '@/arkham/helpers'
 import { hideAppLoading } from '@/appLoading'
 import { primeWatermark } from '@/arkham/unwatermark'
 import NavBar from '@/components/NavBar.vue'
+import CopyrightFooter from '@/components/CopyrightFooter.vue'
 import Toasts from '@/components/Toasts.vue'
 
 const settingsStore = useSiteSettingsStore()
