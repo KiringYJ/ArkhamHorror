@@ -5,6 +5,15 @@ successful publication, both Arkham Host startup tests, Haskell CI, Contract
 CI, Locale catalog, and Hadolint for the same commit. The registry must resolve
 both moving tags to their matching commit tags.
 
+Push and manual publication jobs share a GitHub Actions concurrency group
+with cleanup. This keeps cleanup from deleting a version while publication
+is reusing it. Later cleanup can still retire a reused pair. Direct registry
+writes and Git branch updates are outside this lock.
+
+Run `ruby tools/ghcr/test_writer_lock.rb` and
+`python3 -B -m unittest discover -s tools/ghcr -p 'test_*.py'` from the
+repository root to check the workflow locks and retention policy offline.
+
 Cleanup retires earlier game and migration pairs with only their commit tags.
 Each pair must have been created during a successful main push publication,
 and the commit must be in the current main history. This preserves custom

@@ -467,6 +467,11 @@ jobs:
 
   publish:
     name: Build, smoke test and publish private images
+    # Protect SHA reuse and pushes from cleanup, including manual publications.
+    concurrency:
+      group: ghcr-arkham-horror-write
+      queue: max
+      cancel-in-progress: false
     outputs:
       published: ${{ steps.push.outputs.published }}
     if: github.event_name != 'pull_request' && github.repository == 'KiringYJ/ArkhamHorror'

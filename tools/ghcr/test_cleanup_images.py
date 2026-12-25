@@ -203,6 +203,18 @@ class CleanupTests(unittest.TestCase):
             api.run(apply=True)
         self.assertEqual(api.deleted, [])
 
+    def test_main_advances_between_pair_deletions(self):
+        class AdvancingMain(Fixture):
+            def delete(self, version_id):
+                super().delete(version_id)
+                self.head = OTHER_BRANCH
+
+        api = AdvancingMain()
+        with self.assertRaisesRegex(RuntimeError, r"interrupted after deleting versions \[3\]"):
+            api.run(apply=True)
+        self.assertEqual(api.deleted, [3])
+        self.assertEqual(set(api.versions_by_id), {1, 2, 4})
+
     def test_lagging_inventory_retries_only_exact_previous_snapshot(self):
         class LaggingInventory(Fixture):
             stale = None
