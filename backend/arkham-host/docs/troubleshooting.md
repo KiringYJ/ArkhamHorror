@@ -57,15 +57,11 @@ diagnose missing images.
 
 ## Friends cannot connect
 
-If the panel cannot verify remote access, it stops sharing. Check access
-to GitHub Releases, Cloudflare and trycloudflare.com, then enable sharing
-again. If friends disconnect, first try refreshing in the same browser.
-Send a new URL after restarting sharing. Quick Tunnel provides a temporary
-address for each session.
-
-To test remote access alone, add your own email address, turn off Wi-Fi
-on your phone and open the new link over mobile data. Check email delivery
-and sign-in. Use a second game account to test a second seat.
+New Quick Tunnel invitations are disabled pending a verified fix for
+[cloudflared #1752](https://github.com/cloudflare/cloudflared/issues/1752).
+Use [direct VPS hosting](../../../docs/vps.md) for remote games. If an
+older panel still offers sharing, close the old manager and rebuild the
+launcher. Do not start a public tunnel without access protection.
 
 ## Open issue with remote registration
 
@@ -79,10 +75,11 @@ still succeeded. A later game update returned HTTP 401 even as an existing
 WebSocket continued receiving updates. A successful handshake or campaign
 start alone does not establish that play can continue.
 
-If the game asks for invitation verification again, complete the email
-check and reopen the original table link in the same browser. If the
-prompt keeps returning, stop sharing and compare the checks below before
-resuming play. Keep email protection enabled.
+A separate HTTP-only test confirmed that cloudflared rejected requests
+before they reached the origin. A second run with a 20-second idle period
+also failed. Keep sharing paused until the upstream fix passes the
+[re-enablement checks](development.md#re-enabling-quick-tunnel).
+Use the following checks when testing a candidate fix.
 
 1. No response codes were captured during the original incident. The forms now distinguish rejected credentials, registration conflicts and connection failures. If the game reports that the account was created but sign-in failed, sign in with that account. The local three-player test checks registration, password sign-in and account identity directly through the API. It does not exercise the browser forms or the remote access gate.
 2. Compare `GET /health` and `GET /api/v1/capabilities` in the local and invited browsers at the same time. Check whether `POST /api/v1/register`, `POST /api/v1/authenticate` and `GET /api/v1/whoami` reach the service. Check the response status and any redirects.

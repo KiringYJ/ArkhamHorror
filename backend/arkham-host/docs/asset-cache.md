@@ -29,5 +29,4 @@ relative paths for portraits and other images. Files under
 
 Offline mode covers artwork and audio requests. The game, database and
 localized frontend images must already be present in Docker to start without
-internet access. Remote invitations and online deck services need a network
-connection.
+internet access. Online deck services need a network connection.

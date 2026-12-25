@@ -4,7 +4,7 @@
 -- Only announce a Quick Tunnel after both cloudflared and the public endpoint
 -- confirm that Cloudflare Access protects the game.
 module Tunnel
-  ( Tunnel, newTunnel, start, close, current, recipients
+  ( Tunnel, newTunnel, start, close, current, recipients, shareUnavailable
   , gate, arguments, startWith
   ) where
 
@@ -208,8 +208,15 @@ readLogs h game count result = loop emptyBanner
           void $ tryPutMVar result (Right url)
           forever $ void (C.hGetLine h)
 
+-- Re-enable after the fix for cloudflare/cloudflared#1752 has been verified
+-- with sustained multiplayer play through a protected Quick Tunnel.
+shareUnavailable :: Maybe String
+shareUnavailable = Just "Cloudflare Quick Tunnel 的工作階段可能在驗證後數秒內失效（#1752），暫停開放邀請。遠端遊玩請直接部署到 VPS。"
+
 start :: Tunnel -> FilePath -> String -> String -> IO ()
-start = startWith getBinary checkGate
+start tunnel root game addresses = do
+  mapM_ problem shareUnavailable
+  startWith getBinary checkGate tunnel root game addresses
 
 -- Inject only the two network operations so offline tests exercise the actual
 -- process lifecycle, banner parsing, gate ordering and cleanup.

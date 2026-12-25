@@ -2,9 +2,9 @@
 
 The [Vue panel](../../../frontend/src/host) uses a [separate Vite entry](../../../frontend/vite.host.config.js).
 The Haskell manager serves the panel and its local `/state` and `/action`
-endpoints on a private loopback port. Cloudflare routes invited players
-to the game port. Keep the manager independent of the game server so the
-host can start and stop the game from the panel.
+endpoints on a private loopback port. Quick Tunnel sharing is disabled.
+Keep the manager independent of the game server so the host can start and
+stop the game from the panel.
 
 Keep the database and keys on the host computer. Never commit settings,
 logs or backups. Follow the [Traditional Chinese localization guide](../../../docs/localization/zh-tw.md)
@@ -15,9 +15,10 @@ for game translations.
 Install the Node.js version in [package.json](../../../frontend/package.json),
 npm and Haskell Stack. [stack.yaml](../stack.yaml) selects GHC 9.14.1.
 The [launcher for your platform](../README.md) builds missing components
-and reuses existing builds. It rebuilds when `src/Images.hs` is newer than
-the manager binary. Pass `--rebuild` after other host edits or when copying
-a checkout with preserved timestamps. Pass
+and reuses existing builds. It rebuilds when `Images.hs`, `Controller.hs`,
+`Tunnel.hs` or `Verify.hs` in `src/` is newer than the manager binary.
+Pass `--rebuild` after other host edits or when copying a checkout with
+preserved timestamps. Pass
 `--no-browser` to open the private URL yourself. To build both components
 manually, start in the repository root.
 
@@ -75,6 +76,17 @@ failure leaves the game running and the next local launch retries it.
 For isolated tests, record new image IDs and the test project before
 disposing of the test directory. Remove the test project's remaining new
 tags only after checking their IDs, ownership and container references.
+
+## Re-enabling Quick Tunnel
+
+Keep `shareUnavailable` in `src/Tunnel.hs` set until
+[cloudflared #1752](https://github.com/cloudflare/cloudflared/issues/1752)
+is resolved and the fix has been verified with email protection enabled.
+Check registration, sign-in, game writes after idle time and a fresh
+WebSocket connection during an extended game. Keep the signed-out
+redirect check. Then set `shareUnavailable` to `Nothing`, update the
+pause tests and guides, and rebuild both launchers. The panel reads the
+manager's availability rather than querying GitHub at runtime.
 
 ## Published releases
 

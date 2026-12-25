@@ -59,6 +59,7 @@ snapshot r = do
         (_,m):_ -> m
   pure $ object $ fields ++
     [ "up" .= up st, "busy" .= busy st, "public" .= link, "count" .= count
+    , "shareUnavailable" .= T.shareUnavailable
     , "error" .= err, "tested" .= tested st, "build" .= (needsBuild st || local)
     , "ghcrAuth" .= ghcrAuth st, "status" .= msg, "exiting" .= (busy st == "exit")
     , "log" .= [object ["time" .= t, "text" .= m] | (t,m) <- logs] ]
@@ -67,6 +68,7 @@ submit :: Room -> Action -> IO ()
 submit r (Action a value) = modifyMVar_ (status r) $ \st -> do
   let s = stack r
       ok = note (events r)
+  when (a == "share") $ mapM_ problem T.shareUnavailable
   unless (null (busy st)) $ problem "請等目前操作完成。"
   when (not (up st) && elem a ["backup","share","restore","test","stop"]) $
     problem "請先啟動遊戲。"

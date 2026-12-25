@@ -1,10 +1,11 @@
 {-# LANGUAGE CPP #-}
 module TunnelTests (runTests) where
 
-import Common (Problem)
+import Common (Problem (..))
 import Control.Exception (try)
 import Control.Monad (forM_, unless)
 import Data.Either (isLeft)
+import Data.List (isInfixOf)
 import Tunnel
 #ifndef mingw32_HOST_OS
 import Common (problem, withTempDir)
@@ -45,7 +46,12 @@ runTests = do
   check "Always scope the tunnel to both invited addresses" $
     drop 6 args == ["--url", game, "--allowed-mail", "a@example.org", "--allowed-mail", "b@example.org"]
   t <- newTunnel
-  reject $ start t "" game "*@example.org"
+  paused <- try (start t "" game "a@example.org")
+  check "Production sharing rejects valid invitations during suspension" $
+    case paused of
+      Left (Problem message) -> "#1752" `isInfixOf` message
+      _ -> False
+  check "Suspended sharing stays private" . (== Just ("",0)) =<< current t
   forM_ ["https://example.org", "http://127.0.0.1:3000@other", "http://127.0.0.1:0"] $
     \origin -> reject $ startWith (\_ _ -> fail "Downloaded for an invalid origin")
       (\_ _ -> fail "Probed an invalid origin") t "" origin "a@example.org"

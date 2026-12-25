@@ -46,7 +46,7 @@ reuse existing data. Keep your Docker volumes, original settings and backups.
    and npm. Docker Buildx builds the Traditional Chinese site automatically.
    Allow time and disk space for this step. Later launches reuse the build.
    Watch progress in the launcher window. When the game is running locally,
-   select Open game. Invitations require no router port forwarding.
+   select Open game. Keep the local game on loopback.
 
 See [image caching and offline play](asset-cache.md) to prepare artwork before disconnecting.
 
@@ -65,11 +65,11 @@ Enter your GitHub username and use your own token at the password prompt.
 Keep it out of the panel, commands and chat. After Docker reports success,
 retry the download in the panel. Only the host needs image access.
 
-## Run the three-player self-test before inviting friends
+## Run the three-player self-test
 
 Once the local game starts, run the three-player self-test on your own.
 The launcher starts temporary services and seats three temporary accounts
-at one table. It checks three distinct seats and three WebSocket handshakes,
+at one table. It checks password sign-in, account identity, three distinct seats and three WebSocket handshakes,
 imports decks for Roland, Daisy and Wendy, and checks that the campaign
 starts. It restores a backup into a fresh database and checks the players,
 decks and campaign progress again.
@@ -80,47 +80,19 @@ remote email delivery, actual player actions or a full campaign.
 
 ## Starting a game with friends
 
-See the [open remote registration issue](troubleshooting.md#open-issue-with-remote-registration) if a friend cannot sign in.
+For remote play, use the [VPS deployment guide](../../../docs/vps.md).
+Hosted accounts and local accounts are separate. New players need a
+single-use registration link from a VPS administrator before they can
+join a table. The invitation is independent of the lobby link.
 
-1. Each player needs a separate game account on the host computer. Choose
-   a unique password and keep it safe. This setup has no password reset
-   email service. The default language is Traditional Chinese.
-   Returning browsers keep their previous language. To change it, go to
-   Settings > Language.
-
-2. As host, select New game > Campaign mode > Night of the Zealot > Full
-   campaign. Choose the total number of players, the difficulty and With
-   Friends. For yourself and two friends, choose 3. Solo lets one person
-   control multiple investigators. In the lobby, use the copy button next
-   to Invite other players.
-
-3. Return to Invite friends in the host panel. Enter one complete email
-   address per line. You play locally, so leave your own address out.
-   Enable invitations. The launcher downloads and verifies cloudflared on
-   first use and checks that the external URL requires Cloudflare email
-   verification. Invite only trusted friends. The list grants access to
-   every page on the game site. Friends' traffic and email verification go
-   through Cloudflare. The panel does not send invitations for you.
-
-4. Paste the lobby link into the panel. Check that the field identifies
-   this table's invitation URL, then select Copy and send it to your friends.
-   The URL starts with `https://` and the domain ends in `.trycloudflare.com`.
-   It keeps the original /join or /claim-seat path. Leave the field empty
-   to copy the home page link for a returning group. If a link from the
-   browser address bar triggers a warning, use the lobby copy button.
-
-5. Friends open the link in a regular browser and receive a one-time code
-   at the invited email address. After verification, each friend registers
-   or signs in to the game and selects Join or Claim seat. If the home page
-   appears, reopen the full invitation in the same browser. Once everyone
-   is seated, follow the prompts to choose decks. Friends need no software
-   installation or Cloudflare account.
+Quick Tunnel is paused because of [cloudflared #1752](https://github.com/cloudflare/cloudflared/issues/1752).
+See [troubleshooting](troubleshooting.md#open-issue-with-remote-registration)
+for the observed behavior.
 
 ## Core starter decks and resuming play
 
-- Download the core starter decks from the panel. After enabling invitations,
-  right-click the starter deck page for friends and copy its public link.
-  Never send the 127.0.0.1 address. Sign in to the game first.
+- Download the core starter decks from the local panel, or open
+  `/try-decks/` on your VPS. Never share a loopback URL.
 - Roland fights, Daisy investigates and Wendy excels at evasion. Each player
   downloads a different JSON file. Import it under My decks > New deck > File
   and select Save. You can also load a new deck during deck selection. To
@@ -148,28 +120,17 @@ See the [open remote registration issue](troubleshooting.md#open-issue-with-remo
   were translated from English. These drafts have not all been checked
   against physical cards. See [sources and credit](dependencies.md).
 
-## Message you can send to friends
+## Ending, resuming and restoring a local session
 
-> "Open the link I sent in a desktop browser. Enter the email address you gave
-> me to get a verification code. Register on your first visit to the game site,
-> then use the same game account each time. If you land on the home page, open
-> the original link again and choose Join or Claim seat. Your progress stays
-> on my computer. I'll send a new link for our next session."
-
-## Ending, resuming and restoring a session
-
-- Select Stop sharing to pause remote access. To change the invitation list,
-  stop sharing and enable invitations again.
 - At the end of a session, wait for everyone to stop playing. Back up and
   close the game, wait for confirmation, then shut down the panel. Closing
   a browser tab leaves the game running. Friends disconnect if the host
   computer sleeps, shuts down or loses its connection. Closing the launcher
   window directly may interrupt the backup. Check progress after restarting.
-- Next time, use the same computer and operating system account. Enable invitations
-  and send the new URL. Friends sign in with their existing game accounts
-  and open the campaign from the home page. Discard the old temporary URL.
+- Next time, use the same computer and operating system account. Sign in
+  with your existing game account and open the campaign from the home page.
 - Use Campaign backups to back up manually during play. Before restoring,
-  stop sharing and close game tabs. Leave the local service running. Choose
+  close game tabs. Leave the local service running. Choose
   the backup date and restore. This changes every player's account, decks
   and campaigns to the selected snapshot. The launcher backs up the current
   state, retains the old database and imports into a fresh database. Sign in

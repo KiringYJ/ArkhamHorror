@@ -1,19 +1,22 @@
 {-# LANGUAGE CPP #-}
 module HostStackTests (runTests) where
 
-import Common (Problem, withTempDir)
+import Common (Problem (..), withTempDir)
+import Control.Concurrent (newEmptyMVar, newMVar)
 import Control.Exception (try)
 import Control.Monad (unless, void)
+import Controller qualified
 import Data.Aeson (Value(..), encode, object)
 import Data.ByteString.Char8 qualified as B
 import Data.ByteString.Lazy qualified as BL
 import Data.IORef
-import Data.List (isPrefixOf)
+import Data.List (isInfixOf, isPrefixOf)
 import Data.Set qualified as Set
 import Docker qualified
 import Stack
 import System.Directory
 import System.FilePath
+import Tunnel qualified
 #ifndef mingw32_HOST_OS
 import Control.Exception (bracket)
 import Data.Aeson ((.=))
@@ -104,6 +107,16 @@ runTests = do
       lookup "AH_WEB" vars == Just "ghcr.io/kiringyj/arkham-horror:main"
       && lookup "AH_MIGRATE" vars == Just "ghcr.io/kiringyj/arkham-horror:migrate-main"
     reject "an unresolved release cannot start" (start live)
+    tunnel <- Tunnel.newTunnel
+    status <- newMVar (Controller.Status True "" "" "" False False 0 0)
+    events <- newIORef []
+    done <- newEmptyMVar
+    let controller = Controller.Room live tunnel dir status events done
+    sharing <- try (Controller.submit controller (Controller.Action "share" "guest@example.test"))
+    check "The control API rejects Quick Tunnel invitations before starting an action" $
+      case sharing of
+        Left (Problem msg) -> "#1752" `isInfixOf` msg
+        _ -> False
 #ifndef mingw32_HOST_OS
     art <- getFileStatus (dir </> "img")
     custom <- getFileStatus (dir </> "img/custom")

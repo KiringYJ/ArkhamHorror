@@ -50,10 +50,10 @@ can supply all three builds without GHCR.
   the pinned nginx configuration, disables MCP, serves the locally built web
   client, preserves WebSocket upgrades, extends the API idle timeout and
   disables nginx access logs. See [image caching and offline play](asset-cache.md) for artwork storage.
-- Each installation generates its own database password and JWT key. Remote
-  access starts only at the host's request. The email list applies only to
-  the current session. The launcher does not automatically email invitations,
-  make payments, register domains or change router settings.
+- Each installation generates its own database password and JWT key. Quick
+  Tunnel invitations are paused pending a verified fix for #1752. The
+  launcher does not automatically email invitations, make payments,
+  register domains or change router settings.
 
 ## Community contributions
 
@@ -64,8 +64,8 @@ for Windows hosting and build guidance.
 
 See the [Haskell package](../arkham-host.cabal), [Stack snapshot](../stack.yaml)
 and [frontend manifest](../../../frontend/package.json) for build dependencies.
-The [tunnel manager](../src/Tunnel.hs) verifies the appropriate executable
-when the host enables invitations.
+The [tunnel manager](../src/Tunnel.hs) retains these pins for future use.
+The paused invitation action does not download or run cloudflared.
 
 - [cloudflared 2026.12.2 Windows amd64](https://github.com/cloudflare/cloudflared/releases/tag/2026.12.2)
   SHA-256 `6957105acaf646bd45a85f651057bde93738a7124dc41d6324f8abfe530a7264`

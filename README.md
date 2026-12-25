@@ -68,6 +68,17 @@ please [file a bug](https://github.com/KiringYJ/ArkhamHorror/issues/new/choose).
 * Relics of the Past
 * Enthralling Encore
 
+## Playing with friends
+
+- **Direct VPS hosting** is available for remote games. Follow the
+  [VPS deployment guide](docs/vps.md) to run the game behind HTTPS.
+  Administrators share single-use registration links privately. Once
+  registered, players use ordinary game accounts and lobby links.
+- **Arkham Host with Quick Tunnel** is temporarily unavailable for
+  remote invitations due to [cloudflared #1752](https://github.com/cloudflare/cloudflared/issues/1752).
+  Local play, backups and the three-player self-test remain available.
+  Keep the local installation private. Its registration is open by default.
+
 ## I just want to try this out on my computer
 
 ### Arkham Host for Windows and Linux
@@ -76,7 +87,7 @@ Run `.\Start-Host.ps1` in Windows PowerShell or `./start-host.sh` on Linux.
 The default mode depends on where the script is installed.
 
 - **Repository checkout** opens the [Docker host panel](backend/arkham-host/README.md)
-  with Traditional Chinese controls, backups and optional Cloudflare invitations.
+  with Traditional Chinese controls, backups and local multiplayer tests.
 - **Extracted Linux x86_64 package** starts the game directly without Docker.
   Windows requires an existing x64 Ubuntu installation on [WSL 2][wsl2].
   From a checkout, append `--offline DIR` to use the extracted directory

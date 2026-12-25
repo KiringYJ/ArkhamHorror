@@ -6,6 +6,7 @@ import { useInvitation } from './invitation'
 
 const props = defineProps<{ controller: ReturnType<typeof useController> }>()
 const { state, disabled, gameAvailable, failure, finished, refresh, run } = props.controller
+const sharingEnabled = computed(() => state.value?.shareUnavailable === null)
 const { emails, invite, link, copied, copy } = useInvitation(() => state.value)
 const result = ref<HTMLInputElement | null>(null)
 const guide = ref<InstanceType<typeof HostGuide>>()
@@ -285,7 +286,7 @@ onUnmounted(() => window.clearInterval(timer))
       <section class="card">
         <div class="kicker">02 <i></i> 邀請</div>
         <h2>邀請朋友</h2>
-        <div id="privatePanel" v-if="!state?.public">
+        <div id="privatePanel" v-if="!state?.public && sharingEnabled">
           <label for="emails">朋友的電子郵件地址</label>
           <textarea
             rows="2"
@@ -306,6 +307,15 @@ onUnmounted(() => window.clearInterval(timer))
             :disabled="disabled || !state?.up || !emails.trim()"
             @click="run('share', emails)"
           >
+            <svg><use href="#mail" /></svg>開放邀請
+          </button>
+        </div>
+        <div id="sharingPaused" v-else-if="!state?.public">
+          <p class="fine">{{ state?.shareUnavailable ?? '控制台尚未確認可開放邀請。遠端遊玩請直接部署到 VPS。' }}</p>
+          <p class="fine">
+            <a href="https://github.com/cloudflare/cloudflared/issues/1752" target="_blank" rel="noreferrer">查看 Cloudflare 問題 #1752 ↗</a>
+          </p>
+          <button class="full" id="share" disabled>
             <svg><use href="#mail" /></svg>開放邀請
           </button>
         </div>
@@ -426,7 +436,7 @@ onUnmounted(() => window.clearInterval(timer))
       </button>
     </footer>
   </main>
-  <HostGuide ref="guide" />
+  <HostGuide ref="guide" :sharing-enabled="sharingEnabled" />
   <dialog id="confirm" ref="confirmation" aria-labelledby="ask">
     <h2 id="ask">{{ question && prompts[question.action][0] }}</h2>
     <p id="detail">{{ question?.detail }}</p>

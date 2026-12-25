@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+defineProps<{ sharingEnabled: boolean }>()
 const guide = ref<HTMLDialogElement>()
 defineExpose({ open: () => guide.value?.showModal() })
 </script>
@@ -15,14 +16,19 @@ defineExpose({ open: () => guide.value?.showModal() })
       <li>
         按「開啟遊戲」並註冊本機遊戲帳號。建立新遊戲時選總人數與「與好友一起」。例如你和兩位朋友一起玩，就選 3。
       </li>
-      <li>
+      <li v-if="sharingEnabled">
         在遊戲大廳複製邀請，回控制台填朋友信箱，按「開放邀請」。把大廳連結貼進欄位，複製轉換後的網址給朋友。
       </li>
-      <li>
+      <li v-if="sharingEnabled">
         朋友在瀏覽器用受邀信箱收驗證碼，通過後各自註冊或登入遊戲。若登入後停在首頁，請再開一次原邀請連結，按加入或認領座位。
       </li>
+      <li v-else>
+        Quick Tunnel 開放邀請目前暫停。Cloudflare 驗證後的連線可能立即失效，請追蹤
+        <a href="https://github.com/cloudflare/cloudflared/issues/1752" target="_blank" rel="noreferrer">Cloudflare 問題 #1752 ↗</a>。
+        遠端遊玩請直接部署到 VPS。請管理員在「使用者」建立一次性註冊連結，私下傳給新玩家。註冊後再用大廳連結入座。部署步驟請見專案中的 <code>docs/vps.md</code>。
+      </li>
       <li>
-        結束時按「備份並關房」。下一次重開分享會產生新網址，朋友用原本遊戲帳號登入，就能從首頁繼續。
+        結束本機遊玩時按「備份並關房」。下次開房後用原本遊戲帳號登入，就能從首頁繼續。
       </li>
     </ol>
     <p class="fine">
@@ -47,7 +53,7 @@ defineExpose({ open: () => guide.value?.showModal() })
       <div class="body">
         <p>
           第一次玩可從核心戰役開始。每人選一位不同的調查員，按「下載核心試玩牌組」取得自己的 JSON
-          檔。開放邀請後，可將「朋友用的試玩牌組頁」連結傳給朋友。
+          檔。<template v-if="sharingEnabled">開放邀請後，可將「朋友用的試玩牌組頁」連結傳給朋友。</template>
         </p>
         <p>
           登入後到「我的牌組」新增牌組，選擇從檔案匯入並儲存。試玩牌組已放入固定的基礎弱點，正式戰役請依規則隨機抽取。
@@ -57,7 +63,7 @@ defineExpose({ open: () => guide.value?.showModal() })
         </p>
       </div>
     </details>
-    <details>
+    <details v-if="sharingEnabled">
       <summary>朋友收不到邀請或無法入座</summary>
       <div class="body">
         <p>
@@ -74,7 +80,8 @@ defineExpose({ open: () => guide.value?.showModal() })
       <summary>關房、續玩與還原備份</summary>
       <div class="body">
         <p>
-          等大家停止操作後按「備份並關房」，確認完成再按「關閉控制台」。只關閉瀏覽器分頁，遊戲仍會執行。下次啟動後可將邀請欄留空，複製新的首頁網址給原班玩家。
+          等大家停止操作後按「備份並關房」，確認完成再按「關閉控制台」。只關閉瀏覽器分頁，遊戲仍會執行。
+          <template v-if="sharingEnabled">下次開放邀請後可將邀請欄留空，複製新的首頁網址給原班玩家。</template>
         </p>
         <p>
           若要回到先前的進度，請停止分享、關閉遊戲分頁並保持本機遊戲執行。在「戰役備份」選擇日期，按「還原所選備份」。所有玩家的帳號、牌組與戰役都會回到該時間點，還原後請重新登入。
@@ -85,7 +92,7 @@ defineExpose({ open: () => guide.value?.showModal() })
         </p>
       </div>
     </details>
-    <p class="fine">
+    <p class="fine" v-if="sharingEnabled">
       臨時連線適合朋友間短期遊玩，連線品質可能波動。<a
         target="_blank"
         rel="noreferrer"

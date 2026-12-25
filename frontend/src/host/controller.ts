@@ -19,6 +19,7 @@ export interface HostState {
   local: string
   up: boolean
   public: string
+  shareUnavailable: string | null
   count: number
   busy: Action | ''
   status: string

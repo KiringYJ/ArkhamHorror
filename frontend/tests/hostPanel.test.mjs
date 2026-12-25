@@ -14,6 +14,7 @@ const state = {
   local,
   up: false,
   public: '',
+  shareUnavailable: null,
   count: 0,
   busy: '',
   status: '',
@@ -168,6 +169,12 @@ test('the Vue panel reflects game availability, repairs, restore locks and shari
   assert.ok(!('disabled' in down.build))
   assert.ok(!('disabled' in down.start))
   assert.ok('disabled' in down.share)
+  const paused = await render({ up: true, shareUnavailable: 'Cloudflare #1752' })
+  assert.equal(paused.open.href, local + '/')
+  assert.ok(paused.sharingPaused && !paused.emails)
+  assert.ok('disabled' in paused.share && !('disabled' in paused.test))
+  const unspecified = await render({ up: true, shareUnavailable: undefined })
+  assert.ok('disabled' in unspecified.share)
   const denied = { ghcrAuth: true, build: true, error: 'Docker unauthorized' }
   for (const release of [false, true]) {
     const repair = await render({ ...denied, release })
@@ -188,10 +195,11 @@ test('the Vue panel reflects game availability, repairs, restore locks and shari
   for (const id of ['test', 'share', 'stop', 'backup', 'restore', 'exit'])
     assert.ok('disabled' in busy[id], id)
   assert.ok(!('href' in busy.open))
-  const shared = await render({ up: true, public: external, count: 1 })
+  const shared = await render({ up: true, public: external, count: 1, shareUnavailable: 'Cloudflare #1752' })
   assert.equal(shared.open.href, local + '/')
   assert.ok(shared.sharing && !shared.privatePanel)
   assert.equal(shared.result.value, external + '/')
   assert.ok(!('disabled' in shared.copy))
+  assert.ok(!('disabled' in shared.private))
   assert.ok('disabled' in shared.test)
 })

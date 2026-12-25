@@ -3,6 +3,12 @@
 From a checkout, the launchers open the Docker control panel by default.
 To run a packaged game directly, see [Offline package](#offline-package).
 
+For remote multiplayer, use [direct VPS hosting](../../docs/vps.md).
+Quick Tunnel sharing is paused pending a verified fix for
+[cloudflared #1752](https://github.com/cloudflare/cloudflared/issues/1752).
+The panel cannot open new tunnels. Do not expose the local game or
+management port to work around this restriction.
+
 ## Docker control panel
 
 The panel needs a local x64 Linux Docker engine with Compose and Buildx.
@@ -23,7 +29,7 @@ The panel needs a local x64 Linux Docker engine with Compose and Buildx.
    successfully launched images for offline use.
    Without registry credentials, [build from a checkout](docs/development.md#build-from-a-checkout)
    or see [private image access](docs/hosting.md#private-image-access).
-4. Start the game and run the three-player self-test before inviting friends.
+4. Start the game and run the local three-player self-test.
    Keep the launcher window open and the admin URL private.
 
 Open the help button at the top of the host panel for instructions in
@@ -49,7 +55,7 @@ for WSL user selection, backup locations and versioned archive updates.
 
 ## Guides
 
-- [Hosting](docs/hosting.md) covers setup, invitations, starter decks, backups and restores.
+- [Hosting](docs/hosting.md) covers setup, starter decks, backups and restores.
 - [Image caching and offline play](docs/asset-cache.md) explains how to play without the artwork CDN.
 - [Troubleshooting](docs/troubleshooting.md) covers startup, artwork and remote access, including an open registration issue.
 - [Development](docs/development.md) explains how to build and test the host and select a game build.
