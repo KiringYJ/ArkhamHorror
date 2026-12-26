@@ -37,7 +37,7 @@ export function isUsableDecklist(data: unknown): data is ArkhamDbDecklist {
  * necessarily a string `id` (ArkhamDB's is a number) -- REQUIRING those rejected every real
  * export, and the upload silently did nothing. Normalize to the shape the rest of the client
  * expects instead of refusing the file. */
-function normalizeUploadedDecklist(data: unknown): ArkhamDbDecklist | null {
+export function normalizeUploadedDecklist(data: unknown): ArkhamDbDecklist | null {
   if (!isUsableDecklist(data)) return null
   const d = data as unknown as Record<string, unknown>
 
@@ -58,7 +58,7 @@ function normalizeUploadedDecklist(data: unknown): ArkhamDbDecklist | null {
 /* The investigator the deck is actually for: a parallel/alternate front lives in meta, which
  * ArkhamDB stores as a json STRING and arkham.build as an object. Matches NewDeck.vue and the
  * server's decklistInvestigatorId. */
-function uploadedInvestigatorCode(deck: ArkhamDbDecklist): string {
+export function uploadedInvestigatorCode(deck: ArkhamDbDecklist): string {
   const meta = (() => {
     if (deck.meta == null) return null
     if (typeof deck.meta !== 'string') return deck.meta as Record<string, unknown>

@@ -1,68 +1,77 @@
 <script lang="ts" setup>
-import { ref, computed } from 'vue'
-import {imgsrc, arkhamDBBaseUrl, processArkhamBuildDeck} from '@/arkham/helpers';
+import { onBeforeUnmount, ref, watch } from 'vue'
+import { imgsrc, arkhamDBBaseUrl, processArkhamBuildDeck } from '@/arkham/helpers'
+import { isUsableDecklist } from '@/arkham/upgradeDeckUpload'
+import type { ArkhamDbDecklist } from '@/arkham/types/Deck'
 
-const model = defineModel()
-const deck = ref<string | null>(null)
-const deckUrl = ref<string | null>(null)
+const model = defineModel<ArkhamDbDecklist | null>()
+const deck = ref('')
 const error = ref<string | null>(null)
+const deckSource = ref('')
 
-const arkhamDbRegex = /https:\/\/(?:[a-zA-Z0-9-]+\.)?arkhamdb\.com\/(deck(list)?)(\/view)?\/([^/]+)/
-const arkhamBuildShareRegex = /https:\/\/arkham\.build\/(?:deck\/view|share(?:\/view)?)\/([^/?]+)/
-const arkhamBuildDecklistRegex = /https:\/\/arkham\.build\/decklist(?:\/view)?\/([^/?]+)/
-const isArkhamBuild = computed(() => deck.value && (deck.value.match(arkhamBuildShareRegex) || deck.value.match(arkhamBuildDecklistRegex)))
+const arkhamDbRegex = /^https:\/\/(?:[a-z0-9-]+\.)?arkhamdb\.com\/(deck(?:list)?)(?:\/view)?\/(\d+)(?=[/?#]|$)/i
+const arkhamBuildShareRegex = /^https:\/\/arkham\.build\/(?:deck\/view|share(?:\/view)?)\/([\w-]+)(?=[/?#]|$)/i
+const arkhamBuildDecklistRegex = /^https:\/\/arkham\.build\/decklist(?:\/view)?\/([\w-]+)(?=[/?#]|$)/i
 
-async function loadDeck() {
-  if (!deck.value) return
+let pending: AbortController | undefined
+
+function resetLink() {
+  pending?.abort()
   model.value = null
   error.value = null
+}
 
-  let matches
-  if (matches = deck.value.match(arkhamDbRegex)) {
-    deckUrl.value = `${arkhamDBBaseUrl}/api/public/${matches[1]}/${matches[4]}`
-    const response = await fetch(deckUrl.value)
+// Editing invalidates the previous deck immediately, even before change fires on blur.
+watch(deck, resetLink, { flush: 'sync' })
+onBeforeUnmount(() => pending?.abort())
+
+async function loadDeck() {
+  resetLink()
+  const link = deck.value.trim()
+  if (!link) return
+
+  const db = link.match(arkhamDbRegex)
+  const share = link.match(arkhamBuildShareRegex)
+  const list = link.match(arkhamBuildDecklistRegex)
+  if (!db && !share && !list) {
+    error.value = 'upgrade.unrecognizedUrl'
+    return
+  }
+
+  const url = db
+    ? `${arkhamDBBaseUrl}/api/public/${db[1].toLowerCase()}/${db[2]}`
+    : `https://api.arkham.build/v1/public/share/${share?.[1] ?? list?.[1]}${list ? '?type=decklist' : ''}`
+  deckSource.value = db ? 'ArkhamDB' : 'arkham.build'
+  pending = new AbortController()
+  const { signal } = pending
+  try {
+    const response = await fetch(url, { signal })
+    if (signal.aborted) return
+    if (!response.ok) {
+      error.value = response.status === 404 && !db
+        ? (share ? 'newDeck.shareNotFound' : 'newDeck.listNotFound')
+        : 'upgrade.fetchFailed'
+      return
+    }
     const data = await response.json()
-    model.value = {...data, url: deckUrl.value}
-  } else if (matches = deck.value.match(arkhamBuildShareRegex)) {
-    deckUrl.value = `https://api.arkham.build/v1/public/share/${matches[1]}`
-    const response = await fetch(deckUrl.value)
-    if (response.ok) {
-      const data = await response.json()
-      const deckData = processArkhamBuildDeck(data, deckUrl.value)
-      if (Object.keys(deckData.slots).length === 0) {
-        error.value = 'newDeck.empty'
-      } else{
-        model.value = deckData
-      }
+    if (signal.aborted) return
+    const result = db ? { ...data, url } : processArkhamBuildDeck(data, url)
+    if (!isUsableDecklist(result)) {
+      error.value = 'upgrade.fetchUnusable'
+    } else if (Object.keys(result.slots).length === 0) {
+      error.value = 'newDeck.empty'
     } else {
-      error.value = 'newDeck.shareNotFound'
+      model.value = result
     }
-  } else if (matches = deck.value.match(arkhamBuildDecklistRegex)) {
-    deckUrl.value = `https://api.arkham.build/v1/public/share/${matches[1]}?type=decklist`
-    try {
-      const response = await fetch(deckUrl.value)
-      if (response.ok) {
-        const data = await response.json()
-        const deckData = processArkhamBuildDeck(data, deckUrl.value)
-        if (Object.keys(deckData.slots).length === 0) {
-          error.value = 'newDeck.empty'
-        } else{
-          model.value = deckData
-        }
-      } else {
-        error.value = 'newDeck.listNotFound'
-      }
-    } catch {
-      error.value = 'newDeck.listNotFound'
-    }
+  } catch {
+    if (!signal.aborted) error.value = 'upgrade.fetchFailed'
   }
 }
 
 function pasteDeck(evt: ClipboardEvent) {
-  error.value = null
   if (evt.clipboardData) {
-    deck.value = evt.clipboardData.getData('text')
-    loadDeck()
+    deck.value = evt.clipboardData.getData('text').trim()
+    return loadDeck()
   }
 }
 </script>
@@ -73,11 +82,11 @@ function pasteDeck(evt: ClipboardEvent) {
     v-model="deck"
     @change="loadDeck"
     @paste.prevent="pasteDeck($event)"
-    v-bind:placeholder="$t('create.deckUrlPlaceholder')"
+    :placeholder="$t('create.deckUrlPlaceholder')"
   />
-  <div class="error" v-if="error && isArkhamBuild">
-    <p>{{ $t(error) }}</p>
-     <img :src="imgsrc('ui/arkham-build-public-share.jpg')" />
+  <div v-if="error" role="alert" class="error">
+    <p>{{ $t(error, { deckSource }) }}</p>
+    <img v-if="error === 'newDeck.shareNotFound'" :src="imgsrc('ui/arkham-build-public-share.jpg')" />
   </div>
 </template>
 

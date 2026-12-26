@@ -18,6 +18,7 @@ import { useDbCardStore } from '@/stores/dbCards'
 import { useCardStore } from '@/stores/cards'
 import { isDevBuild } from '@/arkham/displayRules'
 import { normalizeArkhamBuildDeckCodes } from '@/arkham/arkhamBuildImport'
+import { normalizeUploadedDecklist, uploadedInvestigatorCode as resolvedInvestigatorCode } from '@/arkham/upgradeDeckUpload'
 import { libraryCard, libraryCards, loadLibrary } from '@/arkham/customCardLibrary'
 import { arkhamBuildCustomCardCode, isArkhamBuildPlaceholder } from '@/arkham/customCards'
 
@@ -206,10 +207,7 @@ async function onPlaceholderInvestigator() {
   await loadLibrary()
 }
 const investigator = ref<string | null>(null)
-const deck = ref<string | null>(null)
-const deckId = ref<string | null>(null)
 const deckName = ref<string | null>(null)
-const deckUrl = ref<string | null>(null)
 const deckList = ref<ArkhamDbDecklist | null>(null)
 const normalizeCode = (code: string) => code.replace(/^c/, '')
 const isInvestigatorImplemented = (code: string) =>
@@ -220,63 +218,50 @@ const maybeSetPortrait = (code: string | null | undefined) => {
   if (!code || !props.setPortrait) return
   props.setPortrait(portraitImage(code))
 }
-const resolvedInvestigatorCode = (d: ArkhamDbDecklist) => {
-  const meta = (() => {
-    if (typeof d.meta !== 'string') return d.meta
-    try {
-      return JSON.parse(d.meta || '{}')
-    } catch {
-      return {}
-    }
-  })()
-  return meta?.alternate_front ?? d.investigator_code
-}
 
 function investigatorName(list: ArkhamDbDecklist) {
   return dbCards.getDbCard(normalizeCode(resolvedInvestigatorCode(list)))?.name ?? list.investigator_name ?? ''
 }
 
 const fileName = ref('')
+const fileError = ref<string | null>(null)
+let pendingFile: File | null = null
 
-function loadDeckFromFile(e: Event) {
-  valid.value = false
-  const files = (e.target as HTMLInputElement).files || (e as DragEvent).dataTransfer?.files || [];
-  const deck = files[0]
-  fileName.value = deck?.name ?? ''
-  if (deck) {
-    const reader = new FileReader()
-    reader.onloadend = (e1: ProgressEvent<FileReader>) => {
-      if(!e1?.target?.result) return
-      // A file downloaded straight from arkham.build has the same shape its
-      // share API returns, including bare-UUID custom card codes, which need
-      // the same rewrite `processArkhamBuildDeck` applies to a fetched deck --
-      // this path bypasses that function entirely, so it has to be done here.
-      let data = normalizeArkhamBuildDeckCodes(JSON.parse(e1.target.result.toString()))
-      deckList.value = data
-      investigator.value = null
-      investigatorError.value = null
-      placeholderInvestigator.value = false
-      overlayInvestigator.value = null
-      if (isInvestigatorImplemented(data.investigator_code)) {
-        investigator.value = data.meta?.alternate_front ?? data.investigator_code
-        maybeSetPortrait(investigator.value)
-      } else if (isArkhamBuildPlaceholder(resolvedInvestigatorCode(data))) {
-        onPlaceholderInvestigator()
-      } else {
-        investigatorError.value = t('newDeck.investigatorNotImplemented', { investigator: investigatorName(data) })
-      }
-      deckId.value = data.id.toString()
-      deckName.value = data.name
+watch(source, () => {
+  pendingFile = null
+  fileName.value = ''
+  fileError.value = null
+  selectedBuildKey.value = null
+  deckList.value = null
+}, { flush: 'sync' })
 
-      runValidations()
+async function loadDeckFromFile(e: Event) {
+  const input = e.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (!file) return
+  input.value = ''
+  pendingFile = file
+  fileName.value = file.name
+  fileError.value = null
+  deckList.value = null
+  try {
+    const text = await file.text()
+    if (pendingFile !== file) return
+    const data = normalizeUploadedDecklist(JSON.parse(text))
+    if (!data) {
+      fileError.value = 'upgrade.uploadNotADecklist'
+      return
     }
-    reader.readAsText(deck)
+    if (!data.name) data.name = file.name.replace(/\.json$/i, '')
+    deckList.value = normalizeArkhamBuildDeckCodes(data)
+  } catch (err) {
+    if (pendingFile !== file) return
+    fileError.value = err instanceof SyntaxError ? 'upgrade.uploadInvalidJson' : 'customCardSets.importFailed'
   }
 }
 
-watch(deckList, loadDeck)
-
-async function loadDeck() {
+// All import sources share one validation. Ignore completions after the input changes.
+watch(deckList, async (dl, _, onCleanup) => {
   valid.value = false
   errors.value = []
   requestFailed.value = false
@@ -284,28 +269,31 @@ async function loadDeck() {
   investigatorError.value = null
   placeholderInvestigator.value = false
   overlayInvestigator.value = null
-
-  const dl = deckList.value
+  deckName.value = typeof dl?.name === 'string' ? dl.name : null
   if (!dl) return
 
+  let stale = false
+  onCleanup(() => { stale = true })
   const invCode = resolvedInvestigatorCode(dl)
-  const invImplemented = isInvestigatorImplemented(dl.investigator_code)
-
-  if (invImplemented) {
+  if (isInvestigatorImplemented(dl.investigator_code)) {
     investigator.value = invCode
     maybeSetPortrait(invCode)
   } else if (isArkhamBuildPlaceholder(invCode)) {
     await onPlaceholderInvestigator()
+    if (stale) return
   } else {
     investigatorError.value = t('newDeck.investigatorNotImplemented', { investigator: investigatorName(dl) })
   }
 
-  deckId.value = String(dl.id)
-  deckName.value = dl.name
-  deckUrl.value = dl.url
-
-  await runValidations()
-}
+  try {
+    await validateDeck(dl)
+    if (!stale) valid.value = true
+  } catch (err: unknown) {
+    if (stale) return
+    await loadLibrary()
+    if (!stale) errors.value = validationErrorsFromResponse(err)
+  }
+}, { flush: 'sync' })
 
 const cardByCode = computed(() => {
   const m = new Map<string, ArkhamDBCard>()
@@ -313,55 +301,31 @@ const cardByCode = computed(() => {
   return m
 })
 
-async function runValidations() {
-  valid.value = false
-  errors.value = []
-  requestFailed.value = false
-  try {
-    if (!deckList.value) return
-    await validateDeck(deckList.value)
-    valid.value = true
-  } catch (err: unknown) {
-    // The custom library is what names a custom card in the error list, and
-    // this page never needed it before now.
-    await loadLibrary()
-    errors.value = validationErrorsFromResponse(err)
-  }
-}
+const canSubmit = computed(() =>
+  valid.value && !needsInvestigatorChoice.value && (!saveDeck.value || !!deckName.value?.trim()),
+)
 
 async function createDeck() {
   errors.value = []
   requestFailed.value = false
-  if (!valid.value || !deckList.value) return
+  const dl = deckList.value
+  if (!canSubmit.value || !dl) return
 
   if (!saveDeck.value) {
-    const dl = deckList.value
-    deckId.value = null
-    deckName.value = null
-    deckUrl.value = null
-    investigator.value = null
-    placeholderInvestigator.value = false
-    overlayInvestigator.value = null
-    deck.value = null
+    deckList.value = null
     emit('newDeckList', dl)
     return
   }
 
-  if (!(deckId.value && deckName.value)) return
+  if (!deckName.value) return
 
   try {
-    const created = await newDeck(deckId.value, deckName.value, deckUrl.value, deckList.value, deckOverlay.value)
-    deckId.value = null
-    deckName.value = null
-    deckUrl.value = null
-    investigator.value = null
-    placeholderInvestigator.value = false
-    overlayInvestigator.value = null
-    deck.value = null
+    const created = await newDeck(String(dl.id ?? ''), deckName.value, dl.url ?? null, dl, deckOverlay.value)
+    if (deckList.value === dl) deckList.value = null
     emit('newDeck', created)
   } catch (err: unknown) {
     await loadLibrary()
-    errors.value = validationErrorsFromResponse(err)
+    if (deckList.value === dl) errors.value = validationErrorsFromResponse(err)
   }
 }
 </script>
@@ -439,6 +403,7 @@ async function createDeck() {
           {{ fileName || t('newDeck.filePicker') }}
           <input type="file" accept=".json,application/json" @change="loadDeckFromFile" />
         </label>
+        <div v-if="fileError" class="errors" role="alert">{{ t(fileError) }}</div>
         <div v-if="placeholderInvestigator" class="placeholder-investigator">
           <p class="build-note">{{ t('newDeck.placeholderInvestigator') }}</p>
           <select
@@ -463,7 +428,7 @@ async function createDeck() {
             <div class="save-option-thumb" />
           </div>
         </div>
-        <button :disabled="!valid || needsInvestigatorChoice" @click.prevent="createDeck" class="primary-action">{{ alwaysSave ? t('newDeck.save') : saveDeck ? t('newDeck.saveAndUse') : t('newDeck.useWithoutSaving') }}</button>
+        <button :disabled="!canSubmit" @click.prevent="createDeck" class="primary-action">{{ alwaysSave ? t('newDeck.save') : saveDeck ? t('newDeck.saveAndUse') : t('newDeck.useWithoutSaving') }}</button>
       </div>
     </div>
     <div class="errors" v-if="investigatorError">
