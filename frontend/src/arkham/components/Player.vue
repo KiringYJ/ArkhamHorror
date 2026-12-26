@@ -4,7 +4,6 @@ import type { CardContents } from '@/arkham/types/Card';
 import * as CardT from '@/arkham/types/Card';
 import gsap from 'gsap';
 import { computed, inject, Ref, ref, ComputedRef, reactive, watch, onMounted, onBeforeUnmount } from 'vue';
-import { storeToRefs } from 'pinia';
 import { useSettings } from '@/stores/settings';
 import { useDebug } from '@/arkham/debug'
 import * as DebugMove from '@/arkham/debugCardMove';
@@ -27,7 +26,6 @@ import HandCard from '@/arkham/components/HandCard.vue';
 import ProhibitedBadge from '@/arkham/components/ProhibitedBadge.vue';
 import CardRow from '@/arkham/components/CardRow.vue';
 import CardsUnderIndicator from '@/arkham/components/CardsUnderIndicator.vue';
-import CustomCardPicker from '@/arkham/components/debug/CustomCardPicker.vue';
 import { useEscape } from '@/composable/escape';
 import Investigator from '@/arkham/components/Investigator.vue';
 import ChoiceModal from '@/arkham/components/ChoiceModal.vue';
@@ -623,8 +621,6 @@ const asIfInHandPhantomCards = computed<CardT.Card[]>(() => {
 
 const showDebugAddCard = ref(false)
 useEscape(() => { showDebugAddCard.value = false }, showDebugAddCard)
-const showCustomCardPicker = ref(false)
-const { customCardsEnabled } = storeToRefs(settings)
 const debugPlayerCards = ref<CardDef[]>([])
 const debugCardSearch = ref('')
 const debugAddCardError = ref<string | null>(null)
@@ -1367,13 +1363,6 @@ function closeHand() {
       </div>
     </div>
 
-    <CustomCardPicker
-      v-if="debug.active && customCardsEnabled && showCustomCardPicker"
-      :game="game"
-      :investigatorId="investigator.id"
-      @close="showCustomCardPicker = false"
-    />
-
     <div class="player">
       <div v-if="hunchDeck" class="hunch-deck">
         <div class="top-of-deck">
@@ -1506,7 +1495,6 @@ function closeHand() {
         </transition-group>
         <div class="hand-debug-actions" v-if="debug.active">
           <button type="button" @click="openDebugAddCard">{{ t('tableCards.toHand') }}</button>
-          <button v-if="customCardsEnabled" type="button" @click="showCustomCardPicker = true">{{ t('tableCards.custom') }}</button>
           <button type="button" :disabled="investigator.hand.length === 0" @click="discardRandom">{{ $t('debug.hand.discardRandom') }}</button>
         </div>
         <div v-if="investigator.handSize" class="hand-size" :class="handSizeClasses" :current-length="totalHandSize">{{ t('tableCards.handSize', { label: t('handSize'), count: totalHandSize, limit: investigator.handSize }) }}</div>

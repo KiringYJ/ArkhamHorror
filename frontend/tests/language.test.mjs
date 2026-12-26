@@ -20,7 +20,7 @@ async function importTsModule(path) {
 
 const modulePath = resolve('src/locales/language.ts')
 
-test('settings and custom cards offer only English and Traditional Chinese', async () => {
+test('settings offer only English and Traditional Chinese', async () => {
   const { uiLocales, languageNames } = await importTsModule(modulePath)
   assert.deepEqual(uiLocales, ['en', 'zh-tw'])
   assert.deepEqual(Object.keys(languageNames), uiLocales)

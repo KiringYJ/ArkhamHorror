@@ -4,14 +4,6 @@ import { useSettings } from '@/stores/settings'
 import { reprintedArt, variantArt } from '@/arkham/artVariants'
 import { replaceHomebrewIcons } from '@/arkham/homebrewAssets'
 import { iconClasses, runePlaceholder, runeSegmentPattern, runeTokenPlaceholder } from '@/arkham/icons'
-import {
-  cardArtReference,
-  customCardArt,
-  customCardDef,
-  customCardPlaceholder,
-  isCustomCardCode,
-} from '@/arkham/customCards'
-import { normalizeArkhamBuildDeckCodes } from '@/arkham/arkhamBuildImport'
 
 export function toCapitalizedWords(name: string) {
   const words = name.match(/[A-Z]?[a-z']+|[A-Z]/g) || [];
@@ -44,16 +36,6 @@ export function buildShareableUrl(resolvedHref: string): string {
  * the player's art preferences would swap in: the card browser shows each
  * printing as it was printed, and the preference is about play. */
 export function imgsrc(src: string, ignoreVariants = false): string {
-  // A debug-authored card carries its art with it (a URL, or a data URI for a
-  // dropped image) rather than living under the asset host -- unless it names a
-  // printed card's art instead, which resolves down the ordinary path below.
-  if (isCustomCardCode(src)) {
-    const art = customCardArt(src)
-    if (!art) return customCardPlaceholder(src)
-    const reference = cardArtReference(art)
-    return reference ? imgsrc(cardImgPath(reference)) : art
-  }
-
   const store = useSiteSettingsStore()
   const path = src.replace(/^\//, '').replace(/^cards\/(.+)\.avif$/, (_, art: string) =>
     `cards/${reprintedArt(ignoreVariants ? art : variantArt(art, useSettings().useVariants))}.avif`
@@ -104,9 +86,6 @@ export function scenarioSetIcon(scenarioId: string, variant?: string | null): st
 // Homebrew card art (prefixed codes) lives under its campaign folder.
 // `art` is a c-stripped card code, optionally with suffixes (e.g. "circus-ex-mortis:001b", "dark-matter:063aa").
 export function cardImgPath(art: string): string {
-  // Custom card art is resolved by `imgsrc`, not by path.
-  if (isCustomCardCode(art)) return art
-
   // The local part is usually the printed number, but a card with no number in
   // the pack is named instead -- `:ages-unwound:xsoldier`, after the core
   // engine's `xpolyp`/`xreanimated`.
@@ -232,13 +211,6 @@ const CLASS_TO_CODES: Record<InvestigatorClass, Set<string>> = {
 }
 
 export function investigatorClass(code: string): CssClassFlags {
-  // An investigator you built is in no printed set, so its class comes off its
-  // own def rather than the table above.
-  if (isCustomCardCode(code)) {
-    const symbol = customCardDef(code)?.classSymbols?.[0]?.toLowerCase()
-    return symbol && symbol in CLASS_TO_CODES ? { [symbol as InvestigatorClass]: true } : {}
-  }
-
   const flags: CssClassFlags = {}
   for (const cls of Object.keys(CLASS_TO_CODES) as InvestigatorClass[]) {
     if (CLASS_TO_CODES[cls].has(code)) {
@@ -314,11 +286,7 @@ export function processArkhamBuildDeck<T extends { slots?: Record<string, number
     [key: string]: unknown
   }
   const mergedSlots = { ...(data.slots ?? {}), ...(hiddenSlotCards ?? {}) }
-  // arkham.build names a custom card by its own bare UUID; this app only ever
-  // recognizes a custom card by a `*`-prefixed code, so any such code here has
-  // to be rewritten before this deck reaches validation or it will look like
-  // it references cards that don't exist.
-  return normalizeArkhamBuildDeckCodes({ ...data, ...hiddenRest, slots: mergedSlots, url })
+  return { ...data, ...hiddenRest, slots: mergedSlots, url }
 }
 
 export function isTypingTarget(target: EventTarget | null): boolean {

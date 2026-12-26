@@ -18,18 +18,17 @@ test('card picker filters and sorts without changing answer indices', async (t) 
     type: 'skill',
     text: 'Discover one additional clue.',
     pack: 'Core',
-    custom: false,
   }
   const cards = [
     { ...base, index: 17, code: '01039', name: 'Deduction', classes: ['seeker'], level: 0 },
     {
       ...base,
       index: 4,
-      code: '*custom0',
-      name: 'A custom deduction',
-      classes: ['seeker', 'mystic'],
+      code: '01067',
+      name: 'Arcane Studies',
+      classes: ['mystic'],
+      type: 'asset',
       level: 0,
-      custom: true,
     },
     { ...base, index: 23, code: '02150', name: 'Deduction', classes: ['seeker'], level: 2 },
   ]
@@ -40,19 +39,18 @@ test('card picker filters and sorts without changing answer indices', async (t) 
     level: '',
     trait: '',
     pack: '',
-    includeCustom: false,
     sort: 'name',
   }
   assert.deepEqual(
     filterCardChoices(cards, filters).map((c) => c.index),
-    [17, 23],
+    [4, 17, 23],
   )
   assert.deepEqual(
-    filterCardChoices(cards, { ...filters, includeCustom: true, level: '0' }).map((c) => c.index),
+    filterCardChoices(cards, { ...filters, level: '0' }).map((c) => c.index),
     [4, 17],
   )
   assert.deepEqual(
-    filterCardChoices(cards, { ...filters, includeCustom: true, className: 'mystic' }).map(
+    filterCardChoices(cards, { ...filters, className: 'mystic' }).map(
       (c) => c.index,
     ),
     [4],
@@ -165,12 +163,12 @@ test('compact collection questions decode into indexed card choices and retain s
     tag: 'ChooseFromCollection',
     investigatorId: 'c01002',
     source,
-    cardCodes: ['c01039', 'c*custom0', 'c01039'],
+    cardCodes: ['c01039', 'c01067', 'c01039'],
   })
   const game = { question: { player: question }, skillTest: { step: 'ApplySkillTestResultsStep' } }
   assert.deepEqual(
     choices(game, 'player').map((c) => c.cardCode),
-    ['c01039', 'c*custom0', 'c01039'],
+    ['c01039', 'c01067', 'c01039'],
   )
   assert.ok(choices(game, 'player').every((c) => c.tag === 'CardLabel' && !c.flippable))
   assert.deepEqual(choicesSource(game, 'player'), question.source)

@@ -83,7 +83,7 @@ button:focus-visible {
  * few pixels -- a dropdown caret sitting at the right edge -- lands outside the
  * button by mouseup and never becomes a click. Fine on the big game buttons,
  * wrong in the dense editors, which are exempt. */
-button:active:not(:disabled):not(.new-campaign-content button):not(.card-builder button):not(.overlay-editor button) {
+button:active:not(:disabled):not(.new-campaign-content button) {
   transform: scale(0.97);
 }
 

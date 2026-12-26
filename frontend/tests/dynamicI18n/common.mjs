@@ -347,7 +347,7 @@ export default function cases(add) {
   add(0, 'tooltips.loseResources', { count: 3 })
   add(0, ['tooltips.loseActions', 'tooltips.takeDamage', 'tooltips.takeHorror'], { count: 1 })
   add(0, 'tooltips.takeDamageAndHorror', { damage: 1, horror: 1 })
-  // Location.Runner uses keyName; custom token slugs are open text values.
+  // Location.Runner uses keyName.
   for (const key of ['Red', 'Blue', 'Green', 'Yellow', 'Purple', 'Black', 'White', 'Unrevealed',
     '+1', '0', '-1', '-2', '-3', '-4', '-5', '-6', '-7', '-8', 'Skull', 'Cultist',
     'Tablet', 'Elder Thing', 'Auto Fail', 'Elder Sign', 'Curse', 'Bless', 'Frost', 'Blood']) {
@@ -444,7 +444,7 @@ export default function cases(add) {
     add(index, keys('cards.label.' + card, 'disengage', 'move', 'disengageAndMove'))
   }
   add(23, keys('log.debug', 'skillTestActive', 'invalidRequest', 'noTargetValue'))
-  // Refine and Custom.Steps.runCustomize use the same unfinished upgrades as DebugCustomize.
+  // Refine uses the same unfinished upgrades as DebugCustomize.
   add(24, keys('customizations', ...customizations))
   // cdGrantedXp = Just: 08125, 11095, 53013. nameToLabel lowercases the
   // first title character and joins the remaining words in camel case.

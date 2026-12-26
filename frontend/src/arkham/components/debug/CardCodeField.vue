@@ -1,18 +1,10 @@
 <script lang="ts" setup>
 import RuneText from '@/arkham/components/RuneText.vue'
-/* Choosing a card where a card code is wanted.
- *
- * A code is not something anyone can recall -- a custom card's is a minted uuid
- * -- so the field is searched by name and shows the name back, with the code it
- * actually holds underneath. Typing a code directly still works, for a card the
- * lists do not have.
- */
-import { computed, onMounted, ref } from 'vue'
-import { vFocus } from '@/arkham/components/debug/vFocus'
+import { computed, onMounted, ref, type Directive } from 'vue'
 import { onClickOutside } from '@vueuse/core'
 import { useCardStore } from '@/stores/cards'
-import { libraryCards, loadLibrary } from '@/arkham/customCardLibrary'
-import { stripCardCodePrefix } from '@/arkham/customCards'
+
+const vFocus: Directive<HTMLInputElement> = { mounted: el => el.focus() }
 
 const props = defineProps<{
   modelValue: string | null | undefined
@@ -31,7 +23,6 @@ const root = ref<HTMLElement | null>(null)
 onClickOutside(root, () => (open.value = false))
 
 onMounted(() => {
-  loadLibrary()
   cardStore.fetchCards()
 })
 
@@ -41,7 +32,6 @@ type Choice = {
   title: string
   subtitle: string
   kind: string
-  custom: boolean
   /** Class symbols for a player card; empty for encounter cards. */
   classes: string[]
   /** The encounter set an encounter card belongs to, which is its campaign. */
@@ -68,30 +58,16 @@ const subtitleOf = (name: any) => name?.subtitle ?? ''
 const fullName = (name: any) =>
   subtitleOf(name) ? `${titleOf(name)}: ${subtitleOf(name)}` : titleOf(name)
 
-/* Yours first: a custom card is the one whose code cannot be guessed, and the
- * one most likely meant in a card being written right now. */
 const choices = computed<Choice[]>(() => {
-  const mine = libraryCards().map((c) => ({
-    code: c.def.cardCode,
-    name: fullName(c.def.name),
-    title: titleOf(c.def.name),
-    subtitle: subtitleOf(c.def.name),
-    kind: String(c.def.cardType).replace(/Type$/, ''),
-    custom: true,
-    classes: c.def.classSymbols ?? [],
-    set: c.def.meta?.set,
-  }))
-  const rest = (cardStore.cards ?? []).map((d: any) => ({
+  const all = (cardStore.cards ?? []).map((d: any) => ({
     code: d.cardCode,
     name: fullName(d.name) || String(d.cardCode),
     title: titleOf(d.name) || String(d.cardCode),
     subtitle: subtitleOf(d.name),
     kind: String(d.cardType ?? '').replace(/Type$/, ''),
-    custom: false,
     classes: d.classSymbols ?? [],
     set: d.encounterSet ?? undefined,
   }))
-  const all = [...mine, ...rest]
   return props.kinds ? all.filter((c) => props.kinds!.includes(c.kind)) : all
 })
 
@@ -107,7 +83,7 @@ const matching = computed(() => {
  * it in others, so both spellings have to find the same card -- otherwise a code
  * that is perfectly correct reports itself as unknown. */
 const sameCode = (a?: string | null, b?: string | null) =>
-  !!a && !!b && stripCardCodePrefix(a) === stripCardCodePrefix(b)
+  !!a && !!b && a.replace(/^c/, '') === b.replace(/^c/, '')
 
 const chosen = computed(() => choices.value.find((c) => sameCode(c.code, props.modelValue)))
 
@@ -123,9 +99,9 @@ function choose(code: string) {
     <div v-if="open" class="field-body binding-open">
       <input
         v-model="search"
+        v-focus
         type="search"
         :placeholder="$t('debugUi.card.search')"
-        v-focus
         @keydown.enter.prevent="choose(search.trim())"
         @keydown.esc="open = false"
         @keydown.stop
@@ -139,8 +115,7 @@ function choose(code: string) {
             <code class="option-name"
               ><span class="code-note">{{ card.code }}</span><RuneText :text="card.title" /><span v-if="card.subtitle" class="option-subtitle"><RuneText :text="card.subtitle" /></span></code
             >
-            <span class="option-detail">{{ card.set ?? ($te(`customCardSets.types.${card.kind}Type`) ? $t(`customCardSets.types.${card.kind}Type`) : card.kind) }}</span>
-            <span class="option-origin">{{ card.custom ? $t('debugUi.card.yours') : '' }}</span>
+            <span class="option-detail">{{ card.set ?? ($te(`cardsList.types.${card.kind}Type`) ? $t(`cardsList.types.${card.kind}Type`) : card.kind) }}</span>
           </button>
         </li>
         <li v-if="!matching.length" class="muted">
@@ -156,7 +131,7 @@ function choose(code: string) {
           <button
             type="button"
             class="binding-name"
-            :title="modelValue ? $t('debugUi.binding.another', { value: modelValue }) : $t('debugUi.card.choose')"
+            :title="modelValue ? $t('debugUi.card.another', { value: modelValue }) : $t('debugUi.card.choose')"
             @click="open = true"
           >
             <template v-if="chosen"
@@ -340,11 +315,6 @@ function choose(code: string) {
   white-space: nowrap;
 }
 
-.option-origin {
-  color: #6b7280;
-  flex: none;
-  font-size: 0.72rem;
-}
 
 .option-jump {
   background: none;
@@ -390,7 +360,6 @@ function choose(code: string) {
   min-width: 0;
   overflow: hidden;
 
-  // The code names a card that is actually there, in your library or the pool.
   &.known {
     background: rgba(190, 242, 100, 0.12);
     border-color: #bef264;

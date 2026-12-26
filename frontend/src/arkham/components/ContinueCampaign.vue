@@ -23,11 +23,7 @@ import {
 import { useRoute, useRouter } from 'vue-router'
 import { useClipboard } from '@vueuse/core'
 import { buildShareableUrl } from '@/arkham/helpers'
-import { applyInvestigatorOverlay, joinCampaign, rejoinInvestigator, retireInvestigator } from '@/arkham/api'
-import { useSettings } from '@/stores/settings'
-import { hasLibraryCards, loadLibrary } from '@/arkham/customCardLibrary'
-import { emptyOverlay, overlayIsEmpty, type DeckOverlay } from '@/arkham/deckOverlay'
-import OverlayEditor from '@/arkham/components/debug/OverlayEditor.vue'
+import { joinCampaign, rejoinInvestigator, retireInvestigator } from '@/arkham/api'
 import { useUserStore } from '@/stores/user'
 import { storeToRefs } from 'pinia'
 import { filterDisplayable, isDevBuild, type Gateable } from '@/arkham/displayRules'
@@ -401,50 +397,6 @@ const rosterBusy = ref(false)
 const rosterError = ref<string | null>(null)
 const confirmingRetire = ref<string | null>(null)
 
-/* Laying custom cards over an investigator's deck for the rest of the
- * campaign. Its own action rather than part of upgrading: you may want to add a
- * card without buying anything, and the two should not have to happen together. */
-const { customCardsEnabled } = storeToRefs(useSettings())
-// Loaded up front: whether the control appears at all depends on what is in it.
-if (customCardsEnabled.value) loadLibrary()
-const overlayFor = ref<string | null>(null)
-const overlay = ref<DeckOverlay>(emptyOverlay())
-const overlayBusy = ref(false)
-
-/* What is in the deck right now, so cards can be taken back out as well as
- * added. Counted by card code, the shape an overlay speaks in. */
-function deckSlotsFor(investigator: { deck?: { cardCode: string }[] }): Record<string, number> {
-  const slots: Record<string, number> = {}
-  for (const card of investigator.deck ?? []) {
-    slots[card.cardCode] = (slots[card.cardCode] ?? 0) + 1
-  }
-  return slots
-}
-
-function openOverlay(investigatorId: string) {
-  overlayFor.value = overlayFor.value === investigatorId ? null : investigatorId
-  overlay.value = emptyOverlay()
-  if (overlayFor.value) loadLibrary()
-}
-
-async function applyOverlay(investigatorId: string) {
-  if (overlayIsEmpty(overlay.value)) {
-    overlayFor.value = null
-    return
-  }
-  overlayBusy.value = true
-  rosterError.value = null
-  try {
-    await applyInvestigatorOverlay(props.game.id, investigatorId, overlay.value)
-    overlayFor.value = null
-  } catch (e) {
-    console.error(e)
-    rosterError.value = t('deckOverlay.applyFailed')
-  } finally {
-    overlayBusy.value = false
-  }
-}
-
 const holdsContinuation = computed(() => {
   if (!props.playerId) return false
   const question = props.game.question[props.playerId]
@@ -589,14 +541,6 @@ const setIcon = computed(() =>
             </template>
             <template v-else>
               <button
-                v-if="customCardsEnabled && hasLibraryCards"
-                class="roster-btn"
-                :class="{ 'roster-btn--on': overlayFor === investigator.id }"
-                :disabled="overlayBusy"
-                v-tooltip="t('deckOverlay.addToDeck')"
-                @click="openOverlay(investigator.id)"
-              ><font-awesome-icon icon="layer-group" /></button>
-              <button
                 v-if="canRetire"
                 class="roster-btn"
                 :disabled="rosterBusy"
@@ -623,23 +567,6 @@ const setIcon = computed(() =>
             </label>
           </template>
         </InvestigatorRow>
-        <div v-if="overlayFor === investigator.id" class="overlay-panel">
-          <h3 class="overlay-title">{{ $t('deckOverlay.title') }}</h3>
-          <p class="overlay-help">
-            {{ $t('deckOverlay.campaignHelp') }}
-          </p>
-          <OverlayEditor
-            v-model="overlay"
-            :slots="deckSlotsFor(investigator)"
-            :investigator="investigator.cardCode"
-          />
-          <div class="overlay-actions">
-            <button class="roster-btn" :disabled="overlayBusy" @click="applyOverlay(investigator.id)">
-              {{ $t('deckOverlay.apply') }}
-            </button>
-            <button class="roster-btn" @click="overlayFor = null">{{ t('cancel') }}</button>
-          </div>
-        </div>
         </template>
 
         <template v-if="canManageRoster">
@@ -1004,43 +931,4 @@ button {
   }
 }
 
-.roster-btn--on {
-  border-color: var(--spooky-green);
-  color: var(--spooky-green);
-}
-
-.overlay-panel {
-  background: color-mix(in srgb, var(--spooky-green-dark) 45%, #12161c);
-  border: 1px solid color-mix(in srgb, var(--spooky-green) 35%, transparent);
-  border-radius: 6px;
-  color: #e6ece4;
-  margin: 0 0 10px;
-  padding: 14px;
-}
-
-.overlay-panel :deep(.overlay-editor) {
-  padding: 0;
-}
-
-.overlay-title {
-  color: #e6ece4;
-  font-size: 1em;
-  margin: 0 0 6px;
-}
-
-.overlay-help {
-  color: #e6ece4;
-  font-size: 0.85em;
-  margin: 0 0 8px;
-  opacity: 0.85;
-}
-
-.overlay-actions {
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 14px;
-  padding-top: 12px;
-}
 </style>

@@ -2,7 +2,6 @@
 import RuneText from '@/arkham/components/RuneText.vue'
 import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { isCustomCardCode } from '@/arkham/customCards'
 import { arkhamDBBaseUrl, withRunes } from '@/arkham/helpers'
 import { altFrontImage, cardBackImage, cardFrontImage, hasCardBackArt } from '@/arkham/cardArt'
 import { cardCost, cardIcons, cardSet, cardSetText, cardTraits, cardType, levelText } from '@/arkham/cardDetails'
@@ -39,7 +38,7 @@ const backDisplay = useUnwatermarked(backImage)
 const title = computed(() => props.unimplemented ? `#${props.card.art}` : props.card.name.title)
 const { t, te } = useI18n()
 const type = computed(() => {
-  const key = `customCardSets.types.${props.card.cardType}`
+  const key = `cardsList.types.${props.card.cardType}`
   return te(key) ? t(key) : props.card.cardType ? cardType(props.card) : ''
 })
 const cost = computed(() => cardCost(props.card))
@@ -48,12 +47,9 @@ const traits = computed(() => cardTraits(props.card))
 const setText = computed(() => {
   const set = cardSet(props.card)
   if (set) return cardSetText(props.card, t(`cardsView.packNames.${set.code}`, set.name))
-  if (!isCustomCardCode(props.card.art)) return t('deck.unknownSet')
-  return props.card.meta?.set ? cardSetText(props.card) : t('cardsView.custom')
+  return t('deck.unknownSet')
 })
 
-// Neither site knows a card you built yourself.
-const isCustom = computed(() => isCustomCardCode(props.card.art))
 const arkhamDbUrl = computed(() => `${arkhamDBBaseUrl}/card/${props.card.art}`)
 const arkhamBuildUrl = computed(() => `https://arkham.build/card/${props.card.art}`)
 
@@ -151,7 +147,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
             <dd>{{ card.art }}</dd>
           </dl>
 
-          <div v-if="!isCustom" class="links">
+          <div class="links">
             <a :href="arkhamDbUrl" target="_blank" rel="noopener">{{ $t('cardDetails.openInArkhamDB') }}</a>
             <a :href="arkhamBuildUrl" target="_blank" rel="noopener">{{ $t('cardDetails.openInArkhamBuild') }}</a>
           </div>

@@ -107,6 +107,20 @@ test('clearing the link invalidates the previous deck immediately', async t => {
   assert.ok(!requests.includes('arkham/decks'))
 })
 
+test('a deck with an unknown investigator cannot be saved after card validation succeeds', async t => {
+  const requests = mockApi(t)
+  const { useDbCardStore } = await server.ssrLoadModule('/src/stores/dbCards.ts')
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ ...deck, investigator_code: '99999' }))
+  const ui = await mount(t)
+  t.mock.method(useDbCardStore(), 'getDbCard', () => null)
+  await ui.paste('https://arkhamdb.com/decklist/view/1')
+  await settle()
+  assert.ok(requests.includes('arkham/decks/validate'))
+  assert.equal(ui.save().props.disabled, true)
+  await ui.save().props.onClick({ preventDefault() {} })
+  assert.ok(!requests.includes('arkham/decks'))
+})
+
 test('invalid links and failed downloads give feedback without validation', async t => {
   const requests = mockApi(t)
   const fetch = t.mock.method(globalThis, 'fetch', async () => new Response('', { status: 404 }))

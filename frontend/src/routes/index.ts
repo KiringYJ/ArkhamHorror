@@ -82,14 +82,6 @@ export default [
         component: () => import('@/views/AdminUsers.vue'),
         meta: { requiresAuth: true, requiresAdmin: true, title: "Arkham Horror: Users" },
       },
-      {
-        // The card marketplace review queue: nothing people submit is listed
-        // until it is approved here.
-        path: 'submissions',
-        name: 'AdminSubmissions',
-        component: () => import('@/views/AdminSubmissions.vue'),
-        meta: { requiresAuth: true, requiresAdmin: true, title: "Arkham Horror: Submissions" },
-      },
     ],
   },
   {

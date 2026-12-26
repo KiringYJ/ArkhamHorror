@@ -6,7 +6,6 @@ import { useDbCardStore } from '@/stores/dbCards'
 import type { ArkhamDBCard } from '@/stores/dbCards'
 import * as Arkham from '@/arkham/types/CardDef'
 import { cardImage } from '@/arkham/cardImages'
-import { isCustomCardCode } from '@/arkham/customCards'
 import { arkhamDBBaseUrl } from '@/arkham/helpers'
 import { cardCost, cardGroupKey as groupKey, cardIcons, cardName, cardSet, cardSetText, cardTraits, cardType, groupCards, levelText } from '@/arkham/cardDetails'
 
@@ -16,32 +15,18 @@ const props = withDefaults(defineProps<{
   attachments?: Record<string, Arkham.CardDef[]>,
   showCounts?: boolean,
   selectable?: boolean,
-  /* Editing an overlay: each card gets take-one/put-one-back controls right
-   * where it is listed, rather than in a separate pane. */
-  overlayEditing?: boolean,
-  overlayRemoved?: (card: Arkham.CardDef) => number,
-  /* What the overlay leaves of a card, when that differs from the copies
-   * listed. Zero means it is out but still shown, so it can be put back. */
-  overlayCount?: (card: Arkham.CardDef) => number | null,
 }>(), {
   attachments: () => ({}),
   showCounts: true,
   selectable: false,
-  overlayEditing: false,
-  overlayRemoved: () => () => 0,
-  overlayCount: () => () => null,
 })
 
-const shownCount = (card: Arkham.CardDef, count: number) => props.overlayCount(card) ?? count
-const isOut = (card: Arkham.CardDef) => props.overlayCount(card) === 0
-
-const emit = defineEmits<{ choose: [index: number]; 'overlay-take': [card: Arkham.CardDef]; 'overlay-restore': [card: Arkham.CardDef] }>()
+const emit = defineEmits<{ choose: [index: number] }>()
 
 const store = useDbCardStore()
 
 // The set name is localized from the ArkhamDB card data when we have it.
 const setText = (card: Arkham.CardDef) => {
-  if (isCustomCardCode(card.art)) return card.meta?.set ? cardSetText(card) : t('cardsView.custom')
   const set = cardSet(card)
   if (set && te(`cardsView.packNames.${set.code}`)) return cardSetText(card, t(`cardsView.packNames.${set.code}`))
   if (locale.value === 'en') return cardSetText(card)
@@ -121,21 +106,11 @@ const attachmentHeading = (card: Arkham.CardDef) => {
       </thead>
       <tbody>
         <template v-for="({ card, count }, index) in groupedCards" :key="selectable ? index : groupKey(card)">
-          <tr :class="{ 'card-row--out': isOut(card), 'card-row--selectable': selectable }" @click="selectable && emit('choose', index)">
+          <tr :class="{ 'card-row--selectable': selectable }" @click="selectable && emit('choose', index)">
             <td>
               <div class="card-name-cell">
-                <span v-if="overlayEditing" class="overlay-controls">
-                  <button type="button" :title="t('deckOverlay.take')" @click="emit('overlay-take', card)">−</button>
-                  <button
-                    type="button"
-                    :title="t('deckOverlay.restoreOne')"
-                    :disabled="overlayRemoved(card) === 0"
-                    @click="emit('overlay-restore', card)"
-                  >+</button>
-                </span>
-                <span v-if="showCounts" class="deck-card-count">x {{ shownCount(card, count) }}</span>
+                <span v-if="showCounts" class="deck-card-count">x {{ count }}</span>
                 <button v-if="selectable" type="button" class="card-choice-name" :data-image="cardImage(card.cardCode)" @click.stop="emit('choose', index)"><RuneText :text="cardName(card)" />{{ levelText(card) }}</button>
-                <span v-else-if="isCustomCardCode(card.art)" class="card-name"><RuneText :text="cardName(card)" />{{ levelText(card) }}</span>
                 <a v-else target="_blank" :href="`${arkhamDBBaseUrl}/card/${card.art}`"><RuneText :text="cardName(card)" />{{ levelText(card) }}</a>
                 <span v-if="isUnderworldMarketCard(card)" class="market-badge" v-tooltip="marketTooltip(card)" :aria-label="marketTooltip(card)">
                   <font-awesome-icon icon="store" />
@@ -172,7 +147,7 @@ const attachmentHeading = (card: Arkham.CardDef) => {
               </span>
             </td>
             <td>{{ cardCost(card) }}</td>
-            <td>{{ te(`customCardSets.types.${card.cardType}`) ? t(`customCardSets.types.${card.cardType}`) : cardType(card) }}</td>
+            <td>{{ te(`cardsList.types.${card.cardType}`) ? t(`cardsList.types.${card.cardType}`) : cardType(card) }}</td>
             <td>
               <i v-for="(icon, index) in cardIcons(card)" :key="index" :class="[icon, `${icon}-icon`]"></i>
             </td>
@@ -451,38 +426,4 @@ a {
   .class-icons { display: inline-flex; }
 }
 
-.overlay-controls {
-  display: inline-flex;
-  gap: 0.15rem;
-  margin-right: 0.35rem;
-}
-
-.overlay-controls button {
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid var(--box-border);
-  border-radius: 3px;
-  color: var(--title);
-  cursor: pointer;
-  font-size: 0.75rem;
-  line-height: 1;
-  padding: 0.1rem 0.3rem;
-
-  &:hover:not(:disabled) {
-    background: rgba(255, 255, 255, 0.18);
-  }
-
-  &:disabled {
-    cursor: default;
-    opacity: 0.3;
-  }
-}
-
-/* Taken out by the overlay, but still listed so it can be put back. */
-.card-row--out > td {
-  opacity: 0.4;
-}
-
-.card-row--out .overlay-controls {
-  opacity: 1;
-}
 </style>

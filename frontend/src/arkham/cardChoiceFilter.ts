@@ -9,7 +9,6 @@ export interface CardChoiceCandidate {
   traits: string[]
   text: string
   pack: string
-  custom: boolean
 }
 
 export interface CardChoiceFilters {
@@ -19,7 +18,6 @@ export interface CardChoiceFilters {
   level: string
   trait: string
   pack: string
-  includeCustom: boolean
   sort: string
 }
 
@@ -29,7 +27,6 @@ export function filterCardChoices<T extends CardChoiceCandidate>(
 ): T[] {
   const terms = filters.query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean)
   const filtered = cards.filter((card) => {
-    if (card.custom && !filters.includeCustom) return false
     if (filters.className && !card.classes.includes(filters.className)) return false
     if (filters.type && card.type !== filters.type) return false
     if (filters.level && String(card.level ?? '') !== filters.level) return false

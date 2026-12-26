@@ -46,8 +46,6 @@ const stepXp = (by: 1 | -1) =>
 const stepTrauma = (kind: TraumaKind, by: 1 | -1) =>
   sendDebug(by > 0 ? sufferTraumaMessage(props.investigator.id, kind) : healTraumaMessage(props.investigator.id, kind))
 
-// An investigator you built carries its own portrait; there is nothing for it
-// under the portrait directory.
 const portrait = computed(() => investigatorPortrait(props.game, props.investigator.id))
 
 const storyCards = computed(() => {

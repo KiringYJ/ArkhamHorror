@@ -1,6 +1,5 @@
 <script lang="ts" setup>
 import { computed, ref, watch } from 'vue';
-import MissingCardBadge from '@/arkham/components/MissingCardBadge.vue';
 import { CARD_FLIGHT_ATTR, useCardFlight } from '@/arkham/cardFlight'
 import { useDebug } from '@/arkham/debug';
 import { cardDropHandlers, treacheryTarget } from '@/arkham/debugCardDrop';
@@ -141,7 +140,6 @@ const attachedTreacheries = computed(() =>
     :style="cardFlightStyle"
     v-bind="cardDrop"
   >
-    <MissingCardBadge :card-code="treachery.cardCode" />
     <img
       v-if="impersonating"
       class="impersonating-badge"

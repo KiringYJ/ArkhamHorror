@@ -75,7 +75,7 @@ export function fillPlayText(root, campaigns, chinese, additions) {
     'investigatorRow','scenarioComponent','scenarioDeck','token','slot','draw','enemy','location',
     'encounterDeck','player','phaseTransition','modifier','tooltips','campaignLog','campaignLogView',
     'choice','campaign','campaignLogTooltip','questionFilter','resourcesAria','nav','headings','treachery',
-    'cardDetails','cardPool','cardBuilder','settingsForm','partnerStatus','pickSupplies','waitingOn'])
+    'cardDetails','cardPool','settingsForm','partnerStatus','pickSupplies','waitingOn'])
   const filtered = Object.fromEntries(Object.entries(data('en','base')).filter(([key,v]) => play.has(key)||typeof v==='string'))
   checkMessages('',filtered,campaigns,committed,'ui')
   for (const [key,file] of Object.entries({create:'create',phase:'phases',skillTest:'skill_test',gameBar:'game_bar',

@@ -5,7 +5,6 @@ import { useRouter } from 'vue-router'
 import { displayTabooId } from '@/arkham/taboo';
 import {cardImg, deckUrlToPage, investigatorClass} from '@/arkham/helpers';
 import * as Arkham from '@/arkham/types/Deck'
-import { overlayIsEmpty } from '@/arkham/deckOverlay'
 
 interface Props {
   deck: Arkham.Deck
@@ -21,7 +20,6 @@ function navigateToDeck() {
   router.push({ name: 'Deck', params: { deckId: props.deck.id } })
 }
 
-// An overlay can replace the investigator, so the row follows the play list.
 const deckInvestigator = computed(() => Arkham.deckInvestigator(props.deck))
 
 const deckClass = computed(() => {
@@ -31,11 +29,8 @@ const deckClass = computed(() => {
   return {};
 })
 
-// A laid-over deck plays differently from the one it was built as, so the row says so.
-const hasOverlay = computed(() => !overlayIsEmpty(props.deck.overlay ?? null))
-
 const tabooList = computed(() => {
-  const list = Arkham.deckPlayList(props.deck)
+  const list = props.deck.list
   return list.taboo_id ? displayTabooId(list.taboo_id, locale.value, t('deck.unknownTaboo')) : null
 })
 
@@ -53,14 +48,6 @@ const lastPlayed = computed(() => {
     <div class="deck-details">
       <div class="deck-main">
         <div class="deck-name-row">
-          <span
-            v-if="hasOverlay"
-            class="overlay-badge"
-            :title="t('deckOverlay.tooltip')"
-            :aria-label="t('deckOverlay.title')"
-          >
-            <font-awesome-icon icon="layer-group" />
-          </span>
           <span class="deck-name">{{ deck.name }}</span>
         </div>
         <div class="deck-badges">
@@ -186,8 +173,6 @@ const lastPlayed = computed(() => {
   &.action-btn--delete { &:hover { color: #ff6666; } }
 }
 
-/* Sits before the name so a laid-over deck reads as such at a glance. The row
- * is a stretching column, so the pill has to be sized to its own text. */
 .deck-name-row {
   align-items: center;
   display: flex;
@@ -195,17 +180,4 @@ const lastPlayed = computed(() => {
   min-width: 0;
 }
 
-.overlay-badge {
-  align-items: center;
-  background: color-mix(in srgb, var(--spooky-green) 14%, transparent);
-  border: 1px solid color-mix(in srgb, var(--spooky-green) 55%, transparent);
-  border-radius: 999px;
-  color: var(--spooky-green);
-  display: inline-flex;
-  flex: 0 0 auto;
-  font-size: 0.75em;
-  padding: 0.25em 0.45em;
-  white-space: nowrap;
-  width: fit-content;
-}
 </style>

@@ -131,17 +131,7 @@ export function homebrewScopeFromCampaignId(campaignId: string | undefined): str
   return homebrewCampaignScope(campaignId)
 }
 
-/* The human title for a log key path.
- *
- * Every campaign's keys have locale entries, so `t` normally answers. A homebrew
- * key invented by a custom card never will -- nobody can add a locale entry for a
- * name a player made up in the builder -- and vue-i18n answers a miss with the key
- * itself, which is how `thirstForKnowledge.key.traitsLearned` ended up on screen as
- * a title. Its own last segment, spaced out, is the best title available.
- *
- * Deliberately not `toCapitalizedWords` from helpers: that module reaches the
- * settings stores, and a types module should not.
- */
+// Use a readable title when a homebrew log key has no translation.
 export function logKeyTitle(path: string, t: (key: string) => string): string {
   const translated = t(path)
   if (translated !== path) return translated

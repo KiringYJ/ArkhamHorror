@@ -3,7 +3,6 @@ import { computed, ref } from 'vue';
 import { useDebug } from '@/arkham/debug';
 import * as DebugInPlay from '@/arkham/debugInPlay';
 import CardDebugWindow from '@/arkham/components/debug/CardDebugWindow.vue';
-import MissingCardBadge from '@/arkham/components/MissingCardBadge.vue';
 import { Game } from '@/arkham/types/Game';
 import Token from '@/arkham/components/Token.vue';
 import * as ArkhamGame from '@/arkham/types/Game';
@@ -111,7 +110,6 @@ const choose = (index: number) => emits('choose', index)
 
 <template>
   <div class="skill" :class="{ attached }">
-    <MissingCardBadge :card-code="cardCode" />
     <img
       :src="image"
       :class="{ 'skill--can-interact': cardAction !== -1 }"

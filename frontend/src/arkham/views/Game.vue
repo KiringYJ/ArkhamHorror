@@ -88,7 +88,7 @@ import {
   choicesTooltipByPlayerKey,
 } from '@/arkham/composables/useGameChoices'
 import { buildGameIndexes, gameIndexesKey } from '@/arkham/composables/useGameIndexes'
-import { Card, asCardCode, cardDecoder, toCardContents } from '@/arkham/types/Card'
+import { Card, cardDecoder, toCardContents } from '@/arkham/types/Card'
 import { isDevBuild } from '@/arkham/displayRules'
 import {
   CARD_FLIGHT_ATTR,
@@ -98,7 +98,6 @@ import {
   cardFlightTransitionName,
 } from '@/arkham/cardFlight'
 import { PENDING_DRAWS, pendingDraws, type PendingDraw } from '@/arkham/pendingDraws'
-import { customCardDef, isCustomCardCode } from '@/arkham/customCards'
 import * as Message from '@/arkham/types/Message'
 import type { Phase } from '@/arkham/types/Phase'
 import { type Question } from '@/arkham/types/Question'
@@ -323,7 +322,6 @@ const focusLightX = ref(-1000)
 const focusLightY = ref(-1000)
 
 store.fetchCards()
-store.fetchCustomCards(props.gameId)
 
 interface PlayabilityInfo {
   cardId: string
@@ -336,31 +334,6 @@ const game = shallowRef<Arkham.Game | null>(null)
 /* A community narrative variant rewrites the campaign's prose; its messages are
  * merged over the campaign's scope for as long as this game is the one open. */
 useNarrative(game)
-
-/* A custom card someone else created shows up in the game payload before this
- * client has its def; refetch the game's custom cards when an unknown one
- * appears. */
-let refetchedFor = ''
-watch(game, (g) => {
-  if (!g) return
-  const missing = (code: string) => isCustomCardCode(code) && !customCardDef(code)
-  // A custom investigator never appears in `cards`; it is only a seat.
-  const unknown = [
-    ...Object.values(g.cards).map(asCardCode),
-    ...Object.values(g.investigators).map((i) => i.cardCode),
-  ]
-    .filter(missing)
-    .sort()
-    .join(',')
-  /* `fetchCustomCards` remembers its answer for the session, so this has to say
-   * it wants a fresh one -- the whole point here is that the answer changed.
-   * Keyed on which cards are missing so a def that is genuinely gone does not
-   * buy another copy of the set on every update for the rest of the game. */
-  if (unknown && unknown !== refetchedFor) {
-    refetchedFor = unknown
-    store.fetchCustomCards(props.gameId, true)
-  }
-})
 
 // "Ready to play": the group has reached the first investigation phase of an
 // active, started scenario. Cleanest signal we have off the existing game state.
@@ -2587,13 +2560,11 @@ async function chooseOrdered(choices: number[]) {
   )
 }
 
-/* An overlay chosen at deck selection applies to this game only -- it is sent
- * with the answer rather than saved to the deck. */
-async function chooseDeck(deckId: string, overlay: any = null): Promise<void> {
+async function chooseDeck(deckId: string): Promise<void> {
   if (game.value && !props.spectate) {
     oldQuestion.value = game.value.question
     setGameQuestion({})
-    sendAnswer(JSON.stringify({ tag: 'DeckAnswer', deckId, playerId: playerId.value, overlay }))
+    sendAnswer(JSON.stringify({ tag: 'DeckAnswer', deckId, playerId: playerId.value }))
   }
 }
 

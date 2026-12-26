@@ -2,7 +2,7 @@
 /* The admin shell: a left rail of sections, the section's own page beside it.
  *
  * A rail rather than a row of tabs because the sections are a list that grows --
- * dashboard, rooms, submissions, whatever comes next -- and a vertical list has
+ * dashboard, rooms, archives, whatever comes next -- and a vertical list has
  * room for the next one without squeezing the others. On a narrow screen it
  * collapses behind a toggle, since a sidebar that eats half a phone is not a
  * sidebar.
@@ -21,7 +21,6 @@ const sections = [
   { key: 'archives', path: '/admin/archives', label: 'admin.archives', icon: 'box-archive' },
   { key: 'stats', path: '/admin/stats', label: 'admin.gameStats', icon: 'chart-simple' },
   { key: 'notifications', path: '/admin/notifications', label: 'admin.notifications', icon: 'bullhorn' },
-  { key: 'submissions', path: '/admin/submissions', label: 'admin.submissions', icon: 'clipboard-check' },
   { key: 'users', path: '/admin/users', label: 'admin.users', icon: 'user-gear' },
 ] as const
 
@@ -30,7 +29,6 @@ const byRouteName: Record<string, string> = {
   AdminArchives: 'archives',
   AdminGameStats: 'stats',
   AdminNotifications: 'notifications',
-  AdminSubmissions: 'submissions',
   AdminUsers: 'users',
 }
 

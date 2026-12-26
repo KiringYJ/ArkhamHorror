@@ -4,10 +4,7 @@ import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useDbCardStore } from '@/stores/dbCards'
 import { useCardStore } from '@/stores/cards'
-import { useSettings } from '@/stores/settings'
 import { cardImage, cardArt } from '@/arkham/cardImages'
-import { customCardDef, isCustomCardCode } from '@/arkham/customCards'
-import { cardText } from '@/arkham/customText'
 import {
   filterCardChoices,
   type CardChoiceCandidate,
@@ -22,10 +19,9 @@ const props = defineProps<{
   collection?: boolean
 }>()
 const emit = defineEmits<{ choose: [index: number] }>()
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const db = useDbCardStore()
 const cards = useCardStore()
-const settings = useSettings()
 const grid = ref<HTMLElement | null>(null)
 const view = ref<'grid' | 'list'>('grid')
 const defaults = (): CardChoiceFilters => ({
@@ -35,18 +31,15 @@ const defaults = (): CardChoiceFilters => ({
   level: '',
   trait: '',
   pack: '',
-  includeCustom: !props.collection,
   sort: 'name',
 })
 const filters = reactive(defaults())
 const defsByCode = computed(() => new Map(cards.cards.map((c) => [cardArt(c.cardCode), c])))
 const candidates = computed<CardChoiceCandidate[]>(() =>
-  props.entries.filter(({ choice }) =>
-    !props.collection || settings.customCardsEnabled || !isCustomCardCode(choice.cardCode)
-  ).map(({ choice, index }) => {
+  props.entries.map(({ choice, index }) => {
     const code = cardArt(choice.cardCode)
     const printed = db.getDbCard(code)
-    const def = customCardDef(code) ?? defsByCode.value.get(code)
+    const def = defsByCode.value.get(code)
     return {
       index,
       code,
@@ -65,11 +58,8 @@ const candidates = computed<CardChoiceCandidate[]>(() =>
             .map((v) => v.trim())
             .filter(Boolean)
         : (def?.cardTraits ?? []),
-      text:
-        printed?.text ??
-        (def ? Object.values({ ...cardText(def), ...cardText(def, locale.value) }).join(' ') : ''),
-      pack: printed?.pack_name ?? (isCustomCardCode(code) ? t('questionFilter.customCards') : ''),
-      custom: isCustomCardCode(code),
+      text: printed?.text ?? '',
+      pack: printed?.pack_name ?? '',
     }
   }),
 )
@@ -91,7 +81,7 @@ const levels = computed(() =>
 const filtered = computed(() => filterCardChoices(candidates.value, filters))
 const listCards = computed<CardDef[]>(() =>
   filtered.value.map((card) => {
-    const def = customCardDef(card.code) ?? defsByCode.value.get(card.code)
+    const def = defsByCode.value.get(card.code)
     return def
       ? { ...def, name: { title: card.name, subtitle: card.subtitle || null } }
       : {
@@ -124,7 +114,6 @@ const hasFilters = computed(
     filters.trait ||
     filters.pack,
 )
-const customCount = computed(() => candidates.value.filter((c) => c.custom).length)
 watch(filtered, () => {
   void nextTick(() => grid.value?.scrollTo(0, 0))
 })
@@ -213,12 +202,6 @@ function reset() {
       >
     </div>
     <div class="picker-source">
-      <label v-if="settings.customCardsEnabled" class="custom-toggle"
-        ><input v-model="filters.includeCustom" type="checkbox" /><span>{{
-          t('questionFilter.includeCustom')
-        }}</span
-        ><span class="source-count">{{ customCount }}</span></label
-      >
       <div class="view-toggle" role="group" :aria-label="t('questionFilter.view')">
         <button
           type="button"
@@ -388,22 +371,6 @@ button:focus-visible {
     font-size: 0.72rem;
     opacity: 0.65;
   }
-}
-.custom-toggle {
-  flex-direction: row;
-  align-items: center;
-  cursor: pointer;
-  gap: 8px;
-  input {
-    accent-color: var(--select);
-    width: 16px;
-    height: 16px;
-    margin: 0;
-  }
-}
-.source-count {
-  font-variant-numeric: tabular-nums;
-  opacity: 0.55;
 }
 .picker-results {
   max-height: 50dvh;

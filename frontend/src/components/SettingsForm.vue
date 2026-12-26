@@ -9,7 +9,6 @@ import { useSettings } from '@/stores/settings'
 import { isDevBuild } from '@/arkham/displayRules'
 import { languageNames, uiLocaleFor, uiLocales } from '@/locales/language'
 import { loadWebLocaleMessages as loadLocaleMessages } from '@/arkham/zhTW'
-import ApiKeys from '@/components/ApiKeys.vue'
 import ArkhamBuildConnection from '@/components/ArkhamBuildConnection.vue'
 
 const props = defineProps<{
@@ -24,7 +23,7 @@ const props = defineProps<{
 
 const store = useDbCardStore()
 const settings = useSettings()
-const { epicMultiplayerStored, customCardsEnabled } = storeToRefs(settings)
+const { epicMultiplayerStored } = storeToRefs(settings)
 const dev = isDevBuild()
 const { availableLocales, locale, setLocaleMessage } = useI18n({ useScope: 'global' })
 const beta = ref(props.user.beta ? 'On' : 'Off')
@@ -33,18 +32,12 @@ const phaseTransitionNotifications = ref(props.user.phaseTransitionNotifications
  * still per-game, and this changes nothing about games already running. */
 const allowSpectatorsByDefault = ref(props.user.allowSpectatorsByDefault === true)
 const showDeleteConfirm = ref(false)
-const ALL_TABS = ['account', 'connections', 'features', 'apiKeys'] as const
+const ALL_TABS = ['account', 'connections', 'features'] as const
 type Tab = (typeof ALL_TABS)[number]
 
-/* API keys are behind a per-account grant while they roll out, and admins have
- * it implicitly. The endpoints are gated in Foundation's isAuthorized too, so
- * this is the UI agreeing with the server rather than being the gate itself. */
-const canUseApiKeys = computed(
-  () => props.user.admin || (props.user.features ?? []).includes('apiKeys'),
-)
 const tabs = computed<readonly Tab[]>(() =>
   ALL_TABS.filter(
-    (tab) => (tab !== 'apiKeys' || canUseApiKeys.value) && (tab !== 'connections' || dev),
+    (tab) => tab !== 'connections' || dev,
   ),
 )
 /* The arkham.build callback comes back to ?arkhamBuild=<outcome>, which the
@@ -88,11 +81,6 @@ const updateAccountSettings = async () => props.updateSettings({
 const epicMultiplayer = computed({
   get: () => (epicMultiplayerStored.value ? 'On' : 'Off'),
   set: (value: string) => settings.setEpicMultiplayerEnabled(value === 'On')
-})
-
-const customCards = computed({
-  get: () => (customCardsEnabled.value ? 'On' : 'Off'),
-  set: (value: string) => settings.setCustomCardsEnabled(value === 'On')
 })
 
 const revisedCoreArt = computed({
@@ -254,28 +242,6 @@ const updateLanguage = async (a: Event) => {
             </div>
           </section>
 
-          <section class="experiment column">
-            <h4>{{ $t('settingsForm.customCards') }}</h4>
-            <i18n-t keypath="settingsForm.customCardsHelp" tag="p" scope="global">
-              <template #icon>
-                <font-awesome-icon icon="layer-group" class="inline-icon" />
-              </template>
-            </i18n-t>
-            <div class="row">
-              <label class="radio-label">
-                <input type="radio" name="customCards" value="On" v-model="customCards" />
-                {{ $t('On') }}
-              </label>
-              <label class="radio-label">
-                <input type="radio" name="customCards" value="Off" v-model="customCards" />
-                {{ $t('Off') }}
-              </label>
-            </div>
-            <router-link v-if="customCardsEnabled" to="/card-builder" class="builder-link">
-              {{ $t('settingsForm.openCardBuilder') }}
-            </router-link>
-          </section>
-
           <section v-if="dev" class="experiment column">
             <h4>{{ $t('settingsForm.epicMultiplayer') }}</h4>
             <p>{{ $t('settingsForm.epicMultiplayerWarning') }}</p>
@@ -302,17 +268,6 @@ const updateLanguage = async (a: Event) => {
         tabindex="0"
       >
         <ArkhamBuildConnection />
-      </div>
-
-      <div
-        v-if="canUseApiKeys && activeTab === 'apiKeys'"
-        id="settings-panel-apiKeys"
-        class="column settings-panel"
-        role="tabpanel"
-        aria-labelledby="settings-tab-apiKeys"
-        tabindex="0"
-      >
-        <ApiKeys />
       </div>
     </div>
   </div>
@@ -384,21 +339,8 @@ input[type='radio'] {
   font-weight: bold;
 }
 
-/* The overlay button wears this icon, so the help can point straight at it. */
-.inline-icon {
-  color: var(--title);
-  margin: 0 0.15em;
-}
-
-.builder-link {
-  color: var(--spooky-green);
-  width: fit-content;
-}
-
 .settings-tabs {
   display: flex;
-  /* A fourth tab overflows a phone, and an overflowing tab strip hides the tabs
-     at the end of it rather than looking cramped. */
   flex-wrap: wrap;
   gap: 0.5rem;
   border-bottom: 1px solid var(--box-border);

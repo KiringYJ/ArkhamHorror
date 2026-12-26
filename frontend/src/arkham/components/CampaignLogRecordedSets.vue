@@ -25,9 +25,6 @@ const props = defineProps<{
 
 const keyPath = (k: LogKey) => formatKey(k, props.homebrewScope)
 
-/* A homebrew key from a custom card has no locale entry, so its path would show
- * as the title. See `logKeyTitle`. A recorded set's key arrives already
- * formatted, and without the campaign to fall back on, so it is re-scoped first. */
 const title = (path: string) => logKeyTitle(withHomebrewScope(path, props.homebrewScope), t)
 
 // A player-typed count reads exactly as it was typed.

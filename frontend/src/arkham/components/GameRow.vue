@@ -1,9 +1,7 @@
 <script lang="ts" setup>
 import { useI18n } from 'vue-i18n'
-import { computed, onMounted, ref } from 'vue'
-import { customInvestigatorUsesCardPortrait, portraitImage } from '@/arkham/cardImages'
-import { customCardFaceKnown, isCustomCardCode } from '@/arkham/customCards'
-import { useCardStore } from '@/stores/cards'
+import { computed, ref } from 'vue'
+import { portraitImage } from '@/arkham/cardImages'
 import type { GameDetails } from '@/arkham/types/Game'
 import type { Difficulty } from '@/arkham/types/Difficulty'
 import type { CampaignDetails } from '@/arkham/types/Campaign'
@@ -41,7 +39,6 @@ const gameTitle = computed(() => localizedGameName(props.game, [...campaignCatal
 const scenarioTitle = computed(() => scenario.value
   ? localizedScenarioName(scenario.value.id, scenario.value.name.title, t, te)
   : '')
-const store = useCardStore()
 
 /* The one thing worth saying about a badge: that the Campaign Guide itself
  * hedged the ending. */
@@ -84,30 +81,6 @@ const otherHeading = computed(() => {
 })
 
 const toCssName = (s: string): string => s.charAt(0).toLowerCase() + s.substring(1)
-
-const usesCardPortrait = (cardCode: string) => customInvestigatorUsesCardPortrait(cardCode)
-const cardPortraitStyle = (cardCode: string) => ({
-  backgroundImage: `url(${JSON.stringify(portraitImage(cardCode))})`,
-})
-/* Do not render a temporary "Card Definition Missing" image while a custom
- * investigator's portrait is still in flight. Asked of the registry rather than
- * tracked here: the portraits are fetched once for the whole page, so a row
- * does not know when the request it is waiting on settles -- only whether the
- * answer has arrived. */
-const portraitReady = (cardCode: string) =>
-  !isCustomCardCode(cardCode) || customCardFaceKnown(cardCode)
-
-/* The row used to fetch the game's whole custom-card set itself, once per row,
- * to read two portrait fields off it. The page preloads the portraits for every
- * row it is about to draw instead -- see `ensureCustomCardPortraits`. A row
- * mounted outside such a page still asks, so it is never left faceless. */
-onMounted(() => {
-  const investigatorIds = [
-    ...props.game.investigators.map((investigator) => investigator.id),
-    ...Object.values(props.game.otherInvestigators).map((investigator) => investigator.id),
-  ]
-  store.ensureCustomCardPortraits(investigatorIds)
-})
 
 const campaignIcon = computed(() => {
   if (!campaign.value) return null
@@ -225,12 +198,9 @@ const scenarioIcon = computed(() => {
                 :class="[
                   'investigator-portrait-container',
                   toCssName(investigator.classSymbol),
-                  { 'investigator-portrait-container--card-art': usesCardPortrait(investigator.id) },
                 ]"
-                :style="usesCardPortrait(investigator.id) ? cardPortraitStyle(investigator.id) : undefined"
               >
                 <img
-                  v-if="portraitReady(investigator.id) && !usesCardPortrait(investigator.id)"
                   :src="portraitImage(investigator.id)"
                   class="investigator-portrait"
                 />
@@ -250,12 +220,9 @@ const scenarioIcon = computed(() => {
                 :class="[
                   'investigator-portrait-container',
                   toCssName(investigator.classSymbol),
-                  { 'investigator-portrait-container--card-art': usesCardPortrait(investigator.id) },
                 ]"
-                :style="usesCardPortrait(investigator.id) ? cardPortraitStyle(investigator.id) : undefined"
               >
                 <img
-                  v-if="portraitReady(investigator.id) && !usesCardPortrait(investigator.id)"
                   :src="portraitImage(investigator.id)"
                   class="investigator-portrait"
                 />
@@ -408,12 +375,6 @@ h2 {
   &.neutral {
     border: 3px solid var(--neutral);
   }
-}
-
-.investigator-portrait-container--card-art {
-  background-position: left 50%;
-  background-repeat: no-repeat;
-  background-size: auto 150%;
 }
 
 .investigator-portrait {

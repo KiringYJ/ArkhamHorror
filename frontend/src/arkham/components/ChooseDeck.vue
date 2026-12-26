@@ -4,9 +4,6 @@ import { computed, ref, inject, watch, nextTick } from 'vue'
 import type { Game } from '@/arkham/types/Game';
 import { fetchDecks } from '@/arkham/api'
 import { cardImg, imgsrc, type InvestigatorClass } from '@/arkham/helpers'
-import { bareCardCode, customCardDef, isArkhamBuildPlaceholder, isCustomCardCode, stripCardCodePrefix } from '@/arkham/customCards'
-import { overlayIsEmpty } from '@/arkham/deckOverlay'
-import { hasLibraryCards, loadLibrary } from '@/arkham/customCardLibrary'
 import { portraitImage as portraitImageHelper } from '@/arkham/cardImages'
 import * as Arkham from '@/arkham/types/Deck'
 import {deckClass} from '@/arkham/types/Deck'
@@ -14,23 +11,17 @@ import { deckInvestigatorCode, deckRequirementDescriptions, deckRestrictionError
 import type { ArkhamDbDecklist, DeckMeta } from '@/arkham/types/Deck'
 import type { Investigator } from '@/arkham/types/Investigator'
 import Question from '@/arkham/components/Question.vue';
-import OverlayEditor, { type DeckOverlay } from '@/arkham/components/debug/OverlayEditor.vue';
-import { storeToRefs } from 'pinia';
-import { useSettings } from '@/stores/settings';
 import { useDbCardStore } from '@/stores/dbCards';
 import UltimatumsAndBoonsQuestion from '@/arkham/components/UltimatumsAndBoonsQuestion.vue';
 import LogIcons from '@/arkham/components/LogIcons.vue'
 import NewDeck from '@/arkham/components/NewDeck.vue'
 import DeckToolbar from '@/arkham/components/DeckToolbar.vue'
-import CustomWeaknessPool from '@/arkham/components/CustomWeaknessPool.vue'
 import { useI18n } from 'vue-i18n'
 import { handleEmbeddedI18n } from '@/arkham/i18n'
 
 const { t, locale } = useI18n()
 const dbCards = useDbCardStore()
 
-let customWeaknessSave: Promise<boolean> = Promise.resolve(true)
-function trackCustomWeaknessSave(save: Promise<boolean>) { customWeaknessSave = save }
 const decks = ref<Arkham.Deck[]>([])
 const ready = ref(false)
 const deckId = ref<string | null>(null)
@@ -47,19 +38,11 @@ const sortBy = ref<Arkham.DeckSort>('name')
 const validOnly = ref(false)
 
 function deckPortraitCode(deck: Arkham.Deck): string {
-  // The overlay edited here applies to this game only, but the row should still
-  // show who you are about to play.
-  if (deck.id === overlayFor.value && overlay.value?.investigator) {
-    return stripCardCodePrefix(overlay.value.investigator)
-  }
-  return deckInvestigatorCode(Arkham.deckPlayList(deck))
+  return deckInvestigatorCode(deck.list)
 }
 
-// A laid-over deck plays differently from the one it was built as, so say so.
-const deckHasOverlay = (deck: Arkham.Deck) => !overlayIsEmpty(deck.overlay ?? null)
-
 function deckTaboo(deck: Arkham.Deck): string | null {
-  const list = Arkham.deckPlayList(deck)
+  const list = deck.list
   return list.taboo_id ? displayTabooId(list.taboo_id, locale.value, t('deck.unknownTaboo')) : null
 }
 
@@ -70,7 +53,7 @@ const filteredDecks = computed(() => {
       filterClasses.value.some((k) => cls[k])
     const matchesSearch = !searchText.value ||
       deck.name.toLowerCase().includes(searchText.value.toLowerCase())
-    const matchesValidity = !validOnly.value || deckError(Arkham.deckPlayList(deck)) === null
+    const matchesValidity = !validOnly.value || deckError(deck.list) === null
     return matchesClass && matchesSearch && matchesValidity
   })
 
@@ -82,7 +65,7 @@ const props = defineProps<{
   playerId: string
 }>()
 
-const chooseDeck = inject<(deckId: string, overlay?: any) => Promise<void>>('chooseDeck')
+const chooseDeck = inject<(deckId: string) => Promise<void>>('chooseDeck')
 const chooseDeckList = inject<(deckList: ArkhamDbDecklist) => Promise<void>>('chooseDeckList')
 const question = computed(() => props.game.question[props.playerId])
 const deckRequirements = computed(() => deckRequirementDescriptions(props.game.scenario?.id, {
@@ -141,20 +124,17 @@ const currentDeckList = computed(() => {
   if (!selectedDeck.value) return null
   return deckToArkhamDbDecklist(selectedDeck.value)
 })
-const playerCustomWeaknessPool = computed(() => props.game.settings.settingsCustomRandomWeaknessPools[props.playerId] ?? [false, []] as [boolean, string[]])
 const weaknessPoolSummary = computed(() => {
-  const [enabled, sets] = playerCustomWeaknessPool.value
-  const customSummary = enabled && sets.length ? ` · ${t('chooseDeck.customSets', sets.length)}` : ''
-  if (selectedWeaknessPool.value.length === 0) return enabled && sets.length ? sets.join(', ') : t('chooseDeck.allWeaknesses')
+  if (selectedWeaknessPool.value.length === 0) return t('chooseDeck.allWeaknesses')
   const names = selectedWeaknessPool.value.map((token) => {
     const option = weaknessPoolOptions.find((o) => o.token === token)
     return option ? t(option.label) : token
   })
-  return (names.length <= 2 ? names.join(', ') : t('chooseDeck.productsSelected', { count: names.length })) + customSummary
+  return (names.length <= 2 ? names.join(', ') : t('chooseDeck.productsSelected', { count: names.length }))
 })
 
 function deckToArkhamDbDecklist(deck: Arkham.Deck): ArkhamDbDecklist {
-  const list = Arkham.deckPlayList(deck)
+  const list = deck.list
   return {
     id: deck.id,
     name: deck.name,
@@ -247,9 +227,8 @@ async function addDeck(d: Arkham.Deck) {
   // back into the existing-deck list to hunt for what they just made (a filter or search
   // could even be hiding it). Reset the pool state up front instead of waiting on the
   // currentDeckList watcher -- it flushes after this function, so a pool left selected on a
-  // PREVIOUS deck would otherwise be applied to this one. Same for the overlay.
+  // PREVIOUS deck would otherwise be applied to this one.
   resetWeaknessPoolFromDeck()
-  resetOverlayFromDeck()
   await choose()
 }
 
@@ -277,17 +256,13 @@ function deckUsedThisCampaign(deckList: SelectableDeckList): boolean {
  * carries the bare code, so neither side can be compared raw -- both resolve
  * through the card store to a name instead. */
 function investigatorIdentity(cardCode: string): string {
-  if (isCustomCardCode(cardCode)) {
-    return (customCardDef(cardCode)?.name?.title ?? bareCardCode(cardCode)).toLowerCase()
-  }
-  const code = bareCardCode(cardCode)
+  const code = cardCode.replace(/^c/, '')
   return (dbCards.getDbCard(code)?.real_name ?? code).toLowerCase()
 }
 
 function investigatorName(investigator: Investigator): string {
   const code = investigator.cardCode
-  if (isCustomCardCode(code)) return investigator.name.title
-  return dbCards.getDbCard(bareCardCode(code))?.name ?? investigator.name.title
+  return dbCards.getDbCard(code.replace(/^c/, ''))?.name ?? investigator.name.title
 }
 
 const seatedIdentities = computed(
@@ -319,14 +294,6 @@ function deckError(deckList: SelectableDeckList): string | null {
     return t('chooseDeck.alreadyPlayedThisCampaign')
   }
 
-  /* A deck built at arkham.build on one of its placeholder investigators has
-   * none of its own; the overlay is what says whose it is. Asked of the play
-   * list, so the error goes the moment one is laid over. The server refuses the
-   * same deck -- the engine has no investigator to build from it. */
-  if (isArkhamBuildPlaceholder(deckInvestigatorCode(deckList))) {
-    return t('chooseDeck.placeholderInvestigator')
-  }
-
   const chosenInvestigatorCodes = Object.values(props.game.investigators).map((i) => i.cardCode)
   const restrictionError = deckRestrictionError(props.game.scenario?.id, deckList, chosenInvestigatorCodes, {
     campaignId: props.game.campaign?.id,
@@ -353,7 +320,7 @@ const error = computed(() => {
   }
 
   const deck = decks.value.find((d) => d.id === deckId.value)
-  return deck ? deckError(Arkham.deckPlayList(deck)) : null
+  return deck ? deckError(deck.list) : null
 })
 
 const unsavedDeckError = computed(() => {
@@ -370,76 +337,18 @@ fetchDecks().then((result) => {
   ready.value = true;
 })
 
-const settings = useSettings()
-const { customCardsEnabled } = storeToRefs(settings)
-
-// A deck already laid over with your cards needs them resolvable to draw its row.
-if (customCardsEnabled.value) loadLibrary()
-
-/* Applies to this game only: it rides along with the answer rather than being
- * saved onto the deck.
- *
- * An overlay is built against one deck's slots -- the signatures it takes out
- * are that deck's -- so it belongs to that deck and nothing else.
- * `overlayFor` is what says which, and everything reading `overlay` checks it. */
-const overlay = ref<DeckOverlay | null>(null)
-const overlayFor = ref<string | null>(null)
-const overlayOpen = ref(false)
-
-function resetOverlayFromDeck() {
-  overlay.value = null
-  overlayFor.value = null
-  overlayOpen.value = false
-}
-
-/* The overlay of the deck currently selected, or nothing. */
-const selectedOverlay = computed(() =>
-  overlayFor.value !== null && overlayFor.value === deckId.value ? overlay.value : null
-)
-
-async function toggleOverlayForDeck(deck: Arkham.Deck) {
-  if (deckId.value === deck.id) {
-    overlayOpen.value = !overlayOpen.value
-    overlayFor.value = deck.id
-    return
-  }
-
-  deckId.value = deck.id
-  // The reset watcher flushes on the deck change; opening before it does would
-  // close the panel this click is opening.
-  await nextTick()
-  overlayFor.value = deck.id
-  overlayOpen.value = true
-}
-
-// Same trigger as the weakness pool: a deck change drops what was built for the
-// deck before it.
-watch(currentDeckList, resetOverlayFromDeck)
-
-const overlaySummary = computed(() => {
-  const o = selectedOverlay.value
-  if (!o) return t('deckOverlay.none')
-  const parts: string[] = []
-  if (o.investigator) parts.push(t('deckOverlay.investigator'))
-  const cards =
-    Object.keys(o.swaps).length + Object.keys(o.add).length + Object.keys(o.remove).length
-  if (cards) parts.push(t('deckOverlay.cardCount', cards))
-  return parts.join(', ') || t('deckOverlay.none')
-})
-
 const emit = defineEmits(['choose'])
 
 const chooseChoice = (idx: number) => emit('choose', idx)
 
 async function choose() {
-  if (!await customWeaknessSave) return
   if (unsavedDeckList.value && chooseDeckList && unsavedDeckError.value === null) {
     await chooseDeckList(deckListWithWeaknessPool(unsavedDeckList.value))
   } else if (deckId.value && error.value === null) {
     if (weaknessPoolTouched.value && chooseDeckList && selectedDeck.value) {
       await chooseDeckList(deckListWithWeaknessPool(deckToArkhamDbDecklist(selectedDeck.value)))
     } else if (chooseDeck) {
-      await chooseDeck(deckId.value, selectedOverlay.value)
+      await chooseDeck(deckId.value)
     }
   }
 }
@@ -617,29 +526,12 @@ const needsReply = computed(() => {
                         <span v-if="deckTaboo(deck)" class="deck-item-taboo">
                           <font-awesome-icon icon="book" /> {{ deckTaboo(deck) }}
                         </span>
-                        <span
-                          v-if="deckHasOverlay(deck)"
-                          class="deck-item-overlaid"
-                          :title="t('deckOverlay.tooltip')"
-                        >
-                          <font-awesome-icon icon="layer-group" /> {{ t('deckOverlay.title') }}
-                        </span>
                         <span v-if="deckId === deck.id && error" class="deck-item-error">{{ error }}</span>
                       </div>
                       <button
-                        v-if="customCardsEnabled && hasLibraryCards"
-                        type="button"
-                        class="deck-item-overlay"
-                        :class="{ active: overlayFor === deck.id && overlay }"
-                        :title="t('deckOverlay.summary', { summary: overlaySummary })"
-                        @click.stop.prevent="toggleOverlayForDeck(deck)"
-                      >
-                        <font-awesome-icon icon="layer-group" />
-                      </button>
-                      <button
                         type="button"
                         class="deck-item-weakness-button"
-                        :class="{ active: deckId === deck.id && (weaknessPoolOpen || selectedWeaknessPool.length > 0 || playerCustomWeaknessPool[0]) }"
+                        :class="{ active: deckId === deck.id && (weaknessPoolOpen || selectedWeaknessPool.length > 0) }"
                         v-tooltip="$t('chooseDeck.randomBasicWeaknessPoolTooltip')"
                         :aria-label="$t('chooseDeck.randomBasicWeaknessPoolTooltip')"
                         @click.stop.prevent="toggleWeaknessPoolForDeck(deck)"
@@ -649,16 +541,6 @@ const needsReply = computed(() => {
                       <button class="deck-item-use" :disabled="deckUnavailable(deck.list)" @click.stop.prevent="selectAndChoose(deck)" :title="$t('chooseDeck.useThisDeck')">
                         <font-awesome-icon icon="chevron-right" />
                       </button>
-                      <div v-if="overlayFor === deck.id && overlayOpen" class="weakness-pool-panel deck-item-weakness-pool" @click.stop>
-                        <div class="weakness-pool-heading">
-                          <span>{{ t('deckOverlay.title') }}</span>
-                          <span class="weakness-pool-summary">{{ overlaySummary }}</span>
-                        </div>
-                        <p class="weakness-pool-help">
-                          {{ t('chooseDeck.overlayHelp') }}
-                        </p>
-                        <OverlayEditor v-model="overlay" :slots="deck.list.slots" :investigator="deck.list.investigator_code" />
-                      </div>
                       <div v-if="deckId === deck.id && weaknessPoolOpen" class="weakness-pool-panel deck-item-weakness-pool" @click.stop>
                         <div class="weakness-pool-heading">
                           <span>{{ t('chooseDeck.weaknessPool') }}</span>
@@ -677,7 +559,6 @@ const needsReply = computed(() => {
                             <span>{{ t(option.label) }}</span>
                           </label>
                         </div>
-                        <CustomWeaknessPool v-if="customCardsEnabled" :game="game" :playerId="playerId" @saving="trackCustomWeaknessSave" />
                       </div>
                     </div>
                   </template>
@@ -715,7 +596,6 @@ const needsReply = computed(() => {
                             <span>{{ t(option.label) }}</span>
                           </label>
                         </div>
-                        <CustomWeaknessPool v-if="customCardsEnabled" :game="game" :playerId="playerId" @saving="trackCustomWeaknessSave" />
                       </div>
                     </div>
                     <button type="submit" class="primary-action" :disabled="!!unsavedDeckError">{{$t('create.choose')}}</button>
@@ -1249,14 +1129,6 @@ const needsReply = computed(() => {
   letter-spacing: 0.04em;
 }
 
-.deck-item-overlaid {
-  color: var(--spooky-green);
-  font-size: 0.72em;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
 .deck-item-error {
   font-size: 0.75em;
   color: #ff8080;
@@ -1264,7 +1136,6 @@ const needsReply = computed(() => {
   letter-spacing: 0.04em;
 }
 
-.deck-item-overlay,
 .deck-item-use,
 .deck-item-weakness-button {
   flex-shrink: 0;
@@ -1299,13 +1170,6 @@ const needsReply = computed(() => {
   &:hover {
     background: rgba(110, 134, 64, 1);
   }
-}
-
-/* Lit only on the deck the pending overlay was built for, so it is clear which
-   row it belongs to. */
-.deck-item-overlay.active {
-  background: rgba(235, 235, 235, 0.30);
-  color: white;
 }
 
 .deck-item-weakness-button {
@@ -1375,13 +1239,6 @@ const needsReply = computed(() => {
   }
 }
 
-.weakness-pool-panel .custom-weakness-pool {
-  margin: 8px 12px 0;
-  --weakness-pool-surface: color-mix(in srgb, currentColor 4%, transparent);
-  --weakness-pool-border: color-mix(in srgb, currentColor 20%, transparent);
-  --weakness-pool-text: currentColor;
-}
-
 .weakness-pool-panel {
   margin-top: 10px;
   border: 1px solid rgba(255,255,255,0.09);
@@ -1395,13 +1252,6 @@ const needsReply = computed(() => {
   margin-top: 0;
   cursor: default;
   padding: 0 12px 12px;
-}
-
-/* OverlayEditor is also used in the deck page and campaign roster. Keep its
- * contents off the panel edge here, where the heading/help have their own
- * padding. */
-.deck-item-weakness-pool :deep(.overlay-editor) {
-  padding: 0;
 }
 
 .weakness-pool-toggle {

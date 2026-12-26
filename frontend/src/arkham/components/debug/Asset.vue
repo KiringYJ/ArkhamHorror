@@ -18,7 +18,6 @@ import * as Arkham from '@/arkham/types/Asset';
 import {isUse} from '@/arkham/types/Token';
 import { useDbCardStore } from '@/stores/dbCards'
 import { useCardStore } from '@/stores/cards'
-import { isCustomCardCode } from '@/arkham/customCards'
 import { useEscape } from '@/composable/escape'
 
 const { t } = useI18n()
@@ -34,12 +33,10 @@ useEscape(() => emit('close'))
 const placeTokens = ref(false);
 const setModifiers = ref(false);
 const inspectSpiritDeck = ref(false);
-const placeTokenType = ref<Token>(
-  (Object.
-    entries(props.asset.tokens).
-    filter(([k, v]) => isUse(k) && (v ?? 0) > 0)[0] ?? [])[0]
-  ?? "Evidence"
-);
+const uses = computed(() => (Object.keys(props.asset.tokens) as Token[])
+  .filter(key => isUse(key) && (props.asset.tokens[key] ?? 0) > 0)
+  .map(key => [key, props.asset.tokens[key]] as const))
+const placeTokenType = ref<Token>(uses.value[0]?.[0] ?? 'Evidence')
 
 const isNumber = (value: unknown): value is number => typeof value === 'number';
 const anyTokens = computed(() => Object.values(props.asset.tokens).some(t => isNumber(t) && t > 0))
@@ -78,7 +75,6 @@ const debug = useDebug()
 const dbCardStore = useDbCardStore()
 const doom = computed(() => props.asset.tokens[TokenType.Doom])
 const clues = computed(() => props.asset.tokens[TokenType.Clue])
-const uses = computed(() => Object.entries(props.asset.tokens).filter(([k, v]) => isUse(k) && (v ?? 0) > 0))
 const formatUse = (k: string) => k.replace(/([a-z])([A-Z])/g, '$1 $2')
 const damage = computed(() => props.asset.tokens[TokenType.Damage])
 const horror = computed(() => props.asset.tokens[TokenType.Horror])
@@ -196,14 +192,6 @@ const hasPool = computed(() => {
         <button v-if="canFlip" @click="debug.send(game.id, {tag: 'Flip', contents: [flipInvestigator, { tag: 'GameSource' }, { tag: 'AssetTarget', contents: id}]})">{{ $t('debug.asset.flip') }}</button>
         <button v-if="asset.spiritDeck" @click="inspectSpiritDeck = true">{{ $t('debugUi.spirit.inspect') }}</button>
         <button v-if="slots.length > 0" @click="showSlots = true">{{ $t('debug.asset.showSlots') }}</button>
-        <router-link
-          v-if="isCustomCardCode(cardCode)"
-          :to="{ name: 'CardBuilder', query: { card: cardCode } }"
-          target="_blank"
-          class="edit-custom-card"
-        >
-          {{ $t('debugUi.spirit.edit') }}
-        </router-link>
         <button @click="setModifiers = true">{{ $t('debug.common.modifiers') }}</button>
       </div>
       <!-- Under the buttons, beside the card, rather than below the whole

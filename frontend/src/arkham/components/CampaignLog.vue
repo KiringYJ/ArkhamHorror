@@ -3,7 +3,7 @@ import * as Arkham from '@/arkham/types/Game'
 import { LogContents, LogKey, formatKey, homebrewScopeFromCampaignId, logContentsDecoder, logKeyTitle } from '@/arkham/types/Log'
 import { toCapitalizedWords, formatContent } from '@/arkham/helpers'
 import { cardArt } from '@/arkham/cardImages'
-import { hasEngineCardDef } from '@/arkham/customCards'
+import { hasEngineCardDef } from '@/arkham/cardDetails'
 import { computed, ref, onMounted, onUnmounted, watch, type Component } from 'vue'
 import { fetchAchievements, fetchCard, fetchGameAchievements } from '@/arkham/api'
 import type { Achievement } from '@/arkham/types/Achievement'
@@ -275,7 +275,7 @@ const remembered = computed(() => {
     /* A homebrew key names its own campaign scope (`circusExMortis.AViceForOpulence`),
      * so it reads from the campaign rather than from whichever scenario is showing --
      * the same split `formatKey` makes for the campaign log. A key written without one
-     * (a custom card's, say) falls back to the campaign whose log we are rendering. */
+     * falls back to the campaign whose log we are rendering. */
     if (record.tag === 'HomebrewRemembered' && record.homebrewKey) {
       const [scope, key] = record.homebrewKey.split('.', 2)
       const path = key
@@ -861,8 +861,6 @@ watch([recordedSets, selectedTitle, investigators], loadMissingCards)
 
 // --- Display helpers ------------------------------------------------------------
 
-/* A log key path as a title. A custom card's homebrew key has no locale entry, so
- * a bare `t` would print the path. */
 const logTitle = (path: string) => logKeyTitle(path, t)
 
 const isSeal = (key: string): boolean =>
@@ -917,7 +915,7 @@ const displayRecordValue = (key: string, value: any): string => {
 
   /* A `SomeRecorded` names its own recordable type, so an entry that is not a card
    * code says so and must not be looked up as one -- that is what put "unknown" on
-   * screen for every trait a custom card recorded. Below the per-key branches, so a
+   * screen for recorded traits. Below the per-key branches, so a
    * key with a locale entry keeps it -- a memory is a `RecordableMemory`, and the
    * generic path printed "AMeeting With Thomas Dawson". */
   const recordType = recordableType(value)

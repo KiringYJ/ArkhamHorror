@@ -1,7 +1,6 @@
 <script lang="ts" setup>
 import { ref, computed, Ref } from 'vue';
 import { useUserStore } from '@/stores/user';
-import { useCardStore } from '@/stores/cards';
 import { useRouter } from 'vue-router';
 import { deleteEvent, deleteGame, fetchGames, fetchEvents, fetchNotifications, fetchSpectatableGameActivity } from '@/arkham/api';
 import { cullGameLocalStorage, removeGameLocalStorage } from '@/arkham/localStorage';
@@ -20,7 +19,6 @@ import { useI18n } from 'vue-i18n';
 const { t } = useI18n()
 const router = useRouter()
 const store = useUserStore()
-const cardStore = useCardStore()
 const { currentUser } = storeToRefs(store)
 const games: Ref<GameDetails[]> = ref([])
 const brokenGames: Ref<BrokenGameDetails[]> = ref([])
@@ -74,14 +72,6 @@ fetchGames().then((result) => {
   const availableGames = result.filter((g) => g.tag === 'game') as GameDetails[]
   cullGameLocalStorage(availableGames)
   games.value = availableGames
-  /* One request for every custom investigator on the page, rather than each row
-   * buying the whole of its game's card set to read a portrait off it. */
-  cardStore.ensureCustomCardPortraits(
-    availableGames.flatMap((game) => [
-      ...game.investigators.map((investigator) => investigator.id),
-      ...Object.values(game.otherInvestigators).map((investigator) => investigator.id),
-    ]),
-  )
   // Only dev builds get the broken-game rows: in production an unloadable game
   // is noise a player cannot act on beyond deleting it.
   brokenGames.value = isDevBuild() ? (result.filter((g) => g.tag === 'error') as BrokenGameDetails[]) : []

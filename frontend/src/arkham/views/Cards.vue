@@ -12,12 +12,9 @@ import sets from '@/arkham/data/sets.json'
 import cycles from '@/arkham/data/cycles.json'
 import { shallowRef } from 'vue';
 import { useDbCardStore, ArkhamDBCard } from '@/stores/dbCards'
-import { storeToRefs } from 'pinia'
 import { filterDisplayable, isDevBuild } from '@/arkham/displayRules'
 import { homebrewCampaigns, homebrewCampaignScope, homebrewStandaloneScenarios } from '@/arkham/homebrewData'
-import { useSettings } from '@/stores/settings'
 import { useUserStore } from '@/stores/user'
-import { byPrintedNumber, hasLibraryCards, libraryCards, librarySets, loadLibrary } from '@/arkham/customCardLibrary'
 import { campaignSetIcon, isTypingTarget, scenarioSetIcon } from '@/arkham/helpers'
 import { cardGroupKey, groupCards } from '@/arkham/cardDetails'
 
@@ -30,22 +27,12 @@ enum View {
 
 const CHAPTER_2_CYCLES = new Set([12, 13, 61, 73])
 
-/* The third chapter: cards that aren't printed cards. Two groups of them --
- * the homebrew campaigns this build ships, and the cards you built yourself --
- * each a cycle of its own, neither with a cycle number to take. The chapter is
- * still ?chapter=-1, as it was when homebrew was the only thing in it. */
 const EXTRAS_CHAPTER = -1
 const HOMEBREW_CYCLE = -1
-const CUSTOM_CYCLE = -2
 const HOMEBREW_SET_PREFIX = 'homebrew-'
-const CUSTOM_SET_PREFIX = 'custom-'
-// A group is filtered by its own name ('homebrew', 'custom'); one set within it
-// by that name plus its id.
 const isExtraSetFilter = (set: string | null) =>
   set === 'homebrew' ||
-  set === 'custom' ||
-  (set?.startsWith(HOMEBREW_SET_PREFIX) ?? false) ||
-  (set?.startsWith(CUSTOM_SET_PREFIX) ?? false)
+  (set?.startsWith(HOMEBREW_SET_PREFIX) ?? false)
 
 const dev = isDevBuild()
 // Homebrew is gated the same way as on the new-campaign screen: beta users see
@@ -68,8 +55,6 @@ const homebrewBoxes: { id: string; name: string; icon: string }[] = [
     icon: scenarioSetIcon(scenario.id),
   })),
 ].sort((a, b) => a.name.localeCompare(b.name))
-const { customCardsEnabled } = storeToRefs(useSettings())
-if (customCardsEnabled.value) loadLibrary()
 
 const SET_FONT_CHARS: Record<string, string> = {
   // CHAPTER 1
@@ -148,7 +133,7 @@ const query = ref<string>(queryText)
 const view = ref(route.query.view? toView(route.query.view) : View.List)
 const routeChapter = route.query.chapter ? parseInt(route.query.chapter.toString()) : 1
 const activeChapter = ref<number>(
-  routeChapter === EXTRAS_CHAPTER && !homebrewBoxes.length && !customCardsEnabled.value ? 1 : routeChapter,
+  routeChapter === EXTRAS_CHAPTER && !homebrewBoxes.length ? 1 : routeChapter,
 )
 
 // Pressing `f` flips every card currently shown in image view. CardImage picks
@@ -304,12 +289,9 @@ interface CardSet {
   max: number
   code: string
   cycle: number
-  // A homebrew box's cards, or a set from your own card library, rather than a
-  // printed set. A homebrew box brings its own icon, since where that lives
-  // differs between a campaign and a standalone scenario.
+  // Homebrew campaigns and standalone scenarios supply their own icons.
   homebrew?: boolean
   iconSrc?: string
-  custom?: boolean
   // Show every card code in [min, max] in image view, greying out the ones the
   // engine hasn't implemented yet. For sets still being built out.
   previewUnimplemented?: boolean
@@ -353,67 +335,18 @@ const homebrewSets: CardSet[] = homebrewBoxes.map((box) => ({
 const allCycles: CardCycle[] = homebrewSets.length ? [...cycles, homebrewCycle] : cycles
 const allSets: CardSet[] = [...(sets as CardSet[]), ...homebrewSets]
 
-const customCycle: CardCycle = { name: 'Custom', cycle: CUSTOM_CYCLE, code: 'custom' }
-
-/* Your own cards, grouped the way the library groups them: one nav entry per
- * set that has something in it. They are kept out of `allSets` because nothing
- * about a printed set applies to them -- no code range, no expected total, and
- * they come and go while the page is open. */
-const customCardEntries = computed(() => {
-  if (!customCardsEnabled.value) return []
-  const setOrder = new Map(librarySets().map((set, index) => [set.id, index]))
-  return libraryCards().sort(
-    (a, b) => (setOrder.get(a.setId) ?? 0) - (setOrder.get(b.setId) ?? 0) || byPrintedNumber(a, b),
-  )
-})
-
-const customCards = computed(() => customCardEntries.value.map((entry) => entry.def))
-
-const customSetCode = (setId: string) => `${CUSTOM_SET_PREFIX}${setId.toLowerCase()}`
-
-// The set filter is read out of the query string lowercased, so the codes it is
-// compared against are lowercased when they are made.
-const customSetCodeByCard = computed(() => {
-  const map = new Map<string, string>()
-  for (const entry of customCardEntries.value) map.set(entry.def.cardCode, customSetCode(entry.setId))
-  return map
-})
-
-const customSets = computed<CardSet[]>(() => {
-  const populated = new Set(customCardEntries.value.map((entry) => entry.setId))
-  return librarySets()
-    .filter((set) => populated.has(set.id))
-    .map((set) => ({
-      name: set.name,
-      min: 0,
-      max: 0,
-      code: customSetCode(set.id),
-      cycle: CUSTOM_CYCLE,
-      custom: true,
-    }))
-})
-
-const showCustomCards = computed(() => customCardsEnabled.value && hasLibraryCards.value)
-
 /* What the third chapter lists: a group heading per cycle with its sets under
  * it, the same shape the printed chapters use. */
 const extraGroups = computed(() => {
   const groups: { cycle: CardCycle; sets: CardSet[] }[] = []
   if (homebrewSets.length > 0) groups.push({ cycle: homebrewCycle, sets: homebrewSets })
-  if (showCustomCards.value) groups.push({ cycle: customCycle, sets: customSets.value })
   return groups
 })
 
 const showExtrasChapter = computed(() => extraGroups.value.length > 0)
 
-// Named for what is in it. A build with homebrew leads with that; a player who
-// only has cards of their own sees the chapter called what it holds for them.
-const extrasLabel = computed(() => homebrewSets.length > 0 ? t('cardsView.homebrew') : t('cardsView.custom'))
-
-// Preserve set codes in filters and user-assigned names in custom sets.
 const cycleName = (cycle: CardCycle) => t(`cardsView.cycleNames.${cycle.code}`, cycle.name)
 const setName = (set: CardSet) => {
-  if (set.custom) return set.name
   const key = set.homebrew
     ? `${homebrewCampaignScope(set.code.slice(HOMEBREW_SET_PREFIX.length))}.name`
     : `cardsView.packNames.${set.code}`
@@ -470,7 +403,7 @@ watch(() => activeChapter.value, (newChapter) => {
 // The card database can finish loading after the engine definitions. Localize
 // the displayed rows reactively, keeping the original search and cache data.
 const displayCard = (card: Arkham.CardDef): Arkham.CardDef => {
-  if (locale.value === 'en' || customSetCodeByCard.value.has(card.cardCode)) return card
+  if (locale.value === 'en') return card
   const match = store.getDbCard(dbArt(card))
   if (!match) return card
   const factions = [match.faction_name, match.faction2_name, match.faction3_name]
@@ -478,7 +411,7 @@ const displayCard = (card: Arkham.CardDef): Arkham.CardDef => {
     ...card,
     name: { ...card.name, title: match.name, subtitle: match.subname || card.name.subtitle },
     classSymbols: card.classSymbols.map((symbol, i) => te(`classes.${symbol.toLowerCase()}`) ? symbol : factions[i] || symbol),
-    cardType: te(`customCardSets.types.${card.cardType}`) ? card.cardType : match.type_name || card.cardType,
+    cardType: te(`cardsList.types.${card.cardType}`) ? card.cardType : match.type_name || card.cardType,
     cardTraits: match.traits ? match.traits.split('.').map(trait => trait.trim()).filter(Boolean) : card.cardTraits,
   }
 }
@@ -487,24 +420,18 @@ const chapter1Cycles = computed(() => allCycles.filter((c) => !CHAPTER_2_CYCLES.
 const chapter2Cycles = computed(() => allCycles.filter((c) => CHAPTER_2_CYCLES.has(c.cycle)))
 const displayedCycles = computed(() => activeChapter.value === 2 ? chapter2Cycles.value : chapter1Cycles.value)
 
-// Everything the browser can show: the printed cards, plus your own.
-const browsableCards = computed(() => {
-  const official = allCards.value ?? []
-  return customCards.value.length > 0 ? [...official, ...customCards.value] : official
-})
 
 const cardSearchIndex = computed(() => {
   const index = new Map<string, CardSearchIndex>()
 
-  for (const card of browsableCards.value) {
-    const customCode = customSetCodeByCard.value.get(card.cardCode)
-    const set = customCode ? undefined : findCardSetByArt(card.art)
-    const match: ArkhamDBCard | null = customCode ? null : store.getDbCard(dbArt(card))
+  for (const card of (allCards.value ?? [])) {
+    const set = findCardSetByArt(card.art)
+    const match: ArkhamDBCard | null = store.getDbCard(dbArt(card))
 
     index.set(card.cardCode, {
       set,
-      setCode: customCode ?? set?.code,
-      cycle: customCode ? CUSTOM_CYCLE : set?.cycle,
+      setCode: set?.code,
+      cycle: set?.cycle,
       namesLower: [cardName(card), match?.name, match?.real_name]
         .filter((name): name is string => !!name)
         .map((name) => name.toLowerCase()),
@@ -531,7 +458,7 @@ const filteredCardsIgnoringPool = computed(() => {
   const codeText = textLower.map((t) => `c${t}`)
   const index = cardSearchIndex.value
 
-  return browsableCards.value.filter((c) => {
+  return (allCards.value ?? []).filter((c) => {
     if (c.cardCode === "cx05184") return false
 
     const meta = index.get(c.cardCode)
@@ -540,8 +467,6 @@ const filteredCardsIgnoringPool = computed(() => {
     if (cycle && meta.cycle !== cycle) return false
     if (set === 'homebrew') {
       if (meta.cycle !== HOMEBREW_CYCLE) return false
-    } else if (set === 'custom') {
-      if (meta.cycle !== CUSTOM_CYCLE) return false
     } else if (set && meta.setCode !== set) return false
 
     if (classSet && !meta.classSymbolsLower.some((cs) => classSet.has(cs))) return false
@@ -883,15 +808,15 @@ const stepCard = (delta: number) => {
         <label for="chapter-2">{{ t('cardsView.chapter2') }}</label>
         <template v-if="showExtrasChapter">
           <input type="radio" :checked="activeChapter === EXTRAS_CHAPTER" id="chapter-extras" @change="activeChapter = EXTRAS_CHAPTER" />
-          <label for="chapter-extras">{{ extrasLabel }}</label>
+          <label for="chapter-extras">{{ t('cardsView.homebrew') }}</label>
         </template>
       </div>
       <nav class="cycles">
         <ol v-if="activeChapter === EXTRAS_CHAPTER && showExtrasChapter">
           <li v-for="group in extraGroups" :key="group.cycle.code">
             <div :class="['nav-row', 'nav-row--cycle', { active: filter.set === group.cycle.code }]">
-              <font-awesome-icon class="set-icon-glyph" :icon="group.cycle.code === 'custom' ? 'flask' : 'wrench'" />
-              <a href="#" @click.prevent="setExtraGroup(group.cycle)">{{ group.cycle.code === 'custom' ? t('cardsView.custom') : t('cardsView.homebrew') }}</a>
+              <font-awesome-icon class="set-icon-glyph" icon="wrench" />
+              <a href="#" @click.prevent="setExtraGroup(group.cycle)">{{ t('cardsView.homebrew') }}</a>
             </div>
             <ol class="set-list">
               <li v-for="set in group.sets" :key="set.code">

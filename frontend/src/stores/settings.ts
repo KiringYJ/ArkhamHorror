@@ -40,10 +40,6 @@ const DRAW_SPOTLIGHT_KEY = 'arkhamDrawSpotlight'
 // down without changing what every other game does.
 const DRAW_SPOTLIGHT_SETTING = 'drawSpotlight'
 
-// Cards you build yourself. Experimental: a custom card is only ever as correct
-// as the def behind it, and the builder can express things the engine will
-// happily run but no printed card would ever do.
-const CUSTOM_CARDS_KEY = 'arkhamCustomCardsEnabled'
 const INLINE_MODALS_KEY = 'arkhamInlineModals'
 
 /* Never trust what comes back out of localStorage: it survives a rename, and a
@@ -81,7 +77,6 @@ export const useSettings = defineStore("settings", () => {
   const epicMultiplayerStored = ref(localStorage.getItem(EPIC_MULTIPLAYER_KEY) === 'true')
   const epicMultiplayerEnabled = computed(() => isDevBuild() && epicMultiplayerStored.value)
 
-  const customCardsEnabled = ref(localStorage.getItem(CUSTOM_CARDS_KEY) === 'true')
   // Keep modal-heavy interactions in the document flow for small screens. This
   // is global because it is a browser/UI preference, not game state.
   const inlineModals = ref(localStorage.getItem(INLINE_MODALS_KEY) === 'true')
@@ -89,11 +84,6 @@ export const useSettings = defineStore("settings", () => {
   function setInlineModals(enabled: boolean) {
     inlineModals.value = enabled
     localStorage.setItem(INLINE_MODALS_KEY, String(enabled))
-  }
-
-  function setCustomCardsEnabled(enabled: boolean) {
-    customCardsEnabled.value = enabled
-    localStorage.setItem(CUSTOM_CARDS_KEY, String(enabled))
   }
 
   function setEpicMultiplayerEnabled(enabled: boolean) {
@@ -224,8 +214,6 @@ export const useSettings = defineStore("settings", () => {
     setExtraAnimationsOverride,
     hideInertCards,
     setHideInertCards,
-    customCardsEnabled,
-    setCustomCardsEnabled,
     inlineModals,
     setInlineModals,
     drawSpotlight,

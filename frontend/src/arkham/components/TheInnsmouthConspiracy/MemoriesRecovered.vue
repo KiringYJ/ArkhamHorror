@@ -47,7 +47,6 @@ const entries = computed<Entry[]>(() => {
   const known: Entry[] = MEMORIES.map((id) => ({ id }))
   if (props.campaignId === ':return-to-the-innsmouth-conspiracy') known.push(...RETURN_TO_MEMORIES)
   const ids = new Set(known.map((e) => e.id))
-  // Anything else already in the set (a custom card's memory) still gets a row.
   const extra = [...recovered.value].filter((id) => !ids.has(id)).map((id) => ({ id }))
   const all = [...known, ...extra]
   return canDebug.value ? all : all.filter((e) => recovered.value.has(e.id))
