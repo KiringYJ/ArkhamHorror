@@ -87,7 +87,7 @@
   "doNotAddCardsToHand": "不將任何卡牌加入手牌",
   "doNotAddStartingCard": "不將起始卡牌加入手牌",
   "doNotAddToHand": "不加入手牌",
-  "doNotApplyDamageToConcealed": "不對隱蔽卡應用傷害",
+  "doNotApplyDamageToConcealed": "不以這次傷害揭露隱匿卡。",
   "doNotChooseOtherLocation": "不選擇其他地點",
   "doNotChooseDifferentLocation": "不選擇不同的地點",
   "doNotCommitAnyCards": "不投入任何卡牌",
@@ -104,7 +104,7 @@
   "doNotHeal": "不治癒",
   "doNotIgnore": "不忽略",
   "doNotIgnoreEffect": "不忽略效果",
-  "doNotExposeConcealed": "不揭露隱蔽卡牌",
+  "doNotExposeConcealed": "不揭露隱匿卡",
   "doNotModify": "不修改",
   "doNotMove": "不移動",
   "doNotMoveEnemy": "不移動敵人",
@@ -114,7 +114,7 @@
   "doNotTriggerAbility": "不觸發能力",
   "doNotUseAbility": "不使用能力",
   "doNotRemoveLeyline": "不移除地脈",
-  "exposeConcealed": "揭示隱蔽卡牌",
+  "exposeConcealed": "揭露隱匿卡",
   "removeLeyline": "移除地脈",
   "doNotMoveAnInsight": "不移動1個洞察",
   "doNotMoveAnyDamageHorror": "不移動任何傷害和/或恐懼",
@@ -175,7 +175,7 @@
   "events": "事件",
   "exile": "放逐",
   "exileNameToAutoSucceed": "放逐{name}以自動成功",
-  "exposeConcealedCard": "揭露隱蔽卡牌",
+  "exposeConcealedCard": "揭露隱匿卡",
   "fight": "攻擊",
   "flipThisOver": "翻至反面",
   "flipThisBackOver": "翻至正面",
@@ -279,9 +279,9 @@
   "removeAgendaDoom": "從當前密謀上移除1個毀滅標記 | 從當前密謀上移除{count}個毀滅標記",
   "removeDoom": "移除1個毀滅標記 | 移除{count}毀滅標記",
   "removeDoomFromPlayerCard": "從你所在地點的一張玩家卡牌上移除1個毀滅標記",
-  "removeTokenForRemainderOfCampaign": "選擇要從混亂袋中移除直到劇本結束的標記",
-  "passByLess": "通過時少於1點 | 通過時少於{count}點",
-  "passByMore": "通過時高於1點 | 通過時高於{count}點",
+  "removeTokenForRemainderOfCampaign": "選擇要從混亂袋中移除的標記，直到本次戰役結束。",
+  "passByLess": "將檢定成功時超過難度的點數減少 1 點 | 將檢定成功時超過難度的點數減少 {count} 點",
+  "passByMore": "將檢定成功時超過難度的點數增加 1 點 | 將檢定成功時超過難度的點數增加 {count} 點",
   "putBackInAnyOrder": "以任意順序放回",
   "putBackOnTopInAnyOrder": "以任意順序放回頂部",
   "shuffleThemIn": "將它們洗入",
@@ -310,8 +310,8 @@
     "returnWeakness": "選擇一張要放回收藏的弱點"
   },
   "useCharge": "充能",
-  "useNewLocationShroud": "使用新地點的隱蔽值",
-  "useOriginalLocationsShroud": "使用原地點的隱蔽值",
+  "useNewLocationShroud": "使用新地點的隱藏值",
+  "useOriginalLocationsShroud": "使用原地點的隱藏值",
   "useSecret": "祕密",
   "tarotBalance": "平衡",
   "tarotChaos": "混亂",
@@ -345,7 +345,7 @@
     "action": "{count}個行動 | {count}個行動",
     "additionalAction": "額外行動",
     "addCurseTokens": "向混亂袋中加入{count}個{'{'}curse{'}'}",
-    "addCurseTokensEqualToShroud": "向混亂袋中加入與此地點隱蔽值相同數量的{'{'}curse{'}'}",
+    "addCurseTokensEqualToShroud": "向混亂袋中加入與此地點隱藏值相同數量的{'{'}curse{'}'}",
     "addCurseTokensEqualToTestDifficulty": "向混亂袋中加入與此次檢定難度相同數量的{'{'}curse{'}'}",
     "addFrostTokens": "向混亂袋中加入{count}個{'{'}frost{'}'}",
     "addToken": "向混亂袋中加入{count}個{token}",
@@ -355,11 +355,11 @@
     "calculatedResource": "花費資源",
     "chooseCard": "選擇一張卡牌",
     "revealChosenCard": "翻開一張卡牌",
-    "chooseTrait": "選擇一個特性",
+    "chooseTrait": "選擇一個屬性",
     "chooseEnemy": "選擇一個敵人",
     "clue": "花費1個線索 | 花費{count}個線索",
     "clueX": "花費X個線索",
-    "concealedX": "隱蔽X",
+    "concealedX": "隱匿 X",
     "costToEnterUnrevealed": "{inner}（進入未翻開狀態時）",
     "damage": "{count}點傷害",
     "directDamage": "{count}點直接傷害",
@@ -496,7 +496,7 @@
   "drawCardOne": "抽取1張卡牌",
   "engageAnEnemyFirst": "先與1個敵人交戰",
   "exhaust": "消耗",
-  "doNotExposeConcealedCard": "不揭露隱蔽卡牌",
+  "doNotExposeConcealedCard": "不揭露隱匿卡",
   "gainOneResource": "獲得1個資源",
   "gainTwoResources": "獲得 2 個資源",
   "gainResourcePlain": "獲得資源",
@@ -535,7 +535,7 @@
   "doNotTakeAny": "不獲取任何",
   "doNotTakeAPartner": "不帶上夥伴",
   "choosePartnerForScenario": "為本劇本選擇一名夥伴",
-  "chooseTokenToRemove": "選擇要從混亂袋中移除直到劇本結束的標記",
+  "chooseTokenToRemove": "選擇要從混亂袋中移除的標記，直到本次戰役結束。",
   "doNotTakeHealing": "不接受治癒",
   "doNotTest": "不進行檢定",
   "noLocationsFound": "未找到地點",
@@ -604,7 +604,7 @@
       "doNotExhaustEnemy": "不橫置該敵人"
     },
     "agathaCrane": {
-      "cancel": "取消此標記並從其位置抽取另一個標記，如果你這麼做，抽取1張卡牌",
+      "cancel": "取消這個標記，改抽另一個混亂標記。若如此做，抽 1 張牌。",
       "skip": "不取消此標記"
     },
     "agnesBakerParallel": {
@@ -668,10 +668,10 @@
       "place1ChargeOnArmageddon": "在哈米吉多頓上放置1充能"
     },
     "armageddon4": {
-      "placeCharge": "在哈米吉多頓上放置1充能",
+      "placeCharge": "在哈米吉多頓（4）上放置1充能",
       "dealDamageToEnemy": "對你所在地點的一個敵人造成1點傷害",
       "deal1DamageToAnEnemyAtYourLocation": "對你所在地點的一個敵人造成1點傷害",
-      "place1ChargeOnArmageddon4": "在哈米吉多頓上放置1充能"
+      "place1ChargeOnArmageddon4": "在哈米吉多頓（4）上放置1充能"
     },
     "artisticInspiration": {
       "getPlus1": "獲得+1",
@@ -728,10 +728,10 @@
     "blessedBlade": {
       "exhaustToAddBless": "橫置蒙福之刃以在混亂袋中加入1個{'{'}bless{'}'}標記",
       "exhaustForBless": "橫置蒙福之刃以在混亂袋中加入1個{'{'}bless{'}'}標記",
-      "exhaust": "橫置蒙福之刃以在混亂袋中加入1個{'{'}bless{'}'}標記 | 橫置蒙福之刃以在混亂袋中加入{count}個{'{'}bless{'}'}標記"
+      "exhaust": "橫置蒙福之刃（4）以在混亂袋中加入1個{'{'}bless{'}'}標記 | 橫置蒙福之刃（4）以在混亂袋中加入{count}個{'{'}bless{'}'}標記"
     },
     "blessedBlade4": {
-      "exhaustForBless": "橫置蒙福之刃以在混亂袋中加入1個{'{'}bless{'}'}標記 | 橫置蒙福之刃以在混亂袋中加入{'{'}count{'}'}個{'{'}bless{'}'}標記"
+      "exhaustForBless": "橫置蒙福之刃（4）以在混亂袋中加入1個{'{'}bless{'}'}標記 | 橫置蒙福之刃（4）以在混亂袋中加入{count}個{'{'}bless{'}'}標記"
     },
     "bloodRite": {
       "gainResource": "獲得1資源",
@@ -903,8 +903,8 @@
       "doNotMoveAnInsight": "不移動_洞察_事件"
     },
     "devilFriendOrFoe2": {
-      "damageConcealed": "對隱藏卡牌造成傷害",
-      "doNotDamageConcealed": "不對隱藏卡牌造成傷害"
+      "damageConcealed": "對隱匿卡造成傷害",
+      "doNotDamageConcealed": "不對隱匿卡造成傷害"
     },
     "dexterDrake": {
       "skip": "不返回支援"
@@ -929,15 +929,15 @@
       "useWillpowerInsteadOfIntellect": "使用{'{'}willpower{'}'}代替{'{'}intellect{'}'}"
     },
     "doppelganger": {
-      "moveToDoppelganger": "立即移動到二重身附屬地點",
+      "moveToDoppelganger": "立即移動到「分身戲法」所疊加的地點。",
       "evadeEnemy": "躲避敵人"
     },
     "doppelganger1": {
-      "moveToLocationOfDoppelganger": "移動到分身者所在的地點",
+      "moveToLocationOfDoppelganger": "立即移動到「分身戲法」所疊加的地點。",
       "evadeEnemy": "躲避敵人"
     },
     "doubleDown2": {
-      "spendResources": "在翻倍下注上花費資源"
+      "spendResources": "為「雙倍下注」花費資源。"
     },
     "dowsingRod": {
       "exhaustForBoost": "橫置尋龍尺並在上面放置1個毀滅標記，以移動到一個連接地點",
@@ -971,7 +971,7 @@
       "evade": "如果該敵人非_精英_，自動躲避它"
     },
     "eldritchBrand5": {
-      "chooseCard": "選擇用於烙刻的法術"
+      "chooseCard": "為「悚異烙印」（5）選擇牌組中的一張非專屬法術支援卡。"
     },
     "eldritchSophist": {
       "moveCharge": "移動1充能",
@@ -990,7 +990,7 @@
       "runOutOfCards": "你的手牌用盡了。",
       "dealtDamageOrHorror": "你受到了傷害或恐懼。",
       "discardTreacheryOrEnemy": "你從場上棄掉了一張詭計或敵人。",
-      "enterLocationWithShroud3": "你進入了隱蔽值為3或更高的地點。"
+      "enterLocationWithShroud3": "你進入了隱藏值為3或更高的地點。"
     },
     "encephalonSignal": {
       "damage": "對你所在地點的1位調查員或_類人_敵人造成2點傷害"
@@ -1017,15 +1017,15 @@
       "place1ChargeOnEyeOfChaos": "在混亂之眼上放置1充能"
     },
     "eyeOfChaos4": {
-      "placeCharge": "在混亂之眼上放置1充能",
+      "placeCharge": "在混亂之眼（4）上放置1充能",
       "discover1CluesAtAConnectingLocation": "發現連接地點的1個線索",
-      "place1ChargeOnEyeOfChaos4": "在混亂之眼上放置1充能"
+      "place1ChargeOnEyeOfChaos4": "在混亂之眼（4）上放置1充能"
     },
     "eyeOfTheDjinnVesselOfGoodAndEvil2": {
       "gainedAction": "從迪精之眼獲得額外一次行動"
     },
     "fakeCredentials": {
-      "discardFakeCredentials": "棄掉假證",
+      "discardFakeCredentials": "棄掉「假證件」。",
       "theChosenEnemyAttacksYou": "所選敵人攻擊你"
     },
     "falseSurrender": {
@@ -1075,12 +1075,12 @@
       "doNotDiscardForbiddenTome": "不棄掉禁忌之書"
     },
     "fortyFiveThompsonRogue3": {
-      "doNotDamageAnyEnemies": "不對另一個敵人造成傷害"
+      "doNotDamageAnyEnemies": "不對任何敵人造成傷害。"
     },
     "friendsInLowPlaces": {
-      "doNotSpend": "_跳過狐朋狗友基礎效果_：不將任何符合_特性_的卡加入你的手牌",
-      "swiftSkip": "_跳過快快動手_：不打出剛加入手牌的卡牌",
-      "versatileSkip": "_跳過多才多藝_：不將任何兩個_特性_都有的卡加入你的手牌"
+      "doNotSpend": "_地下酒友_：不花費 1 個資源將符合所選_屬性_的卡牌加入手牌。",
+      "swiftSkip": "_迅捷_：不打出剛加入手牌的卡牌。",
+      "versatileSkip": "_多才多藝_：不免費將符合兩種所選_屬性_的卡牌加入手牌。"
     },
     "geas2": {
       "drawPromise": "在我每個回合期間，我不會_抽取_任何卡牌",
@@ -1124,7 +1124,7 @@
       "discard": "棄掉它",
       "putOnTop": "放在遭遇牌組頂",
       "placeBeneath": "正面朝下放在歌莉婭·戈德堡底下(她底下最多3張卡牌)",
-      "chooseDrawer": "選擇抽取遭遇牌組的調查員順序"
+      "chooseDrawer": "選擇下一位抽取遭遇卡的調查員。"
     },
     "grannyOrne": {
       "failBy1Less": "檢定失敗，且檢定結果低1點",
@@ -1145,9 +1145,9 @@
     "grimResolve": {
       "doneSwapping": "結束交換",
       "chooseHandToSwap": "選擇要交換的手牌",
-      "chooseUnderneathToSwap": "選擇要交換的底牌",
+      "chooseUnderneathToSwap": "選擇喬治‧巴納比底下要交換的一張牌。",
       "chooseHandCard": "選擇要交換的手牌",
-      "chooseUnderCard": "選擇要交換的底牌"
+      "chooseUnderCard": "選擇喬治‧巴納比底下要交換的一張牌。"
     },
     "grizzled": {
       "attachToEnemy": "(復仇女神)將飽經風霜附屬到該敵人",
@@ -1220,12 +1220,12 @@
       "translocator": "定位變換"
     },
     "hypnoticGaze": {
-      "health": "造成傷害值的傷害",
-      "sanity": "造成恐懼值的傷害"
+      "health": "對該敵人造成等同於其傷害值的傷害。",
+      "sanity": "對該敵人造成等同於其恐懼值的傷害。"
     },
     "icePick3": {
-      "discardIcePick3": "棄掉破冰錐來發現你所在地點的額外1個線索",
-      "discardIcePick3ToDo1Damage": "棄掉破冰錐來使得本次攻擊造成+1傷害"
+      "discardIcePick3": "棄掉破冰錐（3）來發現你所在地點的額外1個線索",
+      "discardIcePick3ToDo1Damage": "棄掉破冰錐（3）來使得本次攻擊造成+1傷害"
     },
     "icebreakerLanding": {
       "removeFrost": "從混亂袋中移除1個{'{'}frost{'}'}標記",
@@ -1236,19 +1236,19 @@
       "cancel1Horror": "取消1點恐懼"
     },
     "imDoneRunnin": {
-      "skip": "不造成傷害",
-      "damage": "造成1點傷害"
+      "skip": "不對該敵人造成傷害。",
+      "damage": "對該敵人造成 1 點傷害。"
     },
     "impromptuBarrier": {
       "evadeAnother": "躲避另一個敵人",
       "skip": "不躲避另一個敵人"
     },
     "inquisitive": {
-      "passByTwoMore": "增加2點",
-      "passByOneMore": "增加1點",
+      "passByTwoMore": "將檢定成功時超過難度的點數增加 2 點",
+      "passByOneMore": "將檢定成功時超過難度的點數增加 1 點",
       "doNotModify": "不修改",
-      "passByOneLess": "減少1點",
-      "passByTwoLess": "減少2點"
+      "passByOneLess": "將檢定成功時超過難度的點數減少 1 點",
+      "passByTwoLess": "將檢定成功時超過難度的點數減少 2 點"
     },
     "isamaraOrdonezTheTorchSinger": {
       "ready": "準備"
@@ -1258,8 +1258,8 @@
       "take2Resources": "獲得2資源"
     },
     "joeDiamond": {
-      "chooseHunchCards": "為直覺牌庫再選擇10張卡牌",
-      "chooseHunch": "為直覺牌庫再選擇10張卡牌",
+      "chooseHunchCards": "直覺牌組共需 11 張「洞察」事件，已放入「懸案」。請再選 10 張。",
+      "chooseHunch": "直覺牌組共需 11 張「洞察」事件，已放入「懸案」。請再選 10 張。",
       "doNotMove": "不移動_洞察_"
     },
     "katana": {
@@ -1301,8 +1301,8 @@
       "discard": "棄掉守株待兔以使本次攻擊造成傷害+1"
     },
     "livingInk": {
-      "doNotCharge": "_暗紋_(*這個翻譯可能有錯誤*)",
-      "remove1Charge": "移除傳神佳墨的1充能"
+      "doNotCharge": "_隱性描繪_：不從「活體水墨」移除 1 充能，*本輪剩餘時間內忽略其能力*。",
+      "remove1Charge": "從「活體水墨」移除 1 充能。"
     },
     "localMap": {
       "exhaustAndMove": "橫置本地地圖，並移動到已調查的地點"
@@ -1375,12 +1375,12 @@
       "heal1Horror": "治癒1點恐懼"
     },
     "memoriesOfAnotherLife": {
-      "remove": "將彼生記憶從遊戲中移除",
-      "skip": "跳過該效果"
+      "remove": "將「異生之憶」移出遊戲。",
+      "skip": "不將「異生之憶」移出遊戲。"
     },
     "memoriesOfAnotherLife5": {
-      "removeFromGame": "將彼生記憶從遊戲中移除",
-      "doNotRemove": "跳過該效果"
+      "removeFromGame": "將「異生之憶」移出遊戲。",
+      "doNotRemove": "不將「異生之憶」移出遊戲。"
     },
     "miasmaticTorment": {
       "damage": "附著的支援承受1點傷害",
@@ -1394,12 +1394,12 @@
     },
     "minhThiPhan": {
       "doNotReturnSkill": "不將技能卡牌返回所有者的手牌",
-      "skip": "跳過該效果"
+      "skip": "不選擇技能卡返回手牌。"
     },
     "mk1Grenades4": {
-      "applyToConcealed": "對受攻擊敵人所在地點的每個敵人和每位其他調查員造成2點傷害",
-      "applyDamageToConcealed": "對受攻擊敵人所在地點的每個敵人和每位其他調查員造成2點傷害",
-      "doNotApplyDamageToConcealed": "造成標準傷害"
+      "applyToConcealed": "同時以這次傷害揭露隱匿卡。",
+      "applyDamageToConcealed": "同時以這次傷害揭露隱匿卡。",
+      "doNotApplyDamageToConcealed": "不以這次傷害揭露隱匿卡。"
     },
     "mrRook": {
       "top": "牌庫頂{count}張"
@@ -1424,7 +1424,7 @@
       "returnBlessForDamage2": "將3個{'{'}bless{'}'}標記返回供應堆，以對你所在地點的一個敵人造成2點傷害"
     },
     "noseToTheGrindstone": {
-      "replenishSupply": "補滿檢定所在的支援上的1補給"
+      "replenishSupply": "在該工具支援卡上補充 1 個補給。"
     },
     "occultLexicon3": {
       "changeEach": "將鮮血儀式上所有的\"2\"改為\"3\"",
@@ -1434,15 +1434,15 @@
       "choose": "選擇密教珍藏的初始槽位類型"
     },
     "oldBookOfLore3": {
-      "doNotSpendSecrets": "不花費祕密",
-      "doNotSpendAnySecretsToPlayAnyCards": "不花費祕密"
+      "doNotSpendSecrets": "不花費祕密來打出卡牌。",
+      "doNotSpendAnySecretsToPlayAnyCards": "不花費祕密來打出卡牌。"
     },
     "oldCompass": {
       "exhaustToRepeat": "橫置舊指南針，重複此次檢定"
     },
     "onTheTrail": {
       "moveTowards": "朝著該敵人移動2次",
-      "discoverBetween": "在你與選定敵人間最短路徑上的任意無人地點發現1個線索"
+      "discoverBetween": "在你與所選敵人之間的任一空地點發現 1 個線索。"
     },
     "onTheTrail1": {
       "moveTwiceTowardsEnemy": "向該敵人的方向移動兩次",
@@ -1453,15 +1453,15 @@
     },
     "oneTwoPunch": {
       "again": "再次攻擊該敵人",
-      "skip": "取消再次攻擊"
+      "skip": "不再攻擊該敵人。"
     },
     "onyxPentacle": {
-      "exhaustToTarget": "橫置縞瑪瑙五芒星並在上面放置1個毀滅標記，以將你所在地點或連接地點的任意一個敵人作為對象，且本次躲避嘗試得到+1技能值",
-      "succeedBy2": "如果你檢定成功且超過難度至少2點，移除縞瑪瑙五芒星的1個毀滅標記"
+      "exhaustToTarget": "橫置縞瑪瑙五星符並在上面放置1個毀滅標記，以將你所在地點或連接地點的任意一個敵人作為對象，且本次躲避嘗試得到+1技能值",
+      "succeedBy2": "如果你檢定成功且超過難度至少2點，移除縞瑪瑙五星符的1個毀滅標記"
     },
     "onyxPentacle4": {
-      "exhaustToTarget": "橫置縞瑪瑙五芒星並在上面放置1個毀滅標記，以將你所在地點或連接地點的任意一個敵人作為對象，且本次躲避嘗試得到+3技能值",
-      "succeedBy2": "如果你檢定成功且超過難度至少2點，重整縞瑪瑙五芒星並移除上面所有的毀滅標記"
+      "exhaustToTarget": "橫置縞瑪瑙五星符（4）並在上面放置1個毀滅標記，以將你所在地點或連接地點的任意一個敵人作為對象，且本次躲避嘗試得到+3技能值",
+      "succeedBy2": "如果你檢定成功且超過難度至少2點，重整縞瑪瑙五星符（4）並移除上面所有的毀滅標記"
     },
     "outOfSight": {
       "disengageAndMove": "與每個敵人解除交戰並移動到一個已揭示的連接地點",
@@ -1562,11 +1562,11 @@
       "remove1CorruptionFromThisCard": "移除本卡牌的1腐敗"
     },
     "quickWitted": {
-      "shuffle": "將你棄牌堆的每張其他的靈光一現混洗入你的牌庫",
+      "shuffle": "將你棄牌堆中其餘所有「機智敏捷」洗回牌庫。",
       "skip": "不混洗任何卡牌"
     },
     "quickWitted1": {
-      "shuffleOthers": "將你棄牌堆的每張其他的靈光一現混洗入你的牌庫",
+      "shuffleOthers": "將你棄牌堆中其餘所有「機智敏捷」洗回牌庫。",
       "doNotShuffleAny": "不混洗任何卡牌"
     },
     "randallCho": {
@@ -1674,8 +1674,8 @@
       "place1ChargeOnShroudOfShadows": "在暗影遁形上放置1充能"
     },
     "shroudOfShadows4": {
-      "placeCharge": "在暗影遁形上放置1充能",
-      "place1ChargeOnShroudOfShadows4": "在暗影遁形上放置1充能"
+      "placeCharge": "在暗影遁形（4）上放置1充能",
+      "place1ChargeOnShroudOfShadows4": "在暗影遁形（4）上放置1充能"
     },
     "signOfXelotaphSymbolOfProtection": {
       "discardSignOfXelotaph": "棄掉謝羅塔法之福",
@@ -1728,7 +1728,7 @@
       "succeedBy1More": "成功且超過難度的點數多1點"
     },
     "stellaClark": {
-      "resolve": "正常結算",
+      "resolve": "視為「遠古印記」結算。",
       "fail": "本次技能檢定自動失敗，治癒1點傷害和1點恐懼"
     },
     "stickToThePlan3": {
@@ -1736,7 +1736,7 @@
       "chooseNoMoreEvents": "結束找出事件"
     },
     "stormRuler": {
-      "exhaust": "橫置風暴御主，對你所在地點的一個敵人造成額外{count}點傷害"
+      "exhaust": "消耗「風暴統馭者」，對你所在地點的一名敵人造成額外 {count} 點傷害。"
     },
     "stouthearted": {
       "done": "結束移動傷害/恐懼",
@@ -1882,7 +1882,7 @@
     },
     "treasureHunter1": {
       "discardTreasureHunter": "棄掉尋寶獵人",
-      "pay1ResourceToTreasureHunter": "支付1資源"
+      "pay1ResourceToTreasureHunter": "為「尋寶獵人」支付 1 個資源。"
     },
     "trialByFire": {
       "all": "將你所有技能的基礎值設為5",
