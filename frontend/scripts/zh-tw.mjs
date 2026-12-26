@@ -179,7 +179,8 @@ export function analyze(english, chinese, db, reviews = [], bundled = []) {
     if (attested) counters.pr1943++
     for (const f of fields) {
       const prior = z[f], value = row?.[f], manual = review?.fields?.[f]
-      if (f !== 'name' && !c[f] && !prior && !value && !manual) continue
+      // A bundled subtitle can be separate even when the export folds it into the name.
+      if (f !== 'name' && !c[f] && !prior && !value && !manual && !fallback?.fields[f]) continue
       let text = prior, kind = hasHan(prior) ? 'repo-zh-unverified' : 'missing'
       if (descriptions.has(f) && isSymbolic(code, f, c[f], prior)) kind = 'symbolic'
       if (fallback?.replaceIfContains && prior?.includes(fallback.replaceIfContains)) kind = 'missing'
@@ -236,7 +237,7 @@ export function analyze(english, chinese, db, reviews = [], bundled = []) {
         count(p,kind)
       }
       if (main.has(f) && c[f]) count(counters.rules,kind)
-      if (descriptions.has(f) && c[f]) count(counters.descriptions,kind)
+      if (descriptions.has(f) && (c[f] || fallback?.fields[f])) count(counters.descriptions,kind)
     }
     rows.push(record)
   }

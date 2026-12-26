@@ -80,7 +80,9 @@
     "edition": "b2e3c31279cf35dff10e1f35819f6778ff3961fc8b4b52288c83c2dcad875452",
     "kind": "contributor",
     "reference": "Traditional Chinese translation of cards_en.json 06319 (wgd)",
+    "replaceIfContains": "無眠之旅(謬論)",
     "fields": {
+      "name": "無眠之旅",
       "subname": "謬論"
     },
     "descriptionSources": {
@@ -92,7 +94,9 @@
     "edition": "5e91a6ade06621dcbb144cf0532931224ac79e22c4a859cf4aa1ebf1c622b8f6",
     "kind": "contributor",
     "reference": "Traditional Chinese translation of cards_en.json 06320 (wgd)",
+    "replaceIfContains": "無眠之旅(艱苦)",
     "fields": {
+      "name": "無眠之旅",
       "subname": "艱苦"
     },
     "descriptionSources": {
@@ -104,7 +108,9 @@
     "edition": "1629474935e8c18d6721d5bbdf1df8e0979d8f1c8173f2556d70be17a8416e84",
     "kind": "contributor",
     "reference": "Traditional Chinese translation of cards_en.json 06321 (wgd)",
+    "replaceIfContains": "無眠之旅(謊言)",
     "fields": {
+      "name": "無眠之旅",
       "subname": "謊言"
     },
     "descriptionSources": {
@@ -18863,12 +18869,14 @@
     "kind": "contributor",
     "reference": "Traditional Chinese translation of cards_en.json 90088 (enc)",
     "fields": {
-      "name": "女主角（女英雄）",
+      "name": "女主角",
+      "subname": "女英雄",
       "text": "僅限蘿拉·海耶斯的牌組。替換。\n快速。只能在你的回合中打出。\n無視你當前的角色，從手牌中打出一張牌<i>（支付其費用）</i>。若該卡是守衛者（[guardian]）卡牌，你可以抽 1 張牌或立即執行一次戰鬥行動。",
       "flavor": "「我不想再在側幕旁等待了。」",
       "traits": "策略. 即興."
     },
     "descriptionSources": {
+      "subname": "local",
       "flavor": "local",
       "traits": "glossary"
     }
@@ -18879,12 +18887,14 @@
     "kind": "contributor",
     "reference": "Traditional Chinese translation of cards_en.json 90089 (enc)",
     "fields": {
-      "name": "女主角（導師）",
+      "name": "女主角",
+      "subname": "導師",
       "text": "僅限蘿拉·海耶斯的牌組。替換。\n快速。只能在你的回合中打出。\n無視你當前的角色，從手牌中打出一張牌<i>（支付其費用）</i>。若該卡是探求者（[seeker]）卡牌，你可以抽 1 張牌或立即執行一次調查行動。",
       "flavor": "「我在舞臺上學到了不少。」",
       "traits": "洞察. 即興."
     },
     "descriptionSources": {
+      "subname": "local",
       "flavor": "local",
       "traits": "glossary"
     }
@@ -18895,12 +18905,14 @@
     "kind": "contributor",
     "reference": "Traditional Chinese translation of cards_en.json 90090 (enc)",
     "fields": {
-      "name": "女主角（蛇蠍美人）",
+      "name": "女主角",
+      "subname": "蛇蠍美人",
       "text": "僅限蘿拉·海耶斯的牌組。替換。\n快速。只能在你的回合中打出。\n無視你當前的角色，從手牌中打出一張牌<i>（支付其費用）</i>。若該卡是流浪者（[rogue]）卡牌，你可以抽 1 張牌或立即執行一次躲避行動。",
       "flavor": "「相信我，親愛的，我天生就是當主角的料。」",
       "traits": "詭計. 即興."
     },
     "descriptionSources": {
+      "subname": "local",
       "flavor": "local",
       "traits": "glossary"
     }
@@ -18911,12 +18923,14 @@
     "kind": "contributor",
     "reference": "Traditional Chinese translation of cards_en.json 90091 (enc)",
     "fields": {
-      "name": "女主角（女巫）",
+      "name": "女主角",
+      "subname": "女巫",
       "text": "僅限蘿拉·海耶斯的牌組。替換。\n快速。只能在你的回合中打出。\n無視你當前的角色，從手牌中打出一張牌<i>（支付其費用）</i>。若該卡是潛修者（[mystic]）卡牌，你可以抽 1 張牌或從你所在地點的一張玩家卡上移除 1 個毀滅標記。",
       "flavor": "「訣竅是隻讓他們看見你想讓他們看見的東西。」",
       "traits": "儀式. 即興."
     },
     "descriptionSources": {
+      "subname": "local",
       "flavor": "local",
       "traits": "glossary"
     }
@@ -18927,12 +18941,14 @@
     "kind": "contributor",
     "reference": "Traditional Chinese translation of cards_en.json 90092 (enc)",
     "fields": {
-      "name": "女主角（最後倖存的女孩）",
+      "name": "女主角",
+      "subname": "最後倖存的女孩",
       "text": "僅限蘿拉·海耶斯的牌組。替換。\n快速。只能在你的回合中打出。\n無視你當前的角色，從手牌中打出一張牌<i>（支付其費用）</i>。若該卡是求生者（[survivor]）卡牌，你可以抽 1 張牌或治療 1 點傷害或恐懼。",
       "flavor": "「來吧，蘿拉，堅持到最後的謝幕。」",
       "traits": "勇氣. 即興."
     },
     "descriptionSources": {
+      "subname": "local",
       "flavor": "local",
       "traits": "glossary"
     }

@@ -20,6 +20,11 @@ test('zh-tw card supplements preserve printing, symbols, traits and markup on ea
     for (const [key, value] of Object.entries(fields)) {
       const id = code + '/' + key
       let sourceText = card[key]
+      // The engine splits Leading Lady into two fields. The export combines them.
+      if (/^900(?:8[89]|9[0-2])$/.test(code) && (key === 'name' || key === 'subname')) {
+        const [, title, subtitle] = card.name.match(/^(Leading Lady) \((.+)\)$/)
+        sourceText = key === 'name' ? title : subtitle
+      }
       // Repair known source delimiters and distinguish editorial brackets from icons.
       if (id === '10503/back_text') sourceText = sourceText.replace('[[Ally] asset', '[[Ally]] asset')
       if (id === '12134/back_text') sourceText += ')</i>'
@@ -49,6 +54,9 @@ test('the zh-tw audit covers every card name and every English rules field witho
   assert.equal(report.counters.rules.missing ?? 0, 0)
   assert.equal(report.counters.descriptions.missing ?? 0, 0)
   const rows = new Map(report.rows.map(row => [row.code, row]))
+  for (const code of ['90088', '90089', '90090', '90091', '90092']) {
+    assert.equal(rows.get(code).fields.subname, 'zh-tw-contributor', code)
+  }
   assert.equal(new Set(Object.values(coverage).flat()).size, 768)
   for (const [field, codes] of Object.entries(coverage)) {
     for (const code of codes) {
@@ -68,6 +76,15 @@ test('zh-tw web cards fill untranslated fields without replacing a newer transla
   const shipped = read('public/cards/cards_zh.json')
   await applyZhTWCards(shipped)
   const index = new Map(shipped.map(card => [card.code, card]))
+  for (const codes of [['90088', '90089', '90090', '90091', '90092'], ['06319', '06320', '06321']]) {
+    const variants = codes.map(code => index.get(code))
+    assert.equal(new Set(variants.map(card => card.name)).size, 1)
+    assert.equal(new Set(variants.map(card => card.subname)).size, variants.length)
+    for (const card of variants) assert.match(card.subname ?? '', /\p{Script=Han}/u, card.code)
+  }
+  for (const {code, name, subname} of shipped) {
+    if (subname) assert.ok(!name.includes('（' + subname + '）') && !name.includes('(' + subname + ')'), code)
+  }
   for (const card of read('public/cards_en.json')) {
     for (const field of ['name', 'text', 'back_text', 'customization_text', 'subname', 'traits', 'back_traits', 'back_name', 'flavor', 'back_flavor']) {
       if (!card[field]) continue
