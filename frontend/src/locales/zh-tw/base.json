@@ -67,9 +67,9 @@
   "newPassword": "新密碼",
   "checkCampaignLog": "請查看戰役紀錄。",
   "settingsForm": {
-    "languageHelp": "選擇介面與卡牌文字語言。游標移到卡牌上或長按，即可查看繁中卡文。卡圖上的文字維持原樣。",
+    "languageHelp": "選擇介面與卡牌文字語言。游標移到卡牌上或長按，即可查看繁中卡文。卡圖上的文字維持原樣。若某張卡牌或某段文字沒有對應譯文，會顯示英文。",
     "phaseTransitionNotifications": "階段切換通知",
-    "spectators": "允許觀戰",
+    "spectators": "預設允許觀戰。",
     "dangerZone": "危險操作",
     "cannotBeUndone": "這項操作無法復原。",
     "deleteAccount": "刪除帳號",
@@ -270,12 +270,12 @@
     "original": "原始順序",
     "class": "職階",
     "type": "類型",
-    "trait": "特性",
+    "trait": "屬性",
     "pack": "擴充",
     "allClasses": "所有職階",
     "allTypes": "所有類型",
     "allLevels": "所有等級",
-    "allTraits": "所有特性",
+    "allTraits": "所有屬性",
     "allPacks": "所有擴充",
     "eligibleOnly": "只顯示符合條件的卡牌",
     "choose": "選擇 {name}",
@@ -380,7 +380,7 @@
   "scenarioWon": "劇本勝利",
   "scenarioLost": "劇本失敗",
   "campaignWonUncertain": "戰役勝利……？",
-  "outcomeUncertain": "結局未定",
+  "outcomeUncertain": "戰役手冊對這個結局只寫了「調查員贏得了戰役……？」並未進一步說明。",
   "watchReplay": "觀看重播",
   "submit": "確認",
   "cancel": "取消",
@@ -414,7 +414,7 @@
     "won": "勝利",
     "lost": "失敗",
     "wonUncertain": "勝利……？",
-    "outcomeUncertain": "結局未定",
+    "outcomeUncertain": "戰役手冊對這個結局只寫了「調查員贏得了戰役……？」並未進一步說明。",
     "watch": "觀戰",
     "inactive": "暫停中",
     "inactiveTooltip": "這場遊戲已有至少五分鐘沒有人執行行動。",
@@ -596,8 +596,8 @@
     "viewHistory": "歷程",
     "viewSettingTitle": "{investigator}的設定",
     "playerSettings": "玩家設定",
-    "viewSettingSkipTriggers": "略過觸發時機",
-    "viewSettingShowOtherPlayersHands": "顯示其他玩家的手牌",
+    "viewSettingSkipTriggers": "進行技能檢定時，略過不會影響檢定結果的觸發時機。",
+    "viewSettingShowOtherPlayersHands": "開啟後，你隨時都能看到其他玩家手中的牌。",
     "viewChaosBag": "查看混亂袋",
     "chaosBag": "混亂袋",
     "add": "加入",
@@ -724,13 +724,13 @@
     "removedFromPlay": "移出遊戲",
     "discards": "棄牌堆",
     "cardsUnderScenarioReference": "劇本參考卡下方的卡牌",
-    "victoryDisplay": "勝利區"
+    "victoryDisplay": "勝利牌區"
   },
   "skillTest": {
     "expandPanel": "展開技能檢定",
     "collapsePanel": "收合技能檢定",
     "determineSkillOfTestStep": "確認這次檢定的技能，開始檢定。",
-    "commitCardsFromHandToSkillTestStep": "從手牌投入卡牌。",
+    "commitCardsFromHandToSkillTestStep": "從手牌選擇要投入這次技能檢定的卡牌。",
     "revealChaosTokenStep": "揭示混亂標記。",
     "resolveChaosSymbolEffectsStep": "結算混亂符號的效果。",
     "determineInvestigatorsModifiedSkillValueStep": "計算調查員修正後的技能值。",
@@ -795,7 +795,7 @@
     "orUploadJson": "或上傳 JSON 檔案",
     "Upgrade": "升級",
     "continueWithoutUpgrading": "略過升級，繼續遊戲",
-    "waitingOtherPlayer": "等待其他玩家…",
+    "waitingOtherPlayer": "正在等待其他玩家升級牌組……",
     "title": "升級牌組（共 {xp} 點經驗值）",
     "fetching": "正在從 {deckSource} 取得牌組…",
     "openDeck": "前往 {deckSource} 開啟牌組",
@@ -815,7 +815,7 @@
     "skippingPrompt": "確定要略過這個牌組的升級嗎？",
     "unspendableXp": "無法使用的經驗值",
     "xp": "{total} 點經驗值",
-    "victoryDisplay": "勝利區",
+    "victoryDisplay": "勝利牌區",
     "tally": {
       "vengeance": "復仇"
     }
@@ -930,7 +930,7 @@
     "cost": "費用",
     "type": "類型",
     "icons": "圖示",
-    "traits": "特性",
+    "traits": "屬性",
     "set": "系列",
     "types": {
       "AssetType": "支援卡",
@@ -1126,7 +1126,7 @@
       },
       "UltimatumOfInvisibility": {
         "name": "隱形的究極試煉",
-        "text": "《敦威治遺產》「無人知曉」。每張「猶格·索托斯之子」都獲得精英特性，並免疫「深奧的咒文」以外的所有玩家卡牌效果。"
+        "text": "《敦威治遺產》「無人知曉」。每張「猶格·索托斯之子」都獲得精英屬性，並免疫「深奧的咒文」以外的所有玩家卡牌效果。"
       },
       "UltimatumOfTheMan": {
         "name": "男子的究極試煉",
@@ -1138,7 +1138,7 @@
       },
       "UltimatumOfDeath": {
         "name": "死亡的究極試煉",
-        "text": "《卡爾克薩之路》「蒼白面具」。設置完成後，立即將密謀 1a 推進到「死亡鬼靈」，並將它以消耗狀態生成在你的起始地點。密謀 2a 的毀滅閾值 +6。「死亡鬼靈」獲得「強制－當死亡鬼靈被擊敗時：不將它加入勝利區，改為治療它的所有傷害並消耗它。它在下一個補給階段不會重整。」"
+        "text": "《卡爾克薩之路》「蒼白面具」。設置完成後，立即將密謀 1a 推進到「死亡鬼靈」，並將它以消耗狀態生成在你的起始地點。密謀 2a 的毀滅閾值 +6。「死亡鬼靈」獲得「強制－當死亡鬼靈被擊敗時：不將它加入勝利牌區，改為治療它的所有傷害並消耗它。它在下一個補給階段不會重整。」"
       },
       "BoonOfTheDreamer": {
         "name": "夢行者的恩惠",
@@ -1254,7 +1254,7 @@
     "shuffleInto": "將一張遭遇卡洗入遭遇牌庫",
     "shuffleIntoSpectral": "將一張遭遇卡洗入幽靈遭遇牌庫",
     "warning": "其他遭遇組的卡牌可能會引用本劇本未設置的地點、敵人或戰役狀態，導致遊戲無法繼續。",
-    "search": "名稱、編號、類型、遭遇組或特性",
+    "search": "名稱、編號、類型、遭遇組或屬性",
     "loading": "正在載入遭遇卡…",
     "outside": "不屬於本劇本",
     "loadFailed": "無法載入遭遇卡。",
@@ -1879,11 +1879,11 @@
       "lod": "達貢巢穴",
       "itm": "暗潮之下",
       "eoep": "闇與地球之界調查員擴充",
-      "eoec": "闇與地球之界劇本擴充",
+      "eoec": "闇與地球之界戰役擴充",
       "tskp": "緋紅密鑰調查員擴充",
-      "tskc": "緋紅密鑰劇本擴充",
+      "tskc": "緋紅密鑰戰役擴充",
       "fhvp": "鐵杉谷盛宴調查員擴充",
-      "fhvc": "鐵杉谷盛宴劇本擴充",
+      "fhvc": "鐵杉谷盛宴戰役擴充",
       "tdcp": "沉沒之城調查員擴充",
       "tdcc": "沉沒之城劇本擴充",
       "core2026": "2026 年基礎遊戲",
@@ -2128,7 +2128,7 @@
     "toHand": "＋ 將卡牌加入手牌",
     "add": "＋ 卡牌",
     "addToHand": "將一張玩家卡加入{name}的手牌",
-    "playerSearch": "名稱、編號、類型、職階或特性",
+    "playerSearch": "名稱、編號、類型、職階或屬性",
     "playerLoading": "正在載入玩家卡…",
     "playerLoadFailed": "無法載入玩家卡。",
     "playerAddFailed": "無法將「{name}」加入手牌。",
@@ -2144,7 +2144,7 @@
     "victory": "勝利 {points}。",
     "checked": "已勾選",
     "assign": "待分配的標記",
-    "noDark": "已移除「黑暗」特性",
+    "noDark": "已移除「黑暗」屬性",
     "swarmProtection": "此頭領敵人下方仍有蜂擁卡牌，不能被擊敗。",
     "taskPreview": "請選擇任務以預覽對應的卡牌。",
     "confirm": "確認",
