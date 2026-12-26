@@ -201,17 +201,7 @@ resync_images() {
   local img_dir="frontend/public/img"
   [ -n "$(ls -A "$img_dir" 2>/dev/null)" ] || { info "No local images — serving from CDN, nothing to sync."; return 0; }
 
-  # Pick a fetch target matching what's already on disk, override with env.
-  local target="${ARKHAM_IMAGE_TARGET:-}"
-  if [ -z "$target" ]; then
-    local langs=() l
-    for l in es fr ita ko zh; do [ -d "$img_dir/arkham/$l" ] && langs+=("$l"); done
-    case "${#langs[@]}" in
-      0) target="en" ;;
-      1) target="en+${langs[0]}" ;;
-      *) target="all" ;;   # multiple translations on disk → only "all" covers them
-    esac
-  fi
+  local target="${ARKHAM_IMAGE_TARGET:-en}"
 
   info "Re-syncing local images (target: $target)..."
   if [ "$MODE" = "docker" ]; then

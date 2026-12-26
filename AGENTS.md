@@ -75,7 +75,7 @@ and TypeScript client in `frontend/` serves the Living Card Game (LCG).
 For Traditional Chinese work, follow [the translation guide](docs/localization/zh-tw.md#translation-references)
 and compare relevant entries with Arkham Cards before finalizing translations.
 
-Keep `frontend/src/locales/zh-tw/` distinct from `zh-cn/` and `zh/`.
+Support only `en` and `zh-tw`. The ArkhamDB file `cards_zh.json` supplies Traditional Chinese card data.
 Preserve card codes, message keys, interpolation variables and markup.
 The backend supplies story keys and typed values through `I18nEntry`.
 See `docs/locale-catalog.md` before changing their public representation.

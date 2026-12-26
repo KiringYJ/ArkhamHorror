@@ -11,7 +11,7 @@ import {
   onUnmounted,
   type VNodeRef,
 } from 'vue'
-import { cardImg, formatContent, imgsrc, isLocalized, splitRunes, toCamelCase } from '@/arkham/helpers'
+import { cardImg, formatContent, imgsrc, splitRunes, toCamelCase } from '@/arkham/helpers'
 import { runeTokenPlaceholder } from '@/arkham/icons'
 import { useUnwatermarked, warmCards } from '@/arkham/unwatermark'
 import { homebrewTokenMap } from '@/arkham/homebrewAssets'
@@ -1090,7 +1090,6 @@ const replaceText = (text: string): string => !text ? '' :
     .replace(runeTokenPlaceholder, (_, letter: string) => `<span class="rune-${letter.toUpperCase()}"></span>`)
 
 const getCardName = (dbCard: ArkhamDBCard, needBack: boolean): string | null => {
-  if (!card.value || isLocalized(card.value)) return null
   if (dbCard.name === dbCard.real_name) return null
   let name = (needBack ? (dbCard.double_sided ? (dbCard.back_name || dbCard.name) : dbCard.back_name) : dbCard.name) || null
   if (!name) return null
@@ -1101,42 +1100,38 @@ const getCardName = (dbCard: ArkhamDBCard, needBack: boolean): string | null => 
 }
 
 const getCardTypeName = (dbCard: ArkhamDBCard,): string | null => {
-  if (!card.value || isLocalized(card.value)) return null
   const t = dbCard.type_name || null
   return t ? replaceText(t) : null
 }
 
 const getCardFactionName = (dbCard: ArkhamDBCard,): string | null => {
-  if (!card.value || isLocalized(card.value)) return null
   const t = dbCard.faction_name || null
   return t ? replaceText(t) : null
 }
 
 const getCardFactionCode = (dbCard: ArkhamDBCard,): string | null => {
-  if (!card.value || isLocalized(card.value)) return null
   return dbCard.faction_code || null
 }
 
 const getCardTraits = (dbCard: ArkhamDBCard, needBack: boolean): string | null =>
-  (!card.value || isLocalized(card.value)) ? null :
-    (needBack ? (dbCard.double_sided ? (dbCard.back_traits || dbCard.traits) : dbCard.back_traits) : dbCard.traits) || null
+  (needBack ? (dbCard.double_sided ? (dbCard.back_traits || dbCard.traits) : dbCard.back_traits) : dbCard.traits) || null
 
 const getCardText = (dbCard: ArkhamDBCard, needBack: boolean): string | null => {
-  if (!card.value || isLocalized(card.value)) return null
   const t = needBack ? (dbCard.back_text || null) : (dbCard.text || null)
   return t ? replaceText(t) : null
 }
 
 const getCardFlavor = (dbCard: ArkhamDBCard, needBack: boolean): string | null => {
-  if (!card.value || isLocalized(card.value)) return null
   const t = needBack ? (dbCard.back_flavor || null) : (dbCard.flavor || null)
   return t ? replaceText(t) : null
 }
 
 const getCardCustomizationText = (dbCard: ArkhamDBCard): string | null =>
-  (!card.value || isLocalized(card.value)) ? null : replaceText(dbCard.customization_text || '')
+  replaceText(dbCard.customization_text || '')
 
 const applyDbCard = (dbCard: ArkhamDBCard, needBack: boolean, tabooSuffix: string | undefined) => {
+  // The base artwork already shows English text.
+  if (!card.value || store.lang === 'en') return
   const name = getCardName(dbCard, needBack)
   const type = getCardTypeName(dbCard)
   const faction = getCardFactionName(dbCard)
@@ -1191,8 +1186,6 @@ watchEffect(() => {
   if (!m) return
   const code = originalArt(m[1])
   const tabooSuffix = m[2]
-  const language = localStorage.getItem('language') || 'en'
-  if (imgsrc(`cards/${m[0]}`).includes(language)) return
 
   const face = store.getDbCardFace(code)
   if (!face) return

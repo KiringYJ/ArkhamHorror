@@ -33,9 +33,8 @@ by mutating each claimed field in turn.
 The chain deliberately reads no production input, so publishing new catalog
 content never touches it. The one production-shaped part, the `cardNames` pack,
 is a hand-pinned copy of the Night of the Zealot card names (en and de, plus
-the card-only `pl` locale) that
-`frontend/tests/localeCatalogCardNames.test.mjs` proves equal to what the real
-generator resolves from `frontend/public/cards_<locale>.json`. The chain does
+the card-only `pl` locale). Tests check the code sets and compare the English
+names with the production generator. The chain does
 depend on `contracts/manifest.json`'s `schemaRevision` (the real generator
 records the same binding), so a contract revision bump is regenerated with
 `mise run contracts:catalog-fixture`.
@@ -286,8 +285,8 @@ SOURCE_MESSAGES: dict[str, dict[str, dict[str, str]]] = {
 #
 # The table is pinned by hand so card-data refreshes do not move the fixture.
 # frontend/tests/localeCatalogCardNames.test.mjs requires it to be exactly this
-# code set, with the names the real generator resolves from
-# frontend/public/cards_en.json and cards_de.json. If an upstream sync renames
+# code set, with the English names the real generator resolves from
+# frontend/public/cards_en.json. If an upstream sync renames
 # a pinned card there, that test fails: update the names here, rewrite the
 # fixtures (`mise run contracts:catalog-fixture-write`, then
 # `mise run contracts:manifest-hashes`) and bump `schemaRevision`.
@@ -369,10 +368,8 @@ CARD_NAMES: dict[str, tuple[str, str]] = {
 SOURCE_MESSAGES["en"][CARD_NAMES_PACK] = {f"{CARD_NAMES_PACK}.{code}": en for code, (en, _) in CARD_NAMES.items()}
 SOURCE_MESSAGES["de"][CARD_NAMES_PACK] = {f"{CARD_NAMES_PACK}.{code}": de for code, (_, de) in CARD_NAMES.items()}
 
-# `pl` is a card-only locale, as the real catalog publishes pl, pt, ru and uk:
-# its only keys are the same Night of the Zealot card names, resolved from
-# frontend/public/cards_pl.json, and every other key falls back to en. Pinned
-# and proven exactly like the en and de names above.
+# The synthetic `pl` locale exercises card-only fallback. It contains only
+# pinned Night of the Zealot names, and every other key falls back to en.
 CARD_ONLY_CARD_NAMES: dict[str, dict[str, str]] = {
     "pl": {
         "01001": "Roland Banks",

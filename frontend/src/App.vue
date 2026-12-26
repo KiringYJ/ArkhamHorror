@@ -48,7 +48,6 @@ import { useRoute } from 'vue-router'
 import { useSiteSettingsStore } from '@/stores/site_settings'
 import { maintenanceActive, maintenanceMessage } from '@/maintenance'
 import { verificationRequired } from '@/tunnelAccess'
-import { checkImageExists } from '@/arkham/helpers'
 import { hideAppLoading } from '@/appLoading'
 import { primeWatermark } from '@/arkham/unwatermark'
 import NavBar from '@/components/NavBar.vue'
@@ -93,7 +92,6 @@ onMounted(async () => {
   primeWatermark()
   await settingsStore.init()
   avifSupported.value = await checkAvifSupport();
-  await checkImageExists()
   /* Maintenance and the unsupported-browser notice render INSTEAD of the router
    * view, so Suspense never resolves and would leave the splash sitting on top
    * of the very message the player needs to read. */

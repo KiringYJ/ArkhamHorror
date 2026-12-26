@@ -297,12 +297,6 @@ cards_en/
 
 game/frontend/dist/img/arkham/
 ├── cards/            # English cards (for example 01116.avif)
-├── zh/cards/         # Chinese translated cards
-├── fr/cards/         # French translated cards
-├── es/cards/         # Spanish translated cards
-├── ko/cards/         # Korean translated cards
-├── ita/cards/        # Italian translated cards
-├── xx/cards/         # Other built-in translated cards, if the frontend adds them later
 ├── portraits/        # Investigator portraits
 ├── encounter-sets/   # Encounter cards
 ├── icons/            # Icons
@@ -314,22 +308,12 @@ The offline package keeps nginx minimal, but now leaves the regex-related suppor
 
 1. `cards/`
 2. `cards_en/`
-3. `game/frontend/dist/img/arkham/<language>/cards/`
-4. `game/frontend/dist/img/arkham/cards/`
-5. CDN fallback
+3. `game/frontend/dist/img/arkham/cards/`
+4. CDN fallback
 
-The current frontend generates these card image request forms:
+English and Traditional Chinese both request card images under `/img/arkham/cards/`.
 
-- `/img/arkham/cards/...` for English or when no translated card image is available
-- `/img/arkham/zh/cards/...`
-- `/img/arkham/fr/cards/...`
-- `/img/arkham/es/cards/...`
-- `/img/arkham/ko/cards/...`
-- `/img/arkham/ita/cards/...`
-
-nginx matches those paths with regex locations in `game/start.sh` and applies the local-first fallback chain directly.
-
-To fetch images, run `scripts/fetch-assets.sh en` (English, about 1.3 GB) or `scripts/fetch-assets.sh en+zh` (English + Chinese, about 1.5 GB) from the repository root, then copy `frontend/public/img/` into `game/frontend/dist/img/` in the distribution package. You do not have to download everything; nginx automatically falls back to the CDN for missing files.
+To fetch images, run `scripts/fetch-assets.sh en` (about 1.3 GB) from the repository root, then copy `frontend/public/img/` into `game/frontend/dist/img/` in the distribution package. You do not have to download everything; nginx automatically falls back to the CDN for missing files.
 
 **Q: What if `initdb` reports `invalid permissions` on WSL/NTFS?**
 

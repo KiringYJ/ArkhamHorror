@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { ref, computed } from 'vue'
-import {imgsrc, localizeArkhamDBBaseUrl, processArkhamBuildDeck} from '@/arkham/helpers';
+import {imgsrc, arkhamDBBaseUrl, processArkhamBuildDeck} from '@/arkham/helpers';
 
 const model = defineModel()
 const deck = ref<string | null>(null)
@@ -19,7 +19,7 @@ async function loadDeck() {
 
   let matches
   if (matches = deck.value.match(arkhamDbRegex)) {
-    deckUrl.value = `${localizeArkhamDBBaseUrl()}/api/public/${matches[1]}/${matches[4]}`
+    deckUrl.value = `${arkhamDBBaseUrl}/api/public/${matches[1]}/${matches[4]}`
     const response = await fetch(deckUrl.value)
     const data = await response.json()
     model.value = {...data, url: deckUrl.value}

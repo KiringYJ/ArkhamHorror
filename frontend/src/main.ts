@@ -12,7 +12,6 @@ import { library } from "@fortawesome/fontawesome-svg-core";
 import { faExpeditedssl } from "@fortawesome/free-brands-svg-icons";
 import { faCode, faFilter, faGear, faLayerGroup, faBan, faCircleExclamation, faGhost, faLocationDot, faSearch, faList, faImage, faAngleDown, faUndo, faTrash, faEye, faCopy, faExternalLink, faRefresh, faBook, faChevronLeft, faChevronRight, faBars, faTimes, faShieldHeart, faWrench, faPaperclip, faArrowLeft, faArrowUp, faStore, faTriangleExclamation, faShuffle, faTrophy, faDownload, faUpload, faCheckDouble, faFlask, faBug, faPen, faThumbsUp, faHourglassHalf, faCircleXmark, faCircleCheck, faClipboardCheck, faChartSimple, faRectangleList, faCircleQuestion, faBullhorn, faBoxArchive, faUserGear, faPlus, faLink, faLinkSlash, faUsers, faLock, faUnlock } from '@fortawesome/free-solid-svg-icons'
 import * as VueI18n from 'vue-i18n'
-import { normalizeLocale } from '@/locales/messages'
 import { getToken } from '@/authToken'
 import { startupMessages } from '@/startupMessages'
 import { setI18n } from '@/locales/i18n'
@@ -28,18 +27,15 @@ installChunkRecovery()
 
 async function bootstrap() {
   const language = localStorage.getItem('language')
-  const naviLanguage = preferredLanguage(navigator.language || 'en')
-  const currentLanguage = language ?? (import.meta.env.VITE_DEFAULT_LANGUAGE === 'zh-tw' ? 'zh-tw' : naviLanguage)
-  const currentLocale = normalizeLocale(currentLanguage)
-  if (!language) { localStorage.setItem('language', currentLanguage) }
+  const defaultLanguage = import.meta.env.VITE_DEFAULT_LANGUAGE === 'zh-tw' ? 'zh-tw' : navigator.language
+  const currentLocale = preferredLanguage(language || defaultLanguage)
+  if (language !== currentLocale) localStorage.setItem('language', currentLocale)
 
   const guest = getToken() === null
   const loadedMessages = await startupMessages(currentLocale, guest)
 
   const i18n = VueI18n.createI18n({
     locale: currentLocale, // set locale
-    // A previously loaded zh bundle contains Simplified text. Do not let
-    // implicit subtag fallback change zh-tw's UI after a language switch.
     fallbackLocale: { 'zh-tw': ['en'], default: ['en'] },
     legacy: false,
     warnHtmlMessage: false,

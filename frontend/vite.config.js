@@ -42,7 +42,7 @@ const cardData = () => {
       const publicDir = fileURLToPath(new URL('./public', import.meta.url))
 
       server.middlewares.use((req, res, next) => {
-        const match = req.url?.split('?')[0].match(/^\/cards\/(cards_[a-z]+(?:-[a-z]+)?\.json)$/)
+        const match = req.url?.split('?')[0].match(/^\/cards\/(cards_(?:en|zh)\.json)$/)
         if (!match) return next()
 
         const file = match[1]

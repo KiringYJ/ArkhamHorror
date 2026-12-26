@@ -3,7 +3,6 @@ import { useSettings } from '@/stores/settings'
 import { reprintedArt, variantArt } from '@/arkham/artVariants'
 import { replaceHomebrewIcons } from '@/arkham/homebrewAssets'
 import { iconClasses, runePlaceholder, runeSegmentPattern, runeTokenPlaceholder } from '@/arkham/icons'
-import { ref, type Ref } from 'vue';
 import {
   cardArtReference,
   customCardArt,
@@ -12,53 +11,6 @@ import {
   isCustomCardCode,
 } from '@/arkham/customCards'
 import { normalizeArkhamBuildDeckCodes } from '@/arkham/arkhamBuildImport'
-
-interface ImageHelper {
-  root: string
-  digests: Set<string>
-  data: Map<string, Ref<boolean>>
-  loaded: Ref<boolean>
-}
-
-const defaultHelper: ImageHelper = { root: '', digests: new Set(), data: new Map(), loaded: ref(true) }
-const imgHelper: Map<string, ImageHelper> = new Map<string, ImageHelper>([
-  ['it', { root: 'ita', digests: new Set(), data: new Map(), loaded: ref(false) }],
-  ['fr', { root: 'fr', digests: new Set(), data: new Map(), loaded: ref(false) }],
-  ['es', { root: 'es', digests: new Set(), data: new Map(), loaded: ref(false) }],
-  ['ko', { root: 'ko', digests: new Set(), data: new Map(), loaded: ref(false) }],
-  ['zh', { root: 'zh', digests: new Set(), data: new Map(), loaded: ref(false) }]
-])
-
-const digestLoaders: Record<string, () => Promise<{ default: string[] }>> = {
-  it: () => import('@/digests/ita.json'),
-  fr: () => import('@/digests/fr.json'),
-  es: () => import('@/digests/es.json'),
-  ko: () => import('@/digests/ko.json'),
-  zh: () => import('@/digests/zh.json'),
-}
-
-export async function checkImageExists(language: string = localStorage.getItem('language') || 'en') {
-  if (language === 'en' || !imgHelper.has(language)) return
-
-  const helper = imgHelper.get(language) || defaultHelper
-  if (!helper.root || helper.loaded.value) return
-
-  const digest = await digestLoaders[language]?.()
-  if (!digest) return
-
-  helper.digests = new Set(digest.default)
-
-  helper.digests.forEach((originPath) => {
-    const path = originPath.replace(/^\//, '')
-    const ext = (path.split('.').pop() || '').toLowerCase()
-
-    if (ext !== 'avif' && ext !== 'webp' && !ext.endsWith('png') && !ext.startsWith('jpg')) return
-
-    helper.data.set(path, ref(true))
-  })
-
-  helper.loaded.value = true
-}
 
 export function toCapitalizedWords(name: string) {
   const words = name.match(/[A-Z]?[a-z']+|[A-Z]/g) || [];
@@ -87,23 +39,6 @@ export function buildShareableUrl(resolvedHref: string): string {
   return window.location.origin + window.location.pathname + resolvedHref
 }
 
-export function isLocalized(src: string) {
-  const language = localStorage.getItem('language') || 'en'
-  // Always return true for English since all base images are English
-  if (language === 'en') return true
-
-  const helper = imgHelper.get(language) || defaultHelper
-  const path = src.replace(/^\//, '')
-  const exists = helper.digests.has(path)
-
-  if (exists && helper.root && helper.loaded.value) {
-    const canFetch = helper.data.get(path)?.value || false
-    if (canFetch) return true
-  }
-
-  return false
-}
-
 /* `ignoreVariants` asks for the art the card itself names, rather than whatever
  * the player's art preferences would swap in: the card browser shows each
  * printing as it was printed, and the preference is about play. */
@@ -119,25 +54,10 @@ export function imgsrc(src: string, ignoreVariants = false): string {
   }
 
   const store = useSiteSettingsStore()
-  const language = localStorage.getItem('language') || 'en'
   const path = src.replace(/^\//, '').replace(/^cards\/(.+)\.avif$/, (_, art: string) =>
     `cards/${reprintedArt(ignoreVariants ? art : variantArt(art, useSettings().useVariants))}.avif`
   )
-  const fullPath = `${store.assetHost}/img/arkham/${path}`
-
-  if (isLocalized(src)) {
-    const helper = imgHelper.get(language) || defaultHelper
-    const exists = helper.digests.has(path)
-
-    if (exists && helper.root && helper.loaded.value) {
-      const i18nFullPath = `${store.assetHost}/img/arkham/${helper.root}/${path}`
-      const canFetch = helper.data.get(path)?.value || false
-
-      if (canFetch) return i18nFullPath
-    }
-  }
-
-  return fullPath
+  return `${store.assetHost}/img/arkham/${path}`
 }
 
 /* Box art for the campaign/scenario a game belongs to. A homebrew campaign keeps its
@@ -210,18 +130,8 @@ export function cardImg(art: string, ignoreVariants = false): string {
 }
 
 export function pluralize(w: string, n: number) {
-  const language = localStorage.getItem('language') || 'en'
-  switch (language) {
-    case 'ko': {
-      return `${w} ${n}`
-    }
-    case 'zh':
-    case 'zh-tw':
-    case 'zh-cn': {
-      return `${n}${w}${n == 1 ? '' : ''}`
-    }
-    default: return `${n} ${w}${n == 1 ? '' : 's'}`
-  }
+  const language = localStorage.getItem('language')
+  return language === 'zh-tw' ? `${n}${w}` : `${n} ${w}${n === 1 ? '' : 's'}`
 }
 
 export function formatContent(body: string) {
@@ -363,29 +273,15 @@ export function groupBy<T, K extends string | number | symbol>(
   }, {} as Record<K, T[]>);
 }
 
-export function localizeArkhamDBBaseUrl() {
-  const language = localStorage.getItem('language') || 'en'
-
-  const baseUrl = new URL('https://arkhamdb.com');
-  if (language === "en") return baseUrl.origin;
-  if (!['de', 'es', 'fr', 'it', 'ko', 'pl', 'po', 'ru', 'uk', 'zh'].includes(language))
-    return baseUrl.origin;
-
-  baseUrl.hostname = `${language}.${baseUrl.hostname}`;
-  return baseUrl.origin;
-}
+export const arkhamDBBaseUrl = 'https://arkhamdb.com'
 
 export function normalizeDeckUrl(url: string): string {
   // Saved decks may still point to a localized host from an earlier import.
-  if (localStorage.getItem('language') === 'zh-tw') {
-    return url.replace(/^https:\/\/[a-z0-9-]+\.arkhamdb\.com\//i, 'https://arkhamdb.com/')
-  }
-  return url
+  return url.replace(/^https:\/\/[a-z0-9-]+\.arkhamdb\.com\//i, arkhamDBBaseUrl + '/')
 }
 
 export function deckUrlToPage(url: string): string {
   return normalizeDeckUrl(url)
-    .replace(/^https:\/\/arkhamdb\.com\//, localizeArkhamDBBaseUrl() + '/')
     .replace('/api/public/decklist', '/decklist/view')
     .replace('/api/public/deck', '/deck/view')
 }

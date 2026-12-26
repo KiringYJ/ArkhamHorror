@@ -724,40 +724,13 @@ http {
     # Card image routing:
     # 1. user cards/
     # 2. user cards_en/
-    # 3. built-in frontend/dist/img/arkham/{lang}/cards/
-    # 4. built-in frontend/dist/img/arkham/cards/
-    # 5. CDN fallback
-    location ~ ^/img/arkham/(?<request_lang>zh|fr|es|ko)/cards/(?<card_path>.+)$ {
-      root "$pkg_root";
-      try_files /cards/\$card_path
-                /cards_en/\$card_path
-                /game/frontend/dist/img/arkham/\$request_lang/cards/\$card_path
-                /game/frontend/dist/img/arkham/cards/\$card_path
-                @img_cdn;
-    }
-    location ~ ^/img/arkham/ita/cards/(?<card_path>.+)$ {
-      root "$pkg_root";
-      try_files /cards/\$card_path
-                /cards_en/\$card_path
-                /game/frontend/dist/img/arkham/ita/cards/\$card_path
-                /game/frontend/dist/img/arkham/cards/\$card_path
-                @img_cdn;
-    }
+    # 3. built-in frontend/dist/img/arkham/cards/
+    # 4. CDN fallback
     location ~ ^/img/arkham/cards/(?<card_path>.+)$ {
       root "$pkg_root";
       try_files /cards/\$card_path
                 /cards_en/\$card_path
                 /game/frontend/dist/img/arkham/cards/\$card_path
-                @img_cdn;
-    }
-    # Localized non-card arkham images (e.g. /img/arkham/fr/tarot/tarot-0.jpg):
-    # Priority: user cards/{path} > cards_en/{path} > dist/{lang}/{path} > dist/{path} > CDN
-    location ~ ^/img/arkham/(?<request_lang>zh|fr|es|ko|ita)/(?<img_path>.+)$ {
-      root "$pkg_root";
-      try_files /cards/\$img_path
-                /cards_en/\$img_path
-                /game/frontend/dist/img/arkham/\$request_lang/\$img_path
-                /game/frontend/dist/img/arkham/\$img_path
                 @img_cdn;
     }
     # All other arkham images (portraits, boxes, sets, tarot, encounter-sets, root-level, etc.):

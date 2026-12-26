@@ -163,7 +163,7 @@ done
 if [ -z "$empty" ]; then
   ok "local images present (cards, sets, portraits)"
 elif [ "$empty" = " cards sets portraits" ]; then
-  warn "no images under frontend/public/img/arkham -- with VITE_ASSET_HOST empty they will 404; run 'make fetch-images' (~2.9GB), or run vite directly to use the CDN"
+  warn "no images under frontend/public/img/arkham -- with VITE_ASSET_HOST empty they will 404; run 'make fetch-images' (~1.3GB), or run vite directly to use the CDN"
 else
   warn "images missing under frontend/public/img/arkham:$empty -- those will 404; 'make fetch-cards' only fetches cards/, so run 'make fetch-images' for the rest"
 fi

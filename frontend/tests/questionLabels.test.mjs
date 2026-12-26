@@ -69,12 +69,10 @@ test('amounts, icons, tokens and existing translation keys render in the same ch
   ]) assert.ok(html.includes(fragment), fragment)
 })
 
-test('legacy labels retain the original text outside Traditional Chinese', async () => {
-  for (const locale of ['en', 'zh', 'zh-cn']) {
-    const html = await render(['Damage Ghoul Priest', 'Take 2 horror'], { locale })
-    assert.match(html, /Damage Ghoul Priest/)
-    assert.match(html, /Take 2 horror/)
-  }
+test('legacy labels retain the original English text', async () => {
+  const html = await render(['Damage Ghoul Priest', 'Take 2 horror'], { locale: 'en' })
+  assert.match(html, /Damage Ghoul Priest/)
+  assert.match(html, /Take 2 horror/)
 })
 
 test('damage assignment, swarm damage and reactions resolve with their arguments', async () => {

@@ -1,3 +1,4 @@
+import { uiLocaleFor, type UiLocale } from '@/locales/language'
 import { applyZhTWCards } from '@/arkham/zhTW'
 import { defineStore } from 'pinia'
 
@@ -120,7 +121,7 @@ export const useDbCardStore = defineStore("dbCards", {
 
     getCardName(cardTitle: string, typeCode: string = ""): string {
       if (this.dbCards.length < 1) {
-        const language = localStorage.getItem('language') || 'en'
+        const language = uiLocaleFor(localStorage.getItem('language') || 'en')
         if (language !== 'en') void this.initDbCards()
       }
 
@@ -131,13 +132,12 @@ export const useDbCardStore = defineStore("dbCards", {
       return i ? i.name : cardTitle
     },
 
-    async fetchDbCards(lang: string) {
+    async fetchDbCards(lang: UiLocale) {
       // Document-relative on purpose: routing is hash-based, so this resolves
       // against the app's own directory and keeps working when the offline
       // package serves it from a subdirectory.
-      // Both locales use the same committed text. Only zh-tw can load
-      // reviewed, local additions. No change to image language selection.
-      const sourceLocale = lang === 'zh-tw' ? 'zh' : lang
+      // Traditional Chinese uses the ArkhamDB zh data plus reviewed additions.
+      const sourceLocale = lang === 'zh-tw' ? 'zh' : 'en'
       const path = `/cards/cards_${sourceLocale}.json`.replace(/^\//, '')
       // The URL stays the same across releases. Revalidate on first load
       // and keep using the indexed data for subsequent lookups.
@@ -166,7 +166,7 @@ export const useDbCardStore = defineStore("dbCards", {
     },
 
     async initDbCards() {
-      const language = localStorage.getItem('language') || 'en'
+      const language = uiLocaleFor(localStorage.getItem('language') || 'en')
 
       if (this.lang === language && this.dbCards.length > 0) return
       if (this.loadingLang === language) return

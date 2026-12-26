@@ -6,6 +6,7 @@
  * engine turns a label written `$.again` into `$custom.<card code>.again`, and
  * this is what puts something at that address.
  */
+import { languageNames, uiLocales } from '@/locales/language'
 import { escapeIconPlaceholders } from '@/locales/messages'
 import { mergeMessages, messagesFor } from '@/locales/i18n'
 import type { CardDef } from '@/arkham/types/CardDef'
@@ -16,24 +17,7 @@ export const TEXT_SCOPE = 'custom'
 /** The language a set is written in first, and the one the builder previews. */
 export const PRIMARY_LANGUAGE = 'en'
 
-/* The languages a set can be written in: the ones a player can pick, which is
- * wider than the ones the app's own messages are bundled in. A card's words are
- * its author's to write, and a player reading in Polish should find them. */
-export const TEXT_LANGUAGES: [string, string][] = [
-  ['en', 'English'],
-  ['de', 'Deutsch/German'],
-  ['es', 'Español/Spanish'],
-  ['fr', 'Français/French'],
-  ['it', 'Italiano/Italian'],
-  ['ko', '한국어/Korean'],
-  ['pl', 'Polski/Polish'],
-  ['po', 'Português/Portuguese'],
-  ['ru', 'Русский/Russian'],
-  ['uk', 'українська/Ukrainian'],
-  ['zh-tw', '繁體中文/Traditional Chinese'],
-  ['zh-cn', '简体中文/Simplified Chinese'],
-  ['zh', '中文/Chinese'],
-]
+export const TEXT_LANGUAGES = uiLocales.map(code => [code, languageNames[code]] as const)
 
 /* ---------------------------------------------------------- shared text ---
 
@@ -201,7 +185,7 @@ export function publishCardText(defs: Def[]) {
     if (typeof code !== 'string' || !code) continue
     const scope = textScopeOf(code).split('.')[1]
     for (const [language, text] of Object.entries(localeBlock(def))) {
-      if (!text || typeof text !== 'object') continue
+      if (!Object.hasOwn(languageNames, language) || !text || typeof text !== 'object') continue
       const escaped: Record<string, string> = {}
       for (const [key, value] of Object.entries(text)) {
         if (typeof value === 'string') escaped[key] = escapeIconPlaceholders(value)

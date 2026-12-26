@@ -1694,27 +1694,19 @@ backend-emitted keys, so they never count as backend-required or untranslated.
 Fallback is different from the web. A code missing from a locale's pack falls
 back through the catalog chain to the `en` pack. Only if `en` also lacks it
 does the client keep the server's English title. The web instead falls back per
-code straight to the server's English title. Today every UI locale publishes
-the same code set (11,794 keys, about 1.2 MB per locale chunk), so this only
-matters for future data gaps.
+code straight to the server's English title.
 
-Revision `0.1.60` covers the eight UI catalog locales (`de`, `en`, `es`, `fr`,
-`it`, `ko`, `zh`, `zh-CN`). Revision `0.1.63` adds the card-only web languages
-`pl`, `pt` (read from the web's `cards_po.json`), `ru` and `uk` (see below).
-`ja` is excluded because its card file is empty. The synthetic fixtures pin the
-Night of the Zealot names in `en`, `de` and the card-only `pl` (`pt-BR` has no
-card pack and falls back to `en`).
-`frontend/tests/localeCatalogCardNames.test.mjs` proves those pinned names
-equal the real generator output and cover every Night of the Zealot name the
-fixture labels use. If an upstream sync renames a pinned card in
-`frontend/public/cards_en.json` or `cards_de.json`, that test fails. The fix is
-to update the pinned table, rewrite the fixtures
+The production catalog publishes English (`en`) and Traditional Chinese
+(`zh-TW`). The synthetic fixtures retain examples in `en`, `de`, `pl` and
+`pt-BR` to exercise fallback and partial coverage independently of deployment.
+`frontend/tests/localeCatalogCardNames.test.mjs` checks that each fixture
+card pack covers the Night of the Zealot codes and that its English names
+match the production generator. If an upstream sync renames a pinned English
+card, update the pinned table, rewrite the fixtures
 (`mise run contracts:catalog-fixture-write`) and bump `schemaRevision`.
 
 From `0.1.60` every catalog client downloads, digest-checks and caches the
-`cardNames` pack for each locale in its fallback chain. That is about 1.1 to
-1.3 MB per locale. The `en` total grows from about 7.5 MB to 8.8 MB. A `de`
-client's own locale grows from about 19 KB to 1.27 MB, plus `en`. A client that
+`cardNames` pack for each locale in its fallback chain. A client that
 never looks up a `cardNames.*` key still pays that download cost, but nothing
 else changes for it, and the catalog stays within the Apple client's limits
 (256 chunks per locale, 192 MiB). Client pins at `0.1.57` to `0.1.59` remain
@@ -1747,30 +1739,11 @@ through `0.1.61` are unaffected and need not repin.
 
 #### Card-only locales (revision 0.1.63)
 
-Revision `0.1.63` completes the localized card names. The catalog now also
-publishes `pl`, `pt`, `ru` and `uk` as card-only locales: ordinary catalog
-locales whose only keys are `cardNames.*`, with `"fallback": "en"` for every
-other key. They are the languages the web shows card names in but has no UI
-translation for. `pt` is built from the web's `frontend/public/cards_po.json`;
-there is no `cards_pt.json`. The keys follow the same lookup rules as revision
-`0.1.60`. A card-only locale whose tag a UI locale already publishes fails the
-build. So if an upstream sync adds `ru`, `pl`, `uk` or `pt` as a UI locale, the
-generator's clash refusal fails the build, and the fix is to drop that entry
-from `CARD_ONLY_LOCALES` in `frontend/scripts/locale-catalog/card-names.mjs`
-(and `CARD_SOURCE_ALIASES` in `scripts/validate-locale-catalog.py` for `pt`).
+Revision `0.1.63` added a synthetic `pl` locale with only the Night of the
+Zealot card names. Other keys fall back to `en`. The manifest shape is
+unchanged. The current deployment publishes card names for its two UI
+locales and has no card-only locales.
 
-`languageResolution` now sends `pl`, `pt`, `ru` and `uk` device languages, bare
-or regional (`pl-PL`, `pt-BR`, `pt-PT`, `ru-RU`, `uk-UA`), to their card-only
-locale, so a client shows those card names and the `en` UI text. Before this
-revision `pt-BR` and `ru` resolved to `en`. Unsupported languages still resolve to `en`; the
-probe list now includes `ja` and `nl` to show it. This follows the web's automatic
-card-language choice (`preferredLanguage`), except that `pt-BR` uses the
-Portuguese card data rather than the web's missing `cards_pt.json`.
-
-The manifest shape is unchanged: no new field or per-locale flag, so closed
-decoders keep working. The production catalog grows from 8 to 12 locales and
-by about 5 MB (45,879 card-name keys). The synthetic catalog fixture gains a
-card-only `pl` locale with the Night of the Zealot names.
 `nativeClientMinimumRevision` stays `0.1.57`; clients pinned to `0.1.57`
 through `0.1.62` are unaffected and need not repin.
 

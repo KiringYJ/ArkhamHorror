@@ -11,9 +11,8 @@
 #
 # Usage:
 #   ./scripts/fetch-assets.sh en        # All English/static images (~1.3 GB)
-#   ./scripts/fetch-assets.sh en+fr     # English/static + French translations
 #   ./scripts/fetch-assets.sh cards     # English card images + homebrew card images only (~755 MB)
-#   ./scripts/fetch-assets.sh all       # Everything (~2.9 GB)
+#   ./scripts/fetch-assets.sh all       # Alias for en
 #
 # Card faces on the CDN carry a watermark (see docs/card-watermarking.md). The
 # clean masters live in a private bucket, so credentials that can read it switch
@@ -86,17 +85,7 @@ Usage: $(basename "$0") <target>
 Targets:
   cards       English card images + homebrew card images only (~755 MB)
   en          All English/static images (~1.3 GB)
-  en+fr       English/static + French translations
-  en+es       English/static + Spanish translations
-  en+ita      English/static + Italian translations
-  en+ko       English/static + Korean translations
-  en+zh       English/static + Chinese translations
-  fr          French translated card images only
-  es          Spanish translated card images only
-  ita         Italian translated card images only
-  ko          Korean translated card images only
-  zh          Chinese translated card images only
-  all         Everything (~2.9 GB)
+  all         Alias for en
 
 Env vars:
   FETCH_S3_BUCKET=...         S3 bucket for listing (default: arkham-horror-assets)
@@ -115,14 +104,7 @@ _file_size() {
 }
 export -f _file_size
 
-# Called in parallel by xargs. Takes ONE argument, a whole listing record:
-# "<size><TAB><key>". It has to be one argument: 99 keys in the bucket contain
-# spaces (the Spanish card art under img/arkham/es/), and xargs splits on any
-# whitespace, not just newlines. Passing size and key as two arguments let a
-# single spaced key shift every following pair by one -- the next key was read
-# as a size and the one after that as a key -- which silently skipped whole
-# directories that sort after img/arkham/es/ (portraits/, sets/, slots/).
-#
+# Pass each listing record as one argument so spaces in keys survive xargs.
 # The record is "<src><TAB><size><TAB><key>". <src> is C for the CDN or O for the
 # private originals bucket, and <size> is the size in whichever of the two the
 # file comes from, so the skip test and the post-download check both compare
@@ -376,33 +358,12 @@ command -v curl >/dev/null 2>&1 || die "curl not found."
 
 [ $# -ge 1 ] || usage
 
-ALL_LANGS=(es fr ita ko zh)
-
-_other_langs_pattern() {
-  local keep="$1" lang others=()
-  for lang in "${ALL_LANGS[@]}"; do
-    [ "$lang" != "$keep" ] && others+=("$lang")
-  done
-  local joined; printf -v joined '%s|' "${others[@]}"
-  printf 'img/arkham/(%s)/' "${joined%|}"
-}
-
-ALL_LANG_PATTERN="img/arkham/($(IFS='|'; printf '%s' "${ALL_LANGS[*]}")/)"
-
-# Limit the fetch to LCG image prefixes because the bucket serves multiple apps.
-_sync_lcg_images() {
-  _sync_prefix "img/arkham/" "$@"
-  _sync_prefix "img/icons/"
-}
-
-printf '\n%s=== %s ===%s\n\n' "$_BOLD" \
-  "$(case "$1" in
-    cards)             echo 'Fetching English card images' ;;
-    en)                echo 'Fetching all English/static images' ;;
-    en+*)              echo "Fetching English/static + ${1#en+} translations" ;;
-    fr|es|ita|ko|zh)   echo "Fetching $1 translated images only" ;;
-    all)               echo 'Fetching all images' ;;
-  esac)" "$_RESET"
+case "$1" in
+  cards)  description='English card images' ;;
+  en|all) description='all English/static images' ;;
+  *)      usage ;;
+esac
+printf '\n%s=== Fetching %s ===%s\n\n' "$_BOLD" "$description" "$_RESET"
 
 if _probe_originals; then
   printf '  %s↹%s  card faces: clean masters from s3://%s\n\n' \
@@ -418,19 +379,9 @@ case "$1" in
     _sync_prefix "img/arkham/cards/"
     _sync_prefix "img/arkham/homebrew/" -E 'img/arkham/homebrew/[^/]+/cards/'
     ;;
-  en)
-    _sync_lcg_images -vE "$ALL_LANG_PATTERN"
-    ;;
-  en+fr|en+es|en+ita|en+ko|en+zh)
-    _sync_lcg_images -vE "$(_other_langs_pattern "${1#en+}")"
-    ;;
-  fr|es|ita|ko|zh)
-    _sync_prefix "img/arkham/$1/"
-    ;;
-  all)
-    _sync_lcg_images
-    ;;
-  *)
-    usage
+  en|all)
+    # Both languages use the same artwork. Exclude translated sets in the shared bucket.
+    _sync_prefix "img/arkham/" -vE 'img/arkham/(es|fr|ita|ko|rus|zh)/'
+    _sync_prefix "img/icons/"
     ;;
 esac

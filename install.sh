@@ -54,13 +54,8 @@ if is_interactive; then
   echo ""
   echo "Images are served from the CDN by default — local download is optional."
   echo ""
-  echo "  en       English only (~1.3 GB)  ← recommended"
-  echo "  en+fr    English + French"
-  echo "  en+es    English + Spanish"
-  echo "  en+ita   English + Italian"
-  echo "  en+ko    English + Korean"
-  echo "  en+zh    English + Chinese"
-  echo "  all      Everything (~2.9 GB)"
+  echo "  en       Shared artwork for English and Traditional Chinese (~1.3 GB)"
+  echo "  cards    Card artwork only (~755 MB)"
   echo ""
   printf "Download images now? Enter a target above, or press Enter to skip: "
   read -r fetch_target </dev/tty
@@ -69,8 +64,6 @@ else
   warn "Images will load from the CDN automatically until you fetch them locally."
   warn "To fetch English images and switch to local serving:"
   warn "  cd $INSTALL_DIR && docker compose --profile fetch-images run --rm fetch-images && docker compose restart web"
-  warn "To fetch English + a language (e.g. French):"
-  warn "  cd $INSTALL_DIR && docker compose --profile fetch-images run --rm fetch-images en+fr && docker compose restart web"
 fi
 
 if [ -n "$fetch_target" ]; then
@@ -91,11 +84,8 @@ echo ""
 if [ -z "$fetch_target" ]; then
   echo "Images are currently loading from the CDN."
   echo ""
-  echo "To fetch images locally (English only, ~1.3 GB) and switch to local serving:"
+  echo "To fetch images locally (~1.3 GB) and switch to local serving:"
   echo "  cd $INSTALL_DIR && docker compose --profile fetch-images run --rm fetch-images && docker compose restart web"
-  echo ""
-  echo "To include a language (e.g. French):"
-  echo "  cd $INSTALL_DIR && docker compose --profile fetch-images run --rm fetch-images en+fr && docker compose restart web"
   echo ""
 else
   echo "Run 'docker compose restart web' any time to pick up newly fetched images."

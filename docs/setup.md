@@ -54,7 +54,7 @@ curl -fsSL https://raw.githubusercontent.com/KiringYJ/ArkhamHorror/main/install.
 This creates an `arkham-horror/` directory, downloads the required files, generates
 a database password, and starts the app. Open http://localhost:3000 when it's done.
 
-The script will ask if you want to download game images (~2.9 GB). If you skip
+The script will ask if you want to download game images (~1.3 GB). If you skip
 this step, the app loads images from the CDN automatically — no extra setup needed.
 
 ### Windows Users
@@ -168,21 +168,11 @@ To fetch images locally, use the `fetch-images` Docker service.
 Once fetched, restart with `docker compose restart web` and the app will switch to local images.
 
 ```
-# English only (~1.3 GB) — portraits, tokens, icons, card images
+# Shared artwork for English and Traditional Chinese (~1.3 GB) — portraits, tokens, icons, card images
 docker compose --profile fetch-images run --rm fetch-images en
 
-# English + a specific language (recommended for non-English play)
-docker compose --profile fetch-images run --rm fetch-images en+fr   # French
-docker compose --profile fetch-images run --rm fetch-images en+es   # Spanish
-docker compose --profile fetch-images run --rm fetch-images en+ita  # Italian
-docker compose --profile fetch-images run --rm fetch-images en+ko   # Korean
-docker compose --profile fetch-images run --rm fetch-images en+zh   # Chinese
-
-# A single language's card translations only (English assets still load from CDN)
-docker compose --profile fetch-images run --rm fetch-images fr
-
-# Everything (~2.9 GB)
-docker compose --profile fetch-images run --rm fetch-images all
+# Card artwork only (~755 MB)
+docker compose --profile fetch-images run --rm fetch-images cards
 ```
 
 Images are stored in `frontend/public/img/` and mounted into the container.
@@ -226,14 +216,14 @@ Options (environment variables):
 | `ARKHAM_INSTALL_DIR` | Install directory to upgrade (default: `arkham-horror`). Set this if you installed somewhere else. |
 | `ARKHAM_SOURCE_REF` | Git ref for standalone control files. Defaults to `main`. Use a full commit SHA to pin it. |
 | `ARKHAM_IMAGE_TAG` | Shared tag for web and migration images. Defaults to `main`. Use `sha-<full commit>` with the same source revision. |
-| `ARKHAM_IMAGE_TARGET` | Force an image-sync target (e.g. `en`, `en+fr`, `all`) instead of auto-detecting from what's already on disk. |
+| `ARKHAM_IMAGE_TARGET` | Choose shared artwork (`en`, the default, or its alias `all`) or card images only (`cards`). |
 
 ```
 # Upgrade an install in a custom directory
 curl -fsSL https://raw.githubusercontent.com/KiringYJ/ArkhamHorror/main/upgrade.sh | ARKHAM_INSTALL_DIR=~/games/arkham bash
 
-# Force re-syncing English + French images
-ARKHAM_IMAGE_TARGET=en+fr ./upgrade.sh
+# Re-sync only card images
+ARKHAM_IMAGE_TARGET=cards ./upgrade.sh
 ```
 
 ## Local development
@@ -266,37 +256,28 @@ Run `npm install` in the `frontend` directory
 
 #### Images
 
-The full artwork collection (~2.9 GB) is separate from this repository. They are hosted
-on CloudFront and the app loads them from the CDN by default in both development
-and production — no extra setup needed.
+The app loads shared artwork (~1.3 GB) from CloudFront by default in both
+development and production. The artwork is separate from this repository.
 
 If you need local copies (e.g. for offline development), use the fetch script
 (requires `aws` CLI and `curl`):
 
 ```
-make fetch-images     # Everything (~2.9 GB)
+make fetch-images     # Everything (~1.3 GB)
 make fetch-cards      # English card images only (~755 MB)
 
 # Or use the script directly:
 ./scripts/fetch-assets.sh en        # All English/static images (~1.3 GB)
-./scripts/fetch-assets.sh en+fr     # English + French (recommended for French play)
-./scripts/fetch-assets.sh en+es     # English + Spanish
-./scripts/fetch-assets.sh en+ita    # English + Italian
-./scripts/fetch-assets.sh en+ko     # English + Korean
-./scripts/fetch-assets.sh en+zh     # English + Chinese
-./scripts/fetch-assets.sh fr        # French card translations only
 ```
 
 If you only have Docker (no local AWS CLI), use the Docker-based targets instead:
 
 ```
-make fetch-images-docker    # Everything via Docker (~2.9 GB)
+make fetch-images-docker    # Everything via Docker (~1.3 GB)
 make fetch-cards-docker     # English card images only via Docker
 
 # Or run directly with the same targets as above:
 docker compose --profile fetch-images run --rm fetch-images en
-docker compose --profile fetch-images run --rm fetch-images en+fr
-docker compose --profile fetch-images run --rm fetch-images fr
 ```
 
 To use local images instead of CDN in local dev, create `frontend/.env.development.local`:

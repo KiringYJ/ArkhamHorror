@@ -4,7 +4,7 @@ import { portraitImage } from '@/arkham/cardImages'
 import { ref, computed, inject } from 'vue';
 import { fetchGame, upgradeDeck } from '@/arkham/api';
 import { useStepPoller } from '@/arkham/composables/useStepPoller';
-import { localizeArkhamDBBaseUrl, normalizeDeckUrl, processArkhamBuildDeck } from '@/arkham/helpers';
+import { arkhamDBBaseUrl, normalizeDeckUrl, processArkhamBuildDeck } from '@/arkham/helpers';
 import { ArkhamDbDecklist } from '@/arkham/types/Deck';
 import { Game } from '@/arkham/types/Game';
 import { Investigator } from '@/arkham/types/Investigator';
@@ -141,7 +141,7 @@ const currentDeckUrl = computed(() => {
 
 const isArkhamDBDeck = computed(() => {
   if (!currentDeckUrl.value) { return false }
-  return currentDeckUrl.value.startsWith('https://arkhamdb.com') || currentDeckUrl.value.startsWith(localizeArkhamDBBaseUrl())
+  return currentDeckUrl.value.startsWith(arkhamDBBaseUrl)
 })
 
 const isArkhamBuildDeck = computed(() => {
@@ -158,14 +158,14 @@ function viewDeck() {
     const arkhamDbApiRegex = /https:\/\/(?:[a-zA-Z0-9-]+\.)?arkhamdb\.com\/api\/public\/deck\/([^/]+)/
     const matches = currentDeckUrl.value.match(arkhamDbApiRegex)
     if (matches) {
-      window.open(`${localizeArkhamDBBaseUrl()}/deck/view/${matches[1]}`)
+      window.open(`${arkhamDBBaseUrl}/deck/view/${matches[1]}`)
       return
     }
 
     const arkhamDbDecklistRegex = /https:\/\/(?:[a-zA-Z0-9-]+\.)?arkhamdb\.com\/api\/public\/decklist\/([^/]+)/
     const dlmatches = currentDeckUrl.value.match(arkhamDbDecklistRegex)
     if (dlmatches) {
-      window.open(`${localizeArkhamDBBaseUrl()}/decklist/view/${dlmatches[1]}`)
+      window.open(`${arkhamDBBaseUrl}/decklist/view/${dlmatches[1]}`)
       return
     }
 
@@ -188,7 +188,7 @@ function submitErrorMessage(e: unknown, fallback: string): string {
 type ChainDeck = ArkhamDbDecklist & { next_deck?: string | number | null }
 
 const arkhamBuildShareUrl = (id: string | number) => `https://api.arkham.build/v1/public/share/${id}`
-const arkhamDbDeckUrl = (id: string | number) => `${localizeArkhamDBBaseUrl()}/api/public/deck/${id}`
+const arkhamDbDeckUrl = (id: string | number) => `${arkhamDBBaseUrl}/api/public/deck/${id}`
 
 // Fetches one deck, refusing anything that isn't a usable decklist. `fetch` resolves for a
 // 404, and processArkhamBuildDeck turns an error body into {message, slots: {}} -- which used
@@ -301,7 +301,7 @@ async function loadDeck() {
   let matches
   let isArkhamBuild = false
   if ((matches = deck.value.match(arkhamDbRegex))) {
-    deckUrl.value = `${localizeArkhamDBBaseUrl()}/api/public/${matches[1]}/${matches[4]}`
+    deckUrl.value = `${arkhamDBBaseUrl}/api/public/${matches[1]}/${matches[4]}`
   } else if ((matches = deck.value.match(arkhamBuildRegex))) {
     deckUrl.value = `https://api.arkham.build/v1/public/share/${matches[1]}`
     isArkhamBuild = true

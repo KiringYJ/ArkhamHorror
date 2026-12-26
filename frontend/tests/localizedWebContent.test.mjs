@@ -15,7 +15,7 @@ before(async () => {
     server: { middlewareMode: true, watch: null, hmr: false },
   })
   const { loadLocaleMessages } = await server.ssrLoadModule('/src/locales/messages.ts')
-  for (const locale of ['en', 'zh', 'zh-cn', 'zh-tw']) {
+  for (const locale of ['en', 'zh-tw']) {
     messages[locale] = (await loadLocaleMessages(locale)).messages
   }
 })
@@ -48,7 +48,7 @@ test('the footer renders the localized copyright notice outside games only', asy
 })
 
 test('the notification composer shows sample markup literally without creating a link', async () => {
-  for (const locale of ['en', 'zh-cn']) {
+  for (const locale of Object.keys(messages)) {
     const { html } = await render('/src/views/AdminNotifications.vue', locale)
     const hint = html.match(/<p class="hint"[^>]*>(.*?)<\/p>/)?.[1]
     assert.match(hint, /&lt;a href=&quot;…&quot;&gt;.+&lt;\/a&gt;.*&lt;strong&gt;.+&lt;\/strong&gt;/)

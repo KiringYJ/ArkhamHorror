@@ -6,7 +6,7 @@ import type { ArkhamDBCard } from '@/stores/dbCards'
 import * as Arkham from '@/arkham/types/CardDef'
 import { cardImage } from '@/arkham/cardImages'
 import { isCustomCardCode } from '@/arkham/customCards'
-import { localizeArkhamDBBaseUrl } from '@/arkham/helpers'
+import { arkhamDBBaseUrl } from '@/arkham/helpers'
 import { cardCost, cardGroupKey as groupKey, cardIcons, cardName, cardSet, cardSetText, cardTraits, cardType, groupCards, levelText } from '@/arkham/cardDetails'
 
 const { t, te, locale } = useI18n()
@@ -135,7 +135,7 @@ const attachmentHeading = (card: Arkham.CardDef) => {
                 <span v-if="showCounts" class="deck-card-count">x {{ shownCount(card, count) }}</span>
                 <button v-if="selectable" type="button" class="card-choice-name" :data-image="cardImage(card.cardCode)" @click.stop="emit('choose', index)">{{ cardName(card) }}{{ levelText(card) }}</button>
                 <span v-else-if="isCustomCardCode(card.art)" class="card-name">{{ cardName(card) }}{{ levelText(card) }}</span>
-                <a v-else target="_blank" :href="`${localizeArkhamDBBaseUrl()}/card/${card.art}`">{{ cardName(card) }}{{ levelText(card) }}</a>
+                <a v-else target="_blank" :href="`${arkhamDBBaseUrl}/card/${card.art}`">{{ cardName(card) }}{{ levelText(card) }}</a>
                 <span v-if="isUnderworldMarketCard(card)" class="market-badge" v-tooltip="marketTooltip(card)" :aria-label="marketTooltip(card)">
                   <font-awesome-icon icon="store" />
                   <span>x {{ marketCardCount(card) }}</span>
@@ -190,7 +190,7 @@ const attachmentHeading = (card: Arkham.CardDef) => {
                     :key="groupKey(entry.card)"
                     class="attachment-pill"
                     target="_blank"
-                    :href="`${localizeArkhamDBBaseUrl()}/card/${entry.card.art}`"
+                    :href="`${arkhamDBBaseUrl}/card/${entry.card.art}`"
                   >
                     <span class="attachment-name">{{ t('deck.branded', { name: cardName(entry.card) + levelText(entry.card) }) }}</span>
                     <span v-if="entry.count > 1" class="attachment-count">x {{ entry.count }}</span>
@@ -202,7 +202,7 @@ const attachmentHeading = (card: Arkham.CardDef) => {
                     :key="groupKey(entry.card)"
                     class="attachment-pill"
                     target="_blank"
-                    :href="`${localizeArkhamDBBaseUrl()}/card/${entry.card.art}`"
+                    :href="`${arkhamDBBaseUrl}/card/${entry.card.art}`"
                   >
                     <span class="attachment-name">{{ cardName(entry.card) }}{{ levelText(entry.card) }}</span>
                     <span class="attachment-count">x {{ entry.count }}</span>

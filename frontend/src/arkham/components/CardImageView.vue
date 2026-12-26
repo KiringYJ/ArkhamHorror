@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import * as Arkham from '@/arkham/types/CardDef'
-import { localizeArkhamDBBaseUrl } from '@/arkham/helpers'
+import { arkhamDBBaseUrl } from '@/arkham/helpers'
 import { cardGroupKey as groupKey, groupCards } from '@/arkham/cardDetails'
 import CardImage from '@/arkham/components/CardImage.vue'
 
@@ -120,7 +120,7 @@ const cardName = (card: Arkham.CardDef) => {
       :class="{ 'has-attachments': attachedCards(card).length > 0, 'card-tile--unimplemented': isUnimplemented(card), 'card-tile--out': isOut(card) }"
       v-tooltip="isUnimplemented(card) ? t('cardDetails.notImplemented') : undefined"
     >
-      <a target="_blank" :href="`${localizeArkhamDBBaseUrl()}/card/${card.art}`" @click="onCardClick($event, card)">
+      <a target="_blank" :href="`${arkhamDBBaseUrl}/card/${card.art}`" @click="onCardClick($event, card)">
         <CardImage :card="card" />
         <span class="card-badges">
           <span v-if="showCounts" class="deck-card-count">x {{ shownCount(card, count) }}</span>
@@ -169,7 +169,7 @@ const cardName = (card: Arkham.CardDef) => {
             :key="groupKey(entry.card)"
             class="attachment-card"
             target="_blank"
-            :href="`${localizeArkhamDBBaseUrl()}/card/${entry.card.art}`"
+            :href="`${arkhamDBBaseUrl}/card/${entry.card.art}`"
             :title="cardName(entry.card)"
           >
             <CardImage :card="entry.card" />

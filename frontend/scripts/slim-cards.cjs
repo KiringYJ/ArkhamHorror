@@ -72,6 +72,13 @@ if (sources.length === 0) {
   process.exit(1)
 }
 
+// Vite copies public/ wholesale, including generated files from earlier builds.
+for (const file of fs.readdirSync(outDir)) {
+  if (/^cards_(?:de|es|fr|it|ja|ko|pl|po|ru|uk|zh-cn)\.json(?:\.gz|\.br)?$/.test(file)) {
+    fs.unlinkSync(path.join(outDir, file))
+  }
+}
+
 let totalIn = 0
 let totalOut = 0
 let totalGz = 0

@@ -7,14 +7,14 @@ import unittest
 
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "fetch-assets.sh"
-ENGLISH = "img/arkham/cards/english.avif"
+ENGLISH = "img/arkham/cards/English with spaces.avif"
 FRENCH = "img/arkham/fr/cards/french.avif"
 SPANISH = "img/arkham/es/cards/Spanish with spaces.avif"
 ICON = "img/icons/icon.svg"
 
 
 class FetchAssetsTest(unittest.TestCase):
-    def fetch(self, target):
+    def fetch(self, target, expected_status=0):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "scripts").mkdir()
@@ -49,7 +49,7 @@ awk -F '\t' -v prefix="$prefix" 'index($2, prefix) == 1' keys
                 text=True,
                 capture_output=True,
             )
-            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertEqual(result.returncode, expected_status, result.stdout + result.stderr)
             public = root / "frontend/public"
             return {path.relative_to(public).as_posix() for path in public.rglob("*") if path.is_file()}
 
@@ -58,11 +58,18 @@ awk -F '\t' -v prefix="$prefix" 'index($2, prefix) == 1' keys
         path.write_text("#!/usr/bin/env bash\n" + body, encoding="utf-8")
         path.chmod(0o755)
 
-    def test_all_fetches_only_lcg_images(self):
-        self.assertEqual(self.fetch("all"), {ENGLISH, FRENCH, SPANISH, ICON})
+    def test_full_targets_share_english_artwork_and_exclude_translations(self):
+        for target in ("en", "all"):
+            with self.subTest(target=target):
+                self.assertEqual(self.fetch(target), {ENGLISH, ICON})
 
-    def test_mixed_target_keeps_static_images_and_filters_other_translations(self):
-        self.assertEqual(self.fetch("en+fr"), {ENGLISH, FRENCH, ICON})
+    def test_cards_only_excludes_static_images(self):
+        self.assertEqual(self.fetch("cards"), {ENGLISH})
+
+    def test_retired_targets_do_not_download_images(self):
+        for target in ("fr", "en+fr"):
+            with self.subTest(target=target):
+                self.assertEqual(self.fetch(target, expected_status=1), set())
 
 
 if __name__ == "__main__":

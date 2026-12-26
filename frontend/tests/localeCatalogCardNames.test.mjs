@@ -10,7 +10,6 @@ import test from 'node:test'
 
 import {
   CARD_NAMES_PACK,
-  CARD_ONLY_LOCALES,
   cardNameEntries,
   cardNameKey,
   cardSourcePath,
@@ -98,10 +97,7 @@ function cardNamesChunk(locale) {
 }
 
 test('every catalog locale publishes the names resolved from its own card file', () => {
-  // The UI locales plus the card-only ones; pt reads the web's cards_po.json.
-  const cardFiles = {
-    de: 'de', en: 'en', es: 'es', fr: 'fr', it: 'it', ko: 'ko', pl: 'pl', pt: 'po', ru: 'ru', uk: 'uk', zh: 'zh', 'zh-cn': 'zh-cn', 'zh-tw': 'zh',
-  }
+  const cardFiles = { en: 'en', 'zh-tw': 'zh' }
   assert.deepEqual(manifest.locales.map((entry) => entry.locale.toLowerCase()).sort(), Object.keys(cardFiles).sort())
   for (const [source, file] of Object.entries(cardFiles)) {
     assert.equal(cardSourcePath(source), `public/cards_${file}.json`)
@@ -114,24 +110,15 @@ test('every catalog locale publishes the names resolved from its own card file',
   }
 })
 
-test('pt is read from cards_po.json, and ja (an empty card file) is not published', () => {
-  assert.deepEqual({ ...CARD_ONLY_LOCALES }, { pl: 'pl', pt: 'po', ru: 'ru', uk: 'uk' })
-  assert.ok(!manifest.locales.some((entry) => entry.locale === 'ja'))
-  const pt = cardNamesChunk('pt').entries
-  const po = Object.fromEntries(cardNameEntries(JSON.parse(readFileSync(resolve('public', 'cards_po.json'), 'utf8')), 'po'))
-  assert.deepEqual(pt, po)
-})
-
-test('de and en differ where the card data does', () => {
-  const de = cardNamesChunk('de').entries
+test('Traditional Chinese and English resolve localized names and card backs', () => {
+  const traditional = cardNamesChunk('zh-TW').entries
   const en = cardNamesChunk('en').entries
   const text = (entries, code) => entries[cardNameKey(code)].nodes[0].value
   assert.equal(text(en, '01111'), 'Study')
-  assert.equal(text(de, '01111'), 'Arbeitszimmer')
+  assert.equal(text(traditional, '01111'), '書房')
   assert.equal(text(en, '01121'), 'Predator or Prey?')
-  assert.equal(text(de, '01121b'), 'Der Maskierte Jäger')
-  assert.equal(text(de, '01001b'), 'Roland Banks')
-  assert.deepEqual(Object.keys(de).sort(), Object.keys(en).sort())
+  assert.equal(text(traditional, '01121b'), '假面獵手')
+  assert.equal(text(traditional, '01001b'), '羅蘭·班克斯')
 })
 
 test('card names take no part in the backend untranslated or variable-gap accounting', () => {
@@ -160,7 +147,7 @@ function nightOfTheZealotNameCodes() {
 // If an upstream sync renames a pinned card, this fails: update CARD_NAMES in
 // scripts/build-locale-catalog-fixture.py, rewrite the fixtures and bump
 // schemaRevision (see contracts/README.md, revision 0.1.60).
-test('the contract fixture card names are what the real generator resolves', () => {
+test('contract fixtures cover core codes and match the English catalog', () => {
   const fixtures = resolve('..', 'contracts', 'fixtures')
   const expectedKeys = nightOfTheZealotNameCodes()
   // pl is the fixture's card-only locale: card names and nothing else.
@@ -169,6 +156,7 @@ test('the contract fixture card names are what the real generator resolves', () 
     const pinned = Object.entries(source).filter(([key]) => key.startsWith(`${CARD_NAMES_PACK}.`))
     if (locale === 'pl') assert.equal(pinned.length, Object.keys(source).length, 'pl fixture holds only card names')
     assert.deepEqual(pinned.map(([key]) => key).sort(), expectedKeys, `${locale} fixture card-name coverage`)
+    if (locale !== 'en') continue
     const real = cardNamesChunk(locale).entries
     for (const [key, name] of pinned) {
       assert.equal(real[key]?.nodes[0].value, name, `${locale} ${key}`)

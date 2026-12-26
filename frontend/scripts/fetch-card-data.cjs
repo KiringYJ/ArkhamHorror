@@ -11,7 +11,7 @@
  *   node scripts/fetch-card-data.cjs --langs en,zh --slim
  *
  * Environment:
- *   ARKHAMDB_CARD_LANGS=en,zh,fr   Override languages to fetch
+ *   ARKHAMDB_CARD_LANGS=en,zh   Override languages to fetch
  *   ARKHAMDB_TIMEOUT_MS=60000      Per-request timeout
  */
 
@@ -19,25 +19,7 @@ const fs = require('fs')
 const path = require('path')
 const { spawnSync } = require('child_process')
 
-const DEFAULT_LANGS = [
-  'en',
-  'de',
-  'es',
-  'fr',
-  'it',
-  'ko',
-  'pl',
-  'po',
-  'ru',
-  'uk',
-  'zh',
-]
-
-// Local app historically uses cards_po.json. ArkhamDB's Portuguese subdomain is pt.
-const HOST_LANG = {
-  en: '',
-  po: 'pt',
-}
+const DEFAULT_LANGS = ['en', 'zh']
 
 const args = process.argv.slice(2)
 const hasArg = (name) => args.includes(name)
@@ -47,7 +29,7 @@ const valueArg = (name) => {
 }
 
 if (hasArg('--help') || hasArg('-h')) {
-  console.log(`Usage: node scripts/fetch-card-data.cjs [--langs en,zh,fr] [--slim]\n\nDownloads ArkhamDB /api/public/cards/?encounter=1 exports to frontend/public/cards_*.json.\n`)
+  console.log(`Usage: node scripts/fetch-card-data.cjs [--langs en,zh] [--slim]\n\nDownloads ArkhamDB /api/public/cards/?encounter=1 exports to frontend/public/cards_*.json.\n`)
   process.exit(0)
 }
 
@@ -60,8 +42,7 @@ const langs = (valueArg('--langs') || process.env.ARKHAMDB_CARD_LANGS || DEFAULT
   .filter(Boolean)
 
 function urlForLang(lang) {
-  const hostLang = HOST_LANG[lang] ?? lang
-  const host = hostLang ? `${hostLang}.arkhamdb.com` : 'arkhamdb.com'
+  const host = lang === 'zh' ? 'zh.arkhamdb.com' : 'arkhamdb.com'
   return `https://${host}/api/public/cards/?encounter=1`
 }
 
@@ -98,6 +79,9 @@ async function fetchJson(lang) {
 }
 
 async function main() {
+  if (!langs.length || langs.some(lang => !DEFAULT_LANGS.includes(lang))) {
+    throw new Error('Supported ArkhamDB card sources are en and zh')
+  }
   fs.mkdirSync(publicDir, { recursive: true })
 
   const failures = []

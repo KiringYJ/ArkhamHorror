@@ -42,8 +42,9 @@ const withStore = async (t, cards) => {
   return store
 }
 
-test('a new zh-tw session revalidates the shared Chinese file once', async (t) => {
+test('a new zh-tw session revalidates the Traditional Chinese card file once', async (t) => {
   const store = await withStore(t, [])
+  let language = 'zh-tw'
   const requests = []
   const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
   t.after(() => {
@@ -51,7 +52,7 @@ test('a new zh-tw session revalidates the shared Chinese file once', async (t) =
     else Object.defineProperty(globalThis, 'localStorage', previous)
   })
   Object.defineProperty(globalThis, 'localStorage', {
-    configurable: true, value: { getItem: () => 'zh-tw' },
+    configurable: true, value: { getItem: () => language },
   })
   globalThis.fetch = (path, options) => {
     requests.push([path, options?.cache])
@@ -61,6 +62,12 @@ test('a new zh-tw session revalidates the shared Chinese file once', async (t) =
   await store.initDbCards()
   assert.deepEqual(requests, [['cards/cards_zh.json', 'no-cache']])
   assert.equal(store.getDbCard('sample').name, '測試')
+
+  // A second tab with an old client may write a removed language.
+  language = 'fr'
+  await store.initDbCards()
+  assert.equal(store.lang, 'en')
+  assert.deepEqual(requests[1], ['cards/cards_en.json', 'no-cache'])
 })
 
 test('unsuffixed runtime codes resolve split-card front translations', async (t) => {
@@ -121,11 +128,11 @@ test('a Masked Carnevale-Goer never resolves to the enemy it hides', async (t) =
 })
 
 test('the goers are findable by the name the engine gives every one of them', async (t) => {
-  const store = await withStore(t, shippedCards('zh-cn'))
+  const store = await withStore(t, shippedCards('zh'))
 
   const goer = store.getDbCardByRealName('Masked Carnevale-Goer')
   assert.equal(goer?.code, '82017b')
-  assert.equal(goer.name, '戴面具的狂欢节行人')
+  assert.equal(goer.name, '佩戴面具的狂歡節行人')
 })
 
 test('a name more than one card answers to resolves to nothing', async (t) => {

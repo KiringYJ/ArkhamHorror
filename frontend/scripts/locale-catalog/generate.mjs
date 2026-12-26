@@ -21,7 +21,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, wri
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { CARD_NAMES_PACK, CARD_ONLY_LOCALES, loadCardNameEntries } from './card-names.mjs'
+import { CARD_NAMES_PACK, loadCardNameEntries } from './card-names.mjs'
 import { canonicalJson, sha256Hex } from './canonical.mjs'
 import { analyzeComposition, findDuplicateKeys } from './inventory.mjs'
 import {
@@ -106,8 +106,6 @@ const CANONICAL_LOCALE_PATTERN = /^[a-z]{2,3}(?:-(?:[A-Z]{2}|[A-Z][a-z]{3}|(?![a
 
 // Language tags probed through the production resolver so native clients get
 // the web client's exact locale/fallback behavior instead of guessing at it.
-// pl, pt, ru and uk resolve to their card-only locales (see card-names.mjs);
-// ja (whose card file is empty) and nl show an unsupported language -> en.
 const PROBE_LANGUAGE_TAGS = [
   'de', 'de-AT', 'en', 'en-GB', 'es', 'es-MX', 'fr', 'fr-CA', 'it', 'ja', 'ko', 'nl',
   'pl', 'pl-PL', 'pt', 'pt-BR', 'pt-PT', 'ru', 'ru-RU', 'uk', 'uk-UA',
@@ -703,50 +701,30 @@ function canonicalLocaleTag(raw) {
   })].join('-')
 }
 
-/**
- * Maps every published source locale -- the UI locales first, then the
- * card-only ones -- to its canonical catalog tag. A card-only locale whose tag
- * a UI locale already publishes is refused: one tag cannot be both a full UI
- * translation and a card-names-only slice.
- */
-export function catalogLocaleMap(uiLocales, cardOnlyLocales = Object.keys(CARD_ONLY_LOCALES)) {
+/** Map UI locales to unique canonical catalog tags. */
+export function catalogLocaleMap(uiLocales) {
   const bySource = new Map()
   const seen = new Map()
-  const uiTags = new Set()
-  const tagged = [
-    ...uiLocales.map((locale) => [locale, false]),
-    ...cardOnlyLocales.map((locale) => [locale, true]),
-  ]
-  for (const [sourceLocale, cardOnly] of tagged) {
+  for (const sourceLocale of uiLocales) {
     if (!LOCALE_PATTERN.test(sourceLocale)) fail(`unsafe locale id ${JSON.stringify(sourceLocale)}`)
     const catalogLocale = canonicalLocaleTag(sourceLocale)
     if (catalogLocale === null || !CANONICAL_LOCALE_PATTERN.test(catalogLocale)) {
       fail(`unsafe canonical locale id ${JSON.stringify(sourceLocale)}`)
     }
-    if (cardOnly && uiTags.has(catalogLocale)) {
-      fail(`card-only locale ${sourceLocale} clashes with UI locale ${seen.get(catalogLocale)} (${catalogLocale})`)
-    }
     const previous = seen.get(catalogLocale)
     if (previous !== undefined) {
       fail(`locales ${previous} and ${sourceLocale} both publish as ${catalogLocale}`)
     }
-    if (!cardOnly) uiTags.add(catalogLocale)
     bySource.set(sourceLocale, catalogLocale)
     seen.set(catalogLocale, sourceLocale)
   }
   return bySource
 }
 
-/**
- * Probes the web's device-language choice: a UI language resolves to its UI
- * locale, a card-only language (`preferredLanguage` is also how the web picks
- * its card file) to its card-only locale, anything else to the default.
- */
-function localeResolutionTable(sources, catalogLocales, cardOnlyLocales) {
+function localeResolutionTable(sources, catalogLocales) {
   return PROBE_LANGUAGE_TAGS.map((tag) => {
     const language = sources.preferredLanguage(tag)
-    const cardOnly = !sources.uiLocales.includes(language) && cardOnlyLocales.includes(language)
-    return { tag, locale: catalogLocales.get(cardOnly ? language : sources.uiLocaleFor(language)) }
+    return { tag, locale: catalogLocales.get(sources.uiLocaleFor(language)) }
   }).sort((a, b) => (a.tag < b.tag ? -1 : 1))
 }
 
@@ -757,9 +735,7 @@ export async function buildCatalog({ frontendDir = FRONTEND_DIR, ...options } = 
 
   const fixtureKeys = collectRequiredKeys()
   const backend = loadBackendKeys()
-  // UI locales plus the card-only ones; a tag clash fails before anything else.
   const catalogLocales = catalogLocaleMap(sources.locales)
-  const cardOnlyLocales = [...catalogLocales.keys()].filter((locale) => !sources.locales.includes(locale))
   const provenance = {
     schemaVersion: SCHEMA_VERSION,
     generator: { name: GENERATOR_NAME, version: GENERATOR_VERSION, sources: generatorSourceDigests() },
@@ -785,8 +761,6 @@ export async function buildCatalog({ frontendDir = FRONTEND_DIR, ...options } = 
   if (!sources.locales.includes(defaultLocale)) fail(`default locale ${defaultLocale} is not supported`)
   const defaultCatalogLocale = catalogLocales.get(defaultLocale)
 
-  // Composition integrity covers the UI locales only: a card-only locale has
-  // no locale sources to compose.
   const ownership = await loadOwnershipTrees(frontendDir)
   assertSourceIntegrity(frontendDir, provenance.localeSources, sources, ownership)
 
@@ -794,9 +768,6 @@ export async function buildCatalog({ frontendDir = FRONTEND_DIR, ...options } = 
   for (const locale of sources.locales) {
     normalized.set(locale, normalizeLocale(sources.messages[locale], classifyVariable))
   }
-  // A card-only locale's only keys are its card names; every other key falls
-  // back to the default locale.
-  for (const locale of cardOnlyLocales) normalized.set(locale, new Map())
   addCardNames(normalized, frontendDir)
   // A downgrade can invalidate an entry that linked to it, so the graph is
   // re-resolved until it stops changing.
@@ -1007,7 +978,7 @@ export async function buildCatalog({ frontendDir = FRONTEND_DIR, ...options } = 
     chunkPathPrefix: `${BASE_PATH}/c/`,
     digestAlgorithm: 'sha256',
     defaultLocale: defaultCatalogLocale,
-    languageResolution: localeResolutionTable(sources, catalogLocales, cardOnlyLocales),
+    languageResolution: localeResolutionTable(sources, catalogLocales),
     locales,
     totals: {
       locales: locales.length,

@@ -6,9 +6,8 @@ import { storeToRefs } from 'pinia'
 import type { User } from '@/types'
 import { useDbCardStore } from '@/stores/dbCards'
 import { useSettings } from '@/stores/settings'
-import { checkImageExists } from '@/arkham/helpers'
 import { isDevBuild } from '@/arkham/displayRules'
-import { normalizeLocale } from '@/locales/messages'
+import { languageNames, uiLocaleFor, uiLocales } from '@/locales/language'
 import { loadWebLocaleMessages as loadLocaleMessages } from '@/arkham/zhTW'
 import ApiKeys from '@/components/ApiKeys.vue'
 import ArkhamBuildConnection from '@/components/ArkhamBuildConnection.vue'
@@ -28,7 +27,6 @@ const settings = useSettings()
 const { epicMultiplayerStored, customCardsEnabled } = storeToRefs(settings)
 const dev = isDevBuild()
 const { availableLocales, locale, setLocaleMessage } = useI18n({ useScope: 'global' })
-const language = ref(localStorage.getItem('language') || locale.value)
 const beta = ref(props.user.beta ? 'On' : 'Off')
 const phaseTransitionNotifications = ref(props.user.phaseTransitionNotifications === true)
 /* What the new-game form's spectators switch starts as. Only the default: it is
@@ -107,19 +105,16 @@ const revisedCoreArt = computed({
 
 const updateLanguage = async (a: Event) => {
   const target = a.target as HTMLSelectElement
-  const selectedLanguage = target.value
-  const uiLocale = normalizeLocale(selectedLanguage)
+  const uiLocale = uiLocaleFor(target.value)
 
   if (!availableLocales.includes(uiLocale)) {
     const messages = await loadLocaleMessages(uiLocale)
     setLocaleMessage(messages.locale, messages.messages)
   }
 
-  language.value = selectedLanguage
   locale.value = uiLocale
-  localStorage.setItem('language', selectedLanguage)
+  localStorage.setItem('language', uiLocale)
   await store.initDbCards()
-  await checkImageExists()
 }
 </script>
 
@@ -155,20 +150,8 @@ const updateLanguage = async (a: Event) => {
         <section class="box column">
           <h3>{{ $t('language') }}</h3>
           <p>{{ $t('settingsForm.languageHelp') }}</p>
-          <select :aria-label="$t('language')" :value="language" @change="updateLanguage">
-            <option value="de">Deutsch/German</option>
-            <option value="en">English</option>
-            <option value="es">Español/Spanish</option>
-            <option value="fr">Français/French</option>
-            <option value="it">Italiano/Italian</option>
-            <option value="ko">한국어/Korean</option>
-            <option value="pl">Polski/Polish</option>
-            <option value="po">Português/Portuguese</option>
-            <option value="ru">Русский/Russian</option>
-            <option value="uk">українська/Ukrainian</option>
-            <option value="zh-tw">繁體中文/Traditional Chinese</option>
-            <option value="zh-cn">简体中文/Simplified Chinese</option>
-            <option value="zh">中文/Chinese</option>
+          <select :aria-label="$t('language')" :value="locale" @change="updateLanguage">
+            <option v-for="code in uiLocales" :key="code" :value="code">{{ languageNames[code] }}</option>
           </select>
         </section>
 

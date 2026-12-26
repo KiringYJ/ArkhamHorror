@@ -172,7 +172,9 @@ mkdir "$scratch/checkout"
 cp "$REPO_ROOT/upgrade.sh" "$REPO_ROOT/Dockerfile" "$scratch/checkout/"
 mv "$scratch/standalone" "$scratch/checkout/standalone"
 standalone="$scratch/checkout/standalone"
-: > "$standalone/frontend/public/img/local-artwork"
+# Existing translated artwork must not select a retired image target.
+mkdir -p "$standalone/frontend/public/img/arkham/fr"
+: > "$standalone/frontend/public/img/arkham/fr/local-artwork"
 printf 'services: {}\n' > "$standalone/compose.override.yml"
 (
   cd "$standalone"

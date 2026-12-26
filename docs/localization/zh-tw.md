@@ -1,8 +1,8 @@
 # Traditional Chinese
 
 Choose **Traditional Chinese** in Settings. On first launch, the app
-recognizes both `zh-TW` and `zh-Hant-TW`. The existing `zh`, `zh-cn` and other
-language options remain available. To make Traditional Chinese the
+maps Chinese language tags to Traditional Chinese. English is the other
+available language. To make Traditional Chinese the
 default for a self-hosted deployment, set `VITE_DEFAULT_LANGUAGE=zh-tw` before
 building. A language saved in the browser takes precedence.
 
@@ -15,7 +15,7 @@ The paths and commands below are relative to `frontend/`.
   [base.json](../../frontend/src/locales/zh-tw/base.json) and [campaigns.json](../../frontend/src/locales/zh-tw/campaigns.json).
   Missing messages fall back to English.
 - The web client and native locale catalog share `public/cards_zh.json`.
-  Leave the source file, images and the `zh` and `zh-cn` locales unchanged.
+  The `zh` suffix identifies the ArkhamDB source for Traditional Chinese.
   Match card faces and printings by card code. A shared name alone is
   insufficient to identify a card.
 - The web build can also load `translation-private/zh-tw.generated.json`.
@@ -331,7 +331,7 @@ variable are separate diagnostics.
     npm run build
     node scripts/locale-catalog/generator-launcher.mjs verify-dist.mjs --publish
 
-In a browser, switch from `zh-tw` to English, `zh` and `zh-cn`, then back to
+In a browser, switch from `zh-tw` to English, then back to
 `zh-tw`. Test multiplayer separately with two different players. Join the same
 room, choose different investigators, complete an action, close the room and
 resume with the original accounts. Translation comparisons and simulated tests

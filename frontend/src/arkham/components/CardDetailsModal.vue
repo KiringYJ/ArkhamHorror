@@ -2,7 +2,7 @@
 import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { isCustomCardCode } from '@/arkham/customCards'
-import { localizeArkhamDBBaseUrl } from '@/arkham/helpers'
+import { arkhamDBBaseUrl } from '@/arkham/helpers'
 import { altFrontImage, cardBackImage, cardFrontImage, hasCardBackArt } from '@/arkham/cardArt'
 import { cardCost, cardIcons, cardSet, cardSetText, cardTraits, cardType, levelText } from '@/arkham/cardDetails'
 import type { CardDef } from '@/arkham/types/CardDef'
@@ -53,7 +53,7 @@ const setText = computed(() => {
 
 // Neither site knows a card you built yourself.
 const isCustom = computed(() => isCustomCardCode(props.card.art))
-const arkhamDbUrl = computed(() => `${localizeArkhamDBBaseUrl()}/card/${props.card.art}`)
+const arkhamDbUrl = computed(() => `${arkhamDBBaseUrl}/card/${props.card.art}`)
 const arkhamBuildUrl = computed(() => `https://arkham.build/card/${props.card.art}`)
 
 function onKeydown(event: KeyboardEvent) {

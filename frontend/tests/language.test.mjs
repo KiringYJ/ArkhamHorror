@@ -20,45 +20,22 @@ async function importTsModule(path) {
 
 const modulePath = resolve('src/locales/language.ts')
 
-test('Simplified Chinese browser locales select zh-cn', async () => {
-  const { preferredLanguage } = await importTsModule(modulePath)
-
-  for (const locale of ['zh-CN', 'zh-SG', 'zh-Hans', 'zh-Hans-CN']) {
-    assert.equal(preferredLanguage(locale), 'zh-cn')
-  }
+test('settings and custom cards offer only English and Traditional Chinese', async () => {
+  const { uiLocales, languageNames } = await importTsModule(modulePath)
+  assert.deepEqual(uiLocales, ['en', 'zh-tw'])
+  assert.deepEqual(Object.keys(languageNames), uiLocales)
 })
 
-test('zh-tw has a native UI locale without changing explicit Hans', async () => {
+test('browser tags and legacy preferences resolve to a shipped locale', async () => {
   const { preferredLanguage, uiLocaleFor } = await importTsModule(modulePath)
-  for (const tag of ['zh-TW', 'zh-Hant-TW', 'ZH-tw', 'zh-TW-u-nu-hanidec']) {
+  for (const tag of ['zh', 'zh-CN', 'zh-SG', 'zh-Hans', 'zh-Hant-HK', 'ZH-tw', 'zh-TW-u-nu-hanidec']) {
     assert.equal(preferredLanguage(tag), 'zh-tw')
+    assert.equal(uiLocaleFor(tag), 'zh-tw')
   }
-  assert.equal(preferredLanguage('zh-Hans-TW'), 'zh-cn')
-  assert.equal(uiLocaleFor('zh-TW'), 'zh-tw')
-})
-
-test('Other Traditional Chinese browser locales keep the existing zh language', async () => {
-  const { preferredLanguage } = await importTsModule(modulePath)
-
-  for (const locale of ['zh', 'zh-HK', 'zh-MO', 'zh-Hant', 'zh-Hant-HK', 'zh-Hant-CN']) {
-    assert.equal(preferredLanguage(locale), 'zh')
+  for (const tag of ['en', 'en-US', 'fr-CA', 'de', 'ko', 'pl', 'zhx', '']) {
+    assert.equal(preferredLanguage(tag), 'en')
+    assert.equal(uiLocaleFor(tag), 'en')
   }
-})
-
-test('regional non-Chinese locales use their base language', async () => {
-  const { preferredLanguage } = await importTsModule(modulePath)
-
-  assert.equal(preferredLanguage('fr-CA'), 'fr')
-  assert.equal(preferredLanguage(''), 'en')
-})
-
-test('Simplified Chinese uses its own UI messages', async () => {
-  const { uiLocaleFor } = await importTsModule(modulePath)
-
-  assert.equal(uiLocaleFor('zh-cn'), 'zh-cn')
-  assert.equal(uiLocaleFor('zh'), 'zh')
-  assert.equal(uiLocaleFor('de'), 'de')
-  assert.equal(uiLocaleFor('pt'), 'en')
 })
 
 test('bootstrap initializes Vue I18n with the normalized UI locale', async () => {

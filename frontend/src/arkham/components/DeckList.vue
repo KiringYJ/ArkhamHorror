@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { watch, ref, computed, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n'
-import { cardImg, deckUrlToPage, localizeArkhamDBBaseUrl } from '@/arkham/helpers';
+import { cardImg, deckUrlToPage, arkhamDBBaseUrl } from '@/arkham/helpers';
 import * as Arkham from '@/arkham/types/CardDef';
 import type { Deck} from '@/arkham/types/Deck';
 import { useDbCardStore, ArkhamDBCard } from '@/stores/dbCards'
@@ -330,7 +330,7 @@ watch(deckRef, (el) => {
                 :key="entry.card.art"
                 class="attachment-card"
                 target="_blank"
-                :href="`${localizeArkhamDBBaseUrl()}/card/${entry.card.art}`"
+                :href="`${arkhamDBBaseUrl}/card/${entry.card.art}`"
                 :title="cardName(entry.card)"
               >
                 <CardImage :card="entry.card" />
@@ -385,7 +385,7 @@ watch(deckRef, (el) => {
                       :key="entry.card.art"
                       class="attachment-pill"
                       target="_blank"
-                      :href="`${localizeArkhamDBBaseUrl()}/card/${entry.card.art}`"
+                      :href="`${arkhamDBBaseUrl}/card/${entry.card.art}`"
                     >
                       <span class="attachment-name">{{ cardName(entry.card) }}{{ levelText(entry.card) }}</span>
                       <span class="attachment-count">x {{ entry.count }}</span>

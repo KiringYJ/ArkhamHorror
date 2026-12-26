@@ -138,7 +138,7 @@ const canPrintKeyword = (keyword: string, cardType: string) =>
  * card's own `_locale`, so a key filled in beside the label it belongs to
  * appears there too. */
 /* Which language the Text box is written in. The previews beside each label
- * follow it, so switching here is how the card is read back in French. */
+ * follow it, so switching here is how the card is read back in Traditional Chinese. */
 const textLanguage = ref(PRIMARY_LANGUAGE)
 
 provide(CARD_TEXT, {

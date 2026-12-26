@@ -25,19 +25,9 @@ import {
   writeCatalog,
 } from '../scripts/locale-catalog/generate.mjs'
 import { sha256Hex } from '../scripts/locale-catalog/canonical.mjs'
-import { CARD_ONLY_LOCALES } from '../scripts/locale-catalog/card-names.mjs'
 
 const REPO_ROOT = resolve('..')
 const SCRATCH = resolve('node_modules', '.locale-catalog-test')
-
-function canonicalLocaleTag(locale) {
-  const [primary, ...subtags] = locale.split('-')
-  return [primary.toLowerCase(), ...subtags.map((subtag) => {
-    if (/^[A-Za-z]{4}$/.test(subtag)) return `${subtag[0].toUpperCase()}${subtag.slice(1).toLowerCase()}`
-    if (/^[A-Za-z]{2}$/.test(subtag)) return subtag.toUpperCase()
-    return subtag.toLowerCase()
-  })].join('-')
-}
 
 const NODE_TYPES = new Set([
   'text',
@@ -147,78 +137,23 @@ test('a repeated build is byte-for-byte identical', async () => {
 })
 
 test('every supported UI locale is published with an explicit fallback', () => {
-  const language = readFileSync(resolve('src/locales/language.ts'), 'utf8')
-  const declared = [...language.matchAll(/'([a-z-]+)'/g)]
-    .map((match) => canonicalLocaleTag(match[1]))
-    .filter((locale, index, all) => all.indexOf(locale) === index)
-  const cardOnly = Object.keys(CARD_ONLY_LOCALES)
-
-  const published = built.manifest.locales.map((entry) => entry.locale)
-  for (const locale of published) {
-    assert.ok(declared.includes(locale) || cardOnly.includes(locale), `${locale} is neither a UI nor a card-only locale`)
-  }
-  for (const locale of cardOnly) assert.ok(published.includes(locale), `card-only ${locale} is published`)
-  assert.ok(published.includes(built.manifest.defaultLocale))
-
+  assert.deepEqual(built.manifest.locales.map((entry) => entry.locale).sort(), ['en', 'zh-TW'])
+  assert.equal(built.manifest.defaultLocale, 'en')
   for (const entry of built.manifest.locales) {
     assert.equal(entry.fallback, entry.locale === built.manifest.defaultLocale ? null : 'en')
     assert.ok(entry.chunks.length > 0)
   }
   const resolution = new Map(built.manifest.languageResolution.map((row) => [row.tag, row.locale]))
-  assert.equal(resolution.get('zh-TW'), 'zh-TW')
-  for (const tag of ['zh', 'zh-Hant']) {
-    assert.equal(resolution.get(tag), 'zh', `${tag} resolves to zh`)
+  for (const tag of ['zh', 'zh-TW', 'zh-Hant', 'zh-Hans', 'zh-CN']) {
+    assert.equal(resolution.get(tag), 'zh-TW', tag)
   }
-  for (const tag of ['zh-CN', 'zh-Hans']) {
-    assert.equal(resolution.get(tag), 'zh-CN', `${tag} resolves to zh-CN`)
-  }
-  assert.equal(resolution.get('fr-CA'), 'fr')
-  assert.equal(resolution.get('en-GB'), 'en')
-  // Unsupported languages fall back to the default locale; ja also proves the
-  // empty cards_ja.json never becomes a card-only locale.
-  for (const tag of ['ja', 'nl']) {
-    assert.equal(resolution.get(tag), 'en', `${tag} is unsupported and resolves to en`)
-  }
-  assert.ok(!built.manifest.locales.some((entry) => entry.locale === 'ja'))
-})
-
-test('card-only languages resolve to their card-only locales, bare and regional', () => {
-  const resolution = new Map(built.manifest.languageResolution.map((row) => [row.tag, row.locale]))
-  const expected = {
-    pl: 'pl', 'pl-PL': 'pl',
-    pt: 'pt', 'pt-BR': 'pt', 'pt-PT': 'pt',
-    ru: 'ru', 'ru-RU': 'ru',
-    uk: 'uk', 'uk-UA': 'uk',
-  }
-  for (const [tag, locale] of Object.entries(expected)) {
-    assert.equal(resolution.get(tag), locale, `${tag} resolves to ${locale}`)
+  for (const tag of ['en-GB', 'fr-CA', 'ja', 'nl', 'pl', 'pt-BR', 'ru-RU', 'uk-UA']) {
+    assert.equal(resolution.get(tag), 'en', tag)
   }
 })
 
-test('a card-only locale publishes only a cardNames chunk that falls back to en', () => {
-  for (const locale of Object.keys(CARD_ONLY_LOCALES)) {
-    const entry = built.manifest.locales.find((candidate) => candidate.locale === locale)
-    assert.ok(entry, `${locale} is published`)
-    assert.equal(entry.fallback, 'en')
-    assert.deepEqual(entry.chunks.map((chunk) => chunk.pack), ['cardNames'])
-    const chunk = JSON.parse(built.files.get(entry.chunks[0].path.slice(`${BASE_PATH}/`.length)).toString('utf8'))
-    assert.equal(chunk.locale, locale)
-    assert.equal(chunk.fallback, 'en')
-    const keys = Object.keys(chunk.entries)
-    assert.ok(keys.length > 1000, `${locale} publishes its card names`)
-    assert.equal(entry.keys, keys.length)
-    for (const key of keys) assert.ok(key.startsWith('cardNames.'), `${locale} publishes ${key}`)
-    assert.equal(entry.chunks[0].unsupportedKeys, 0)
-  }
-})
-
-test('a card-only locale whose tag a UI locale publishes is refused', () => {
-  assert.deepEqual(
-    [...catalogLocaleMap(['en', 'zh-cn'], ['pl', 'pt'])],
-    [['en', 'en'], ['zh-cn', 'zh-CN'], ['pl', 'pl'], ['pt', 'pt']],
-  )
-  assert.throws(() => catalogLocaleMap(['en', 'pt'], ['pt']), /card-only locale pt clashes with UI locale pt \(pt\)/)
-  assert.throws(() => catalogLocaleMap(['en', 'zh-CN'], ['zh-cn']), /card-only locale zh-cn clashes with UI locale zh-CN/)
+test('two UI locales cannot publish the same canonical tag', () => {
+  assert.throws(() => catalogLocaleMap(['zh-TW', 'zh-tw']), /both publish as zh-TW/)
 })
 
 test('the contract fixtures\u2019 required keys all resolve', () => {
@@ -348,7 +283,7 @@ test('About, notification hints and scenario rules publish usable native content
     assert.equal(entry?.form, 'message', locale + ':' + key)
     return entry.nodes
   }
-  for (const locale of ['en', 'zh', 'zh-CN']) {
+  for (const locale of ['en', 'zh-TW']) {
     for (const [key, labels] of [
       ['about.copyrightBody', ['game']],
       ['about.projectBody', ['author', 'repository']],
@@ -360,7 +295,7 @@ test('About, notification hints and scenario rules publish usable native content
       }
     }
   }
-  for (const locale of ['en', 'zh-CN']) {
+  for (const locale of ['en', 'zh-TW']) {
     const hint = message(locale, 'adminNotifications.htmlHint')
     assert.ok(hint.every(n => n.type === 'text'))
     assert.match(hint.map(n => n.value).join(''), /<a href="…">.+<\/a>.*<strong>.+<\/strong>/)
@@ -374,9 +309,9 @@ test('About, notification hints and scenario rules publish usable native content
   for (const [index, rule] of rules.entries()) {
     for (const field of ['title', 'body']) {
       const prefix = 'theScarletKeys.deadHeat'
-      const [link] = message('zh-CN', `${prefix}.specialRules.${index}.${field}`)
+      const [link] = message('zh-TW', `${prefix}.specialRules.${index}.${field}`)
       assert.deepEqual(link.target, { kind: 'static', key: `${prefix}.rules.${rule}.${field}` })
-      assert.ok(message('zh-CN', link.target.key).length > 0)
+      assert.ok(message('zh-TW', link.target.key).length > 0)
     }
   }
 })
