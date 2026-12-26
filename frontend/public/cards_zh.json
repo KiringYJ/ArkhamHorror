@@ -10175,7 +10175,7 @@
   },
   {
     "pack_code": "promo",
-    "pack_name": "Promo",
+    "pack_name": "宣傳卡",
     "type_code": "investigator",
     "type_name": "調查員",
     "faction_code": "mystic",
@@ -10292,7 +10292,7 @@
   },
   {
     "pack_code": "promo",
-    "pack_name": "Promo",
+    "pack_name": "宣傳卡",
     "type_code": "event",
     "type_name": "事件",
     "faction_code": "neutral",
@@ -10328,7 +10328,7 @@
   },
   {
     "pack_code": "promo",
-    "pack_name": "Promo",
+    "pack_name": "宣傳卡",
     "type_code": "asset",
     "type_name": "支援",
     "subtype_code": "weakness",
@@ -29603,7 +29603,7 @@
   },
   {
     "pack_code": "hoth",
-    "pack_name": "Hour of the Huntress",
+    "pack_name": "女獵人時刻",
     "type_code": "investigator",
     "type_name": "調查員",
     "faction_code": "rogue",
@@ -29688,7 +29688,7 @@
   },
   {
     "pack_code": "hoth",
-    "pack_name": "Hour of the Huntress",
+    "pack_name": "女獵人時刻",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "neutral",
@@ -29726,7 +29726,7 @@
   },
   {
     "pack_code": "hoth",
-    "pack_name": "Hour of the Huntress",
+    "pack_name": "女獵人時刻",
     "type_code": "enemy",
     "type_name": "敵人",
     "subtype_code": "weakness",
@@ -31539,7 +31539,7 @@
   },
   {
     "pack_code": "tdor",
-    "pack_name": "The Dirge of Reason",
+    "pack_name": "理性輓歌",
     "type_code": "event",
     "type_name": "事件",
     "faction_code": "neutral",
@@ -31577,7 +31577,7 @@
   },
   {
     "pack_code": "tdor",
-    "pack_name": "The Dirge of Reason",
+    "pack_name": "理性輓歌",
     "type_code": "treachery",
     "type_name": "詭計",
     "subtype_code": "weakness",
@@ -31614,7 +31614,7 @@
   },
   {
     "pack_code": "iotv",
-    "pack_name": "Ire of the Void",
+    "pack_name": "虛空之怒",
     "type_code": "investigator",
     "type_name": "調查員",
     "faction_code": "seeker",
@@ -31718,7 +31718,7 @@
   },
   {
     "pack_code": "iotv",
-    "pack_name": "Ire of the Void",
+    "pack_name": "虛空之怒",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "neutral",
@@ -31759,7 +31759,7 @@
   },
   {
     "pack_code": "iotv",
-    "pack_name": "Ire of the Void",
+    "pack_name": "虛空之怒",
     "type_code": "enemy",
     "type_name": "敵人",
     "subtype_code": "weakness",
@@ -36686,7 +36686,7 @@
   },
   {
     "pack_code": "tftbw",
-    "pack_name": "To Fight the Black Wind",
+    "pack_name": "力抗黑風",
     "type_code": "investigator",
     "type_name": "調查員",
     "faction_code": "guardian",
@@ -36806,7 +36806,7 @@
   },
   {
     "pack_code": "tftbw",
-    "pack_name": "To Fight the Black Wind",
+    "pack_name": "力抗黑風",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "neutral",
@@ -36848,7 +36848,7 @@
   },
   {
     "pack_code": "tftbw",
-    "pack_name": "To Fight the Black Wind",
+    "pack_name": "力抗黑風",
     "type_code": "treachery",
     "type_name": "詭計",
     "subtype_code": "weakness",
@@ -43183,7 +43183,7 @@
   },
   {
     "pack_code": "tdg",
-    "pack_name": "The Deep Gate",
+    "pack_name": "深淵之門",
     "type_code": "investigator",
     "type_name": "調查員",
     "faction_code": "survivor",
@@ -43268,7 +43268,7 @@
   },
   {
     "pack_code": "tdg",
-    "pack_name": "The Deep Gate",
+    "pack_name": "深淵之門",
     "type_code": "skill",
     "type_name": "技能",
     "faction_code": "neutral",
@@ -43306,7 +43306,7 @@
   },
   {
     "pack_code": "tdg",
-    "pack_name": "The Deep Gate",
+    "pack_name": "深淵之門",
     "type_code": "skill",
     "type_name": "技能",
     "subtype_code": "weakness",
@@ -48264,7 +48264,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "scenario",
     "type_name": "劇本",
     "faction_code": "mythos",
@@ -48295,7 +48295,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "agenda",
     "type_name": "密謀",
     "faction_code": "mythos",
@@ -48331,7 +48331,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "agenda",
     "type_name": "密謀",
     "faction_code": "mythos",
@@ -48365,7 +48365,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "agenda",
     "type_name": "密謀",
     "faction_code": "mythos",
@@ -48401,7 +48401,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "agenda",
     "type_name": "密謀",
     "faction_code": "mythos",
@@ -48435,7 +48435,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "agenda",
     "type_name": "密謀",
     "faction_code": "mythos",
@@ -48472,7 +48472,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "act",
     "type_name": "場景",
     "faction_code": "mythos",
@@ -48508,7 +48508,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "act",
     "type_name": "場景",
     "faction_code": "mythos",
@@ -48544,7 +48544,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "act",
     "type_name": "場景",
     "faction_code": "mythos",
@@ -48579,7 +48579,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "act",
     "type_name": "場景",
     "faction_code": "mythos",
@@ -48614,7 +48614,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "act",
     "type_name": "場景",
     "faction_code": "mythos",
@@ -48649,7 +48649,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "act",
     "type_name": "場景",
     "faction_code": "mythos",
@@ -48684,7 +48684,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "act",
     "type_name": "場景",
     "faction_code": "mythos",
@@ -48719,7 +48719,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "act",
     "type_name": "場景",
     "faction_code": "mythos",
@@ -48754,7 +48754,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "act",
     "type_name": "場景",
     "faction_code": "mythos",
@@ -48789,7 +48789,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -48827,7 +48827,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -48865,7 +48865,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -48903,7 +48903,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -48939,7 +48939,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -48975,7 +48975,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -49011,7 +49011,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -49048,7 +49048,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -49084,7 +49084,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -49121,7 +49121,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -49158,7 +49158,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -49195,7 +49195,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -49232,7 +49232,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -49269,7 +49269,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -49306,7 +49306,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -49343,7 +49343,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -49379,7 +49379,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -49414,7 +49414,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "story",
     "type_name": "劇情",
     "faction_code": "mythos",
@@ -49521,7 +49521,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "story",
     "type_name": "劇情",
     "faction_code": "mythos",
@@ -49629,7 +49629,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "story",
     "type_name": "劇情",
     "faction_code": "mythos",
@@ -49737,7 +49737,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "story",
     "type_name": "劇情",
     "faction_code": "mythos",
@@ -49845,7 +49845,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "story",
     "type_name": "劇情",
     "faction_code": "mythos",
@@ -49953,7 +49953,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "story",
     "type_name": "劇情",
     "faction_code": "mythos",
@@ -50061,7 +50061,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "neutral",
@@ -50094,7 +50094,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "neutral",
@@ -50127,7 +50127,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "neutral",
@@ -50161,7 +50161,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "neutral",
@@ -50194,7 +50194,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "neutral",
@@ -50226,7 +50226,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "neutral",
@@ -50259,7 +50259,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "neutral",
@@ -50291,7 +50291,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "neutral",
@@ -50324,7 +50324,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "neutral",
@@ -50356,7 +50356,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "enemy",
     "type_name": "敵人",
     "faction_code": "mythos",
@@ -50395,7 +50395,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "enemy",
     "type_name": "敵人",
     "faction_code": "mythos",
@@ -50434,7 +50434,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "enemy",
     "type_name": "敵人",
     "faction_code": "mythos",
@@ -50473,7 +50473,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "enemy",
     "type_name": "敵人",
     "faction_code": "mythos",
@@ -50510,7 +50510,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "enemy",
     "type_name": "敵人",
     "faction_code": "mythos",
@@ -50547,7 +50547,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "enemy",
     "type_name": "敵人",
     "faction_code": "mythos",
@@ -50584,7 +50584,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "enemy",
     "type_name": "敵人",
     "faction_code": "mythos",
@@ -50621,7 +50621,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "treachery",
     "type_name": "詭計",
     "faction_code": "mythos",
@@ -50653,7 +50653,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "treachery",
     "type_name": "詭計",
     "faction_code": "mythos",
@@ -50685,7 +50685,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "treachery",
     "type_name": "詭計",
     "faction_code": "mythos",
@@ -50717,7 +50717,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "treachery",
     "type_name": "詭計",
     "faction_code": "mythos",
@@ -50749,7 +50749,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "treachery",
     "type_name": "詭計",
     "faction_code": "mythos",
@@ -50781,7 +50781,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "treachery",
     "type_name": "詭計",
     "faction_code": "mythos",
@@ -50814,7 +50814,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "treachery",
     "type_name": "詭計",
     "faction_code": "mythos",
@@ -100221,7 +100221,7 @@
   },
   {
     "pack_code": "bob",
-    "pack_name": "Blood of Baalshandor",
+    "pack_name": "巴爾山多之血",
     "type_code": "investigator",
     "type_name": "調查員",
     "faction_code": "mystic",
@@ -100303,7 +100303,7 @@
   },
   {
     "pack_code": "bob",
-    "pack_name": "Blood of Baalshandor",
+    "pack_name": "巴爾山多之血",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "neutral",
@@ -100346,7 +100346,7 @@
   },
   {
     "pack_code": "bob",
-    "pack_name": "Blood of Baalshandor",
+    "pack_name": "巴爾山多之血",
     "type_code": "treachery",
     "type_name": "詭計",
     "subtype_code": "weakness",
@@ -114392,7 +114392,7 @@
   },
   {
     "pack_code": "dre",
-    "pack_name": "Dark Revelations",
+    "pack_name": "黑暗啟示",
     "type_code": "investigator",
     "type_name": "調查員",
     "faction_code": "mystic",
@@ -114478,7 +114478,7 @@
   },
   {
     "pack_code": "dre",
-    "pack_name": "Dark Revelations",
+    "pack_name": "黑暗啟示",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "neutral",
@@ -114519,7 +114519,7 @@
   },
   {
     "pack_code": "dre",
-    "pack_name": "Dark Revelations",
+    "pack_name": "黑暗啟示",
     "type_code": "treachery",
     "type_name": "詭計",
     "subtype_code": "weakness",
@@ -171367,7 +171367,7 @@
   },
   {
     "pack_code": "otr",
-    "pack_name": "On the Road Again",
+    "pack_name": "再度上路",
     "type_code": "investigator",
     "type_name": "調查員",
     "faction_code": "survivor",
@@ -171468,7 +171468,7 @@
   },
   {
     "pack_code": "otr",
-    "pack_name": "On the Road Again",
+    "pack_name": "再度上路",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "neutral",
@@ -171504,7 +171504,7 @@
   },
   {
     "pack_code": "otr",
-    "pack_name": "On the Road Again",
+    "pack_name": "再度上路",
     "type_code": "treachery",
     "type_name": "詭計",
     "subtype_code": "weakness",
@@ -171539,7 +171539,7 @@
   },
   {
     "pack_code": "blbe",
-    "pack_name": "The Blob That Ate Everything ELSE!",
+    "pack_name": "吞噬其他一切的怪物！",
     "type_code": "investigator",
     "type_name": "調查員",
     "faction_code": "neutral",
@@ -171646,7 +171646,7 @@
   },
   {
     "pack_code": "blbe",
-    "pack_name": "The Blob That Ate Everything ELSE!",
+    "pack_name": "吞噬其他一切的怪物！",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "neutral",
@@ -171756,7 +171756,7 @@
   },
   {
     "pack_code": "blbe",
-    "pack_name": "The Blob That Ate Everything ELSE!",
+    "pack_name": "吞噬其他一切的怪物！",
     "type_code": "asset",
     "type_name": "支援",
     "subtype_code": "weakness",
@@ -171791,7 +171791,7 @@
   },
   {
     "pack_code": "blbe",
-    "pack_name": "The Blob That Ate Everything ELSE!",
+    "pack_name": "吞噬其他一切的怪物！",
     "type_code": "event",
     "type_name": "事件",
     "faction_code": "neutral",
@@ -171827,7 +171827,7 @@
   },
   {
     "pack_code": "blbe",
-    "pack_name": "The Blob That Ate Everything ELSE!",
+    "pack_name": "吞噬其他一切的怪物！",
     "type_code": "treachery",
     "type_name": "詭計",
     "subtype_code": "weakness",
@@ -171863,7 +171863,7 @@
   },
   {
     "pack_code": "blbe",
-    "pack_name": "The Blob That Ate Everything ELSE!",
+    "pack_name": "吞噬其他一切的怪物！",
     "type_code": "story",
     "type_name": "劇情",
     "faction_code": "neutral",
@@ -171957,7 +171957,7 @@
   },
   {
     "pack_code": "blbe",
-    "pack_name": "The Blob That Ate Everything ELSE!",
+    "pack_name": "吞噬其他一切的怪物！",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "neutral",
@@ -171993,7 +171993,7 @@
   },
   {
     "pack_code": "blbe",
-    "pack_name": "The Blob That Ate Everything ELSE!",
+    "pack_name": "吞噬其他一切的怪物！",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "neutral",
@@ -172028,7 +172028,7 @@
   },
   {
     "pack_code": "blbe",
-    "pack_name": "The Blob That Ate Everything ELSE!",
+    "pack_name": "吞噬其他一切的怪物！",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "neutral",
@@ -173130,7 +173130,7 @@
   },
   {
     "pack_code": "ptr",
-    "pack_name": "Path of the Righteous",
+    "pack_name": "正義之路",
     "type_code": "investigator",
     "type_name": "調查員",
     "faction_code": "guardian",
@@ -173231,7 +173231,7 @@
   },
   {
     "pack_code": "ptr",
-    "pack_name": "Path of the Righteous",
+    "pack_name": "正義之路",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "neutral",
@@ -173270,7 +173270,7 @@
   },
   {
     "pack_code": "ptr",
-    "pack_name": "Path of the Righteous",
+    "pack_name": "正義之路",
     "type_code": "treachery",
     "type_name": "詭計",
     "subtype_code": "weakness",
@@ -174200,7 +174200,7 @@
   },
   {
     "pack_code": "rop",
-    "pack_name": "Relics of the Past",
+    "pack_name": "往昔遺物",
     "type_code": "investigator",
     "type_name": "調查員",
     "faction_code": "rogue",
@@ -174301,7 +174301,7 @@
   },
   {
     "pack_code": "rop",
-    "pack_name": "Relics of the Past",
+    "pack_name": "往昔遺物",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "neutral",
@@ -174340,7 +174340,7 @@
   },
   {
     "pack_code": "rop",
-    "pack_name": "Relics of the Past",
+    "pack_name": "往昔遺物",
     "type_code": "treachery",
     "type_name": "詭計",
     "subtype_code": "weakness",
@@ -178222,7 +178222,7 @@
   },
   {
     "pack_code": "rop",
-    "pack_name": "Relics of the Past",
+    "pack_name": "往昔遺物",
     "type_code": "scenario",
     "type_name": "劇本",
     "faction_code": "mythos",
@@ -180297,7 +180297,7 @@
   },
   {
     "pack_code": "hfa",
-    "pack_name": "Hunting for Answers",
+    "pack_name": "追尋真相",
     "type_code": "investigator",
     "type_name": "調查員",
     "faction_code": "seeker",
@@ -180429,7 +180429,7 @@
   },
   {
     "pack_code": "hfa",
-    "pack_name": "Hunting for Answers",
+    "pack_name": "追尋真相",
     "type_code": "event",
     "type_name": "事件",
     "faction_code": "neutral",
@@ -180465,7 +180465,7 @@
   },
   {
     "pack_code": "hfa",
-    "pack_name": "Hunting for Answers",
+    "pack_name": "追尋真相",
     "type_code": "treachery",
     "type_name": "詭計",
     "subtype_code": "weakness",
@@ -186706,7 +186706,7 @@
   },
   {
     "pack_code": "pap",
-    "pack_name": "Pistols and Pearls",
+    "pack_name": "手槍與珍珠",
     "type_code": "investigator",
     "type_name": "調查員",
     "faction_code": "rogue",
@@ -186799,7 +186799,7 @@
   },
   {
     "pack_code": "pap",
-    "pack_name": "Pistols and Pearls",
+    "pack_name": "手槍與珍珠",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "neutral",
@@ -186838,7 +186838,7 @@
   },
   {
     "pack_code": "pap",
-    "pack_name": "Pistols and Pearls",
+    "pack_name": "手槍與珍珠",
     "type_code": "treachery",
     "type_name": "詭計",
     "subtype_code": "weakness",
@@ -186873,7 +186873,7 @@
   },
   {
     "pack_code": "aof",
-    "pack_name": "Aura of Faith",
+    "pack_name": "信仰光環",
     "type_code": "investigator",
     "type_name": "調查員",
     "faction_code": "mystic",
@@ -186971,7 +186971,7 @@
   },
   {
     "pack_code": "aof",
-    "pack_name": "Aura of Faith",
+    "pack_name": "信仰光環",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "neutral",
@@ -187012,7 +187012,7 @@
   },
   {
     "pack_code": "aof",
-    "pack_name": "Aura of Faith",
+    "pack_name": "信仰光環",
     "type_code": "enemy",
     "type_name": "敵人",
     "subtype_code": "weakness",
@@ -196797,7 +196797,7 @@
   },
   {
     "pack_code": "rop",
-    "pack_name": "Relics of the Past",
+    "pack_name": "往昔遺物",
     "type_code": "agenda",
     "type_name": "密謀",
     "faction_code": "mythos",
@@ -196902,7 +196902,7 @@
   },
   {
     "pack_code": "rop",
-    "pack_name": "Relics of the Past",
+    "pack_name": "往昔遺物",
     "type_code": "enemy",
     "type_name": "敵人",
     "faction_code": "mythos",
@@ -196939,7 +196939,7 @@
   },
   {
     "pack_code": "rop",
-    "pack_name": "Relics of the Past",
+    "pack_name": "往昔遺物",
     "type_code": "agenda",
     "type_name": "密謀",
     "faction_code": "mythos",
@@ -196975,7 +196975,7 @@
   },
   {
     "pack_code": "rop",
-    "pack_name": "Relics of the Past",
+    "pack_name": "往昔遺物",
     "type_code": "act",
     "type_name": "場景",
     "faction_code": "mythos",
@@ -197011,7 +197011,7 @@
   },
   {
     "pack_code": "rop",
-    "pack_name": "Relics of the Past",
+    "pack_name": "往昔遺物",
     "type_code": "act",
     "type_name": "場景",
     "faction_code": "mythos",
@@ -197045,7 +197045,7 @@
   },
   {
     "pack_code": "rop",
-    "pack_name": "Relics of the Past",
+    "pack_name": "往昔遺物",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -197079,7 +197079,7 @@
   },
   {
     "pack_code": "rop",
-    "pack_name": "Relics of the Past",
+    "pack_name": "往昔遺物",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -197120,7 +197120,7 @@
   },
   {
     "pack_code": "rop",
-    "pack_name": "Relics of the Past",
+    "pack_name": "往昔遺物",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -197154,7 +197154,7 @@
   },
   {
     "pack_code": "rop",
-    "pack_name": "Relics of the Past",
+    "pack_name": "往昔遺物",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "neutral",
@@ -197187,7 +197187,7 @@
   },
   {
     "pack_code": "rop",
-    "pack_name": "Relics of the Past",
+    "pack_name": "往昔遺物",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "neutral",
@@ -197220,7 +197220,7 @@
   },
   {
     "pack_code": "rop",
-    "pack_name": "Relics of the Past",
+    "pack_name": "往昔遺物",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "neutral",
@@ -197253,7 +197253,7 @@
   },
   {
     "pack_code": "rop",
-    "pack_name": "Relics of the Past",
+    "pack_name": "往昔遺物",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "neutral",
@@ -197286,7 +197286,7 @@
   },
   {
     "pack_code": "rop",
-    "pack_name": "Relics of the Past",
+    "pack_name": "往昔遺物",
     "type_code": "treachery",
     "type_name": "詭計",
     "faction_code": "mythos",
@@ -197317,7 +197317,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "scenario",
     "type_name": "劇本",
     "faction_code": "mythos",
@@ -197346,7 +197346,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "agenda",
     "type_name": "密謀",
     "faction_code": "mythos",
@@ -197381,7 +197381,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "agenda",
     "type_name": "密謀",
     "faction_code": "mythos",
@@ -197415,7 +197415,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "agenda",
     "type_name": "密謀",
     "faction_code": "mythos",
@@ -197450,7 +197450,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "act",
     "type_name": "場景",
     "faction_code": "mythos",
@@ -197485,7 +197485,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "act",
     "type_name": "場景",
     "faction_code": "mythos",
@@ -197519,7 +197519,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -197554,7 +197554,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -197590,7 +197590,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -197626,7 +197626,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -197662,7 +197662,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -197698,7 +197698,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -197733,7 +197733,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -197769,7 +197769,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -197806,7 +197806,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "story",
     "type_name": "劇情",
     "faction_code": "mythos",
@@ -197909,7 +197909,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "story",
     "type_name": "劇情",
     "faction_code": "mythos",
@@ -197939,7 +197939,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "guardian",
@@ -198048,7 +198048,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "enemy",
     "type_name": "敵人",
     "faction_code": "mythos",
@@ -198083,7 +198083,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "guardian",
@@ -198122,7 +198122,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "guardian",
@@ -198162,7 +198162,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "guardian",
@@ -198201,7 +198201,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "enemy",
     "type_name": "敵人",
     "faction_code": "mythos",
@@ -198235,7 +198235,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "story",
     "type_name": "劇情",
     "faction_code": "mythos",
@@ -198338,7 +198338,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "story",
     "type_name": "劇情",
     "faction_code": "mythos",
@@ -198368,7 +198368,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "seeker",
@@ -198477,7 +198477,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "enemy",
     "type_name": "敵人",
     "faction_code": "mythos",
@@ -198512,7 +198512,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "seeker",
@@ -198552,7 +198552,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "seeker",
@@ -198591,7 +198591,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "seeker",
@@ -198631,7 +198631,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "treachery",
     "type_name": "詭計",
     "faction_code": "mythos",
@@ -198662,7 +198662,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "story",
     "type_name": "劇情",
     "faction_code": "mythos",
@@ -198765,7 +198765,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "story",
     "type_name": "劇情",
     "faction_code": "mythos",
@@ -198795,7 +198795,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "rogue",
@@ -198905,7 +198905,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "enemy",
     "type_name": "敵人",
     "faction_code": "mythos",
@@ -198941,7 +198941,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "rogue",
@@ -198981,7 +198981,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "rogue",
@@ -199020,7 +199020,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "rogue",
@@ -199059,7 +199059,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "treachery",
     "type_name": "詭計",
     "faction_code": "mythos",
@@ -199090,7 +199090,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "story",
     "type_name": "劇情",
     "faction_code": "mythos",
@@ -199193,7 +199193,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "story",
     "type_name": "劇情",
     "faction_code": "mythos",
@@ -199223,7 +199223,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "mystic",
@@ -199332,7 +199332,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "enemy",
     "type_name": "敵人",
     "faction_code": "mythos",
@@ -199368,7 +199368,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "mystic",
@@ -199407,7 +199407,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "mystic",
@@ -199447,7 +199447,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "mystic",
@@ -199486,7 +199486,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "treachery",
     "type_name": "詭計",
     "faction_code": "mythos",
@@ -199516,7 +199516,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "story",
     "type_name": "劇情",
     "faction_code": "mythos",
@@ -199619,7 +199619,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "story",
     "type_name": "劇情",
     "faction_code": "mythos",
@@ -199649,7 +199649,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "survivor",
@@ -199758,7 +199758,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "enemy",
     "type_name": "敵人",
     "faction_code": "mythos",
@@ -199794,7 +199794,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "survivor",
@@ -199834,7 +199834,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "survivor",
@@ -199873,7 +199873,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "survivor",
@@ -199913,7 +199913,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "treachery",
     "type_name": "詭計",
     "faction_code": "mythos",
@@ -199943,7 +199943,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "enemy",
     "type_name": "敵人",
     "faction_code": "mythos",
@@ -200052,7 +200052,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "enemy",
     "type_name": "敵人",
     "faction_code": "mythos",
@@ -200089,7 +200089,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "neutral",
@@ -200193,7 +200193,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "neutral",
@@ -200225,7 +200225,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "enemy",
     "type_name": "敵人",
     "faction_code": "mythos",
@@ -200261,7 +200261,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "enemy",
     "type_name": "敵人",
     "faction_code": "mythos",
@@ -200297,7 +200297,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "enemy",
     "type_name": "敵人",
     "faction_code": "mythos",
@@ -200333,7 +200333,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "treachery",
     "type_name": "詭計",
     "faction_code": "mythos",
@@ -200363,7 +200363,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "enemy",
     "type_name": "敵人",
     "faction_code": "mythos",
@@ -200399,7 +200399,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "neutral",
@@ -200430,7 +200430,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "enemy",
     "type_name": "敵人",
     "faction_code": "mythos",
@@ -200465,7 +200465,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "treachery",
     "type_name": "詭計",
     "faction_code": "mythos",
@@ -200496,7 +200496,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "treachery",
     "type_name": "詭計",
     "faction_code": "mythos",
@@ -200526,7 +200526,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "treachery",
     "type_name": "詭計",
     "faction_code": "mythos",
@@ -200556,7 +200556,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "treachery",
     "type_name": "詭計",
     "faction_code": "mythos",
@@ -200586,7 +200586,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "treachery",
     "type_name": "詭計",
     "faction_code": "mythos",
@@ -200616,7 +200616,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "treachery",
     "type_name": "詭計",
     "faction_code": "mythos",
@@ -200647,7 +200647,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "treachery",
     "type_name": "詭計",
     "faction_code": "mythos",
@@ -200677,7 +200677,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "treachery",
     "type_name": "詭計",
     "faction_code": "mythos",
@@ -200707,7 +200707,7 @@
   },
   {
     "pack_code": "tmg",
-    "pack_name": "The Midwinter Gala",
+    "pack_name": "仲冬盛會",
     "type_code": "treachery",
     "type_name": "詭計",
     "faction_code": "mythos",
@@ -202193,7 +202193,7 @@
     "is_unique": true,
     "permanent": false,
     "double_sided": true,
-    "back_text": "<b>牌組卡牌張數</b>：35。\n<b>牌組構建選項</b>：求生者卡牌([survivor])等級0-5，中立卡牌等級0-5，最多10張其它的探求者和/或流浪者卡牌([seeker]/[rogue])等級0。\n<b>牌組構建需求</b>(不計入牌組卡牌張數)：3張冷酷決斷、漂流、1張隨機基礎弱點。\n<b>額外設置</b>:在抽取你的起始手牌後，你可以從你的手牌中將任意數量的卡牌面朝下放置到喬治‧巴納比底下。",
+    "back_text": "<b>牌組卡牌張數</b>：35。\n<b>牌組構建選項</b>：求生者卡牌([survivor])等級0-5，中立卡牌等級0-5，其他等級 0 的探求者（[seeker]）及流浪者（[rogue]）卡牌合計最多 10 張。\n<b>牌組構建需求</b>(不計入牌組卡牌張數)：3張冷酷決斷、漂流、1張隨機基礎弱點。\n<b>額外設置</b>:在抽取你的起始手牌後，你可以從你的手牌中將任意數量的卡牌面朝下放置到喬治‧巴納比底下。",
     "back_flavor": "喬治‧巴納比在他19歲時進入監獄度過了一個月，在這之後他覺得自己有必要成為一名律師。他在事業上取得了巨大的成功，也因此聲名狼藉，在鄰近退休時，他計畫與妻子瑪莉亞一起環遊世界。然而，就在他退休的前夕，他的家遭到襲擊，瑪莉亞被異教徒殺害。現在，喬治憑藉著他過去醫生的財富和人脈，追蹤罪魁禍首來到阿卡姆，發誓要將他們繩之以法，為他們可怕的罪刑伸張正義。",
     "octgn_id": "8899b676-bece-4da2-b788-94c75d0182fd:69308856-5165-441a-a122-eaf0f6383b8b",
     "url": "https://zh.arkhamdb.com/card/11017",
@@ -203203,7 +203203,7 @@
   },
   {
     "pack_code": "blbe",
-    "pack_name": "The Blob That Ate Everything ELSE!",
+    "pack_name": "吞噬其他一切的怪物！",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -203239,7 +203239,7 @@
   },
   {
     "pack_code": "blbe",
-    "pack_name": "The Blob That Ate Everything ELSE!",
+    "pack_name": "吞噬其他一切的怪物！",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -203275,7 +203275,7 @@
   },
   {
     "pack_code": "blbe",
-    "pack_name": "The Blob That Ate Everything ELSE!",
+    "pack_name": "吞噬其他一切的怪物！",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -203311,7 +203311,7 @@
   },
   {
     "pack_code": "blbe",
-    "pack_name": "The Blob That Ate Everything ELSE!",
+    "pack_name": "吞噬其他一切的怪物！",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -203347,7 +203347,7 @@
   },
   {
     "pack_code": "blbe",
-    "pack_name": "The Blob That Ate Everything ELSE!",
+    "pack_name": "吞噬其他一切的怪物！",
     "type_code": "enemy",
     "type_name": "敵人",
     "faction_code": "mythos",
@@ -203383,7 +203383,7 @@
   },
   {
     "pack_code": "blbe",
-    "pack_name": "The Blob That Ate Everything ELSE!",
+    "pack_name": "吞噬其他一切的怪物！",
     "type_code": "enemy",
     "type_name": "敵人",
     "faction_code": "mythos",
@@ -203418,7 +203418,7 @@
   },
   {
     "pack_code": "blbe",
-    "pack_name": "The Blob That Ate Everything ELSE!",
+    "pack_name": "吞噬其他一切的怪物！",
     "type_code": "enemy",
     "type_name": "敵人",
     "faction_code": "mythos",
@@ -203453,7 +203453,7 @@
   },
   {
     "pack_code": "blbe",
-    "pack_name": "The Blob That Ate Everything ELSE!",
+    "pack_name": "吞噬其他一切的怪物！",
     "type_code": "enemy",
     "type_name": "敵人",
     "faction_code": "mythos",
@@ -203488,7 +203488,7 @@
   },
   {
     "pack_code": "blbe",
-    "pack_name": "The Blob That Ate Everything ELSE!",
+    "pack_name": "吞噬其他一切的怪物！",
     "type_code": "enemy",
     "type_name": "敵人",
     "faction_code": "mythos",
@@ -203523,7 +203523,7 @@
   },
   {
     "pack_code": "blbe",
-    "pack_name": "The Blob That Ate Everything ELSE!",
+    "pack_name": "吞噬其他一切的怪物！",
     "type_code": "enemy",
     "type_name": "敵人",
     "faction_code": "mythos",
@@ -203558,7 +203558,7 @@
   },
   {
     "pack_code": "blbe",
-    "pack_name": "The Blob That Ate Everything ELSE!",
+    "pack_name": "吞噬其他一切的怪物！",
     "type_code": "enemy",
     "type_name": "敵人",
     "faction_code": "mythos",
@@ -203593,7 +203593,7 @@
   },
   {
     "pack_code": "blbe",
-    "pack_name": "The Blob That Ate Everything ELSE!",
+    "pack_name": "吞噬其他一切的怪物！",
     "type_code": "enemy",
     "type_name": "敵人",
     "faction_code": "mythos",
@@ -203628,7 +203628,7 @@
   },
   {
     "pack_code": "blbe",
-    "pack_name": "The Blob That Ate Everything ELSE!",
+    "pack_name": "吞噬其他一切的怪物！",
     "type_code": "enemy",
     "type_name": "敵人",
     "faction_code": "mythos",
@@ -203663,7 +203663,7 @@
   },
   {
     "pack_code": "blbe",
-    "pack_name": "The Blob That Ate Everything ELSE!",
+    "pack_name": "吞噬其他一切的怪物！",
     "type_code": "story",
     "type_name": "劇情",
     "faction_code": "mythos",
@@ -203697,7 +203697,7 @@
   },
   {
     "pack_code": "blbe",
-    "pack_name": "The Blob That Ate Everything ELSE!",
+    "pack_name": "吞噬其他一切的怪物！",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "neutral",
@@ -203729,7 +203729,7 @@
   },
   {
     "pack_code": "blbe",
-    "pack_name": "The Blob That Ate Everything ELSE!",
+    "pack_name": "吞噬其他一切的怪物！",
     "type_code": "enemy",
     "type_name": "敵人",
     "faction_code": "mythos",
@@ -203765,7 +203765,7 @@
   },
   {
     "pack_code": "blbe",
-    "pack_name": "The Blob That Ate Everything ELSE!",
+    "pack_name": "吞噬其他一切的怪物！",
     "type_code": "story",
     "type_name": "劇情",
     "faction_code": "mythos",
@@ -203799,7 +203799,7 @@
   },
   {
     "pack_code": "blbe",
-    "pack_name": "The Blob That Ate Everything ELSE!",
+    "pack_name": "吞噬其他一切的怪物！",
     "type_code": "enemy",
     "type_name": "敵人",
     "faction_code": "mythos",
@@ -203835,7 +203835,7 @@
   },
   {
     "pack_code": "blbe",
-    "pack_name": "The Blob That Ate Everything ELSE!",
+    "pack_name": "吞噬其他一切的怪物！",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "neutral",
@@ -203866,7 +203866,7 @@
   },
   {
     "pack_code": "blbe",
-    "pack_name": "The Blob That Ate Everything ELSE!",
+    "pack_name": "吞噬其他一切的怪物！",
     "type_code": "story",
     "type_name": "劇情",
     "faction_code": "mythos",
@@ -203900,7 +203900,7 @@
   },
   {
     "pack_code": "blbe",
-    "pack_name": "The Blob That Ate Everything ELSE!",
+    "pack_name": "吞噬其他一切的怪物！",
     "type_code": "enemy",
     "type_name": "敵人",
     "faction_code": "mythos",
@@ -204449,7 +204449,7 @@
     "is_unique": true,
     "permanent": false,
     "double_sided": true,
-    "back_text": "<b>牌組卡牌張數</b>：35。\n<b>牌組構建選項</b>：潛修者卡牌([mystic])等級0-5，中立卡牌等級0-5，[[法術]]事件等級0-3，最多10其它探求者卡牌([seeker])等級0。\n<b>牌組構建需求</b>(不計入牌組卡牌張數)：暗眼之鏡、窺視虛空、1張隨機基礎弱點。",
+    "back_text": "<b>牌組卡牌張數</b>：35。\n<b>牌組構建選項</b>：潛修者卡牌([mystic])等級0-5，中立卡牌等級0-5，等級 0–3 的[[法術]]事件卡，以及最多 10 張其他等級 0 的探求者卡牌（[seeker]）。\n<b>牌組構建需求</b>(不計入牌組卡牌張數)：暗眼之鏡、窺視虛空、1張隨機基礎弱點。",
     "back_flavor": "阿加莎‧克雷恩擁有數學和心理學學位，並總是種是以證據為基礎的科學。在她年輕的時候，她對那些鬼故事不屑一顧，但越來越多的證據讓阿加莎得出結論，阿卡姆歷史上流傳的怪物和魔法的故事，的確是真實存在的。如果這些東西是真的，那麼它們就必須遵守一致的規則。任何人只要聽得夠久，她將會解釋這個新的研究領域叫做\"超心理學\"，她的丈夫威爾伯也聽過很多次了。阿加莎試圖用久經驗證的科學方法來位神秘和理性、神祕學和科學之間搭建起跨越鴻溝的橋樑。",
     "url": "https://zh.arkhamdb.com/card/11008",
     "imagesrc": "/bundles/cards/11008.png",
@@ -204470,7 +204470,7 @@
     "real_name": "Ocula Obscura",
     "subname": "深奧目鏡",
     "cost": 3,
-    "text": "阿加莎‧克雷恩牌組專用。\n[reaction]在你技能檢定成功後，如果沒有標記被封印在此：封印這次技能檢定期間抽出的一個非符號標記在暗眼之鏡上。(每階段限制一次)。\n<b>強制</b> - 在你將要從混亂袋抽出一個標記時：改為結算封印在此的標記，然後釋放該標記。",
+    "text": "阿加莎‧克雷恩牌組專用。\n[reaction] 你的技能檢定成功後，若此卡上沒有封印的標記，且你在本次檢定中未曾從暗眼之鏡釋放標記，可將本次檢定抽出的一個非符號標記封印在此卡上。（每階段限一次。）\n<b>強制</b> - 在你將要從混亂袋抽出一個標記時：改為結算封印在此的標記，然後釋放該標記。",
     "real_text": "Agatha Crane deck only.\n[reaction] After you succeed at a skill test, if no tokens are sealed here and you did not release a token from Ocula Obscura during this skill test: Seal a non-symbol token revealed during this skill test on Ocula Obscura. (Limit once per phase.)\n<b>Forced</b> - When you would reveal a token from the chaos bag: Resolve the token sealed here instead, then release that token.",
     "quantity": 1,
     "skill_willpower": 1,
@@ -204785,7 +204785,7 @@
     "is_unique": true,
     "permanent": false,
     "double_sided": true,
-    "back_text": "<b>牌組卡牌張數</b>：30。\n<b>次級職階選擇</b>：當牌組構建時，選擇守衛者([guardian])、探求者([seeker])或流浪者([rogue])。\n<b>牌組構建選項</b>：潛修者卡牌([mystic])等級0-5，中立卡牌等級0-5，最多10張你所選次級職階的等級0-1事件卡和/或技能卡。\n<b>牌組構建需求</b>(不計入牌組卡牌張數)：3張心靈感受性、3張末日預言(混洗入遭遇牌堆)、1張隨機基礎弱點。",
+    "back_text": "<b>牌組卡牌張數</b>：30。\n<b>次要職階選擇</b>：當牌組構建時，選擇守衛者([guardian])、探求者([seeker])或流浪者([rogue])。\n<b>牌組構建選項</b>：潛修者卡牌([mystic])等級0-5，中立卡牌等級0-5，你所選次要職階的等級 0–1 事件卡與技能卡，合計最多 10 張。\n<b>牌組構建需求</b>(不計入牌組卡牌張數)：3張心靈感受性、3張末日預言(混洗入遭遇牌堆)、1張隨機基礎弱點。",
     "back_flavor": "在她年幼時，歌莉婭被可怕的幻象所困擾。經過看了多年的醫生之後，她學會了透過寫故事來忘卻這些幻象。她怪異而令人不安的小說不知何故地深入人心，並使她成為一位暢銷書作家。但在她拜訪阿卡姆時，她經歷了有生以來最強烈的幻象。天空被撕裂開來，一隻醜陋的怪物憑空湧出。不知道為什麼，歌莉婭知道這個幻象是真實的，如果她不做點什麼，它就會變成現實。",
     "octgn_id": "2081d4cc-64ad-4332-b561-540d4daf0344:0dc4b2d1-9101-4b8c-b3e8-d59a2ffeaefa",
     "url": "https://zh.arkhamdb.com/card/11014",
@@ -204879,7 +204879,7 @@
     "name": "鐵撬",
     "real_name": "Crowbar",
     "cost": 3,
-    "text": "[action]消耗鐵撬：<b>調查。</b> 這次調查不使用使用[combat]，改為使用[intellect]。\n[action]消耗鐵撬：<b>攻擊。</b>這次攻擊你+2[combat]。",
+    "text": "[action] 消耗鐵撬：<b>調查。</b>本次調查以戰力 [combat] 取代智力 [intellect]。\n[action]消耗鐵撬：<b>攻擊。</b>這次攻擊你+2[combat]。",
     "real_text": "[action] Exhaust Crowbar: <b>Investigate.</b> This investigation attempt uses [combat] instead of [intellect].\n[action] Exhaust Crowbar: <b>Fight.</b> You get +2 [combat] for this attack.",
     "quantity": 2,
     "skill_intellect": 1,
@@ -205104,7 +205104,7 @@
     "real_name": "Dial of Ancients",
     "subname": "未鑒定",
     "cost": 3,
-    "text": "每副牌組限制1張。使用(0充能)。\n[reaction]在你所在地點的一名敵人被躲避後：在遠古錶盤上放置1充能。然後，如果遠古錶盤上有至少4充能，在你的冒險日誌裡紀錄\"你已經計算好清算之日。\"",
+    "text": "每副牌組限制1張。使用(0充能)。\n[reaction]在你所在地點的一名敵人被躲避後：在遠古錶盤上放置1充能。然後，若遠古錶盤上有至少 4 充能，在戰役紀錄中記下「你已算出清算之日」。",
     "real_text": "Limit 1 per deck. Uses (0 charges).\n[reaction] After an enemy at your location is evaded: Place 1 charge on Dial of Ancients. Then, if there are 4 or more charges on Dial of Ancients, record in your campaign log that \"you have calculated the day of reckoning.\"",
     "quantity": 1,
     "skill_intellect": 1,
@@ -205363,7 +205363,7 @@
     "real_name": "Dial of Ancients",
     "subname": "異常徵兆",
     "cost": 3,
-    "text": "研究完成。每副牌組限制1張。使用(4充能)。\n[action]。<b>攻擊/躲避。</b>你在這次攻擊或躲避期間抽出一個混亂標記時，你可以花費1充能以取消該標記，將其返回混亂袋，並抽出一個新的標記。你可以執行任意次。如果這次檢定成功，對目標敵人造成1點傷害。",
+    "text": "研究完成。每副牌組限制1張。使用(4充能)。\n[action]：<b>攻擊／躲避。</b>你在這次攻擊或躲避期間抽出一個混亂標記時，你可以花費1充能以取消該標記，將其返回混亂袋，並抽出一個新的標記。你可以執行任意次。如果這次檢定成功，對目標敵人造成1點傷害。",
     "real_text": "Researched. Limit 1 per deck. Uses (4 charges).\n[action]: <b>Fight/Evade.</b> When you reveal a chaos token during this attack or evasion attempt, you may spend 1 charge to cancel that token, return it to the bag, and reveal a new one. You may do this any number of times. If this test succeeds, deal 1 damage to the targeted enemy.",
     "quantity": 1,
     "skill_combat": 1,
@@ -205465,7 +205465,7 @@
     "name": "\"說好的派對呢？\"",
     "real_name": "\"Where's the party?\"",
     "cost": 0,
-    "text": "<b>談判。</b> 在遭遇牌堆與棄牌堆中查找一名非[[精英]]敵人，將其以消耗狀態生成並與你交戰。抽取與該敵人的傷害和恐懼值總和相等數量的卡牌。",
+    "text": "<b>談判。</b> 在遭遇牌堆及遭遇棄牌堆中查找一名非[[精英]]敵人，將其以消耗狀態生成並與你交戰。抽取與該敵人的傷害和恐懼值總和相等數量的卡牌。",
     "real_text": "<b>Parley.</b> Search the encounter deck and discard pile for a non-[[Elite]] enemy and spawn it exhausted and engaged with you. Draw cards equal to that enemy's combined damage and horror values.",
     "quantity": 2,
     "skill_intellect": 1,
@@ -205628,7 +205628,7 @@
     "name": "格林機槍",
     "real_name": "Gatling Gun",
     "cost": 5,
-    "text": "使用(12子彈)。\n[action]花費1-6子彈：<b>攻擊。</b>這次攻擊你+X[combat]。這次攻擊的難度等於你所在地點所有敵人的攻擊值的總和。這次攻擊不造成基礎傷害，改為對你所在地點的敵人造成總計X點傷害。X為此能力所花費的子彈數量。",
+    "text": "使用(12子彈)。\n[action]花費1-6子彈：<b>攻擊。</b>這次攻擊你+X[combat]。本次攻擊的難度為你所在地點所有敵人的攻擊值總和。以 X 點傷害取代一般傷害，由你任意分配給你所在地點的敵人。X 等於為此能力支付的子彈數。",
     "real_text": "Uses (12 ammo).\n[action] Spend 1-6 ammo: <b>Fight.</b> You get +X [combat] for this attack. The difficulty for this attack is equal to the combined fight values of all enemies at your location. Instead of its standard damage, this attack deals X damage divided as you choose among enemies at your location. X is the amount of ammo spent as part of this ability's cost.",
     "quantity": 2,
     "skill_combat": 2,
@@ -205664,7 +205664,7 @@
     "real_name": "Blood of Thoth",
     "subname": "律法化身",
     "cost": 2,
-    "text": "[reaction]在毀滅標記被放置到你控制的一張卡牌上時，消耗托特之血：<i>(從供應堆)</i>放置1資源到本卡牌上，作為貢品。\n[fast]如果托特之血上有至少3貢品，從托特之血移除所有貢品並將其消耗：選擇你所在地點一位調查員並立即進行一次行動，如同其在他的回合。",
+    "text": "[reaction]在毀滅標記被放置到你控制的一張卡牌上時，消耗托特之血：<i>(從供應堆)</i>放置1資源到本卡牌上，作為貢品。\n[fast]如果托特之血上有至少3貢品，從托特之血移除所有貢品並將其消耗：選擇你所在地點的一位調查員。該調查員立即執行一個行動，視同正值其回合。",
     "real_text": "[reaction] When 1 or more doom is placed on a card you control, exhaust Blood of Thoth: Place 1 resource on this card <i>(from the token pool)</i>, as an offering.\n[fast] If Blood of Thoth has 3 or more offerings on it, remove all offerings from Blood of Thoth and exhaust it: Choose an investigator at your location to immediately take an action as if it were their turn.",
     "quantity": 2,
     "skill_willpower": 1,
@@ -205699,7 +205699,7 @@
     "name": "曠世巨作",
     "real_name": "The Great Work",
     "subname": "分裂與結合",
-    "text": "永久。每副牌組限制1張。只能當構築牌組時購買。\n你在本劇本每場冒險後獲得額外1點經驗。如果你被擊敗，你被荷姆克魯斯篡位(將你牌堆中的每張專屬卡替換成隨機基礎弱點，將本卡牌翻面，並在劇本剩餘時間內將你的調查員替換成它)。",
+    "text": "永久。每副牌組限制1張。只能當構築牌組時購買。\n本戰役每個劇本結束後，你額外獲得 1 點經驗值。你被擊敗時，荷姆克魯斯取代你。將牌組中每張專屬卡各替換為一張隨機基礎弱點，將此卡翻面，以背面取代你的調查員，直到本戰役結束。",
     "real_text": "Permanent. Limit 1 per deck. Purchase only at deck creation.\nYou earn 1 additional experience after each scenario of this campaign. If you are defeated, you are usurped by the homunculus (replace each signature card in your deck with a random basic weakness, flip this card, and swap it with your investigator for the remainder of the campaign).",
     "quantity": 1,
     "xp": 0,
@@ -205797,7 +205797,7 @@
     "name": "失落的荷姆克魯斯",
     "real_name": "Lost Homunculus",
     "subname": "被遺忘之子",
-    "text": "不能被選為起始調查員。\n你不能從你的牌組加入、移除或升級卡牌。\n結算[[法術]]卡牌上的能力的時候你+2技能值。\n<b>強制</b> - 在你被擊敗時：你<b>陣亡</b>。\n[elder_sign]效果：+0。抽取1張卡牌。",
+    "text": "不能被選為起始調查員。\n你不能將卡牌加入牌組，也不能從牌組移除卡牌或升級牌組中的卡牌。\n結算[[法術]]卡牌上的能力的時候你+2技能值。\n<b>強制</b> - 在你被擊敗時：你<b>陣亡</b>。\n[elder_sign]效果：+0。抽取1張卡牌。",
     "real_text": "Cannot be chosen as a starting investigator.\nYou cannot add, remove, or upgrade cards from your deck.\nYou get +2 skill value while resolving abilities on [[Spell]] cards.\n<b>Forced</b> - When you are defeated: You are <b>killed</b>.\n[elder_sign] effect: +0. Draw 1 card.",
     "quantity": 1,
     "skill_willpower": 2,
@@ -205968,7 +205968,7 @@
     "name": "失落的阿爾克那",
     "real_name": "Lost Arcana",
     "cost": 3,
-    "text": "使用(2充能)。\n失落的阿爾克那上的充能可以如同你控制的[[法術]]和[[儀式]]支援卡上的充能來被花費。\n[reaction]在你所在地點最後一個線索被發現後，消耗失落的阿爾克那：在本卡牌上放置1充能。",
+    "text": "使用(2充能)。\n支付你控制的[[法術]]或[[儀式]]支援卡所需的充能時，可將失落的阿爾克那上的充能視為該支援卡上的充能來花費。\n[reaction]在你所在地點最後一個線索被發現後，消耗失落的阿爾克那：在本卡牌上放置1充能。",
     "real_text": "Uses (2 charges).\nCharges on Lost Arcana may be spent as if they were charges on [[Spell]] and [[Ritual]] assets you control.\n[reaction] After the last clue is discovered from your location, exhaust Lost Arcana: Place 1 charge on this card.",
     "quantity": 2,
     "skill_willpower": 1,
@@ -206199,7 +206199,7 @@
     "name": "好天氣",
     "real_name": "Good Weather",
     "cost": 1,
-    "text": "多重。快速。調查階段開始後打出。團隊限制1張在場。\n將好天氣放置入場到密謀牌堆旁並選擇一項技能。只要本卡牌在場，每位調查員所選技能+2。\n<b>強制</b> - 在調查 階段開始時：丟棄好天氣。",
+    "text": "多重。快速。調查階段開始後打出。團隊限制1張在場。\n將好天氣放在密謀牌堆旁，並選擇一種技能。此卡在場時，所有調查員的該項技能值都加 2。\n<b>強制</b> - 在調查階段開始時：丟棄好天氣。",
     "real_text": "Myriad. Fast. Play after the investigation phase begins. Group limit 1 in play.\nPut Good Weather into play next to the agenda deck and choose a skill. While this card is in play, each investigator gets +2 to the chosen skill.\n<b>Forced</b> - When the investigation phase begins: Discard Good Weather.",
     "quantity": 3,
     "skill_wild": 1,
@@ -206325,7 +206325,7 @@
     "name": "圖書館證",
     "real_name": "Library Pass",
     "cost": 2,
-    "text": "[[米斯卡塔尼克]]，[[學者]]牌組專用。每副牌組限制1張。\n[fast]你的回合期間，如果沒有支援卡疊加到圖書館證，花費1資源：從你的手牌將一張[[書籍]]支援卡疊加到本卡牌。疊加的支援卡不佔用槽位。疊加的支援卡限制1張。\n<b>強制</b> - 在你的回合結束時：將疊加的支援卡放置到你的牌堆底部。",
+    "text": "限調查員卡上印有[[米斯卡塔尼克]]或[[學者]]任一屬性的調查員組入。每副牌組限制1張。\n[fast]你的回合期間，如果沒有支援卡疊加到圖書館證，花費1資源：從你的手牌將一張[[書籍]]支援卡疊加到本卡牌。疊加的支援卡不佔用槽位。疊加的支援卡限制1張。\n<b>強制</b> - 在你的回合結束時：將疊加的支援卡放置到你的牌堆底部。",
     "real_text": "[[Miskatonic]], [[Scholar]] deck only. Limit 1 per deck.\n[fast] During your turn, if there is no asset attached to Library Pass, spend 1 resource: Attach a [[Tome]] asset from your hand to this card. Attached asset takes up no slots. Limit 1 attached asset.\n<b>Forced</b> - When your turn ends: Place attached asset on the bottom of your deck.",
     "quantity": 1,
     "xp": 1,
@@ -206361,7 +206361,7 @@
     "name": "禁忌契經",
     "real_name": "Forbidden Sutra",
     "cost": 2,
-    "text": "[[祝福]]，[[詛咒縈繞]]，[[法師]]牌組專用。\n你在結算[[法術]]事件卡的時候+1技能值。\n[reaction]在[[法術]]事件卡上的技能檢定期間，受到最多3點恐懼：每受到一點恐懼，這次檢定抽出額外一個混亂標記。選擇其中1個抽出的標記來結算並忽略其餘標記。",
+    "text": "限調查員卡上印有[[祝福]]、[[詛咒縈繞]]或[[法師]]任一屬性的調查員組入。\n你在結算[[法術]]事件卡的時候+1技能值。\n[fast] [[法術]]事件卡的技能檢定期間，承受最多 3 點恐懼：每承受 1 點恐懼，本次檢定就額外抽出一個混亂標記。選擇其中一個標記結算，忽略其餘標記。（每次檢定限一次。）",
     "real_text": "[[Blessed]], [[Cursed]], [[Sorcerer]] deck only.\nYou get +1 skill value while resolving [[Spell]] events.\n[fast] During a skill test on a [[Spell]] event, take up to 3 horror: For each horror taken, reveal an additional chaos token for this test. Choose 1 of the revealed tokens to resolve and ignore the rest. (Limit once per test.)",
     "errata_date": {
       "date": "2025-07-11 00:00:00.000000",
@@ -206407,7 +206407,7 @@
     "name": "真實的覺醒",
     "real_name": "True Awakening",
     "cost": 0,
-    "text": "[[祝福]]，[[天選]]，[[漂泊者]]牌組專用。\n選擇並以任意順序結算以下2項：\n- 抽取2張卡牌。\n- 發現你所在地點的1個線索。\n- 治癒1點傷害。\n- 治癒1點恐懼。",
+    "text": "限調查員卡上印有[[祝福]]、[[天選]]或[[漂泊者]]任一屬性的調查員組入。\n選擇並以任意順序結算以下2項：\n- 抽取2張卡牌。\n- 發現你所在地點的1個線索。\n- 治癒1點傷害。\n- 治癒1點恐懼。",
     "real_text": "[[Blessed]], [[Chosen]], [[Drifter]] deck only.\nChoose and resolve two of the following, in any order:\n- Draw 2 cards.\n- Discover 1 clue at your location.\n- Heal 1 damage.\n- Heal 1 horror.",
     "quantity": 2,
     "skill_wild": 1,
@@ -206445,7 +206445,7 @@
     "code": "11107",
     "name": "雙倍下注",
     "real_name": "Double Down",
-    "text": "[[罪犯]]，[[經營者]]，[[社會名流]]牌組專用。\n每次技能檢定最多投入1張。\n在你投入雙倍下注到技能檢定後，花費最多3資源。每花費1資源，雙倍下注獲得[wild][wild]。",
+    "text": "限調查員卡上印有[[罪犯]]、[[經營者]]或[[社會名流]]任一屬性的調查員組入。\n每次技能檢定最多投入1張。\n在你投入雙倍下注到技能檢定後，花費最多3資源。每花費1資源，雙倍下注獲得[wild][wild]。",
     "real_text": "[[Criminal]], [[Entrepreneur]], [[Socialite]] deck only.\nMax 1 committed per skill test.\nAfter you commit Double Down to a skill test, spend up to 3 resources. For each resource spent, Double Down gains [wild] [wild].",
     "quantity": 2,
     "skill_wild": 1,
@@ -206483,7 +206483,7 @@
     "name": "迷人表現",
     "real_name": "Captivating Performance",
     "cost": 3,
-    "text": "[[入夢者]]，[[藝人]]，[[法師]]牌組專用。\n每位調查員限制1張。\n[reaction]在你連續執行3個不同類型的行動後，消耗迷人表現：進行額外一次行動，此行動必須和你本回合已進行的所有其它行動類型不同<i>(類型包含啟動、抽取、交戰、躲避、攻擊、調查、移動、打出和資源)</i>。",
+    "text": "限調查員卡上印有[[入夢者]]、[[藝人]]或[[法師]]任一屬性的調查員組入。\n每位調查員限制1張。\n[reaction]在你連續執行3個不同類型的行動後，消耗迷人表現：進行額外一次行動，此行動必須和你本回合已進行的所有其它行動類型不同<i>(類型包含啟動、抽取、交戰、躲避、攻擊、調查、移動、打出和資源)</i>。",
     "real_text": "[[Dreamer]], [[Performer]], [[Sorcerer]] deck only.\nLimit 1 per investigator.\n[reaction] After you perform 3 different types of actions in a row, exhaust Captivating Performance: Take an additional action, which must be a different type from all other actions you have taken this turn <i>(types include activate, draw, engage, evade, fight, investigate, move, play, and resource)</i>.",
     "quantity": 2,
     "skill_willpower": 1,
@@ -206523,7 +206523,7 @@
     "real_name": "Dakota Garofalo",
     "subname": "持續狩獵",
     "cost": 4,
-    "text": "[[偵探]]，[[獵手]]，[[旅人]]牌組專用。\n只要你所在地點有[[生物]]或[[怪物]]敵人，你獲得+1[willpower]和+1[combat]。\n[fast]消耗達科塔‧加羅法洛：選擇在你所在地點或連接地點的一名敵人。移動到所選敵人的地點並與其交戰。",
+    "text": "限調查員卡上印有[[偵探]]、[[獵手]]或[[旅人]]任一屬性的調查員組入。\n只要你所在地點有[[生物]]或[[怪物]]敵人，你獲得+1[willpower]和+1[combat]。\n[fast]消耗達科塔‧加羅法洛：選擇在你所在地點或連接地點的一名敵人。移動到所選敵人的地點並與其交戰。",
     "real_text": "[[Detective]], [[Hunter]], [[Wayfarer]] deck only.\nWhile there is a [[Creature]] or [[Monster]] enemy at your location, you get +1 [willpower] and +1 [combat].\n[fast] Exhaust Dakota Garofalo: Choose an enemy at your location or a connecting location. Move to the chosen enemy's location and engage it.",
     "quantity": 2,
     "skill_willpower": 1,
@@ -206566,7 +206566,7 @@
     "name": "埋頭苦幹",
     "real_name": "Nose to the Grindstone",
     "cost": 2,
-    "text": "[[罪犯]]，[[漂泊者]]，[[經營者]]牌組專用。\n[fast]在[[工具]]支援卡上的技能檢定期間，消耗埋頭苦幹：這次技能檢定你+2技能值。如果這次技能檢定失敗，在該支援卡上補充1補給或獲得1資源。",
+    "text": "限調查員卡上印有[[罪犯]]、[[漂泊者]]或[[經營者]]任一屬性的調查員組入。\n[fast]在[[工具]]支援卡上的技能檢定期間，消耗埋頭苦幹：這次技能檢定你+2技能值。如果這次技能檢定失敗，在該支援卡上補充1補給或獲得1資源。",
     "real_text": "[[Criminal]], [[Drifter]], [[Entrepreneur]] deck only.\n[fast] During a skill test on a [[Tool]] asset, exhaust Nose to the Grindstone: You get +2 skill value for this skill test. If this skill test fails, either replenish 1 supply on that asset or gain 1 resource.",
     "quantity": 2,
     "skill_intellect": 2,
@@ -206604,7 +206604,7 @@
     "name": "堅厚支援",
     "real_name": "Sound Support",
     "cost": 2,
-    "text": "[[助理]]，[[醫師]]，[[堅守]]牌組專用。\n每位調查員限制1張。\n你所在地點的其他調查員受到的傷害和/或恐懼可以分配給堅厚支援。\n[reaction]在你的回合開始時：治癒堅厚支援1點傷害或1點恐懼。",
+    "text": "限調查員卡上印有[[助理]]、[[醫師]]或[[監守]]任一屬性的調查員組入。\n每位調查員限制1張。\n你所在地點的其他調查員受到的傷害和/或恐懼可以分配給堅厚支援。\n[reaction]在你的回合開始時：治癒堅厚支援1點傷害或1點恐懼。",
     "real_text": "[[Assistant]], [[Medic]], [[Warden]] deck only.\nLimit 1 per investigator.\nSound Support may be assigned damage and/or horror dealt to other investigators at your location.\n[reaction] When your turn begins: Heal 1 damage or 1 horror from Sound Support.",
     "quantity": 2,
     "skill_willpower": 2,
@@ -206646,7 +206646,7 @@
     "real_name": "Archibald MacVeigh",
     "subname": "陷入困境的講師",
     "cost": 4,
-    "text": "[[助理]]，[[記者]]，[[學者]]牌組專用。使用(4秘密)。\n你獲得+1[intellect]。\n你控制的支援卡上的秘密可以如同資源被花費，用來支付你打出的[[洞察]]事件卡。",
+    "text": "限調查員卡上印有[[助理]]、[[記者]]或[[學者]]任一屬性的調查員組入。使用(4秘密)。\n你獲得+1[intellect]。\n你控制的支援卡上的秘密可以如同資源被花費，用來支付你打出的[[洞察]]事件卡。",
     "real_text": "[[Assistant]], [[Reporter]], [[Scholar]] deck only. Uses (4 secrets).\nYou get +1 [intellect].\nSecrets on assets you control may be spent as resources to pay for [[Insight]] events you play.",
     "quantity": 2,
     "skill_intellect": 1,
@@ -206689,7 +206689,7 @@
     "code": "11118",
     "name": "圖書館證",
     "real_name": "Library Pass",
-    "text": "[[米斯卡塔尼克]]，[[學者]]牌組專用。永久。每副牌組限制1張。\n[fast]在你的回合期間，如果沒有支援卡疊加到圖書館證，消耗圖書館證：從你的手牌將一張[[書籍]]支援卡疊加到圖書館證。疊加的支援卡不佔用槽位。\n<b>強制</b> - 在你的回合結束時：你必須支付1資源或將疊加的支援卡放置到你的牌堆底部。",
+    "text": "限調查員卡上印有[[米斯卡塔尼克]]或[[學者]]任一屬性的調查員組入。永久。每副牌組限制1張。\n[fast]在你的回合期間，如果沒有支援卡疊加到圖書館證，消耗圖書館證：從你的手牌將一張[[書籍]]支援卡疊加到圖書館證。疊加的支援卡不佔用槽位。\n<b>強制</b> - 在你的回合結束時：你必須支付1資源或將疊加的支援卡放置到你的牌堆底部。",
     "real_text": "[[Miskatonic]], [[Scholar]] deck only. Permanent. Limit 1 per deck.\n[fast] During your turn, if there is no asset attached to Library Pass, exhaust Library Pass: Attach a [[Tome]] asset from your hand to Library Pass. Attached asset takes up no slots.\n<b>Forced</b> - When your turn ends: You must either pay 1 resource or place attached asset on the bottom of your deck.",
     "quantity": 1,
     "xp": 5,
@@ -206725,7 +206725,7 @@
     "name": "毛瑟反戰車1918型步槍",
     "real_name": "Mauser Tankgewehr M1918",
     "cost": 4,
-    "text": "[[獵手]]，[[老兵]]，[[堅守]]牌組專用。使用(1砲彈)。\n[action]如果毛瑟反戰車1918型步槍已準備，花費1砲彈：<b>攻擊。</b>這次攻擊你+5[combat]並且這次攻擊造成+3傷害。\n[action]消耗毛瑟反戰車1918型步槍：在其上補充1砲彈。",
+    "text": "限調查員卡上印有[[獵手]]、[[老兵]]或[[監守]]任一屬性的調查員組入。使用(1砲彈)。\n[action]如果毛瑟反戰車1918型步槍已準備，花費1砲彈：<b>攻擊。</b>這次攻擊你+5[combat]並且這次攻擊造成+3傷害。\n[action]消耗毛瑟反戰車1918型步槍：在其上補充1砲彈。",
     "real_text": "[[Hunter]], [[Veteran]], [[Warden]] deck only. Uses (1 shell).\n[action] If Mauser Tankgewehr M1918 is ready, spend 1 shell: <b>Fight.</b> You get +5 [combat] for this attack and this attack deals +3 damage.\n[action] Exhaust Mauser Tankgewehr M1918: Replenish 1 shell on it.",
     "quantity": 2,
     "skill_combat": 2,
@@ -206766,7 +206766,7 @@
     "real_name": "Sacred Oath",
     "subname": "忠誠誓言",
     "cost": 1,
-    "text": "[[異教徒]]，[[詛咒縈繞]]，[[銀暮秘社]]牌組專用。快速。多重。每副牌組限制1張神聖誓言<i>(忠誠誓言)</i>。\n場上最多3張神聖誓言。1個法術槽位可以有最多3張神聖誓言卡牌。\n[reaction]在你抽取一張非弱點[[契約]]或[[恐怖]]詭計卡時，從場上丟棄一張神聖誓言：取消該詭計卡的顯現效果並將其丟棄。",
+    "text": "限調查員卡上印有[[異教徒]]、[[詛咒縈繞]]或[[銀暮秘社]]任一屬性的調查員組入。快速。多重。每副牌組限制1張神聖誓言<i>(忠誠誓言)</i>。\n場上最多3張神聖誓言。1個法術槽位可以有最多3張神聖誓言卡牌。\n[reaction]在你抽取一張非弱點[[契約]]或[[恐怖]]詭計卡時，從場上丟棄一張神聖誓言：取消該詭計卡的顯現效果並將其丟棄。",
     "real_text": "[[Cultist]], [[Cursed]], [[Silver Twilight]] deck only. Fast. Myriad. Limit 1 Sacred Oath <i>(Oath of Loyalty)</i> per deck.\nMax 3 copies of Sacred Oath in play. Up to 3 Sacred Oath cards take up 1 arcane slot.\n[reaction] When you draw a non-weakness [[Pact]] or [[Terror]] treachery, discard a copy of Sacred Oath from play: Cancel that treachery's revelation effect and discard it.",
     "quantity": 1,
     "skill_willpower": 1,
@@ -206809,7 +206809,7 @@
     "real_name": "Sacred Oath",
     "subname": "秩序誓言",
     "cost": 1,
-    "text": "[[異教徒]]，[[詛咒縈繞]]，[[銀暮秘社]]牌組專用。快速。多重。每副牌組限制1張神聖誓言<i>(秩序誓言)</i>。\n場上最多3張神聖誓言。1個法術槽位可以有最多3張神聖誓言卡牌。\n[reaction]在你抽取一張非弱點[[詛咒]]或[[巫術]]詭計卡時，從場上丟棄一張神聖誓言：取消該詭計卡的顯現效果並將其丟棄。",
+    "text": "限調查員卡上印有[[異教徒]]、[[詛咒縈繞]]或[[銀暮秘社]]任一屬性的調查員組入。快速。多重。每副牌組限制1張神聖誓言<i>(秩序誓言)</i>。\n場上最多3張神聖誓言。1個法術槽位可以有最多3張神聖誓言卡牌。\n[reaction]在你抽取一張非弱點[[詛咒]]或[[巫術]]詭計卡時，從場上丟棄一張神聖誓言：取消該詭計卡的顯現效果並將其丟棄。",
     "real_text": "[[Cultist]], [[Cursed]], [[Silver Twilight]] deck only. Fast. Myriad. Limit 1 Sacred Oath <i>(Oath of Order)</i> per deck.\nMax 3 copies of Sacred Oath in play. Up to 3 Sacred Oath cards take up 1 arcane slot.\n[reaction] When you draw a non-weakness [[Curse]] or [[Hex]] treachery, discard a copy of Sacred Oath from play: Cancel that treachery's revelation effect and discard it.",
     "quantity": 1,
     "skill_willpower": 1,
@@ -206852,7 +206852,7 @@
     "real_name": "Sacred Oath",
     "subname": "智慧誓言",
     "cost": 1,
-    "text": "[[異教徒]]，[[詛咒縈繞]]，[[銀暮秘社]]牌組專用。快速。多重。每副牌組限制1張神聖誓言<i>(智慧誓言)</i>。\n場上最多3張神聖誓言。1個法術槽位可以有最多3張神聖誓言卡牌。\n[reaction]在你抽取一張非弱點[[徵兆]]或[[力量]]詭計卡時，從場上丟棄一張神聖誓言：取消該詭計卡的顯現效果並將其丟棄。",
+    "text": "限調查員卡上印有[[異教徒]]、[[詛咒縈繞]]或[[銀暮秘社]]任一屬性的調查員組入。快速。多重。每副牌組限制1張神聖誓言<i>(智慧誓言)</i>。\n場上最多3張神聖誓言。1個法術槽位可以有最多3張神聖誓言卡牌。\n[reaction]在你抽取一張非弱點[[徵兆]]或[[力量]]詭計卡時，從場上丟棄一張神聖誓言：取消該詭計卡的顯現效果並將其丟棄。",
     "real_text": "[[Cultist]], [[Cursed]], [[Silver Twilight]] deck only. Fast. Myriad. Limit 1 Sacred Oath <i>(Oath of Wisdom)</i> per deck.\nMax 3 copies of Sacred Oath in play. Up to 3 Sacred Oath cards take up 1 arcane slot.\n[reaction] When you draw a non-weakness [[Omen]] or [[Power]] treachery, discard a copy of Sacred Oath from play: Cancel that treachery's revelation effect and discard it.",
     "quantity": 1,
     "skill_willpower": 1,
@@ -206893,7 +206893,7 @@
     "code": "11125",
     "name": "異生之憶",
     "real_name": "Memories of Another Life",
-    "text": "[[藝術家]]，[[信徒]]，[[入夢者]]，[[法師]]牌組專用。\n如果這次技能檢定成功，你可以將異生之憶從遊戲中移除，來查找你的收藏中的任一張非永久等級0卡牌<i>(即使其不滿足你的牌組構建需求)</i>。免費打出該卡牌。當遊戲結束時，將該卡牌返回你的收藏。",
+    "text": "限調查員卡上印有[[藝術家]]、[[信徒]]、[[入夢者]]或[[法師]]任一屬性的調查員組入。\n如果這次技能檢定成功，你可以將異生之憶從遊戲中移除，來查找你的收藏中的任一張非永久等級0卡牌<i>(即使其不滿足你的牌組構建需求)</i>。免費打出該卡牌。當遊戲結束時，將該卡牌返回你的收藏。",
     "real_text": "[[Artist]], [[Believer]], [[Dreamer]], [[Sorcerer]] deck only.\nIf this skill test is successful, you may remove Memories of Another Life from the game to search your collection for any non-permanent level 0 card <i>(even if it does not meet your deckbuilding requirements)</i>. Play that card at no cost. At the end of the game, return that card to your collection.",
     "quantity": 2,
     "skill_wild": 2,
@@ -206933,7 +206933,7 @@
     "code": "11126",
     "name": "窮困潦倒",
     "real_name": "Down and Out",
-    "text": "<b>顯現</b> - 將窮困潦倒放置入你的威脅區域。\n<b>強制</b> - 在你的回合結束時，如果本輪你沒有執行抽取或資源行動：受到1點恐懼並將窮困潦倒混洗回你的牌堆。\n[action]花費3資源或從你的手牌選擇並丟棄3張卡牌：丟棄本卡牌。",
+    "text": "<b>顯現</b> - 將窮困潦倒放置入你的威脅區域。\n<b>強制</b> - 你的回合結束時，若你本輪既未執行過抽牌行動，也未執行過資源行動：承受 1 點恐懼，並將窮困潦倒洗回你的牌庫。\n[action]花費3資源或從你的手牌選擇並丟棄3張卡牌：丟棄本卡牌。",
     "real_text": "<b>Revelation</b> - Put Down and Out into play in your threat area.\n<b>Forced</b> - When your turn ends, if you did not take either a draw or resource action this round: Take 1 horror and shuffle Down and Out back into your deck.\n[action] Either spend 3 resources or choose and discard 3 cards from your hand: Discard this card.",
     "quantity": 1,
     "health_per_investigator": false,
@@ -207449,7 +207449,7 @@
     "name": "戲耍",
     "real_name": "String Along",
     "cost": 3,
-    "text": "[reaction]在你躲避一名敵人時，消耗戲耍：這次躲避你+1技能值且該敵人獲得警戒。如果你成功，抽取1張卡牌且不與該敵人解除交戰。",
+    "text": "[reaction] 當你嘗試躲避一名敵人時，消耗戲耍：本次躲避你的技能值加 1，該敵人獲得警戒。若成功，抽 1 張牌，且不與該敵人解除交戰。",
     "real_text": "[reaction] When you attempt to evade an enemy, exhaust String Along: For this evasion attempt, you get +1 skill value and that enemy gains alert. If you succeed, draw 1 card and do not disengage from that enemy.",
     "quantity": 2,
     "skill_agility": 1,
@@ -207545,7 +207545,7 @@
     "code": "11057",
     "name": "神槍手",
     "real_name": "Crack Shot",
-    "text": "只能投入到你控制的[[槍械]]或[[Ranged]]支援卡上打印的能力的技能檢定。",
+    "text": "只能投入因你控制的[[槍械]]或[[遠程]]支援卡上所印能力而進行的技能檢定。",
     "real_text": "Commit only to a skill test from an ability printed on a [[Firearm]] or [[Ranged]] asset you control.",
     "quantity": 2,
     "skill_wild": 3,
@@ -207679,7 +207679,7 @@
     "name": "沉睡者之息",
     "real_name": "Breath of the Sleeper",
     "cost": 3,
-    "text": "使用(9充能)。\n[action]：<b>攻擊。</b>這次檢定不使用使用你的[combat]，改為使用你的[willpower]。在這次檢定抽出混亂標記前，你可以花費最多3充能來額外抽出同等數量的混亂標記。選擇其中1個抽出的標記結算並忽略其餘標記。如果你成功且所選標記與一個被忽略的標記相符，這次攻擊造成+2傷害。",
+    "text": "使用(9充能)。\n[action]：<b>攻擊。</b>本次攻擊檢定以意志 [willpower] 取代戰力 [combat]。在這次檢定抽出混亂標記前，你可以花費最多3充能來額外抽出同等數量的混亂標記。選擇其中1個抽出的標記結算並忽略其餘標記。如果你成功且所選標記與一個被忽略的標記相符，這次攻擊造成+2傷害。",
     "real_text": "Uses (9 charges).\n[action]: <b>Fight.</b> Use your [willpower] instead of your [combat] for this test. Before revealing chaos tokens for this test, you may spend up to 3 charges to reveal that many additional chaos tokens. Choose 1 of the revealed tokens to resolve and ignore the rest. If you succeed and the chosen token matches an ignored token, this attack deals +2 damage.",
     "quantity": 2,
     "skill_combat": 1,
@@ -207746,7 +207746,7 @@
     "real_name": "Katarina Sojka",
     "subname": "來自烏撒的使者",
     "cost": 2,
-    "text": "[reaction]你在你執行的技能檢定期間抽出混亂標記時，消耗卡塔蓮娜‧索伊卡：從混亂袋抽出標記，直到抽出一個帶有符號的標記。結算該標記並忽略其餘標記。",
+    "text": "[reaction] 在你執行的技能檢定中，當你將要抽出一個混亂標記時，消耗卡塔蓮娜‧索伊卡：持續從混亂袋抽取標記，直到抽出一個帶有符號的標記。結算該標記，忽略其餘標記。",
     "real_text": "[reaction] When you would reveal a chaos token during a skill test you are performing, exhaust Katarina Sojka: Reveal tokens from the chaos bag until a token with a symbol is revealed. Resolve that token and ignore the rest.",
     "errata_date": {
       "date": "2025-07-11 00:00:00.000000",
@@ -207917,7 +207917,7 @@
     "code": "11080",
     "name": "悚異烙印",
     "real_name": "Eldritch Brand",
-    "text": "永久。卓越。\n在你購買本卡牌時，選擇你的牌組中的一張非專屬[[法術]]支援卡並在你的冒險日誌裡記錄<i>&lbrack;法術名稱&rbrack;被烙印</i>。此為你的烙印法術。你的牌組不能 包含超過1張烙印法術。\n[reaction]在你抽取你的起始手牌前：在你的牌堆中查找並打出你的烙印法術<i>(支付其費用)</i>。",
+    "text": "永久。卓越。\n購買此卡時，選擇你牌組中的一張非專屬[[法術]]支援卡，在戰役紀錄中記下<i>「&lbrack;法術名稱&rbrack;已受烙印」</i>。此為你的烙印法術。你的牌組中該烙印法術最多只能有一張。\n[reaction]在你抽取你的起始手牌前：在你的牌堆中查找並打出你的烙印法術<i>(支付其費用)</i>。",
     "real_text": "Permanent. Exceptional.\nWhen you purchase this card, choose a non-signature [[Spell]] asset in your deck and record <i>[spell's name] was branded</i> in your campaign log. This is your branded spell. Your deck cannot include more than 1 copy of your branded spell.\n[reaction] Before you draw your opening hand: Search your deck for your branded spell and play it <i>(paying its cost)</i>.",
     "quantity": 1,
     "xp": 5,
@@ -207980,7 +207980,7 @@
     "name": "\"接住！\"",
     "real_name": "\"Catch!\"",
     "cost": 0,
-    "text": "作為打出\"接住！\"的額外費用，從你的手牌或玩家區域選擇並丟棄一張佔用至少1個手部槽位的[[道具]]支援卡。\n<b>躲避。</b>這次躲避你+X[agility]，其中X為所選支援卡的打印資源費用。如果你對非[[精英]]敵人躲避成功且該支援卡曾在你的玩家區域中，該敵人下個補給階段期間不準備。",
+    "text": "作為打出\"接住！\"的額外費用，從你的手牌或遊戲區域選擇並丟棄一張佔用至少1個手部槽位的[[道具]]支援卡。\n<b>躲避。</b>這次躲避你+X[agility]，其中X為所選支援卡的印刷資源費用。若本次躲避成功，而你支付此卡的額外費用時是從自己的遊戲區域棄掉該支援卡且該敵人為非[[精英]]敵人，該敵人在下個補給階段不會恢復準備狀態。",
     "real_text": "As an additional cost to play \"Catch!\", choose and discard an [[Item]] asset that takes up at least 1 hand slot from your hand or play area.\n<b>Evade.</b> You get +X [agility] for this evasion attempt, where X is the chosen asset's printed resource cost. If you succeed against a non-[[Elite]] enemy and that asset was in your play area, that enemy does not ready during the next upkeep phase.",
     "quantity": 2,
     "skill_agility": 2,
@@ -208011,7 +208011,7 @@
     "name": "非常規手段",
     "real_name": "Unconventional Method",
     "cost": 0,
-    "text": "作為打出非常規手段的額外費用，從你的手牌或玩家區域選擇並丟棄一張佔用至少1個手部槽位的[[道具]]支援卡。\n<b>調查。</b>這次調查你+X[intellect]，其中X為所選支援卡的打印資源費用。如果你成功且該支援卡曾在你的玩家區域中，發現你所在地點的額外1個線索。",
+    "text": "作為打出非常規手段的額外費用，從你的手牌或遊戲區域選擇並丟棄一張佔用至少1個手部槽位的[[道具]]支援卡。\n<b>調查。</b>這次調查你+X[intellect]，其中X為所選支援卡的印刷資源費用。若本次調查成功，而你支付此卡的額外費用時是從自己的遊戲區域棄掉該支援卡，你在所在地點額外發現 1 個線索。",
     "real_text": "As an additional cost to play Unconventional Method, choose and discard an [[Item]] asset that takes up at least 1 hand slot from your hand or play area.\n<b>Investigate.</b> You get +X [intellect] for this investigation, where X is the chosen asset's printed resource cost. If you succeed and that asset was in your play area, discover 1 additional clue at your location.",
     "quantity": 2,
     "skill_intellect": 2,
@@ -208134,7 +208134,7 @@
     "code": "11095",
     "name": "苦行僧",
     "real_name": "Ascetic",
-    "text": "劇本模式專用。永久。每副牌組限制1張。只能當牌組構建時購買。\n在你購買本卡牌時，獲得10點經驗。\n在劇本剩餘時間內，你不能獲得經驗。",
+    "text": "僅限戰役模式。永久。每副牌組限一張。僅能在建立牌組時購買。\n購買時獲得 10 點經驗值。\n在本戰役剩餘期間，你不能再賺取經驗值。",
     "real_text": "Campaign mode only. Permanent. Limit 1 per deck. Purchase only at deck creation.\nWhen you purchase this card, gain 10 experience.\nFor the remainder of the campaign, you cannot earn experience.",
     "quantity": 1,
     "xp": 0,
@@ -208222,7 +208222,7 @@
     "code": "11100",
     "name": "脫陶之夢",
     "real_name": "Dreams of the Clay",
-    "text": "[[藝術家]]，[[預知]]，[[入夢者]]，[[藝人]]牌組專用。\n只能投入到詭計卡上的技能檢定。如果這次技能檢定成功，不丟棄脫陶之夢，改為將其放置入你的玩家區域。\n[reaction]在你從遭遇牌堆抽取一張非弱點詭計卡時，將脫陶之夢從遊戲中移除：取消其顯現效果並將其丟棄。",
+    "text": "限調查員卡上印有[[藝術家]]、[[預知]]、[[入夢者]]或[[藝人]]任一屬性的調查員組入。\n只能投入到詭計卡上的技能檢定。如果這次技能檢定成功，不丟棄脫陶之夢，改為將其放置入你的玩家區域。\n[reaction] 當你從遭遇牌堆抽到一張不具「禍害」關鍵詞的詭計卡時，將脫陶之夢移出遊戲：取消該詭計卡的顯現效果，並棄掉該卡。",
     "real_text": "[[Artist]], [[Clairvoyant]], [[Dreamer]], [[Performer]] deck only.\nCommit only to a skill test on a treachery. If this skill test is successful, put Dreams of the Clay into play in your play area instead of discarding it.\n[reaction] When you draw a non-peril treachery from the encounter deck, remove Dreams of the Clay from the game: Cancel its revelation effect and discard it.",
     "quantity": 2,
     "skill_wild": 1,
@@ -208260,7 +208260,7 @@
     "code": "11101",
     "name": "好奇心",
     "real_name": "Inquisitive",
-    "text": "[[助理]]，[[米斯卡塔尼克]]，[[學者]]牌組專用。\n如果這次技能檢定成功，執行檢定的調查員可以增加或減少成功且超過難度的點數最多2點(最低為成功且等於難度)。",
+    "text": "限調查員卡上印有[[助理]]、[[米斯卡塔尼克]]或[[學者]]任一屬性的調查員組入。\n若檢定成功，執行檢定的調查員可以將超過難度的點數增加或減少至多 2 點，最低減至 0 點。",
     "real_text": "[[Assistant]], [[Miskatonic]], [[Scholar]] deck only.\nIf this skill test is successful, the performing investigator may succeed by up to 2 more or down to 2 less (to a minimum of zero).",
     "quantity": 2,
     "skill_wild": 1,
@@ -208299,7 +208299,7 @@
     "name": "奔向地平線",
     "real_name": "Bound for the Horizon",
     "cost": 2,
-    "text": "[[漂泊者]]，[[獵手]]，[[旅人]]牌組專用。\n每位調查員限制1張。\n[fast]在你的回合期間，丟棄1張手卡牌並消耗奔向地平線：<b>移動。</b>移動到連接地點。",
+    "text": "限調查員卡上印有[[漂泊者]]、[[獵手]]或[[旅人]]任一屬性的調查員組入。\n每位調查員限制1張。\n[fast]在你的回合期間，棄掉 1 張手牌並消耗奔向地平線：<b>移動。</b>移動到一個相連地點。",
     "real_text": "[[Drifter]], [[Hunter]], [[Wayfarer]] deck only.\nLimit 1 per investigator.\n[fast] During your turn, discard 1 card from your hand and exhaust Bound for the Horizon: <b>Move.</b> Move to a connecting location.",
     "quantity": 2,
     "skill_agility": 2,
@@ -208338,7 +208338,7 @@
     "real_name": "Walter Fitzpatrick",
     "subname": "雙面間諜",
     "cost": 3,
-    "text": "[[公務員]]，[[銀暮秘社]]，[[社會名流]]牌組專用。\n你在談判的時候+1技能值。\n[reaction]在你談判成功後，消耗沃爾特‧菲茨帕特里克：獲得1資源",
+    "text": "限調查員卡上印有[[公務員]]、[[銀暮秘社]]或[[社會名流]]任一屬性的調查員組入。\n你在談判的時候+1技能值。\n[reaction]在你談判成功後，消耗沃爾特‧菲茨帕特里克：獲得 1 資源。",
     "real_text": "[[Civic]], [[Silver Twilight]], [[Socialite]] deck only.\nYou get +1 skill value while parleying.\n[reaction] After you successfully parley, exhaust Walter Fitzpatrick: Gain 1 resource.",
     "quantity": 2,
     "skill_willpower": 1,
@@ -208382,7 +208382,7 @@
     "name": "你出個價",
     "real_name": "Name Your Price",
     "cost": 20,
-    "text": "[[罪犯]]，[[社會名流]]牌組專用。\n<b>談判。</b>對你所在地點的一名敵人造成10點傷害(如果該敵人為[[精英]]，改為5點傷害)。將你出個價從遊戲中移除。",
+    "text": "限調查員卡上印有[[罪犯]]或[[社會名流]]任一屬性的調查員組入。\n<b>談判。</b>對你所在地點的一名敵人造成10點傷害(如果該敵人為[[精英]]，改為5點傷害)。將你出個價從遊戲中移除。",
     "real_text": "[[Criminal]], [[Socialite]] deck only.\n<b>Parley.</b> Deal 10 damage to an enemy at your location (5 damage instead if that enemy is [[Elite]]). Remove Name Your Price from the game.",
     "quantity": 2,
     "skill_willpower": 1,
@@ -208423,7 +208423,7 @@
     "real_name": "Cowl of Sekhmet",
     "subname": "法老斗篷",
     "cost": 2,
-    "text": "[[信徒]]，[[天選]]，[[異教徒]]牌組專用。\n[reaction]在你進入一個地點時，消耗塞赫麥特兜帽：直到本輪結束，該地點的所有非[[精英]]敵人不能與你交戰，並且你不能對那些敵人造成傷害。",
+    "text": "限調查員卡上印有[[信徒]]、[[天選]]或[[異教徒]]任一屬性的調查員組入。\n[reaction]在你進入一個地點時，消耗塞赫麥特兜帽：直到本輪結束，該地點的所有非[[精英]]敵人不能與你交戰，並且你不能對那些敵人造成傷害。",
     "real_text": "[[Believer]], [[Chosen]], [[Cultist]] deck only.\n[reaction] When you enter a location, exhaust Cowl of Sekhmet: Until the end of the round, each non-[[Elite]] enemy at that location cannot engage you and you cannot deal damage to those enemies.",
     "quantity": 2,
     "skill_willpower": 1,
@@ -208464,7 +208464,7 @@
     "name": "戰壕裝甲",
     "real_name": "Trench Armor",
     "cost": 2,
-    "text": "[[特工]]，[[警察]]，[[老兵]]牌組專用。\n取消每輪第一次對你造成的趁亂攻擊。",
+    "text": "限調查員卡上印有[[特工]]、[[警察]]或[[老兵]]任一屬性的調查員組入。\n取消每輪第一次對你造成的趁亂攻擊。",
     "real_text": "[[Agency]], [[Police]], [[Veteran]] deck only.\nCancel the first attack of opportunity made against you each round.",
     "quantity": 2,
     "skill_willpower": 1,
@@ -208506,7 +208506,7 @@
     "name": "昆陽之血",
     "real_name": "Blood of K'n-yan",
     "cost": 2,
-    "text": "[[預知]]，[[獵手]]，[[法師]]牌組專用。\n<b>攻擊。</b>這次攻擊你可以不使用你的[combat]，改為使用你的[willpower]。你每有一個空的手部槽位，這次攻擊你+2技能值並造成+1傷害。如果這次攻擊擊敗一名非[[精英]]敵人，將該敵人加入勝利牌區並疊加昆陽之血到該敵人。",
+    "text": "限調查員卡上印有[[預知]]、[[獵手]]或[[法師]]任一屬性的調查員組入。\n<b>攻擊。</b>這次攻擊你可以不使用你的[combat]，改為使用你的[willpower]。你每有一個空的手部槽位，這次攻擊你+2技能值並造成+1傷害。如果這次攻擊擊敗一名非[[精英]]敵人，將該敵人加入勝利牌區並疊加昆陽之血到該敵人。",
     "real_text": "[[Clairvoyant]], [[Hunter]], [[Sorcerer]] deck only.\n<b>Fight.</b> You may use your [willpower] instead of your [combat] for this attack. For each empty hand slot you have, you get +2 skill value and deal +1 damage for this attack. If this attack defeats a non-[[Elite]] enemy, add that enemy to the victory display and attach Blood of K'n-yan to it.",
     "quantity": 2,
     "skill_willpower": 1,
@@ -208545,7 +208545,7 @@
     "name": "風暴統馭者",
     "real_name": "Storm Ruler",
     "cost": 3,
-    "text": "[[祝福]]，[[預知]]，[[法師]]牌組專用。\n[action]：<b>攻擊。</b>這次攻擊將你的[willpower]值加到你的技能值。如果這次攻擊成功，除了其基礎傷害外，你可以消耗風暴統馭者，來讓這次攻擊期間每抽出一個[skull]、[cultist]、[tablet]和[elder_thing]符號，就對你所在地點的一名敵人造成1點傷害(最多額外3點傷害)。",
+    "text": "限調查員卡上印有[[祝福]]、[[預知]]或[[法師]]任一屬性的調查員組入。\n[action]：<b>攻擊。</b>這次攻擊將你的[willpower]值加到你的技能值。如果這次攻擊成功，除了其基礎傷害外，你可以消耗風暴統馭者，來讓這次攻擊期間每抽出一個[skull]、[cultist]、[tablet]和[elder_thing]符號，就對你所在地點的一名敵人造成1點傷害(最多額外3點傷害)。",
     "real_text": "[[Blessed]], [[Clairvoyant]], [[Sorcerer]] deck only.\n[action]: <b>Fight.</b> Add your [willpower] value to your skill value for this attack. If this attack is successful, in addition to its standard damage, you may exhaust Storm Ruler to deal 1 damage to an enemy at your location for each [skull], [cultist], [tablet], and [elder_thing] symbol revealed during this attack (to a maximum of 3 additional damage).",
     "quantity": 2,
     "skill_willpower": 1,
@@ -208586,7 +208586,7 @@
     "name": "勵志演說",
     "real_name": "Motivational Speech",
     "cost": 0,
-    "text": "[[公務員]]，[[藝人]]，[[社會名流]]牌組專用。\n<b>談判。</b>選擇你所在地點的一位調查員。該調查員可以免費從其手牌打出一張[[盟友]]支援卡。然後，該調查員可以觸發該支援卡上的一個[action]或[fast]能力，忽略所有費用。",
+    "text": "限調查員卡上印有[[公務員]]、[[藝人]]或[[社會名流]]任一屬性的調查員組入。\n<b>談判。</b>選擇你所在地點的一位調查員。該調查員可以免費從其手牌打出一張[[盟友]]支援卡。然後，該調查員可以觸發該支援卡上的一個[action]或[fast]能力，忽略所有費用。",
     "real_text": "[[Civic]], [[Performer]], [[Socialite]] deck only.\n<b>Parley.</b> Choose an investigator at your location. That investigator may play an [[Ally]] asset from their hand at no cost. Then, that investigator may trigger an [action] or [fast] ability on that asset, ignoring all costs.",
     "quantity": 2,
     "skill_willpower": 1,
@@ -208628,7 +208628,7 @@
     "name": "窮追不捨",
     "real_name": "On Their Heels",
     "cost": 2,
-    "text": "[[偵探]]，[[獵手]]，[[警察]]，[[記者]]牌組專用。\n每位調查員限制1張。使用(5導引)。\n[reaction]在你進入有至少1名敵人的地點後，花費1 導引並消耗窮追不捨：發現你所在地點的1個線索或對你所在地點的一名敵人造成1點傷害。",
+    "text": "限調查員卡上印有[[偵探]]、[[獵手]]、[[警察]]或[[記者]]任一屬性的調查員組入。\n每位調查員限制1張。使用(5導引)。\n[reaction]在你進入有至少1名敵人的地點後，花費 1 導引並消耗窮追不捨：發現你所在地點的 1 個線索，或對該地點的一名敵人造成 1 點傷害。",
     "real_text": "[[Detective]], [[Hunter]], [[Police]], [[Reporter]] deck only.\nLimit 1 per investigator. Uses (5 leads).\n[reaction] After you enter a location with 1 or more enemies, spend 1 lead and exhaust On Their Heels: Either discover 1 clue at your location or deal 1 damage to an enemy at your location.",
     "quantity": 2,
     "skill_intellect": 1,
@@ -208669,7 +208669,7 @@
     "name": "次元漩渦",
     "real_name": "Dimensional Vortex",
     "cost": 2,
-    "text": "[[藝人]]，[[法師]]牌組專用。\n快速。在調查階段開始時打出。選擇一個地點。將所選地點的所有非[[精英]]敵人放在一邊<i>(保留所有標記和疊加卡)</i>。直到本輪結束，它們不位於任何地點且免疫玩家卡效果。在一輪結束時，將這些敵人以消耗狀態返回所選地點。每場遊戲最多一次。",
+    "text": "限調查員卡上印有[[藝人]]或[[法師]]任一屬性的調查員組入。\n快速。在調查階段開始時打出。選擇一個地點。將所選地點的所有非[[精英]]敵人放在一邊<i>(保留所有標記和疊加卡)</i>。直到本輪結束，它們不位於任何地點且免疫玩家卡效果。本輪結束時，將這些敵人以消耗狀態放回所選地點。每場遊戲最多一次。",
     "real_text": "[[Performer]], [[Sorcerer]] deck only.\nFast. Play when the investigation phase begins. Choose a location. Set aside each non-[[Elite]] enemy at the chosen location <i>(keeping all tokens and attachments)</i>. Until the end of the round, they are not at any location and are immune to player card effects. When the round ends, return each of these enemies to the chosen location, exhausted. Max once per game.",
     "quantity": 2,
     "skill_willpower": 1,
@@ -221277,7 +221277,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "scenario",
     "type_name": "劇本",
     "faction_code": "mythos",
@@ -221306,7 +221306,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "agenda",
     "type_name": "密謀",
     "faction_code": "mythos",
@@ -221339,7 +221339,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "agenda",
     "type_name": "密謀",
     "faction_code": "mythos",
@@ -221374,7 +221374,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "act",
     "type_name": "場景",
     "faction_code": "mythos",
@@ -221408,7 +221408,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "neutral",
@@ -221440,7 +221440,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "neutral",
@@ -221473,7 +221473,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "neutral",
@@ -221506,7 +221506,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -221612,7 +221612,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -221645,7 +221645,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -221679,7 +221679,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -221713,7 +221713,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -221747,7 +221747,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "treachery",
     "type_name": "詭計",
     "faction_code": "mythos",
@@ -221777,7 +221777,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "treachery",
     "type_name": "詭計",
     "faction_code": "mythos",
@@ -221807,7 +221807,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "treachery",
     "type_name": "詭計",
     "faction_code": "mythos",
@@ -221837,7 +221837,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "treachery",
     "type_name": "詭計",
     "faction_code": "mythos",
@@ -221867,7 +221867,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "treachery",
     "type_name": "詭計",
     "faction_code": "mythos",
@@ -221897,7 +221897,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "treachery",
     "type_name": "詭計",
     "faction_code": "mythos",
@@ -221927,7 +221927,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "treachery",
     "type_name": "詭計",
     "faction_code": "mythos",
@@ -221957,7 +221957,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "enemy",
     "type_name": "敵人",
     "faction_code": "mythos",
@@ -221990,7 +221990,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "enemy",
     "type_name": "敵人",
     "faction_code": "mythos",
@@ -222023,7 +222023,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "enemy",
     "type_name": "敵人",
     "faction_code": "mythos",
@@ -222056,7 +222056,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "enemy",
     "type_name": "敵人",
     "faction_code": "mythos",
@@ -222093,7 +222093,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "enemy",
     "type_name": "敵人",
     "faction_code": "mythos",
@@ -222127,7 +222127,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "neutral",
@@ -222167,7 +222167,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "act",
     "type_name": "場景",
     "faction_code": "mythos",
@@ -222201,7 +222201,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "act",
     "type_name": "場景",
     "faction_code": "mythos",
@@ -222234,7 +222234,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -222268,7 +222268,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -222304,7 +222304,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -222338,7 +222338,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -222373,7 +222373,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -222407,7 +222407,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "enemy",
     "type_name": "敵人",
     "faction_code": "mythos",
@@ -222517,7 +222517,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "enemy",
     "type_name": "敵人",
     "faction_code": "mythos",
@@ -222554,7 +222554,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "enemy",
     "type_name": "敵人",
     "faction_code": "mythos",
@@ -222589,7 +222589,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -222621,7 +222621,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "treachery",
     "type_name": "詭計",
     "faction_code": "mythos",
@@ -222651,7 +222651,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "asset",
     "type_name": "支援",
     "faction_code": "neutral",
@@ -222756,7 +222756,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "enemy",
     "type_name": "敵人",
     "faction_code": "mythos",
@@ -222791,7 +222791,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "act",
     "type_name": "場景",
     "faction_code": "mythos",
@@ -222825,7 +222825,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "act",
     "type_name": "場景",
     "faction_code": "mythos",
@@ -222859,7 +222859,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -222893,7 +222893,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -222928,7 +222928,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -222962,7 +222962,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -222996,7 +222996,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -223032,7 +223032,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "enemy",
     "type_name": "敵人",
     "faction_code": "mythos",
@@ -223140,7 +223140,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "enemy",
     "type_name": "敵人",
     "faction_code": "mythos",
@@ -223176,7 +223176,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "enemy",
     "type_name": "敵人",
     "faction_code": "mythos",
@@ -223211,7 +223211,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "treachery",
     "type_name": "詭計",
     "faction_code": "mythos",
@@ -223241,7 +223241,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "treachery",
     "type_name": "詭計",
     "faction_code": "mythos",
@@ -223271,7 +223271,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "act",
     "type_name": "場景",
     "faction_code": "mythos",
@@ -223305,7 +223305,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "act",
     "type_name": "場景",
     "faction_code": "mythos",
@@ -223339,7 +223339,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -223375,7 +223375,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -223411,7 +223411,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -223448,7 +223448,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -223484,7 +223484,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "location",
     "type_name": "地點",
     "faction_code": "mythos",
@@ -223521,7 +223521,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "enemy",
     "type_name": "敵人",
     "faction_code": "mythos",
@@ -223631,7 +223631,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "enemy",
     "type_name": "敵人",
     "faction_code": "mythos",
@@ -223668,7 +223668,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "enemy",
     "type_name": "敵人",
     "faction_code": "mythos",
@@ -223703,7 +223703,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "enemy",
     "type_name": "敵人",
     "faction_code": "mythos",
@@ -223739,7 +223739,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "treachery",
     "type_name": "詭計",
     "faction_code": "mythos",
@@ -223770,7 +223770,7 @@
   },
   {
     "pack_code": "film_fatale",
-    "pack_name": "Film Fatale",
+    "pack_name": "致命電影",
     "type_code": "treachery",
     "type_name": "詭計",
     "faction_code": "mythos",
@@ -224174,7 +224174,7 @@
   },
   {
     "pack_code": "enc",
-    "pack_name": "Enthralling Encore",
+    "pack_name": "迷魂安可曲",
     "type_code": "investigator",
     "type_name": "調查員",
     "faction_code": "neutral",
@@ -224302,7 +224302,7 @@
   },
   {
     "pack_code": "enc",
-    "pack_name": "Enthralling Encore",
+    "pack_name": "迷魂安可曲",
     "type_code": "event",
     "type_name": "事件",
     "faction_code": "neutral",
@@ -224339,7 +224339,7 @@
   },
   {
     "pack_code": "enc",
-    "pack_name": "Enthralling Encore",
+    "pack_name": "迷魂安可曲",
     "type_code": "event",
     "type_name": "事件",
     "faction_code": "neutral",
@@ -224376,7 +224376,7 @@
   },
   {
     "pack_code": "enc",
-    "pack_name": "Enthralling Encore",
+    "pack_name": "迷魂安可曲",
     "type_code": "event",
     "type_name": "事件",
     "faction_code": "neutral",
@@ -224413,7 +224413,7 @@
   },
   {
     "pack_code": "enc",
-    "pack_name": "Enthralling Encore",
+    "pack_name": "迷魂安可曲",
     "type_code": "event",
     "type_name": "事件",
     "faction_code": "neutral",
@@ -224450,7 +224450,7 @@
   },
   {
     "pack_code": "enc",
-    "pack_name": "Enthralling Encore",
+    "pack_name": "迷魂安可曲",
     "type_code": "event",
     "type_name": "事件",
     "faction_code": "neutral",
@@ -224486,7 +224486,7 @@
   },
   {
     "pack_code": "enc",
-    "pack_name": "Enthralling Encore",
+    "pack_name": "迷魂安可曲",
     "type_code": "asset",
     "type_name": "支援",
     "subtype_code": "weakness",
@@ -224526,7 +224526,7 @@
   },
   {
     "pack_code": "enc",
-    "pack_name": "Enthralling Encore",
+    "pack_name": "迷魂安可曲",
     "type_code": "scenario",
     "type_name": "劇本",
     "faction_code": "mythos",
@@ -224556,7 +224556,7 @@
   },
   {
     "pack_code": "enc",
-    "pack_name": "Enthralling Encore",
+    "pack_name": "迷魂安可曲",
     "type_code": "agenda",
     "type_name": "密謀",
     "faction_code": "mythos",
@@ -224592,7 +224592,7 @@
   },
   {
     "pack_code": "enc",
-    "pack_name": "Enthralling Encore",
+    "pack_name": "迷魂安可曲",
     "type_code": "act",
     "type_name": "場景",
     "faction_code": "mythos",
@@ -224627,7 +224627,7 @@
   },
   {
     "pack_code": "enc",
-    "pack_name": "Enthralling Encore",
+    "pack_name": "迷魂安可曲",
     "type_code": "enemy",
     "type_name": "敵人",
     "faction_code": "mythos",
@@ -224665,7 +224665,7 @@
   },
   {
     "pack_code": "blbe",
-    "pack_name": "The Blob That Ate Everything ELSE!",
+    "pack_name": "吞噬其他一切的怪物！",
     "type_code": "story",
     "type_name": "劇情",
     "faction_code": "neutral",
@@ -224688,7 +224688,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "story",
     "type_name": "劇情",
     "faction_code": "mythos",
@@ -224716,7 +224716,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "story",
     "type_name": "劇情",
     "faction_code": "mythos",
@@ -224744,7 +224744,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "story",
     "type_name": "劇情",
     "faction_code": "mythos",
@@ -224772,7 +224772,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "story",
     "type_name": "劇情",
     "faction_code": "mythos",
@@ -224800,7 +224800,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "story",
     "type_name": "劇情",
     "faction_code": "mythos",
@@ -224828,7 +224828,7 @@
   },
   {
     "pack_code": "lol",
-    "pack_name": "The Labyrinths of Lunacy",
+    "pack_name": "瘋狂迷宮",
     "type_code": "story",
     "type_name": "劇情",
     "faction_code": "mythos",
