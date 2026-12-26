@@ -71,7 +71,7 @@ vps status
 web=$(docker ps -q --filter "$filter" --filter label=com.docker.compose.service=web)
 db=$(docker ps -q --filter "$filter" --filter label=com.docker.compose.service=db)
 [[ "$(docker port "$web")" == "3000/tcp -> 127.0.0.1:$ARKHAM_VPS_PORT" && -z "$(docker port "$db")" ]]
-docker exec "$web" test -w /opt/arkham/src/frontend/dist/img/custom
+docker exec "$web" test ! -w /opt/arkham/src/frontend/dist/img
 base="http://127.0.0.1:$ARKHAM_VPS_PORT"
 curl --noproxy '*' -fsS "$base/try-decks/wendy.json" >/dev/null
 vps bootstrap > "$scratch/invite"

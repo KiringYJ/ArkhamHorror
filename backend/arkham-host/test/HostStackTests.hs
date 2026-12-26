@@ -119,21 +119,15 @@ runTests = do
         _ -> False
 #ifndef mingw32_HOST_OS
     art <- getFileStatus (dir </> "img")
-    custom <- getFileStatus (dir </> "img/custom")
     config <- getFileStatus (dir </> "config")
-    check "web group can read artwork and write only custom artwork" $
+    check "web group can read artwork and configuration stays private" $
       lookup "AH_ART_GID" vars == Just (show (fileGroup art))
-      && fileGroup custom == fileGroup art
       && fileMode art .&. 0o7777 == 0o2750
-      && fileMode custom .&. 0o7777 == 0o2770
       && fileMode config .&. 0o777 == 0o700
     setFileMode (dir </> "img") 0o700
-    setFileMode (dir </> "img/custom") 0o755
     void open
     repaired <- getFileStatus (dir </> "img")
-    preserved <- getFileStatus (dir </> "img/custom")
-    check "repair legacy private artwork without changing existing uploads" $
-      fileMode repaired .&. 0o7777 == 0o2750 && fileMode preserved .&. 0o7777 == 0o755
+    check "repair legacy private artwork" $ fileMode repaired .&. 0o7777 == 0o2750
 #endif
     check "live Compose and asset defaults" $
       lookup "AH_ASSET_MODE" vars == Just "online" && takeFileName (last args) == "live.yaml"

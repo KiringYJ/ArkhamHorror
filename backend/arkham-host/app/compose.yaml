@@ -45,7 +45,6 @@ services:
       JWT_SECRET: "${AH_JWT:?missing key}"
       ASSET_HOST: ""
       AH_ASSET_MODE: "${AH_ASSET_MODE:-online}"
-      CUSTOM_CARD_ART_DIR: /opt/arkham/src/frontend/dist/img/custom
     secrets: [postgres_password]
     ports:
       - "127.0.0.1:${AH_PORT:?missing port}:3000"

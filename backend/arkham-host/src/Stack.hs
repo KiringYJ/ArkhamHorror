@@ -117,11 +117,8 @@ initialize application directory notify test picked = do
   mapM_ (createDirectoryIfMissing True . (directory </>)) ["config","backups"]
 #ifndef mingw32_HOST_OS
   setFileMode config 0o700
-  -- The web container may own an existing custom directory. Never change
-  -- its permissions or assume it belongs to the parent directory's group.
   if test then createDirectoryIfMissing True (directory </> "img") else do
     let art = directory </> "img"
-        custom = art </> "custom"
         checkDirectory path = do
           linked <- pathIsSymbolicLink path
           when linked $ problem "圖片資料夾不能是符號連結。"
@@ -133,10 +130,6 @@ initialize application directory notify test picked = do
     -- Repair the private directory made by older Linux launchers.
     when (not existing || (fileOwner status == owner && fileMode status .&. 0o7777 == 0o700)) $
       setFileMode art 0o2750
-    present <- doesDirectoryExist custom
-    if present then checkDirectory custom else do
-      createDirectory custom
-      setFileMode custom 0o2770
 #else
   createDirectoryIfMissing True (directory </> "img")
 #endif

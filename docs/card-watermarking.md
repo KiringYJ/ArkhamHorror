@@ -26,8 +26,7 @@ mark".
 | public bucket | `s3://arkham-horror-assets` -> CloudFront `EMYS27JG801W1` (assets.arkhamhorror.app) |
 | originals bucket | `s3://arkham-horror-originals` -- private, no CloudFront |
 
-Homebrew art (`img/arkham/homebrew/`) and custom card art (`img/custom/`) are
-never processed and never watermarked.
+Homebrew art (`img/arkham/homebrew/`) is never processed or watermarked.
 
 Local development is unaffected: the masters stay clean, and `vite dev` serves
 them directly. You only see a watermark locally if the asset host is the CDN --

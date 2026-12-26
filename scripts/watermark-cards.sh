@@ -6,7 +6,7 @@
 # The masters are never modified. This writes a derived tree that `make
 # sync-images` uploads to the public bucket, while the masters go to the private
 # originals bucket. Only `cards/` and `<lang>/cards/` are processed: homebrew art
-# (img/arkham/homebrew/) and custom card art (img/custom/) are never touched.
+# (img/arkham/homebrew/) is never touched.
 #
 # Usage:
 #   ./scripts/watermark-cards.sh              # all languages, incremental

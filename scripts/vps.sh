@@ -16,8 +16,8 @@ case "${1:-}" in
     # The parent is private. The secret mount must be readable by both container users.
     chmod 644 "$data/postgres"
     openssl rand -hex 48 > "$data/jwt"
-    mkdir -p "$data/img/custom"
-    chmod 2770 "$data/img" "$data/img/custom"
+    mkdir -p "$data/img"
+    chmod 2750 "$data/img"
     openssl rand -hex 6 > "$data/project"
     echo "VPS data initialized. Keep this directory private and back it up."
     exit 0 ;;

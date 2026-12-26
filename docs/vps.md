@@ -121,7 +121,7 @@ bash scripts/vps.sh up
 Use `pull` instead of `build` for a matching published release. The backup
 command saves a PostgreSQL custom archive in the private data directory
 and reads it back with `pg_restore` before publishing the file. Store encrypted off-site
-copies of the archive, the private configuration and `img/custom/`.
+copies of the archive, the private configuration and local artwork.
 Reading the archive does not prove that a restore works. Rehearse recovery
 on a separate instance before relying on a backup. Never remove the
 database volume as part of an upgrade.

@@ -33,8 +33,7 @@ function generate() {
   const imgDir = path.join(publicDir, 'img');
   const outputFile = path.join(frontendDir, 'image-manifest.json');
 
-  // Directories under img/ that are never synced to the CDN. img/custom holds
-  // custom card art written by the dev server; it is local-only and gitignored.
+  // Keep private artwork from older installations off the CDN.
   const excluded = new Set([path.join(imgDir, 'custom')]);
 
   // Walk all files under img/ and group by their immediate parent directory.

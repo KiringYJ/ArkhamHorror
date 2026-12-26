@@ -53,10 +53,6 @@ services:
       args:
         - GHC_VERSION=9.14.1
     environment:
-      # This image is a production build, which writes custom card art to S3;
-      # with no AWS credentials in the container, every save carrying art fails
-      # with CredentialChainExhausted. Keep it on the mounted image volume.
-      - CUSTOM_CARD_ART_DIR=/opt/arkham/src/frontend/dist/img/custom
       # ASSET_HOST is auto-detected by web-entrypoint.sh:
       #   unset (default): uses local images if present, CDN otherwise
       # To override, uncomment one of the lines below:
@@ -73,7 +69,7 @@ services:
       migrate:
         condition: service_completed_successfully
     volumes:
-      - ./frontend/public/img:/opt/arkham/src/frontend/dist/img
+      - ./frontend/public/img:/opt/arkham/src/frontend/dist/img:ro
   fetch-images:
     profiles: ["fetch-images"]
     image: amazon/aws-cli

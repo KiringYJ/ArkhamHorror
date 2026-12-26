@@ -24,5 +24,4 @@ truth. They are uploaded to the private originals bucket; only the derived tree
 under `frontend/.watermarked/` reaches the public bucket. Nothing in local dev
 sees a watermark unless you point `VITE_ASSET_HOST` at production.
 
-Homebrew art (`img/arkham/homebrew/`) and custom card art (`img/custom/`) are
-never processed.
+Homebrew art (`img/arkham/homebrew/`) is never processed.

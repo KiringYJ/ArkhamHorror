@@ -7,8 +7,7 @@ and open the scenario you plan to play while online to fill that cache.
 Other players in the same room share the cache. It persists when you stop
 the room and has a 4 GB size target. Nginx may evict entries to stay within
 that target, recover free disk space or remove files unused for 180 days.
-Game backups cover play data. Keep separately permissioned artwork files and
-custom card images in your own backup.
+Game backups cover play data. Back up local artwork separately.
 
 Paths below are relative to `%LOCALAPPDATA%\ArkhamHost` on Windows and
 `~/.local/share/arkham-host` on Linux.
@@ -24,8 +23,7 @@ If you have artwork you are permitted to use, place it in
 example, a card at `/img/arkham/cards/12345.jpg` belongs in
 `img/arkham/cards/12345.jpg`. For compatibility with existing installations,
 an `img/arkham/cards/` directory also enables offline mode. Keep the same
-relative paths for portraits and other images. Files under
-`img/custom/` are served only from local storage.
+relative paths for portraits and other images.
 
 Offline mode covers artwork and audio requests. The game, database and
 localized frontend images must already be present in Docker to start without
