@@ -67,8 +67,11 @@ loadDecklist decklist =
 
 loadDecklistCards
   :: CardGen m => (ArkhamDBDecklist -> Map CardCode Int) -> ArkhamDBDecklist -> m [PlayerCard]
-loadDecklistCards f decklist =
-  fold <$> for (Map.toList $ f decklist) \(cardCode, count') ->
+loadDecklistCards f decklist = loadDeckEntries decklist $ Map.toList $ f decklist
+
+loadDeckEntries :: CardGen m => ArkhamDBDecklist -> [(CardCode, Int)] -> m [PlayerCard]
+loadDeckEntries decklist entries =
+  fold <$> for entries \(cardCode, count') ->
     replicateM count' do
       genPlayerCardWith (lookupPlayerCardDef cardCode)
         $ applyDecklistCardMeta decklist
@@ -77,24 +80,20 @@ loadDecklistCards f decklist =
         . setTaboo (fromTabooId $ taboo_id decklist)
 
 loadExtraDeck :: CardGen m => ArkhamDBDecklist -> m [PlayerCard]
-loadExtraDeck decklist = do
-  let
-    mResult = do
-      meta' <- meta decklist
-      Object o <- decode (encodeUtf8 $ fromStrict meta')
-      String s <- KeyMap.lookup "extra_deck" o
-      pure $ T.splitOn "," s
+loadExtraDeck decklist = loadDeckEntries decklist $ extraDeckEntries decklist
 
-  case mResult of
-    Nothing -> loadDecklistCards (withoutInvestigatorCards . sideSlotsWithoutAttachments) decklist
-    Just codes -> do
-      let convert =
-            applyDecklistCardMeta decklist
-              . applyCustomizations decklist
-              . setPlayerCardOwner (decklistInvestigatorId decklist)
-              . setTaboo (fromTabooId $ taboo_id decklist)
-      for (filter (not . isInvestigatorCardCode) $ map CardCode codes) \cardCode ->
-        genPlayerCardWith (lookupPlayerCardDef cardCode) convert
+-- Validation and loading must agree on which side cards enter play. Explicit
+-- extra decks preserve their order and take precedence even when empty.
+extraDeckEntries :: ArkhamDBDecklist -> [(CardCode, Int)]
+extraDeckEntries decklist = case explicitDeck of
+  Nothing -> Map.toList $ withoutInvestigatorCards $ sideSlotsWithoutAttachments decklist
+  Just codes -> [(code, 1) | code <- codes, not (isInvestigatorCardCode code)]
+ where
+  explicitDeck = do
+    meta' <- meta decklist
+    Object o <- decode (encodeUtf8 $ fromStrict meta')
+    String s <- KeyMap.lookup "extra_deck" o
+    pure $ map CardCode $ filter (not . T.null) $ T.splitOn "," s
 
 -- side decks may include the investigator's own card, which is not a player card
 isInvestigatorCardCode :: CardCode -> Bool

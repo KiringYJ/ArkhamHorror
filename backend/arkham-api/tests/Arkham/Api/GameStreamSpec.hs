@@ -120,7 +120,7 @@ spec = do
       normalized `shouldSatisfy` T.isInfixOf "(updateAnswer room)"
       normalized
         `shouldSatisfy` T.isInfixOf
-          "updateGameWithAnswerRejection customCards answer gameId (Just room)"
+          "updateGameWithAnswerRejection answer gameId (Just room)"
 
   describe "answer rejection feedback" do
     it "sends a rejected amount answer AnswerRejected only to the answering subscriber and leaves the prompt unchanged" . gameTest $ \self -> do

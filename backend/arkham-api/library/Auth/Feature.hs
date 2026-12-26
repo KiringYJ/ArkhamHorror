@@ -2,20 +2,10 @@
 {-# LANGUAGE NoImplicitPrelude #-}
 
 {- | Per-account feature grants: which of the not-yet-general features an
-account is allowed to reach.
-
-Not the same question as an API key's scopes in "Auth.ApiKey", and deliberately
-not the same mechanism. A scope narrows one credential to less than its account
-can already do; a feature decides what the account can do at all. So a scope is
-chosen by whoever mints the key, and a feature is granted by an admin -- a key
-cannot grant itself one, because nothing it can reach writes this column.
-
-Also not 'userBeta', which the owner of the account sets for themselves. A flag
-someone can turn on is no way to roll something out to a few people at a time.
+account is allowed to reach. Only admins can grant a feature.
 -}
 module Auth.Feature (
   Feature,
-  apiKeys,
   registrationInvites,
   allFeatures,
   parseFeatures,
@@ -26,15 +16,8 @@ module Auth.Feature (
 import Data.Text qualified as T
 import Relude
 
--- | A feature an account may be let into. Space-separated on the row, as scopes are.
+-- | A feature an account may be let into. Space-separated on the row.
 type Feature = Text
-
-{- | Programmatic access: minting API keys, and through them the remote MCP
-server. Gated because a key is a credential that outlives the session that made
-it, and because every write it can make lands in the real library.
--}
-apiKeys :: Feature
-apiKeys = "apiKeys"
 
 -- | Create and manage the account's own registration invitations.
 registrationInvites :: Feature
@@ -47,7 +30,7 @@ a feature that has gone general -- or been renamed -- cannot go on quietly
 granting itself to whichever accounts happen to still name it.
 -}
 allFeatures :: [Feature]
-allFeatures = [apiKeys, registrationInvites]
+allFeatures = [registrationInvites]
 
 parseFeatures :: Text -> [Feature]
 parseFeatures = filter (`elem` allFeatures) . T.words

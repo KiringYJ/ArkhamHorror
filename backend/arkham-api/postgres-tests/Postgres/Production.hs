@@ -146,6 +146,6 @@ authorizationFor app uid = do
   token <- unsafeHandler app $ userIdToToken uid
   pure ("Authorization", "Token " <> encodeUtf8 token)
 
--- A saved deck's API path, e.g. deckPath deckId "/overlay".
+-- A saved deck's API path, e.g. deckPath deckId "/sync".
 deckPath :: ArkhamDeckId -> Text -> ByteString
 deckPath deckId suffix = encodeUtf8 $ "/api/v1/arkham/decks/" <> toPathPiece deckId <> suffix

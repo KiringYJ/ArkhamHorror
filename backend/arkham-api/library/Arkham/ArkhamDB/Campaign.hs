@@ -1,13 +1,8 @@
-module Arkham.ArkhamDB.Campaign (
-  module Arkham.ArkhamDB.Campaign,
-  campaignDeckOverlayKey,
-  recordCampaignDeckOverlay,
-) where
+module Arkham.ArkhamDB.Campaign where
 
 import Arkham.Card (Card, CardCode, PlayerCard, onlyPlayerCards, toCardCode)
-import Arkham.ArkhamDB.Overlay
+import Arkham.ArkhamDB.Identity
 import Arkham.Id (InvestigatorId (..), CampaignId (..))
-import Arkham.ArkhamDB.Service (withOverlayProvenance, withoutExportedOverlay)
 import Arkham.Helpers.Deck (partitionReloadedDeck)
 import Arkham.Campaign.Types (campaignStep, campaignStore, campaignDecks, campaignId, campaignMeta)
 import Arkham.Campaigns.TheDreamEaters.Meta qualified as Dream
@@ -30,7 +25,7 @@ import Entity.Arkham.Game
 import Arkham.Card.CardCode (unCardCode)
 import Relude
 
--- Resolve materialized cards/proof separately from the durable association id.
+-- Resolve materialized cards separately from the durable association id.
 -- A Homunculus's live id changes only on reset; both phases share the origin.
 campaignWriteBackIdentity :: Map Text Value -> [InvestigatorId] -> InvestigatorId -> Bool -> Maybe (InvestigatorId, InvestigatorId)
 campaignWriteBackIdentity store occupied liveId homunculus = do
@@ -56,7 +51,7 @@ campaignWriteBackSeatIdentity game iid = do
 
 -- Only the full Dream-Eaters game has independent teams in one game row.
 -- Never use the partial campaign's throwing .part accessor for unknown state.
--- Overlay/identity metadata already lives in the independent CampaignAttrs.
+-- Identity metadata already lives in the independent CampaignAttrs.
 campaignWriteBackNamespace :: CampaignId -> Value -> Maybe Text
 campaignWriteBackNamespace cid metadata
   | cid /= CampaignId "06" = Just ""
@@ -216,11 +211,8 @@ campaignTabooId original = \case
   Just taboo -> find (\n -> fromTabooId (Just n) == Just taboo) [1..10]
   Nothing -> if isNothing (fromTabooId original) then original else Nothing
 
--- Use the provenance of the latest materialization, not a forever-valid seat
--- capture. Whole-deck replacements reset it; incremental campaign edits retain
--- their source lineage. The store follows ordinary persistence and undo.
-campaignWriteBackSnapshot :: Map Text Value -> InvestigatorId -> InvestigatorId -> Decklist.ArkhamDBDecklist -> [PlayerCard] -> [Card] -> [CardCode] -> Maybe [PlayerCard] -> Maybe TabooList -> Decklist.ArkhamDBDecklist
-campaignWriteBackSnapshot store iid stableIid original cards story invalid side taboo =
+campaignWriteBackSnapshot :: InvestigatorId -> Decklist.ArkhamDBDecklist -> [PlayerCard] -> [Card] -> [CardCode] -> Maybe [PlayerCard] -> Maybe TabooList -> Decklist.ArkhamDBDecklist
+campaignWriteBackSnapshot stableIid original cards story invalid side taboo =
   -- Preserve ArkhamDB's base-code/parallel-face representation when it already
   -- resolves to the captured seat (including a Homunculus's recorded origin).
   -- A genuinely replaced investigator must not inherit either old face.
@@ -233,7 +225,4 @@ campaignWriteBackSnapshot store iid stableIid original cards story invalid side 
                   KM.delete "alternate_back" $ KM.delete "alternate_front" metadata
                 _ -> original.meta
             }
-      snapshot = campaignDeckSnapshot captured cards story invalid side taboo
-  in case Map.lookup (campaignDeckOverlayKey iid) store of
-    Just proof -> withOverlayProvenance (Just proof) snapshot
-    Nothing -> withoutExportedOverlay snapshot
+  in campaignDeckSnapshot captured cards story invalid side taboo

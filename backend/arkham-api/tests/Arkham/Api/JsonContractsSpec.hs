@@ -1969,7 +1969,7 @@ answerConstructor = \case
   AmountsAnswer _ -> "AmountsAnswer"
   StandaloneSettingsAnswer _ -> "StandaloneSettingsAnswer"
   CampaignSettingsAnswer _ -> "CampaignSettingsAnswer"
-  DeckAnswer _ _ _ -> "DeckAnswer"
+  DeckAnswer _ _ -> "DeckAnswer"
   DeckListAnswer _ _ -> "DeckListAnswer"
   PickDestinyAnswer _ -> "PickDestinyAnswer"
   CampaignSpecificAnswer _ _ -> "CampaignSpecificAnswer"
@@ -1978,7 +1978,6 @@ answerConstructor = \case
   CampaignStepAnswer _ -> "CampaignStepAnswer"
   RetireInvestigatorAnswer _ -> "RetireInvestigatorAnswer"
   RejoinInvestigatorAnswer _ -> "RejoinInvestigatorAnswer"
-  ApplyOverlayAnswer _ _ -> "ApplyOverlayAnswer"
   JoinCampaignAnswer -> "JoinCampaignAnswer"
 
 spec :: Spec

@@ -391,7 +391,6 @@ answerEnvelopeFor = \case
             [ "CampaignStepAnswer" :: Text
             , "RetireInvestigatorAnswer"
             , "RejoinInvestigatorAnswer"
-            , "ApplyOverlayAnswer"
             , "JoinCampaignAnswer"
             ]
         )

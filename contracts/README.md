@@ -610,14 +610,12 @@ envelope table is: ordinary choice prompts (`chooseOne`,
 deck prompts use `DeckAnswer` or `DeckListAnswer`; setting/specific/campaign
 prompts use their same-named answer tags; and `continueCampaign` may use
 `CampaignStepAnswer`, `RetireInvestigatorAnswer`, `RejoinInvestigatorAnswer`,
-`ApplyOverlayAnswer`, or `JoinCampaignAnswer`.
+or `JoinCampaignAnswer`.
 
 Wrapper limits mirror `Entity.Answer`: `AmountsAnswer` and
 `PaymentAmountsAnswer` are accepted for their matching prompt after arbitrary
 presentation wrappers are stripped, including `QuestionLabel`,
-`QuestionWithSource`, and `PayCostQuestion` wrappers. `DeckAnswer.overlay` is governed
-as `object|null` for compatibility with the web client, but the inner overlay
-shape remains intentionally ungoverned and tracked for a later contract.
+`QuestionWithSource`, and `PayCostQuestion` wrappers.
 
 #### Roland Banks post-defeat reaction
 
@@ -1200,19 +1198,10 @@ transaction ends.
 Deck sync coverage drops an unchanged 404 mapping and falls back to the public
 URL exactly once, refuses a delayed 404 or sync result once a write-back has
 retargeted or re-marked the mapping or the mapping row was replaced, refuses a
-delayed 404 after a retarget that changed only the remote deck ID, and
-serializes public and linked sync before and after an overlay add, replace,
-removal or invalid change on the deck row they lock FOR NO KEY UPDATE (the
-delete check alone locks FOR UPDATE). Tests show an overlay save and an
-in-flight campaign write-back enqueue holding FOR KEY SHARE on that deck
-neither wait on nor hide each other, in both orders. A real game answer's
+delayed 404 after a retarget that changed only the remote deck ID. A real game answer's
 enqueue that reaches the link while linked sync holds its uncommitted non-key
 link-row UPDATE does not wait and still records its push against the pre-sync
-markers. Every actual overlay PUT, even
-a byte-identical one, gets a fresh private attachment identity that DELETE
-clears and a later provenance-free sync keeps; incorporated overlay provenance
-is consumed through actual public and linked sync; and overlay removal that
-would expose unsupported base cards is rejected without changing the saved deck.
+markers.
 Write-back coverage runs the production write-back store and the actual
 game-answer entry point. It covers campaign deck capture exactly once, never
 enqueueing onto an obsolete or busy campaign association, queue and opt-out
@@ -1270,7 +1259,7 @@ Joe Diamond's `meta.extra_deck` and ArkhamDB `sideSlots` remain remote-owned.
 Before creation, the worker takes those fields from the loaded remote source,
 not the older queued snapshot (including after sync or confirmed overwrite).
 Missing `extra_deck` removes the queued key; empty/null values replace it exactly.
-All other campaign metadata, including overlay provenance, stays in the snapshot.
+All other campaign metadata stays in the snapshot.
 An unrecognized engine taboo falls back to the original remote id. A stable
 association is recorded at the first boundary using the existing owner + deck
 URL match; future boundaries and saved-deck upgrade persistence use that owned
@@ -1398,8 +1387,7 @@ load→write interval. Resolution uses
 - `{"resolution":"keepRemote"}` re-syncs the saved local deck from the latest
   remote version and cancels outstanding local snapshots only after the read and
   local adoption succeed. Before adoption, the remote play list must pass the
-  supported-card check against the queued owner's custom-card library (not
-  another user's globally registered cards). A rejection reports
+  supported-card check. A rejection reports
   `failed`/`validationFailed` without changing the saved deck, link, other pending
   work or XP baseline. Failed reads or validation preserve any creation checkpoint
   and continue to refuse overwrite. Successful adoption also advances the
@@ -1421,8 +1409,7 @@ load→write interval. Resolution uses
   conflict, never an XP update to the first campaign's lineage. Save-as-new in
   that case clones the saved local deck (same owner, ` (campaign copy)` suffix),
   creates its own opted-in link and moves only the second campaign's association.
-  The copy stores the materialized campaign list with no overlay, so reusing it
-  cannot apply the original overlay twice; the original overlay is untouched.
+  The copy stores the materialized campaign list.
   Both saved-row and list URLs are canonical remote API URLs on copies and
   keep-remote re-syncs, while the persistent game association remains stable.
   The original deck/link/campaign is untouched. Read `resultingLocalDeckId`.
@@ -1488,7 +1475,7 @@ as proof of production SQL correctness. The PostgreSQL/WAI follow-up must name:
 - Claim ordering, exact-claim/version fencing under the token-selection lock,
   sixty-second reclaim, opt-out cancellation, generation changes, nonblocking
   claims, single-executor saturation and per-user retry/backoff admission.
-- Production `finishPush`: campaign-copy insert (materialized list, no overlay),
+- Production `finishPush`: campaign-copy insert (materialized list),
   canonical URL/link creation, XP baseline, association movement and re-pointing
   only that campaign's pending pushes; unchanged scenario-end-version reuse.
 - `keepRemoteDeck` cancellation and saved-deck-only update, `resolvePush` status,
@@ -1544,45 +1531,13 @@ that campaign can stop enqueueing. There is currently no association-repointing
 API for this lifecycle case. Relink retains mappings, but uncertain old-generation
 work remains fenced as described above. Lineage bindings
 also remain after campaign completion/deletion; use save-as-new for a different
-campaign. These lifecycle UX changes are not included here. Deck materialization
-records provenance in the existing campaign store
-(`ahn_overlay/<resolved-investigator>`). Saved-deck seating records the overlay
-actually applied and its private saved-deck attachment UUID, under the seated
-identity (including alternate fronts). Attachment UUIDs are omitted from public
-Deck JSON, rotated by each actual overlay PUT (even byte-identical JSON), and
-cleared together with the attachment on removal/consumption. Adoption/read-only
-sync never rotates them. Exported opaque metadata retains the captured identity:
-a later reattachment cannot be consumed by an older campaign materialization.
-Legacy value-only overlay provenance cannot prove attachment identity and
-ambiguous adoption is refused rather than clearing or double-applying it.
-Existing unidentified attachments must be attached again and materialized anew
-to establish proof; migration does not infer identity from their JSON.
-Whole-deck initialization or upgrade invalidates the previous proof; direct
-deck-list loading, upgrade and investigator replacement then record explicit null,
-because those paths do not apply the saved overlay. The boundary snapshot uses
-the latest materialization's provenance, never the saved row's current overlay.
-Ordinary linked sync and
-repeat-import sync consume an unchanged exported overlay once, on first
-adoption. Overlays added or replaced before enqueue or after adoption survive.
-The campaign UPGRADE endpoint's saved-list replacement and legacy public sync
-use the same adoption rule before copying a pushed list's marker. UPGRADE
-validates every saved-list adoption before persisting either the game or decks;
-an incorporated overlay is not applied twice when displaying or reusing a deck.
-Linked sync/re-import locks and re-reads the current saved row after remote I/O.
-Provenance adoption and play-list validation run under that row lock, before
-either the deck or mapping markers are changed. Overlay add/replace/remove
-committed during the remote read is respected, including for unmarked lists.
+campaign. These lifecycle UX changes are not included here.
+Linked sync locks the current saved row after remote I/O and validates cards
+before updating the deck or mapping markers.
 The response is the row read back from persistence, not a pre-I/O projection.
 If the mapping adopted another remote target or newer sync markers meanwhile, the stale result is
 refused rather than applied to that new target's link.
-Explicit null provenance proves that no saved overlay was applied, so a saved
-overlay retained during a direct-list upgrade survives subsequent sync/import.
-For legacy campaigns or raw replacements without captured provenance, first
-adopting a push while a local overlay exists is ambiguous: implicit sync/import returns
-`validationFailed` (HTTP 400) without changing the saved deck, rather than clear unexported
-edits or apply an incorporated overlay twice. Explicit keep-remote remains a
-user-authorized replacement of the saved list/overlay.
-Homunculus transformation uses the transformed campaign deck/story/proof key
+Homunculus transformation uses the transformed campaign deck/story key
 even before the live investigator id is promoted at reset. A persisted
 `ahn_write_back_identity/<deck-investigator>` origin keeps the existing campaign
 association and XP baseline through both phases; saved upgrades use that same
@@ -1626,8 +1581,7 @@ Additive:
   (`result`, `certainty`, `note`, `ending`, `source`).
 - Investigators gain `playProhibitions`, `commitProhibitions`,
   `cannotDiscoverClues` and `cannotSpendClues` (LogRef attributions); the chaos
-  bag gains `debugRevealedChaosTokens`; scenarios gain `sealedChaosTokens`; game
-  settings gain `settingsCustomRandomWeaknessPools`.
+  bag gains `debugRevealedChaosTokens` and scenarios gain `sealedChaosTokens`.
 - Spectators: `CreateGamePost.allowSpectators` (advertising only; a game stays
   spectatable by id), `allowSpectatorsByDefault` on the current user and user
   settings, `CurrentUser.features`, and the `GameWatcherCount` server message.

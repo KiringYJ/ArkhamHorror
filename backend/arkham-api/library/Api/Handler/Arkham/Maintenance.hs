@@ -16,7 +16,7 @@ module Api.Handler.Arkham.Maintenance (
 
 import Api.Arkham.Helpers
 import Api.Arkham.Maintenance
-import Auth.ApiKey (digestOf)
+import Auth.Digest (digestOf)
 import Control.Concurrent.MVar qualified as MVar
 import Data.Aeson (Result (..))
 import Data.Map.Strict qualified as Map
@@ -30,10 +30,6 @@ newtype MaintenanceRequest = MaintenanceRequest
   deriving anyclass FromJSON
 
 {- | Gate every method on the shared secret.
-
-Compared as SHA-256 digests rather than as text: equal-length hex strings, so
-'==' gives nothing away about how much of a wrong token was right. Reuses
-'Auth.ApiKey.digestOf' because an API key is compared the same way.
 
 An unset token 404s rather than 403s. The endpoint should not exist on a
 deployment that has not configured it -- development, the test suite, anyone's

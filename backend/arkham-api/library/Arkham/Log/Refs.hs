@@ -59,14 +59,7 @@ locationRefFor lid = do
     Just card -> locationRef lid (toName card) (toCardCode card) revealed
     Nothing -> fallbackRef RefLocation (idText lid)
 
-{- | An investigator chip with its real name.
-
-Reads the name rather than leaving the card code as a fallback, because the
-client cannot always resolve it: a __custom investigator__ has a @*@-prefixed
-code that is in nobody's card database, so the log showed
-@*7a1f2c9e4b6d48f0a3c5e7d9b1f3a5c70 fails by 1 fighting Icy Ghoul@. The engine
-always knows the name; the client only sometimes does.
--}
+-- | Use the name from the game even if the client cannot resolve the code.
 investigatorRefFor :: HasGame m => InvestigatorId -> m LogRef
 investigatorRefFor iid = do
   mName <- fieldMay InvestigatorName iid

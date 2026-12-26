@@ -269,11 +269,7 @@ levelOneOrHigher = mapOneOf CardWithLevel [1 .. 5]
 
 {- | "Search your collection for ... Add that card to your hand."
 
-The shared collection pool includes printed cards, the answering player's custom
-library, and custom cards recorded on the game. Each candidate only needs its
-card code for display. The choice travels as a 'CardCodeTarget', and the caller's
-@HandleTargetChoice@ generates the real copy. 'chooseCollectionCards' records eligible
-custom definitions separately so the question stays small and survives a reload.
+The choice travels as a 'CardCodeTarget'. The caller's @HandleTargetChoice@ generates the real copy.
 -}
 chooseCollectionCard
   :: (ReverseQueue m, Sourceable source) => InvestigatorId -> source -> (CardDef -> Bool) -> m ()

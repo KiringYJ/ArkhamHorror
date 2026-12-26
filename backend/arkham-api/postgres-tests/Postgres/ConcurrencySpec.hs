@@ -66,7 +66,7 @@ spec harness app settings unexpected source seed = describe "Actual answer versu
             awaitBarrier network
             unsafeHandler app (isNothing <$> writeBackStore.claimPush (addUTCTime 120 f.now) True f.uid f.deckId) `shouldReturn` True
             within "answer is independent of held remote user lock" $
-              unsafeHandler app (updateGameWithAnswerRejection mempty answer f.gameId Nothing) `shouldReturn` Nothing
+              unsafeHandler app (updateGameWithAnswerRejection answer f.gameId Nothing) `shouldReturn` Nothing
             committed <- transaction observer $ P.getJust f.gameId
             arkhamGameStep committed `shouldBe` 3
             transaction observer (P.count [ArkhamDBPushDeckId P.==. f.deckId]) `shouldReturn` 2
@@ -122,7 +122,7 @@ spec harness app settings unexpected source seed = describe "Actual answer versu
           transaction observer (rawSql "SELECT id FROM arkhamdb_deck_links WHERE deck_id = ? FOR SHARE SKIP LOCKED"
             [toPersistValue f.deckId] :: ReaderT SqlBackend IO [Single ArkhamDBDeckLinkId]) `shouldReturn` []
           within "answer beside paused linked sync" $
-            unsafeHandler app (updateGameWithAnswerRejection mempty answer f.gameId Nothing) `shouldReturn` Nothing
+            unsafeHandler app (updateGameWithAnswerRejection answer f.gameId Nothing) `shouldReturn` Nothing
           pendingPushes `shouldReturn` 1
           releaseBarrier barrier
           result <- within "linked sync commit" $ wait synchronizing
@@ -151,7 +151,7 @@ spec harness app settings unexpected source seed = describe "Actual answer versu
           link strangerToggle
           awaitBarrier barrier
           within "answer beside a non-owner toggle" $
-            unsafeHandler app (updateGameWithAnswerRejection mempty answer f.gameId Nothing) `shouldReturn` Nothing
+            unsafeHandler app (updateGameWithAnswerRejection answer f.gameId Nothing) `shouldReturn` Nothing
           pendingPushes `shouldReturn` 1
           releaseBarrier barrier
           within "non-owner toggle commit" (wait strangerToggle) `shouldReturn` False

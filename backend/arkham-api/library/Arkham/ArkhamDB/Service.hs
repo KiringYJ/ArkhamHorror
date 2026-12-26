@@ -3,15 +3,10 @@ module Arkham.ArkhamDB.Service where
 import Arkham.ArkhamDB
 import Arkham.Decklist (ArkhamDBDecklist)
 import Arkham.Decklist qualified as Decklist
-import Arkham.Custom.Overlay (DeckOverlay)
-import Arkham.ArkhamDB.Overlay (overlayAttachmentProvenance)
 import Control.Monad.Except
-import Data.Aeson (ToJSON (..), Value (..), decodeStrict', eitherDecodeStrict', encode, object, parseJSON, (.=))
-import Data.Aeson.Types (parseMaybe)
-import Data.Aeson.KeyMap qualified as KM
+import Data.Aeson (ToJSON (..), eitherDecodeStrict', encode, object, (.=))
 import Data.Text qualified as T
 import Data.Time.Clock (UTCTime, addUTCTime)
-import Data.UUID (UUID)
 import Database.Persist (Entity (..), Update, (=.))
 import Entity.Arkham.ArkhamDBAccount
 import Entity.Arkham.Deck
@@ -215,8 +210,8 @@ importRemoteDeck store client settings now userId remoteId publicSync = do
       generation <- accountGeneration store userId
       remote <- withAccessToken store client settings now userId (\token -> client.loadDeck token remoteId)
       let decklist = remoteDecklist settings remote
-          deck = ArkhamDeck userId decklist.url (fromMaybe decklist.investigator_name decklist.decklist_name) decklist.investigator_name decklist Nothing Nothing Nothing
-      store.validateDeck $ arkhamDeckPlayList deck
+          deck = ArkhamDeck userId decklist.url (fromMaybe decklist.investigator_name decklist.decklist_name) decklist.investigator_name decklist Nothing
+      store.validateDeck decklist
       lift (store.saveImportedDeck generation deck remote now) >>= maybe (throwError linkChanged) pure
 
 -- | Missing or inaccessible mappings use the existing public URL sync path.
@@ -238,13 +233,14 @@ syncRemoteDeck store client settings now userId deckId publicSync = do
         Left err -> throwError err
         Right remote ->
           ExceptT $ store.saveSyncedDeck generation deckId expected remote now \current -> runExceptT do
-            adopted <- either throwError pure $ adoptDecklist current $ remoteDecklist settings remote
-            let updated = adopted
-                  { arkhamDeckUrl = (arkhamDeckList adopted).url
+            let decklist = remoteDecklist settings remote
+                updated = current
+                  { arkhamDeckList = decklist
+                  , arkhamDeckUrl = decklist.url
                   , arkhamDeckName = fromMaybe (arkhamDeckName current) remote.deck.decklist_name
                   , arkhamDeckInvestigatorName = remote.deck.investigator_name
                   }
-            store.validateDeck $ arkhamDeckPlayList updated
+            store.validateDeck decklist
             pure updated
 
 -- A newer adoption may save into the same remote id. Do not downgrade its
@@ -257,83 +253,12 @@ sameSyncedDeckLink expected current =
   arkhamDBDeckLinkLastSyncedDateUpdate expected == arkhamDBDeckLinkLastSyncedDateUpdate current &&
   arkhamDBDeckLinkLastSyncedVersion expected == arkhamDBDeckLinkLastSyncedVersion current
 
--- Every implicit saved-list replacement must consume provenance BEFORE copying
--- the incoming push marker. Retain newer overlays; never infer incorporation
--- merely from a matching current overlay or changed marker.
-adoptDecklist :: ArkhamDeck -> ArkhamDBDecklist -> Either ArkhamDBError ArkhamDeck
-adoptDecklist deck incoming = do
-  let adopting = isJust (campaignPushMarker incoming) &&
-        campaignPushMarker incoming /= campaignPushMarker (arkhamDeckList deck)
-      proof = exportedOverlay incoming
-      provenAttachment = case proof of
-        Just (Object value) -> case (KM.lookup "attachmentId" value, KM.lookup "overlay" value) of
-          (Just key, Just overlay) -> do
-            attachment <- parseMaybe parseJSON key :: Maybe UUID
-            parsed <- parseMaybe parseJSON overlay :: Maybe DeckOverlay
-            pure (attachment, parsed)
-          _ -> Nothing
-        _ -> Nothing
-      consumes = adopting && isJust (arkhamDeckOverlay deck) &&
-        maybe False (\(key, overlay) -> Just key == arkhamDeckOverlayAttachmentId deck &&
-          Just overlay == arkhamDeckOverlay deck) provenAttachment
-  when (adopting && isJust (arkhamDeckOverlay deck) && proof /= Just Null &&
-        (isNothing provenAttachment || isNothing (arkhamDeckOverlayAttachmentId deck) ||
-          maybe False (\(key, overlay) -> Just key == arkhamDeckOverlayAttachmentId deck &&
-            Just overlay /= arkhamDeckOverlay deck) provenAttachment)) $
-    Left $ ArkhamDBError "validationFailed" "Campaign overlay provenance is unavailable; refusing ambiguous adoption"
-  pure deck
-    { arkhamDeckList = incoming
-    , arkhamDeckOverlay = if consumes then Nothing else arkhamDeckOverlay deck
-    , arkhamDeckOverlayAttachmentId = if consumes then Nothing else arkhamDeckOverlayAttachmentId deck
-    }
-
--- Internal ArkhamDB metadata records the exact overlay in the queued snapshot.
--- Invalid metadata remains invalid so write-back validation still rejects it.
-withExportedOverlay :: Maybe DeckOverlay -> ArkhamDBDecklist -> ArkhamDBDecklist
-withExportedOverlay overlay = withOverlayProvenance $ Just $ toJSON overlay
-
-withExportedAttachment :: Maybe UUID -> Maybe DeckOverlay -> ArkhamDBDecklist -> ArkhamDBDecklist
-withExportedAttachment attachment overlay = withOverlayProvenance $ Just $ overlayAttachmentProvenance attachment overlay
-
-withoutExportedOverlay :: ArkhamDBDecklist -> ArkhamDBDecklist
-withoutExportedOverlay = withOverlayProvenance Nothing
-
--- Explicit null proves no saved overlay was applied; missing
--- provenance means unknown, not proof of absence.
-withOverlayProvenance :: Maybe Value -> ArkhamDBDecklist -> ArkhamDBDecklist
-withOverlayProvenance provenance deck = deck {Decklist.meta = case deck.meta of
-  Nothing -> encodeMetadata KM.empty
-  Just "" -> encodeMetadata KM.empty
-  Just text -> case decodeStrict' $ encodeUtf8 text of
-    Just (Object metadata) -> encodeMetadata metadata
-    _ -> Just text}
- where
-  encodeMetadata metadata =
-    let clean = KM.delete "ahn_overlay" metadata
-        updated = maybe clean (\value -> KM.insert "ahn_overlay" value clean) provenance
-    in if KM.null updated then Nothing else Just $ decodeUtf8 $ toStrict $ encode $ Object updated
-
-exportedOverlay :: ArkhamDBDecklist -> Maybe Value
-exportedOverlay deck = case deck.meta >>= decodeStrict' . encodeUtf8 of
-  Just (Object metadata) -> KM.lookup "ahn_overlay" metadata
-  _ -> Nothing
-
-campaignPushMarker :: ArkhamDBDecklist -> Maybe Text
-campaignPushMarker deck = case deck.meta >>= decodeStrict' . encodeUtf8 of
-  Just (Object metadata) -> case KM.lookup "ahn_push" metadata of
-    Just (String marker) | not (T.null marker) -> Just marker
-    _ -> Nothing
-  _ -> Nothing
-
--- The same adopted overlay must be returned and persisted by linked sync.
 syncedDeckUpdates :: ArkhamDeck -> [Update ArkhamDeck]
 syncedDeckUpdates deck =
   [ ArkhamDeckList =. arkhamDeckList deck
   , ArkhamDeckUrl =. arkhamDeckUrl deck
   , ArkhamDeckName =. arkhamDeckName deck
   , ArkhamDeckInvestigatorName =. arkhamDeckInvestigatorName deck
-  , ArkhamDeckOverlay =. arkhamDeckOverlay deck
-  , ArkhamDeckOverlayAttachmentId =. arkhamDeckOverlayAttachmentId deck
   ]
 
 linkStatus :: Monad m => ArkhamDBStore m -> UserId -> ArkhamDBAction m ArkhamDBLinkStatusResponse

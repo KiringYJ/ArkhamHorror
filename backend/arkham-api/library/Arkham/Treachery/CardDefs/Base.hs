@@ -28,10 +28,8 @@ baseTreachery cardCode name mEncounterSet isWeakness =
 
 {- | A card only legal in one investigator's deck.
 
-Also what 'isSignature' answers, so it is what tells the deck overlay whose
-signatures to take out when it swaps an investigator, and what
-@SignatureTreachery@ / @SignatureEnemy@ match on. A signature weakness needs it
-as much as a signature asset does.
+'isSignature', @SignatureTreachery@ and @SignatureEnemy@ use this restriction
+for signature weaknesses and assets alike.
 -}
 signature :: InvestigatorId -> CardDef -> CardDef
 signature iid cd = cd {cdDeckRestrictions = [Signature iid], cdLevel = Nothing}

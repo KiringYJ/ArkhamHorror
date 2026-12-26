@@ -3,7 +3,6 @@
 module Arkham.Game.Runner where
 
 import Arkham.Ability
-import Arkham.ArkhamDB.Overlay (recordCampaignDeckOverlay)
 import Arkham.Act
 import Arkham.Act.Types (Field (..))
 import Arkham.Action qualified as Action
@@ -57,7 +56,6 @@ import Arkham.Game.Outcome
 import Arkham.Game.Settings (
   activeUltimatumsAndBoons,
   settingsAsIfRuling,
-  settingsCustomRandomWeaknessPools,
   settingsRolledUltimatumOrBoon,
   settingsScreamedAllies,
   settingsUltimatumsAndBoons,
@@ -440,21 +438,6 @@ runGameMessage msg g = case msg of
   SetAsIfAtIgnored iid True -> pure $ g & asIfAtIgnoredL %~ insertSet iid
   SetAsIfAtIgnored iid False -> pure $ g & asIfAtIgnoredL %~ deleteSet iid
   SetLocationOffset lid x y -> pure $ g & locationOffsetsL %~ insertMap lid (x, y)
-  SetCustomRandomWeaknessPool enabled sets -> do
-    pid <- getActivePlayer
-    push $ SetPlayerCustomRandomWeaknessPool pid enabled sets
-    pure g
-  SetPlayerCustomRandomWeaknessPool pid enabled sets -> do
-    let updated =
-          g & settingsL %~ \settings ->
-            settings
-              { settingsCustomRandomWeaknessPools =
-                  insertMap pid (enabled, setFromList sets) settings.settingsCustomRandomWeaknessPools
-              }
-    let available = fromMaybe mempty (getTransient $ gameCollectionCards g) <> gameCustomCards g
-    defs <- runReaderT (getCustomRandomWeaknessCards pid) $ updated & customCardsL .~ available
-    let snapshots = Map.restrictKeys available (setFromList $ map toCardCode defs)
-    pure $ updated & customCardsL %~ (snapshots <>)
   SetAsIfRuling ruling -> do
     currentWindows <- concat <$> getWindowStack
     when (any (\w -> Window.windowType w == Window.FastPlayerWindow) currentWindows) do
@@ -579,12 +562,10 @@ runGameMessage msg g = case msg of
               }
     let iid = toId investigator
     when (notNull sideDeck) $ push $ LoadSideDeck iid sideDeck
-    pushAll
-      [ if iid /= oldIid
-          then InitDeck $ InitDeckAttrs iid dl.url (Just decklist) (Deck deck)
-          else UpgradeDeck iid dl.url (Deck deck)
-      , recordCampaignDeckOverlay iid Nothing
-      ]
+    push
+      $ if iid /= oldIid
+        then InitDeck $ InitDeckAttrs iid dl.url (Just decklist) (Deck deck)
+        else UpgradeDeck iid dl.url (Deck deck)
     let activeInvestigatorF =
           if gameActiveInvestigatorId g == oldIid then set activeInvestigatorIdL iid else id
         turnPlayerInvestigatorF =
@@ -646,10 +627,7 @@ runGameMessage msg g = case msg of
               }
     let iid = toId investigator
     when (notNull sideDeck) $ push $ LoadSideDeck iid sideDeck
-    pushAll
-      [ InitDeck $ InitDeckAttrs iid dl.url (Just decklist) (Deck deck)
-      , recordCampaignDeckOverlay iid Nothing
-      ]
+    push $ InitDeck $ InitDeckAttrs iid dl.url (Just decklist) (Deck deck)
     let activeInvestigatorF =
           if gameActiveInvestigatorId g `elem` replaceIds then set activeInvestigatorIdL iid else id
         turnPlayerInvestigatorF =
@@ -694,12 +672,7 @@ runGameMessage msg g = case msg of
             )
             investigator
     when (notNull sideDeck) $ push $ LoadSideDeck investigatorId sideDeck
-    -- This path loads the submitted list directly; it does not apply the
-    -- saved deck's overlay, even if the saved row still carries one.
-    pushAll
-      [ UpgradeDeck investigatorId decklist.url (Deck cards)
-      , recordCampaignDeckOverlay investigatorId Nothing
-      ]
+    push $ UpgradeDeck investigatorId decklist.url (Deck cards)
 
     pure
       $ g
@@ -3162,25 +3135,10 @@ runGameMessage msg g = case msg of
     replaceCard cardId card
     pure g
   AskCollection iid source codes -> do
-    let
-      available = fromMaybe mempty (getTransient $ gameCollectionCards g) <> gameCustomCards g
-      custom =
-        Map.restrictKeys
-          (Map.fromList [(toCardCode card.customCardDef, card) | card <- toList available])
-          (setFromList codes)
-      offered = filter (\code -> not (isCustomCardCode code) || Map.member code custom) codes
-    registerCustomCards custom
-    unless (null offered) do
+    unless (null codes) do
       player <- getPlayer iid
-      push $ Ask player $ ChooseFromCollection iid source offered
-    pure $ g & customCardsL %~ (custom <>)
-  DebugRegisterCustomCard customCard -> do
-    let def = (customCardDef customCard) {cdCardCode = cardCode, cdArt = unCardCode cardCode}
-        cardCode = sanitizeCustomCardCode (toCardCode $ customCardDef customCard)
-        customCard' = customCard {customCardDef = def}
-    registerCustomCards (singletonMap cardCode customCard')
-    pure $ g & customCardsL %~ insertMap cardCode customCard'
-  DebugRemoveCustomCard cardCode -> pure $ g & customCardsL %~ deleteMap cardCode
+      push $ Ask player $ ChooseFromCollection iid source codes
+    pure g
   DebugPlaceCard iid cardId -> do
     card <- getCard cardId
     case cdCardType (toCardDef card) of
@@ -3935,15 +3893,12 @@ runGameMessage msg g = case msg of
         <*> field Investigator.InvestigatorTaboo iid
         <*> field Investigator.InvestigatorCardPool iid
         <*> getIsStandalone
-        <*> pure []
-    pid <- getPlayer iid
-    ctxWithCustom <- withCustomRandomWeaknessPool pid ctx
     mcard <-
       traverse genPlayerCard
         =<< sampleRandomBasicWeaknessMatching
           ((`cardMatch` matcher) . (`lookupPlayerCard` nullCardId))
           []
-          ctxWithCustom
+          ctx
     g <$ push (RequestedPlayerCard iid source mcard [])
   CancelSurge _ -> do
     ems <- effectModifiers GameSource [NoSurge]

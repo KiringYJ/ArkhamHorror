@@ -34,7 +34,6 @@ import Api.Arkham.Viewer (
   RedactedGame (..),
   viewerForUser,
  )
-import Api.Handler.Arkham.CustomCards (userCustomCards)
 import Api.Handler.Arkham.Games.Shared
 import Api.Handler.Arkham.Games.Summary (
   ownGameSummaries,
@@ -482,13 +481,9 @@ putApiV1ArkhamGameR gameId = do
   Entity userId user <- getRequestUser
   unless user.admin do
     void $ runDB $ getBy404 (UniquePlayer userId gameId)
-  -- A game's saved copy lets it survive the author deleting a card, while the
-  -- owner's library is the live definition. `updateGame` registers these after
-  -- parsing the game, so a saved edit wins for this request too.
-  customCards <- userCustomCards userId
   response <- requireCheckJsonBody
   mRoom <- lookupRoom gameId
-  updateGame customCards response gameId mRoom
+  updateGame response gameId mRoom
 
 -- TODO: Make this a websocket message
 putApiV1ArkhamGameRawR :: ArkhamGameId -> Handler ()
@@ -496,7 +491,6 @@ putApiV1ArkhamGameRawR gameId = do
   Entity userId user <- getRequestUser
   unless user.admin do
     void $ runDB $ getBy404 (UniquePlayer userId gameId)
-  customCards <- userCustomCards userId
   response <- requireCheckJsonBody @_ @RawGameJsonPut
   mRoom <- lookupRoom gameId
   {- Stamp who is speaking from the session, not from the body: the client sends
@@ -506,7 +500,7 @@ putApiV1ArkhamGameRawR gameId = do
     attributed = case response.gameMessage of
       ChatMessage iid _ text -> ChatMessage iid (Just user.username) text
       other -> other
-  updateGame customCards (Raw attributed) gameId mRoom
+  updateGame (Raw attributed) gameId mRoom
 
 {- | Delete a game the caller is seated in, and close its room.
 

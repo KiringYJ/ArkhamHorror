@@ -18,12 +18,10 @@ import Api.Arkham.Epic (
 import Api.Arkham.Helpers
 import Api.Arkham.Types.Game
 import Api.Arkham.Types.MultiplayerVariant
-import Api.Handler.Arkham.CustomCards (userCustomCards)
 import Arkham.Achievement.Types (Achievement, achievementChecklist, achievementName)
 import Arkham.Asset.Types (Asset, assetController, assetOwner, assetPlacement)
 import Arkham.Campaign.Types (CampaignAttrs (..))
 import Arkham.Card.CardCode (CardCode (..), HasCardCode (toCardCode))
-import Arkham.Card.CustomCard (CustomCard, customCardRegistryGeneration, registerCustomCards)
 import Arkham.Classes.Entity (attr, overAttrs, toAttrs)
 import Arkham.Classes.GameLogger
 import Arkham.Classes.HasQueue
@@ -369,14 +367,8 @@ gameStreamFor role mUserId gameId pongVar = catchingConnectionException $ withKe
       broadcast
       dataPacket
 
-  updateAnswer room answer = do
-    {- Read per answer, not once per connection. 'registerCustomCards' is
-    left-biased, so a snapshot taken when the socket opened puts itself back
-    over the live library on every action -- a card-builder save was invisible
-    in an open tab until it reconnected, which is the opposite of what the
-    overlay in 'updateGame' is for. -}
-    customCards <- maybe (pure mempty) readLibraryTimed mUserId
-    updateGameWithAnswerRejection customCards answer gameId (Just room)
+  updateAnswer room answer =
+    updateGameWithAnswerRejection answer gameId (Just room)
 
 handleGameStreamFrame
   :: MonadUnliftIO m
@@ -394,32 +386,6 @@ handleGameStreamFrame streamRole onDecodeError updateAnswer subscriber broadcast
     Right (Just answer) ->
       (updateAnswer answer >>= traverse_ (liftIO . sendAnswerRejection subscriber answer))
         `catch` \(e :: SomeException) -> liftIO $ broadcast $ encode $ GameError $ tshow e
-
-{- | 'userCustomCards', saying so when it was slow.
-
-The read sits outside 'updateGame' and so outside its timing line, but it is on
-the same per-answer path: a library whose stamp query or re-read is costing a
-player real time would otherwise be invisible between the two.
--}
-readLibraryTimed :: UserId -> Handler (Map CardCode CustomCard)
-readLibraryTimed userId = do
-  started <- liftIO getMonotonicTimeNSec
-  cards <- userCustomCards userId
-  finished <- liftIO getMonotonicTimeNSec
-  when (finished - started >= slowLibraryReadThresholdNs)
-    $ $(logWarn)
-    $ "slow custom card library read user="
-    <> toPathPiece userId
-    <> " cards="
-    <> tshow (Map.size cards)
-    <> " took="
-    <> T.pack (printf "%.0f" (fromIntegral (finished - started) / 1e6 :: Double))
-    <> "ms"
-  pure cards
-
--- | See 'readLibraryTimed'.
-slowLibraryReadThresholdNs :: Word64
-slowLibraryReadThresholdNs = 100_000_000
 
 {- | Why a subscriber's sender loop ended.
 
@@ -591,24 +557,17 @@ which part of answering was.
 slowAnswerThresholdNs :: Word64
 slowAnswerThresholdNs = 500_000_000
 
-updateGame :: Map CardCode CustomCard -> Answer -> ArkhamGameId -> Maybe Room -> Handler ()
-updateGame customCards response gameId mRoom = void $ updateGameWithAnswerRejection customCards response gameId mRoom
+updateGame :: Answer -> ArkhamGameId -> Maybe Room -> Handler ()
+updateGame response gameId mRoom = void $ updateGameWithAnswerRejection response gameId mRoom
 
-updateGameWithAnswerRejection :: Map CardCode CustomCard -> Answer -> ArkhamGameId -> Maybe Room -> Handler (Maybe Text)
+updateGameWithAnswerRejection :: Answer -> ArkhamGameId -> Maybe Room -> Handler (Maybe Text)
 updateGameWithAnswerRejection = updateGameWithAnswerRejectionWith runDB
 
 -- Keep the complete answer/queue transaction intact while allowing integration
 -- tests to observe or abort its real database runner before commit.
-updateGameWithAnswerRejectionWith :: (forall a. SqlPersistT Handler a -> Handler a) -> Map CardCode CustomCard -> Answer -> ArkhamGameId -> Maybe Room -> Handler (Maybe Text)
-updateGameWithAnswerRejectionWith database customCards response gameId mRoom = do
+updateGameWithAnswerRejectionWith :: (forall a. SqlPersistT Handler a -> Handler a) -> Answer -> ArkhamGameId -> Maybe Room -> Handler (Maybe Text)
+updateGameWithAnswerRejectionWith database response gameId mRoom = do
   answerStarted <- liftIO getMonotonicTimeNSec
-  {- TEMPORARY. The registry is written twice per answer -- the row's frozen
-  snapshot as 'FromJSON Game' runs, then the owner's live library over it -- and
-  the two only agree while the library is untouched since the snapshot was taken.
-  A write that changes anything drops every compiled card, for every game on the
-  process, so what matters is how often that happened while this answer ran
-  rather than which request caused it. 0 means the caches survived. -}
-  generationBefore <- customCardRegistryGeneration
   phasesRef <- newIORef []
   let
     -- Each mark closes the phase that led up to it, so the labels read as the
@@ -647,13 +606,7 @@ updateGameWithAnswerRejectionWith database customCards response gameId mRoom = d
       currentQueue =
         maybe [] (choiceMessages . arkhamStepChoice . entityVal) mLastStep
 
-    -- Deserializing `arkhamGameCurrentData` registered its durable snapshot.
-    -- Overlay the owner's library after that point so card-builder saves are
-    -- live in games already using the card.
-    registerCustomCards customCards
-
     activePlayer <- runReaderT getActivePlayer gameJson
-    -- The row is read, its 379KB of JSON parsed, and the libraries registered.
     mark "load"
 
     let playerId = fromMaybe activePlayer (answerPlayer response)
@@ -692,7 +645,7 @@ updateGameWithAnswerRejectionWith database customCards response gameId mRoom = d
             [SetActivePlayer playerId | activePlayer /= playerId]
               <> answerMessages
               <> [SetActivePlayer activePlayer | activePlayer /= playerId]
-        gameRef <- newIORef $ gameJson {gameCollectionCards = Transient (Just customCards)}
+        gameRef <- newIORef gameJson
         queueRef <- newQueue ((ClearUI : syncMsgs <> messages) <> currentQueue)
         genRef <- newIORef $ mkStdGen gameSeed
 
@@ -950,7 +903,6 @@ updateGameWithAnswerRejectionWith database customCards response gameId mRoom = d
   mark "publish"
   phases <- reverse <$> readIORef phasesRef
   finished <- liftIO getMonotonicTimeNSec
-  generationAfter <- customCardRegistryGeneration
   let
     elapsed since until' = T.pack (printf "%.0f" (fromIntegral (until' - since) / 1e6 :: Double)) <> "ms"
     split _ [] = []
@@ -960,7 +912,6 @@ updateGameWithAnswerRejectionWith database customCards response gameId mRoom = d
         " "
         ( ("game=" <> gameIdToText gameId)
             : ("total=" <> elapsed answerStarted finished)
-            : ("cardgen=" <> tshow (generationAfter - generationBefore))
             : split answerStarted phases
         )
   if finished - answerStarted >= slowAnswerThresholdNs
@@ -1163,7 +1114,6 @@ handleMessageLog pendingLogRef broadcast msg = liftIO $ case msg of
     ClientShowDiscard v -> GameShowDiscard v
     ClientShowUnder v -> GameShowUnder v
     ClientPlayabilityReport cid cc chks -> GamePlayabilityInfo cid cc chks
-    ClientCustomCardIssue cc detail payload -> GameCustomCardIssue cc detail payload
   toClientText = \case
     ClientText txt -> Just txt
     -- Never reached (see above), and would be wrong anyway: a structured entry
@@ -1181,7 +1131,6 @@ handleMessageLog pendingLogRef broadcast msg = liftIO $ case msg of
     ClientShowDiscard {} -> Nothing
     ClientShowUnder {} -> Nothing
     ClientPlayabilityReport {} -> Nothing
-    ClientCustomCardIssue {} -> Nothing
 
 {- | Tell a game's room how many people are watching it.
 

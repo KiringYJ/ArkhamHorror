@@ -1,7 +1,6 @@
 module Arkham.Game.Settings where
 
 import Arkham.Card.CardCode (CardCode)
-import Arkham.Id (PlayerId)
 import Arkham.Prelude
 import Arkham.UltimatumsAndBoons.Types
 import Control.Monad.Fail
@@ -45,7 +44,6 @@ data Settings = Settings
   {- ^ Ultimatum of The Scream: allies removed from the game for the rest of
   the campaign.
   -}
-  , settingsCustomRandomWeaknessPools :: Map PlayerId (Bool, Set Text)
   , settingsAchievementsEnabled :: Bool
   {- ^ Above-the-table achievement tracking for this game. Defaults on;
   only shown at creation for campaigns with an achievement list.
@@ -88,7 +86,6 @@ defaultSettings =
     , settingsUltimatumsAndBoonsEnabled = True
     , settingsRolledUltimatumOrBoon = Nothing
     , settingsScreamedAllies = mempty
-    , settingsCustomRandomWeaknessPools = mempty
     , settingsAchievementsEnabled = True
     }
 
@@ -102,7 +99,6 @@ instance ToJSON Settings where
       , "settingsUltimatumsAndBoonsEnabled" .= settingsUltimatumsAndBoonsEnabled settings
       , "settingsRolledUltimatumOrBoon" .= settingsRolledUltimatumOrBoon settings
       , "settingsScreamedAllies" .= settingsScreamedAllies settings
-      , "settingsCustomRandomWeaknessPools" .= settingsCustomRandomWeaknessPools settings
       , "settingsAchievementsEnabled" .= settingsAchievementsEnabled settings
       ]
 
@@ -121,7 +117,6 @@ instance FromJSON Settings where
     ultimatumsAndBoonsEnabled <- o .:? "settingsUltimatumsAndBoonsEnabled" .!= True
     rolledUltimatumOrBoon <- o .:? "settingsRolledUltimatumOrBoon" .!= Nothing
     screamedAllies <- o .:? "settingsScreamedAllies" .!= mempty
-    customRandomWeaknessPools <- o .:? "settingsCustomRandomWeaknessPools" .!= mempty
     achievementsEnabled <- o .:? "settingsAchievementsEnabled" .!= True
     pure
       Settings
@@ -131,6 +126,5 @@ instance FromJSON Settings where
         , settingsUltimatumsAndBoonsEnabled = ultimatumsAndBoonsEnabled
         , settingsRolledUltimatumOrBoon = rolledUltimatumOrBoon
         , settingsScreamedAllies = screamedAllies
-        , settingsCustomRandomWeaknessPools = customRandomWeaknessPools
         , settingsAchievementsEnabled = achievementsEnabled
         }

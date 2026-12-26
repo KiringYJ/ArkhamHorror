@@ -10,10 +10,6 @@
     /whoami ApiV1CurrentUserR GET
     /settings ApiV1SettingsR PUT
     /account ApiV1AccountR DELETE
-    /api-keys ApiV1ApiKeysP:
-      / ApiV1ApiKeysR GET POST
-      !/self ApiV1ApiKeySelfR GET
-      /#ArkhamApiKeyId ApiV1ApiKeyR DELETE
     /arkham-build ApiV1ArkhamBuildP:
       /connection ApiV1ArkhamBuildConnectionR GET DELETE
       /authorize ApiV1ArkhamBuildAuthorizeR POST
@@ -26,33 +22,6 @@
     /arkham ApiV1ArkhamP:
       /campaign-catalog ApiV1ArkhamCampaignCatalogR GET
       /cards ApiV1ArkhamCardsR GET
-      /traits ApiV1ArkhamTraitsR GET
-      /schema ApiV1ArkhamSchemaR GET
-      /custom-cards ApiV1ArkhamCustomCardsP:
-        / ApiV1ArkhamCustomCardsR GET POST
-        !/art ApiV1ArkhamCustomCardsArtR POST
-        !/portraits ApiV1ArkhamCustomCardPortraitsR GET
-        /#ArkhamCustomCardId ApiV1ArkhamCustomCardR DELETE
-      /custom-card-sets ApiV1ArkhamCustomCardSetsP:
-        / ApiV1ArkhamCustomCardSetsR GET POST
-        !/import ApiV1ArkhamCustomCardSetsImportR POST
-        /#ArkhamCustomCardSetId ApiV1ArkhamCustomCardSetP:
-          / ApiV1ArkhamCustomCardSetR PUT DELETE
-          /publish ApiV1ArkhamCustomCardSetPublishR POST
-          /sync ApiV1ArkhamCustomCardSetSyncR POST
-          /unlock ApiV1ArkhamCustomCardSetUnlockR POST
-          /share ApiV1ArkhamCustomCardSetShareR GET POST DELETE
-          /share/#ArkhamCardSetShareAccessId ApiV1ArkhamCustomCardSetShareAccessR PUT
-      /shared-card-sets/#Text ApiV1ArkhamSharedCardSetP:
-        / ApiV1ArkhamSharedCardSetR GET
-        /subscribe ApiV1ArkhamSharedCardSetSubscribeR POST
-      /published-card-sets ApiV1ArkhamPublishedCardSetsP:
-        / ApiV1ArkhamPublishedCardSetsR GET
-        /#ArkhamPublishedCardSetId ApiV1ArkhamPublishedCardSetP:
-          / ApiV1ArkhamPublishedCardSetR GET PUT DELETE
-          /subscribe ApiV1ArkhamPublishedCardSetSubscribeR POST
-          /import ApiV1ArkhamPublishedCardSetImportR POST
-          /like ApiV1ArkhamPublishedCardSetLikeR POST DELETE
       /homebrew/cards ApiV1ArkhamHomebrewCardsR GET
       /card/#CardCode ApiV1ArkhamCardR GET
       /investigators ApiV1ArkhamInvestigatorsR GET
@@ -76,7 +45,6 @@
           / ApiV1ArkhamDeckR GET DELETE
           /sync ApiV1ArkhamSyncDeckR POST
           /url ApiV1ArkhamDeckUrlR PUT
-          /overlay ApiV1ArkhamDeckOverlayR PUT DELETE
       /achievements ApiV1ArkhamAchievementsR GET DELETE
       /games ApiV1ArkhamGamesP:
         / ApiV1ArkhamGamesR GET POST
@@ -113,7 +81,6 @@
           /open-seats ApiV1ArkhamGameOpenSeatsR GET
           /claim-seat ApiV1ArkhamGameClaimSeatR POST
           /achievements ApiV1ArkhamGameAchievementsR GET
-          /custom-cards ApiV1ArkhamGameCustomCardsR GET
           /step ApiV1ArkhamGameStepR GET
           /archive ApiV1ArkhamGameArchiveR GET
           /unarchive ApiV1ArkhamGameUnarchiveR PUT
@@ -149,15 +116,6 @@
       /notifications ApiV1AdminNotificationsP:
         / ApiV1AdminNotificationsR GET POST
         /#NotificationId ApiV1AdminNotificationR GET PUT DELETE
-      /card-set-submissions ApiV1AdminCardSetSubmissionsP:
-        / ApiV1AdminCardSetSubmissionsR GET
-        /#ArkhamCardSetSubmissionId ApiV1AdminCardSetSubmissionP:
-          / ApiV1AdminCardSetSubmissionR GET
-          /approve ApiV1AdminCardSetSubmissionApproveR POST
-          /deny ApiV1AdminCardSetSubmissionDenyR POST
-      /custom-card-sets ApiV1AdminCustomCardSetsP:
-        / ApiV1AdminCustomCardSetsR GET
-        /#ArkhamCustomCardSetId ApiV1AdminCustomCardSetR GET
       /users ApiV1AdminUsersP:
         / ApiV1AdminUsersR GET
         /#UserId/features ApiV1AdminUserFeaturesR PUT

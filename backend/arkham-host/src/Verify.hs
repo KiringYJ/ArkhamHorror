@@ -178,7 +178,7 @@ exercise note app url project restore = do
     deckName <- field "name" deck :: IO String
     item <- rpc "POST" "arkham/decks" (Just (object
       [ "deckId" .= sourceId, "deckName" .= deckName, "deckList" .= deck
-      , "deckUrl" .= Null, "deckOverlay" .= Null ])) auth
+      , "deckUrl" .= Null ])) auth
     deckId <- checkDeck item deck "匯入後" Nothing
     pure (deckId, deck)
   unless (length (nub (map fst decks)) == 3) $ problem "三位玩家取得重複的牌組識別碼。"
@@ -188,7 +188,7 @@ exercise note app url project restore = do
   initial <- step
   forM_ (zip3 tokens seats decks) $ \(auth, seat, (deckId, _)) ->
     void (rpc "PUT" path (Just (object
-      ["tag" .= String "DeckAnswer", "playerId" .= seat, "deckId" .= deckId, "overlay" .= Null])) auth)
+      ["tag" .= String "DeckAnswer", "playerId" .= seat, "deckId" .= deckId])) auth)
   let waitForStart :: Int -> IO ()
       waitForStart 0 = problem "座位和牌組已建立，但沒有確認核心戰役開始。請查看遊戲服務紀錄。"
       waitForStart remaining = do

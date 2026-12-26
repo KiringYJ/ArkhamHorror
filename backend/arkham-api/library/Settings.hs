@@ -154,10 +154,6 @@ data AppSettings = AppSettings
     -- every required value is present, so deployments can ship the routes dark.
     -- Tokens use @arkhamdb-token-key@ for encryption at rest; it is unrelated to
     -- the Yesod client-session key.
-    , appCustomCardArtDir :: Maybe FilePath
-    -- ^ Where to put custom card art. In development it goes in the frontend's
-    -- public directory so it is served locally and never reaches the shared
-    -- assets bucket; unset (the default outside development) means S3.
     , appArkhamBuildApiBase :: Text
     -- ^ arkham.build's API origin, @https://api.arkham.build@.
     , appArkhamBuildClientId :: Maybe Text
@@ -239,12 +235,6 @@ instance FromJSON AppSettings where
         appBugReportBucket <- nonEmpty' <$> o .:? "bug-report-bucket"
         appAssetHost <- o .:? "asset-host"
         appArkhamDB <- parseArkhamDBSettings o
-        mArtDir <- o .:? "custom-card-art-dir"
-        let appCustomCardArtDir = case mArtDir of
-                Just "" -> Nothing
-                Just dir -> Just dir
-                -- Relative to the api package, which is where it is run from.
-                Nothing -> if dev then Just "../../frontend/public/img/custom" else Nothing
         appArkhamBuildApiBase <- o .:? "arkham-build-api-base" .!= "https://api.arkham.build"
         appArkhamBuildClientId <- nonEmpty' <$> o .:? "arkham-build-client-id"
         appArkhamBuildClientSecret <- nonEmpty' <$> o .:? "arkham-build-client-secret"

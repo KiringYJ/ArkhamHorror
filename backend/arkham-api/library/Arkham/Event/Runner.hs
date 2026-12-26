@@ -42,7 +42,6 @@ import Arkham.Projection
 import Arkham.Window (mkAfter)
 import Arkham.Window qualified as Window
 import Control.Lens (non)
-import Data.Aeson.KeyMap qualified as KeyMap
 import Data.IntMap.Strict qualified as IntMap
 
 instance RunMessage EventAttrs where
@@ -57,8 +56,6 @@ instance RunMessage EventAttrs where
 
 runEventMessage :: Runner EventAttrs
 runEventMessage msg a@EventAttrs {..} = runQueueT $ case msg of
-  -- As an asset: what the card remembers, bound back for its own abilities.
-  SetGlobal (is a -> True) key value -> pure $ a & metaMapL %~ KeyMap.insert key value
   IncreaseCustomization iid cardCode customization choices | toCardCode a == cardCode && a.owner == iid -> do
     case customizationIndex a customization of
       Nothing -> pure a

@@ -454,7 +454,7 @@ validateReplayAnswer game ReplayAnswerStep {..} = do
     AmountsAnswer AmountsResponse {..} -> requireVersionAndPlayer "AmountsAnswer" arQuestionVersion arPlayerId
     PaymentAmountsAnswer PaymentAmountsResponse {..} ->
       requireVersionAndPlayer "PaymentAmountsAnswer" parQuestionVersion parPlayerId
-    DeckAnswer _ player _ -> unless (player == expectedPlayer) $ Left "DeckAnswer playerId does not match expected checkpoint player"
+    DeckAnswer _ player -> unless (player == expectedPlayer) $ Left "DeckAnswer playerId does not match expected checkpoint player"
     DeckListAnswer _ player -> unless (player == expectedPlayer) $ Left "DeckListAnswer playerId does not match expected checkpoint player"
     _ -> pure ()
   prompt <-
@@ -504,7 +504,6 @@ replayAnswerMatchesPrompt answer prompt = case answer of
     _ -> False
   RetireInvestigatorAnswer {} -> isContinueCampaignPrompt $ stripPromptWrappers prompt
   RejoinInvestigatorAnswer {} -> isContinueCampaignPrompt $ stripPromptWrappers prompt
-  ApplyOverlayAnswer {} -> isContinueCampaignPrompt $ stripPromptWrappers prompt
   JoinCampaignAnswer -> isContinueCampaignPrompt $ stripPromptWrappers prompt
 
 replayOrderedChoicesMatch :: [Int] -> Question message -> Bool
@@ -570,7 +569,6 @@ replayAnswerConstructor = \case
   CampaignStepAnswer {} -> "CampaignStepAnswer"
   RetireInvestigatorAnswer {} -> "RetireInvestigatorAnswer"
   RejoinInvestigatorAnswer {} -> "RejoinInvestigatorAnswer"
-  ApplyOverlayAnswer {} -> "ApplyOverlayAnswer"
   JoinCampaignAnswer -> "JoinCampaignAnswer"
 
 makeCheckpointExport :: ArkhamExport -> Game -> [Message] -> ArkhamExport
@@ -752,7 +750,6 @@ replayAnswerRootFields = \case
     ["tag", "source", "fromInvestigator", "toInvestigator", "token", "amount"]
   RetireInvestigatorAnswer {} -> ["tag", "investigatorId"]
   RejoinInvestigatorAnswer {} -> ["tag", "investigatorId"]
-  ApplyOverlayAnswer {} -> ["tag", "investigatorId", "overlay"]
   JoinCampaignAnswer -> ["tag"]
   _ -> ["tag", "contents"]
 

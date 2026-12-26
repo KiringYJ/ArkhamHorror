@@ -225,9 +225,7 @@
         "name",
         "investigatorName",
         "list",
-        "lastUsedAt",
-        "overlay",
-        "playList"
+        "lastUsedAt"
       ],
       "properties": {
         "id": {
@@ -258,15 +256,6 @@
             "null"
           ],
           "format": "date-time"
-        },
-        "overlay": {
-          "type": [
-            "object",
-            "null"
-          ]
-        },
-        "playList": {
-          "$ref": "#/$defs/deckList"
         }
       }
     },

@@ -11,7 +11,6 @@ import Application (makeLogWare)
 import Arkham.ArkhamDB
 import Arkham.ArkhamDB.WriteBack (ArkhamDBStatusResponse (..))
 import Arkham.ArkhamDB.Service
-import Arkham.Custom.Overlay (DeckOverlay (..))
 import Arkham.Decklist (ArkhamDBDecklist (..))
 import Base.Api.Types.Capabilities qualified as Capabilities
 import Codec.Compression.GZip qualified as GZip
@@ -37,7 +36,7 @@ import Entity.User
 import Helpers.AppSettings (loadAppSettings)
 import Network.HTTP.Client
 import Network.HTTP.Client.Internal (managerProxyInsecure)
-import Network.HTTP.Types (hLocation, status200, status302, status400, status409, status502)
+import Network.HTTP.Types (hLocation, status200, status302, status409, status502)
 import Numeric (showHex)
 import Network.Wai qualified as Wai
 import Network.Wai.Test qualified as WaiTest
@@ -61,8 +60,6 @@ data CallbackSite = CallbackSite (ArkhamDBStore IO) (ArkhamDBClient IO) (IO Bool
 Yesod.mkYesod "CallbackSite" [Yesod.parseRoutes|
 /api/v1/arkham/arkhamdb/callback CallbackR GET
 /lock-timeout LockTimeoutR GET
-/overlay-sync OverlaySyncR POST
-/overlay-import OverlayImportR POST
 /deck DeckDeletionR DELETE
 |]
 
@@ -83,18 +80,6 @@ getCallbackR = do
 getLockTimeoutR :: Yesod.HandlerFor CallbackSite ()
 getLockTimeoutR = runArkhamDB $ liftIO $ throwIO $
   SqlError "55P03" FatalError "private-access-token" "server-secret" "private-refresh-token"
-
-postOverlaySyncR :: Yesod.HandlerFor CallbackSite Value
-postOverlaySyncR = do
-  CallbackSite store client _ <- Yesod.getYesod
-  toJSON <$> runArkhamDB (syncRemoteDeck (handlerStore store) (hoistArkhamDBClient liftIO client)
-    settings now userId deckId (liftIO . forbiddenPublic))
-
-postOverlayImportR :: Yesod.HandlerFor CallbackSite Value
-postOverlayImportR = do
-  CallbackSite store client _ <- Yesod.getYesod
-  toJSON <$> runArkhamDB (importRemoteDeck (handlerStore store) (hoistArkhamDBClient liftIO client)
-    settings now userId "123" (liftIO . forbiddenPublic))
 
 handlerStore :: ArkhamDBStore IO -> ArkhamDBStore (Yesod.HandlerFor CallbackSite)
 handlerStore store = ArkhamDBStore
@@ -326,79 +311,24 @@ paddedResponse size body = body <> BSL.replicate (fromIntegral size - BSL.length
 
 spec :: Spec
 spec = describe "ArkhamDB account linking and private decks" do
-  for_ [False, True] \viaImport ->
-    for_ [False, True] \pushed ->
-      for_ ["add", "replace", "remove" :: Text] \edit ->
-        it ("adopts the current row after an overlay edit during remote IO: " <> show (viaImport, pushed, edit)) do
-          (store, ref) <- newStore
-          linkAccount store
-          runExceptT (importRemoteDeck store stubClient settings now userId "123" forbiddenPublic) >>= (`shouldSatisfy` isRight)
-          let old = DeckOverlay Nothing mempty (Map.singleton "01007" 1) mempty
-              newer = old {overlayAdd = Map.singleton "01008" 1}
-              initial = if edit == "add" then Nothing else Just old
-              edited = if edit == "remove" then Nothing else Just newer
-              incoming = if pushed
-                then withExportedAttachment (Just UUID.nil) (Just old) remote.deck
-                  {slots = Map.fromList [("01006", 1), ("01007", 1)], meta = Just "{\"ahn_push\":\"completed-push\"}"}
-                else remote.deck {slots = Map.singleton "01006" 1, meta = Nothing}
-          modifyIORef' ref \s -> s {storedDecks = Map.adjust (\deck -> deck {arkhamDeckOverlay = initial}) deckId s.storedDecks}
-          loaded <- newEmptyMVar
-          release <- newEmptyMVar
-          validated <- newIORef Nothing
-          inWriter <- newIORef False
-          let checking = store
-                { validateDeck = \deck -> liftIO do
-                    readIORef inWriter `shouldReturn` True
-                    writeIORef validated $ Just deck
-                , saveSyncedDeck = \generation key uid value time adopt ->
-                    store.saveSyncedDeck generation key uid value time \current -> do
-                      writeIORef inWriter True
-                      result <- adopt current
-                      writeIORef inWriter False
-                      pure result
-                }
-              client = stubClient {loadDeck = \_ _ -> do
-                putMVar loaded ()
-                takeMVar release
-                pure $ Right remote {deck = incoming}}
-              action = if viaImport then importRemoteDeck checking client settings now userId "123" forbiddenPublic
-                else syncRemoteDeck checking client settings now userId deckId forbiddenPublic
-          withAsync (runExceptT action) \request -> do
-            timeout 2000000 (takeMVar loaded) `shouldReturn` Just ()
-            -- The transport still holds the account lock. Overlay PUT/DELETE
-            -- do not use it; their committed row edit precedes the sync save.
-            modifyIORef' ref \s -> s {storedDecks = Map.adjust (\deck -> deck
-              {arkhamDeckOverlay = edited, arkhamDeckOverlayAttachmentId = UUID.fromWords 0 0 0 1 <$ edited}) deckId s.storedDecks}
-            putMVar release ()
-            result <- wait request >>= either (fail . show) pure
-            persisted <- Map.lookup deckId . storedDecks <$> readIORef ref >>= maybe (fail "Missing saved row") pure
-            arkhamDeckOverlay persisted `shouldBe` edited
-            toJSON (entityVal result) `shouldBe` toJSON persisted
-            readIORef validated `shouldReturn` Just (arkhamDeckPlayList persisted)
-            slots (arkhamDeckPlayList persisted) `shouldBe`
-              Map.unionWith (+) incoming.slots (maybe mempty overlayAdd edited)
-
-  it "validates the current-row overlay inside adoption before any saved-list or marker writes" do
+  it "validates the incoming deck before any saved-list or marker writes" do
     (store, ref) <- newStore
     linkAccount store
     runExceptT (importRemoteDeck store stubClient settings now userId "123" forbiddenPublic) >>= (`shouldSatisfy` isRight)
     validated <- newIORef Nothing
-    let overlay = DeckOverlay Nothing mempty (Map.singleton "01008" 1) mempty
-        rejecting = store {validateDeck = \deck -> liftIO do
+    let rejecting = store {validateDeck = \deck -> liftIO do
           writeIORef validated $ Just deck
-          throwIO $ userError "current overlay validation failed"}
+          throwIO $ userError "incoming deck validation failed"}
         client = stubClient {loadDeck = \_ _ -> do
-          modifyIORef' ref \s -> s {storedDecks = Map.adjust (\deck -> deck {arkhamDeckOverlay = Just overlay}) deckId s.storedDecks}
           pure $ Right remote {deck = remote.deck {slots = Map.singleton "01006" 1}, dateUpdate = Just "new-marker"}}
     -- Validation throws before the transactional writer mutates either row.
     result <- try @SomeException $ runExceptT $ syncRemoteDeck rejecting client settings now userId deckId forbiddenPublic
     case result of
-      Left err -> show err `shouldContain` "current overlay validation failed"
-      Right _ -> expectationFailure "Expected current-row validation failure"
-    fmap (fmap slots) (readIORef validated) `shouldReturn` Just (Map.fromList [("01006", 1), ("01008", 1)])
+      Left err -> show err `shouldContain` "incoming deck validation failed"
+      Right _ -> expectationFailure "Expected incoming deck validation failure"
+    fmap (fmap slots) (readIORef validated) `shouldReturn` Just (Map.singleton "01006" 1)
     current <- readIORef ref
     fmap (slots . arkhamDeckList) (Map.lookup deckId current.storedDecks) `shouldBe` Just remote.deck.slots
-    fmap arkhamDeckOverlay (Map.lookup deckId current.storedDecks) `shouldBe` Just (Just overlay)
     fmap arkhamDBDeckLinkLastSyncedDateUpdate (Map.lookup deckId current.storedLinks) `shouldBe` Just remote.dateUpdate
 
   for_ [False, True] \retarget ->
@@ -443,26 +373,6 @@ spec = describe "ArkhamDB account linking and private decks" do
       unless unused $ eitherDecode @Value (WaiTest.simpleBody response) `shouldBe` Right (object
         ["errorMsg" .= String "Saved deck has campaign accounting or unresolved write-back; deletion requires reconciliation"])
       readIORef called `shouldReturn` 1
-
-  for_ ["/overlay-sync", "/overlay-import"] \path ->
-    it ("returns actual HTTP 400 for ambiguous overlay adoption through " <> BS8.unpack path) do
-      (store, ref) <- newStore
-      linkAccount store
-      runExceptT (importRemoteDeck store stubClient settings now userId "123" forbiddenPublic) >>= (`shouldSatisfy` isRight)
-      let overlay = DeckOverlay Nothing mempty (Map.singleton "01007" 1) mempty
-          incoming = remote {deck = remote.deck {meta = Just "{\"ahn_push\":\"legacy-push\"}"}}
-          client = stubClient {loadDeck = \_ _ -> pure $ Right incoming}
-      modifyIORef' ref \s -> s {storedDecks = Map.adjust (\d -> d {arkhamDeckOverlay = Just overlay}) deckId s.storedDecks}
-      storedBefore <- Map.lookup deckId . storedDecks <$> readIORef ref
-      application <- Yesod.toWaiAppPlain $ CallbackSite store client (pure True)
-      response <- WaiTest.runSession
-        (WaiTest.request $ (WaiTest.setPath WaiTest.defaultRequest path) {Wai.requestMethod = "POST"}) application
-      WaiTest.simpleStatus response `shouldBe` status400
-      eitherDecode @Value (WaiTest.simpleBody response) `shouldBe` Right (object
-        ["code" .= String "validationFailed", "error" .= String "Campaign overlay provenance is unavailable; refusing ambiguous adoption"])
-      storedAfter <- Map.lookup deckId . storedDecks <$> readIORef ref
-      fmap arkhamDeckList storedAfter `shouldBe` fmap arkhamDeckList storedBefore
-      fmap arkhamDeckOverlay storedAfter `shouldBe` Just (Just overlay)
 
   for_ [("upgrade", "PUT /api/oauth2/deck/upgrade/123", "xp=5"), ("new", "POST /api/oauth2/deck/new", "investigator=01001"), ("save", "PUT /api/oauth2/deck/save/124", "slots=%7B%2201006%22%3A1%7D")] \(operation, methodPath, fieldName) ->
     it ("uses ArkhamDB's documented method and form for " <> operation) do
@@ -915,37 +825,19 @@ spec = describe "ArkhamDB account linking and private decks" do
         validating store = store {validateDeck = \decklist ->
           unless (null $ toDeckErrors decklist) $ liftIO $ throwIO $ userError "unimplemented effective deck"}
 
-    it ("rejects a newly activated unsupported overlay swap through " <> entryPoint) do
+    it ("rejects an unsupported card in the incoming deck through " <> entryPoint) do
       (store, ref) <- newStore
       linkAccount store
       _ <- runExceptT $ importRemoteDeck store stubClient settings now userId "123" forbiddenPublic
-      let overlay = DeckOverlay Nothing (Map.singleton "01016" "unimplemented-card") mempty mempty
-      modifyIORef' ref \s -> s {storedDecks = Map.adjust (\deck -> deck {arkhamDeckOverlay = Just overlay}) deckId s.storedDecks}
       (existingDeck, _) <- store.findDeck deckId >>= maybe (fail "missing deck") pure
-      toDeckErrors (arkhamDeckPlayList existingDeck) `shouldBe` []
-      let changed = remote {deck = remote.deck {slots = Map.singleton "01016" 1}, deckVersion = Just "2.0"}
+      toDeckErrors (arkhamDeckList existingDeck) `shouldBe` []
+      let changed = remote {deck = remote.deck {slots = Map.singleton "unimplemented-card" 1}, deckVersion = Just "2.0"}
           client = stubClient {loadDeck = \_ _ -> pure $ Right changed}
-      toDeckErrors changed.deck `shouldBe` []
+      toDeckErrors changed.deck `shouldSatisfy` (not . null)
       runExceptT (update (validating store) client) `shouldThrow` anyIOException
       stored <- readIORef ref
       fmap arkhamDeckList (Map.lookup deckId stored.storedDecks) `shouldBe` Just (arkhamDeckList existingDeck)
       fmap arkhamDBDeckLinkLastSyncedVersion (Map.lookup deckId stored.storedLinks) `shouldBe` Just remote.deckVersion
-
-    it ("accepts an unsupported remote card removed by the overlay through " <> entryPoint) do
-      (store, ref) <- newStore
-      linkAccount store
-      _ <- runExceptT $ importRemoteDeck store stubClient settings now userId "123" forbiddenPublic
-      let overlay = DeckOverlay Nothing mempty mempty (Map.singleton "unimplemented-card" 1)
-      modifyIORef' ref \s -> s {storedDecks = Map.adjust (\deck -> deck {arkhamDeckOverlay = Just overlay}) deckId s.storedDecks}
-      let changed = remote {deck = remote.deck {slots = Map.singleton "unimplemented-card" 1}, deckVersion = Just "2.0"}
-          client = stubClient {loadDeck = \_ _ -> pure $ Right changed}
-      toDeckErrors changed.deck `shouldSatisfy` (not . null)
-      result <- runExceptT (update (validating store) client) >>= either (fail . show) pure
-      slots (arkhamDeckList $ entityValue result) `shouldBe` Map.singleton "unimplemented-card" 1
-      slots (arkhamDeckPlayList $ entityValue result) `shouldBe` mempty
-      stored <- readIORef ref
-      fmap arkhamDeckOverlay (Map.lookup deckId stored.storedDecks) `shouldBe` Just (Just overlay)
-      fmap arkhamDBDeckLinkLastSyncedVersion (Map.lookup deckId stored.storedLinks) `shouldBe` Just changed.deckVersion
 
   it "retains mappings across relink and drops inaccessible mappings before public fallback" do
     for_ [False, True] \importCheck -> do
@@ -1033,7 +925,7 @@ spec = describe "ArkhamDB account linking and private decks" do
 
   it "retains public sync for a deck without an OAuth mapping" do
     (store, ref) <- newStore
-    let deck = ArkhamDeck userId (Just "https://arkhamdb.example/api/public/deck/123") "Public deck" "Roland Banks" remote.deck Nothing Nothing Nothing
+    let deck = ArkhamDeck userId (Just "https://arkhamdb.example/api/public/deck/123") "Public deck" "Roland Banks" remote.deck Nothing
     modifyIORef' ref \s -> s {storedDecks = Map.singleton deckId deck}
     called <- newIORef False
     let public key = do

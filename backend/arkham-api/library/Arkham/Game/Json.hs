@@ -2,10 +2,10 @@
 
 module Arkham.Game.Json where
 
-import Arkham.Card.CustomCard (registerCustomCardsPure)
 import Arkham.Game.Base
 import Arkham.Game.Settings (defaultSettings)
 import Arkham.Prelude
+import Control.Monad.Fail (fail)
 import Data.Map.Strict qualified as Map
 
 -- bring json instances into scope
@@ -81,7 +81,6 @@ instance ToJSON Game where
       , "gameActionDiff" .= gameActionDiff g
       , "gameInAction" .= gameInAction g
       , "gameCards" .= gameCards g
-      , "gameCustomCards" .= gameCustomCards g
       , "gameCardUses" .= gameCardUses g
       , "gameActiveCost" .= gameActiveCost g
       , "gameGitRevision" .= gameGitRevision g
@@ -159,7 +158,6 @@ instance ToJSON Game where
       <> ("gameActionDiff" .= gameActionDiff g)
       <> ("gameInAction" .= gameInAction g)
       <> ("gameCards" .= gameCards g)
-      <> ("gameCustomCards" .= gameCustomCards g)
       <> ("gameCardUses" .= gameCardUses g)
       <> ("gameActiveCost" .= gameActiveCost g)
       <> ("gameGitRevision" .= gameGitRevision g)
@@ -178,6 +176,10 @@ instance ToJSON Game where
 
 instance FromJSON Game where
   parseJSON = withObject "Game" \o -> do
+    -- Fail before entity lookup if an old save relies on unavailable builders.
+    legacyDefinitions <- o .:? "gameCustomCards" .!= Object mempty
+    unless (legacyDefinitions == Object mempty) $
+      fail "This save requires unsupported runtime card definitions"
     gamePhaseHistory <- o .:? "gamePhaseHistory" .!= mempty
     gameTurnHistory <- o .:? "gameTurnHistory" .!= mempty
     gameRoundHistory <- o .:? "gameRoundHistory" .!= mempty
@@ -195,11 +197,6 @@ instance FromJSON Game where
     gameDepthLock <- o .: "gameDepthLock"
     gameIgnoreCanModifiers <- o .: "gameIgnoreCanModifiers"
     gameMode <- o .: "gameMode"
-    -- Must be parsed and registered before any entity: the entity parsers
-    -- dispatch on card code through the compile-time builder maps, and a custom
-    -- card is only resolvable once its def is in the registry.
-    gameCustomCards <- o .:? "gameCustomCards" .!= mempty
-    () <- pure $! registerCustomCardsPure gameCustomCards
     gameEntities <- o .: "gameEntities"
     gameActionRemovedEntities <- o .: "gameActionRemovedEntities"
     gameTombstones <- o .:? "gameTombstones" .!= mempty
@@ -248,7 +245,6 @@ instance FromJSON Game where
     gameActionCanBeUndone <- o .: "gameActionCanBeUndone"
     gameActionDiff <- o .: "gameActionDiff"
     let gameActionSnapshot = Transient Nothing
-        gameCollectionCards = Transient Nothing
     gameInAction <- o .: "gameInAction"
     gameCards <- o .: "gameCards"
     gameCardUses <-

@@ -321,9 +321,9 @@ unsafeCharOrdinaryPaths =
   , "/api/v1/arkham/decks%09"
   , "/api/v1/arkham/decks%00"
   , "/api/v1/arkham/card/%C3%A9%20x"
-  , "/api/v1/arkham/shared-card-sets/%EF%BC%8F"
-  , "/api/v1/arkham/shared-card-sets/%E2%81%84"
-  , "/api/v1/arkham/shared-card-sets/my%20set"
+  , "/api/v1/arkham/card/%EF%BC%8F"
+  , "/api/v1/arkham/card/%E2%81%84"
+  , "/api/v1/arkham/card/my%20card"
   ]
 
 -- Raw paths exactly as a client sent them, which Warp keeps in rawPathInfo

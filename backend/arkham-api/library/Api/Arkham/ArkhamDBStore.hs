@@ -115,8 +115,6 @@ persistentStoreWith validate database = ArkhamDBStore
   , saveSyncedDeck = \generation deckId (Entity expectedId expected) remote now adopt -> database do
       let userId = arkhamDBDeckLinkUserId expected
       active <- sameAccountGeneration userId generation
-      -- Overlay PUT/DELETE only lock this row, not the account. No pre-I/O
-      -- overlay or adoption decision may cross this transaction boundary.
       -- NO KEY UPDATE matches lockDeck: it does not skip enqueue's deck
       -- key-share fence. The link UPDATE below changes no key column, so it
       -- does not skip enqueue's link KEY SHARE either: a concurrent enqueue

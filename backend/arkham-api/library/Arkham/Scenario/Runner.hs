@@ -27,8 +27,8 @@ import Arkham.Asset.Types (Field (..))
 import Arkham.Campaign.Types (
   Field (..),
   basicWeaknessCodes,
-  getRandomBasicWeaknessExcludingWithCustom,
-  getRandomBasicWeaknessWithCustom,
+  getRandomBasicWeakness,
+  getRandomBasicWeaknessExcluding,
  )
 import Arkham.CampaignLog hiding (optionsL)
 import Arkham.CampaignLogKey
@@ -245,10 +245,8 @@ runScenarioAttrs msg a@ScenarioAttrs {..} = runQueueT $ case msg of
                       CardLabel c False [UpdateCardSetting iid "11080" (SetCardSetting CardAttachments [c])]
                   Just _ -> pure Nothing
               else pure Nothing
-          customWeaknesses <- getCustomRandomWeaknessCards =<< getPlayer iid
           (deck', baseRandomWeaknesses) <-
-            addRandomBasicWeaknessIfNeededWithCustom
-              customWeaknesses
+            addRandomBasicWeaknessIfNeeded
               investigatorClass
               playerCount
               mDecklist
@@ -259,8 +257,7 @@ runScenarioAttrs msg a@ScenarioAttrs {..} = runQueueT $ case msg of
             if disaster
               then
                 (: [])
-                  <$> getRandomBasicWeaknessExcludingWithCustom
-                    customWeaknesses
+                  <$> getRandomBasicWeaknessExcluding
                     (basicWeaknessCodes baseRandomWeaknesses)
                     investigatorClass
                     playerCount
@@ -276,7 +273,7 @@ runScenarioAttrs msg a@ScenarioAttrs {..} = runQueueT $ case msg of
                     morriganWeaknessMessages
                       iid
                       ( genCard
-                          =<< getRandomBasicWeaknessWithCustom customWeaknesses investigatorClass playerCount mDecklist
+                          =<< getRandomBasicWeakness investigatorClass playerCount mDecklist
                       )
                 pure ([], msgs)
               else do

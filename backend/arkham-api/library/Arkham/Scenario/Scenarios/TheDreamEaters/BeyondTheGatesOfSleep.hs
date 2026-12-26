@@ -14,7 +14,6 @@ import Arkham.Decklist.RandomBasicWeakness (
   sampleRandomBasicWeakness,
  )
 import Arkham.Enemy.CardDefs.TheDreamEaters.BeyondTheGatesOfSleep qualified as Enemies
-import Arkham.GameEnv (withCustomRandomWeaknessPool)
 import Arkham.Helpers.FlavorText
 import Arkham.Helpers.Modifiers hiding (setupModifier)
 import Arkham.Helpers.Query
@@ -252,10 +251,7 @@ instance RunMessage BeyondTheGatesOfSleep where
           <*> field InvestigatorTaboo iid
           <*> field InvestigatorCardPool iid
           <*> getIsStandalone
-          <*> pure []
-      pid <- getPlayer iid
-      ctxWithCustom <- withCustomRandomWeaknessPool pid ctx
-      newWeakness <- genCard =<< sampleRandomBasicWeakness ctxWithCustom
+      newWeakness <- genCard =<< sampleRandomBasicWeakness ctx
       focusCards cards do
         chooseOneM iid do
           questionLabeled "replaceWeaknessQuestion"

@@ -61,7 +61,7 @@ instance FromJSON ArkhamDBDecklist where
       o
         .:? "investigator_name"
         .!= maybe
-          (error "missing investigator")
+          (unCardCode $ unInvestigatorId investigator_code)
           toTitle
           (lookup (coerce investigator_code) allInvestigatorCards)
     meta <- o .:? "meta"

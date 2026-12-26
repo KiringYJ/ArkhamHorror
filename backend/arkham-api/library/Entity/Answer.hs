@@ -4,8 +4,8 @@ module Entity.Answer where
 
 import Import.NoFoundation hiding (get)
 
+import Api.Arkham.Deck (toDeckErrors)
 import Api.Arkham.Types.MultiplayerVariant (MultiplayerVariant (Solo))
-import Arkham.ArkhamDB.Overlay (recordCampaignDeckAttachment)
 import Arkham.Campaign.Option
 import Arkham.CampaignLog
 import Arkham.CampaignLogKey
@@ -17,7 +17,6 @@ import Arkham.Campaigns.TheInnsmouthConspiracy.Memory
 import Arkham.Card
 import Arkham.Classes.Entity
 import Arkham.Cost
-import Arkham.Custom.Overlay (DeckOverlay, decklistCustomCards)
 import Arkham.Decklist
 import Arkham.Entities
 import Arkham.Game
@@ -36,7 +35,6 @@ import Arkham.Token
 import Arkham.Window qualified as Window
 import Control.Exception (evaluate, try)
 import Data.Aeson
-import Data.Aeson.Types qualified as Aeson
 import Data.Map.Strict qualified as Map
 import Data.Text qualified as T
 import Data.These
@@ -61,7 +59,7 @@ data Answer
   | AmountsAnswer AmountsResponse
   | StandaloneSettingsAnswer [StandaloneSetting]
   | CampaignSettingsAnswer CampaignSettings
-  | DeckAnswer {deckId :: ArkhamDeckId, playerId :: PlayerId, overlay :: Maybe DeckOverlay}
+  | DeckAnswer {deckId :: ArkhamDeckId, playerId :: PlayerId}
   | DeckListAnswer {deckList :: ArkhamDBDecklist, playerId :: PlayerId}
   | PickDestinyAnswer [DestinyDrawing]
   | CampaignSpecificAnswer Text Value
@@ -77,11 +75,6 @@ data Answer
   | -- Between-scenario roster changes, all answered from the continuation screen.
     RetireInvestigatorAnswer {investigatorId :: InvestigatorId}
   | RejoinInvestigatorAnswer {investigatorId :: InvestigatorId}
-  | {- | Lay your own cards over an investigator's deck for the rest of the
-    campaign. Answered from the same screen, and like the roster changes it
-    leaves the continuation question standing to be answered after.
-    -}
-    ApplyOverlayAnswer {investigatorId :: InvestigatorId, overlay :: Maybe DeckOverlay}
   | JoinCampaignAnswer
   deriving stock (Show, Generic)
   deriving anyclass FromJSON
@@ -341,12 +334,11 @@ answerPlayer = \case
   CampaignSettingsAnswer _ -> Nothing
   CampaignSpecificAnswer {} -> Nothing
   ScenarioSpecificAnswer {} -> Nothing
-  DeckAnswer _ pid _ -> Just pid
+  DeckAnswer _ pid -> Just pid
   DeckListAnswer _ pid -> Just pid
   PickDestinyAnswer _ -> Nothing
   ExchangeAmountsAnswer {} -> Nothing
   CampaignStepAnswer _ -> Nothing
-  ApplyOverlayAnswer {} -> Nothing
   RetireInvestigatorAnswer _ -> Nothing
   RejoinInvestigatorAnswer _ -> Nothing
   JoinCampaignAnswer -> Nothing
@@ -484,16 +476,8 @@ Outside a barrier the old re-push is kept: 'ChooseUpgradeDeck' (migrated in phas
 2) and The Dream Eaters' hand-rolled sequential deck prompts still use it.
 -}
 deckChosen :: Game -> PlayerId -> ArkhamDBDecklist -> [Message]
-deckChosen game playerId = deckChosenWithOverlay game playerId Nothing
-
-deckChosenWithOverlay :: Game -> PlayerId -> Maybe DeckOverlay -> ArkhamDBDecklist -> [Message]
-deckChosenWithOverlay game playerId = deckChosenWithAttachment game playerId Nothing
-
-deckChosenWithAttachment :: Game -> PlayerId -> Maybe UUID -> Maybe DeckOverlay -> ArkhamDBDecklist -> [Message]
-deckChosenWithAttachment game playerId attachment seatedOverlay dl =
-  -- LoadDecklist/InitDeck first invalidate the old materialization. Record the
-  -- saved overlay only after that actual load, under its resolved identity.
-  [LoadDecklist playerId dl, recordCampaignDeckAttachment (decklistInvestigatorId dl) attachment seatedOverlay]
+deckChosen game playerId dl =
+  [LoadDecklist playerId dl]
     <> case barrierSeat playerId game of
       Just (bid, _) -> [SeatResolved bid playerId]
       Nothing -> reAskOthers game playerId
@@ -515,55 +499,18 @@ reAskOthers game playerId
           retain = if gameRetainedQuestion game then Retain else id
        in [retain (AskMap question') | not (Map.null question')]
 
-{- | Put a user's built cards into the registry so a decklist naming them
-resolves. See "Api.Handler.Arkham.CustomCards".
--}
-registerDeckOwnerCustomCards :: UserId -> DB ()
-registerDeckOwnerCustomCards userId = do
-  rows <- selectList [ArkhamCustomCardUserId ==. userId] []
-  registerCustomCards $ customCardsByCode do
-    Entity _ row <- rows
-    def <- maybeToList $ Aeson.parseMaybe parseJSON (arkhamCustomCardDef row)
-    pure $ CustomCard def (arkhamCustomCardArt row)
-
 handleAnswer :: Game -> PlayerId -> Answer -> DB Reply
 handleAnswer game playerId = \case
-  DeckAnswer deckId _ mOverlay -> do
+  DeckAnswer deckId _ -> do
     deck <- get404 deckId
-    -- The deck may be laid over with cards only its owner has, so their library
-    -- has to be resolvable before the list is read.
-    registerDeckOwnerCustomCards (arkhamDeckUserId deck)
-    -- An overlay chosen here is for this game only; the deck's own overlay is
-    -- the one that sticks.
-    reply <-
-      loadChosenDeck game playerId (arkhamDeckOverlayAttachmentId deck) (arkhamDeckOverlay deck)
-        $ arkhamDeckPlayListFor mOverlay deck
+    reply <- loadChosenDeck game playerId (arkhamDeckList deck)
     -- Only a deck that was actually seated counts as used; a rejected mid-campaign
     -- join must not reorder the decks page.
     case reply of
       Handled _ -> touchDeck deckId
       Unhandled _ -> pure ()
     pure reply
-  ApplyOverlayAnswer iid mOverlay
-    | not (isContinueCampaignAsk game playerId) -> unhandled "Wrong question type"
-    | not (atCampaignContinuation game) ->
-        unhandled "A deck can only be laid over between scenarios"
-    | iid `Map.notMember` entitiesInvestigators (gameEntities game) -> unhandled "Unknown investigator"
-    | otherwise -> case mOverlay of
-        Nothing -> handled []
-        Just o -> do
-          -- The overlay names cards only its owner has built.
-          P.get (coerce playerId) >>= \case
-            Just seat -> registerDeckOwnerCustomCards (arkhamPlayerUserId seat)
-            Nothing -> pure ()
-          handled [ApplyDeckOverlay iid o]
-  DeckListAnswer dl _ -> do
-    -- 'DB' is rank-1 polymorphic, so the registration has to be applied here
-    -- rather than passed as a function.
-    P.get (coerce playerId) >>= \case
-      Just seat -> registerDeckOwnerCustomCards (arkhamPlayerUserId seat)
-      Nothing -> pure ()
-    loadChosenDeck game playerId Nothing Nothing dl
+  DeckListAnswer dl _ -> loadChosenDeck game playerId dl
   JoinCampaignAnswer
     | not (isContinueCampaignAsk game playerId) -> unhandled "Wrong question type"
     | not (atCampaignContinuation game) -> unhandled "Players can only join between scenarios"
@@ -600,24 +547,18 @@ touchDeck deckId = do
 {- | Seat @playerId@'s chosen deck, unless it may not be played.
 
 A mid-campaign join may be refused the investigator, a challenge scenario may
-require a specific one, and a deck may name one the engine cannot build at all --
-an arkham.build placeholder, or a custom card that is not in the library this
-resolved against. Saying so here is the difference between a message and a 500
-from inside the engine (#5891).
+require a specific one, and a deck may name one the engine cannot build at all.
 -}
-loadChosenDeck :: Game -> PlayerId -> Maybe UUID -> Maybe DeckOverlay -> ArkhamDBDecklist -> DB Reply
-loadChosenDeck game playerId attachment seatedOverlay dl =
+loadChosenDeck :: Game -> PlayerId -> ArkhamDBDecklist -> DB Reply
+loadChosenDeck game playerId dl =
   case joinDeckRejection game playerId dl.investigator
     <|> decklistInvestigatorError dl
     <|> challengeScenarioDeckRejection game playerId dl of
     Just reason -> unhandled reason
+    Nothing | not (null $ toDeckErrors dl) -> unhandled "Deck contains unsupported cards"
     Nothing -> do
       update (coerce playerId) [ArkhamPlayerInvestigatorId =. coerce (investigator_code dl)]
-      -- Record the deck's custom cards on the game itself; the process registry
-      -- they resolved against is rebuilt from the game, and other clients read
-      -- their art and defs from there.
-      handled $ map DebugRegisterCustomCard (decklistCustomCards dl)
-        <> deckChosenWithAttachment game playerId attachment seatedOverlay dl
+      handled $ deckChosen game playerId dl
 
 {- | Like 'handleAnswer' but with no DB access. Returns 'Unhandled' for
 'DeckAnswer' / 'DeckListAnswer', which require updating an 'ArkhamPlayer'
@@ -635,7 +576,6 @@ handleAnswerPure game@Game {..} playerId = \case
     | Map.size (entitiesInvestigators gameEntities) <= 1 ->
         unhandled "The last investigator cannot leave"
     | otherwise -> handled [LeaveCampaign iid]
-  ApplyOverlayAnswer {} -> unhandled "ApplyOverlayAnswer requires database access"
   RejoinInvestigatorAnswer iid
     | not (isContinueCampaignAsk game playerId) -> unhandled "Wrong question type"
     | not (atCampaignContinuation game) -> unhandled "Investigators can only rejoin between scenarios"
@@ -760,8 +700,6 @@ handleAnswerPure game@Game {..} playerId = \case
             ChoosePaymentAmounts _ _ info -> doResolve q info
             _ -> unhandled "Wrong question type"
           Nothing -> unhandled "Wrong question type"
-  Raw message@(SetCustomRandomWeaknessPool {}) -> handled [message, AskMap gameQuestion]
-  Raw message@(SetPlayerCustomRandomWeaknessPool {}) -> handled [message, AskMap gameQuestion]
   Raw message -> do
     let inFastWindow =
           maybe

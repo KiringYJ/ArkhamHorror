@@ -84,7 +84,7 @@ spec harness app settings unexpected source seed = describe "Actual Games.Shared
             liftIO $ throwIO AnswerRollback
             pure result) writer
       outcome <- unsafeHandler foundation $ Exception.try $
-        updateGameWithAnswerRejectionWith database mempty answer f.gameId Nothing
+        updateGameWithAnswerRejectionWith database answer f.gameId Nothing
       (outcome :: Either AnswerRollback (Maybe Text)) `shouldBe` Left AnswerRollback
       committed <- transaction observer $ P.getJust f.gameId
       arkhamGameStep committed `shouldBe` 2
@@ -151,7 +151,7 @@ spec harness app settings unexpected source seed = describe "Actual Games.Shared
           swept' "startup sweep"
           MVar.tryReadMVar seen `shouldReturn` Nothing
           withAsync (unsafeHandler foundation $
-            updateGameWithAnswerRejectionWith database mempty answer f.gameId Nothing) \answering -> do
+            updateGameWithAnswerRejectionWith database answer f.gameId Nothing) \answering -> do
               link answering
               awaitBarrier barrier
               committed <- transaction observer $ P.getJust f.gameId
@@ -184,7 +184,7 @@ spec harness app settings unexpected source seed = describe "Actual Games.Shared
     withConnection harness \connection -> do
       f <- fixture seed app connection "answer-default"
       transaction connection $ P.update f.gameId [ArkhamGameCurrentData P.=. prepareAnswer f]
-      unsafeHandler app (updateGameWithAnswerRejection mempty answer f.gameId Nothing) `shouldReturn` Nothing
+      unsafeHandler app (updateGameWithAnswerRejection answer f.gameId Nothing) `shouldReturn` Nothing
       committed <- transaction connection $ P.getJust f.gameId
       arkhamGameStep committed `shouldBe` 3
       xp (arkhamGameCurrentData committed) `shouldBe` 6

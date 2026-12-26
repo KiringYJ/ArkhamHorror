@@ -36,18 +36,6 @@
       "url": "https://arkhamdb.example/api/public/deck/123"
     },
     "name": "Private deck",
-    "overlay": null,
-    "playList": {
-      "id": "123",
-      "investigator_code": "c01001",
-      "investigator_name": "Roland Banks",
-      "meta": null,
-      "name": "Private deck",
-      "sideSlots": {},
-      "slots": {},
-      "taboo_id": null,
-      "url": "https://arkhamdb.example/api/public/deck/123"
-    },
     "url": "https://arkhamdb.example/api/public/deck/123",
     "userId": 1
   },
@@ -80,18 +68,6 @@
       "url": "https://arkhamdb.example/api/public/deck/123"
     },
     "name": "Private deck",
-    "overlay": null,
-    "playList": {
-      "id": "123",
-      "investigator_code": "c01001",
-      "investigator_name": "Roland Banks",
-      "meta": null,
-      "name": "Private deck",
-      "sideSlots": {},
-      "slots": {},
-      "taboo_id": null,
-      "url": "https://arkhamdb.example/api/public/deck/123"
-    },
     "url": "https://arkhamdb.example/api/public/deck/123",
     "userId": 1
   },

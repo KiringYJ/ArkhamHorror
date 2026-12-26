@@ -41,10 +41,8 @@ library
       Api.Arkham.Types.GameStep
       Api.Arkham.Types.MultiplayerVariant
       Api.Arkham.Viewer
-      Api.Handler.ApiKeys
       Api.Handler.Arkham.Achievements
       Api.Handler.Arkham.Admin.Archives
-      Api.Handler.Arkham.Admin.CustomCardSets
       Api.Handler.Arkham.Admin.GameStats
       Api.Handler.Arkham.Admin.Metrics
       Api.Handler.Arkham.Admin.Users
@@ -53,10 +51,6 @@ library
       Api.Handler.Arkham.BuildConnection
       Api.Handler.Arkham.CampaignCatalog
       Api.Handler.Arkham.Cards
-      Api.Handler.Arkham.CardSetShares
-      Api.Handler.Arkham.CardSetSubmissions
-      Api.Handler.Arkham.CustomCards
-      Api.Handler.Arkham.CustomCardSets
       Api.Handler.Arkham.Decks
       Api.Handler.Arkham.Events
       Api.Handler.Arkham.Game.Bug
@@ -70,7 +64,6 @@ library
       Api.Handler.Arkham.Maintenance
       Api.Handler.Arkham.Old
       Api.Handler.Arkham.PendingGames
-      Api.Handler.Arkham.PublishedCardSets
       Api.Handler.Arkham.Replay
       Api.Handler.Arkham.Undo
       Application
@@ -1080,7 +1073,7 @@ library
       Arkham.Agenda.Types
       Arkham.ArkhamDB
       Arkham.ArkhamDB.Campaign
-      Arkham.ArkhamDB.Overlay
+      Arkham.ArkhamDB.Identity
       Arkham.ArkhamDB.Service
       Arkham.ArkhamDB.WriteBack
       Arkham.Aspect
@@ -2474,7 +2467,6 @@ library
       Arkham.Card.CardType
       Arkham.Card.Class
       Arkham.Card.Cost
-      Arkham.Card.CustomCard
       Arkham.Card.EncounterCard
       Arkham.Card.Id
       Arkham.Card.PlayerCard
@@ -2509,27 +2501,6 @@ library
       Arkham.Cost.Status
       Arkham.Criteria
       Arkham.Criteria.Override
-      Arkham.Custom.Ability
-      Arkham.Custom.Asset
-      Arkham.Custom.Enemy
-      Arkham.Custom.Env
-      Arkham.Custom.Event
-      Arkham.Custom.Expr
-      Arkham.Custom.Investigator
-      Arkham.Custom.Location
-      Arkham.Custom.Overlay
-      Arkham.Custom.Schema
-      Arkham.Custom.Schema.Fields
-      Arkham.Custom.Schema.TH
-      Arkham.Custom.Schema.Types
-      Arkham.Custom.Schema.Windows
-      Arkham.Custom.Schema.Windows.Check
-      Arkham.Custom.Schema.Windows.Table
-      Arkham.Custom.SetDefs
-      Arkham.Custom.Skill
-      Arkham.Custom.Steps
-      Arkham.Custom.Story
-      Arkham.Custom.Treachery
       Arkham.Customization
       Arkham.Damage
       Arkham.DamageEffect
@@ -4108,7 +4079,6 @@ library
       Arkham.Field
       Arkham.Field.Import
       Arkham.Field.Matchers
-      Arkham.Field.TH
       Arkham.Fight
       Arkham.Fight.Types
       Arkham.FlavorText
@@ -9506,7 +9476,7 @@ library
       Arkham.Xp
       Arkham.Zone
       ArkhamBuild.OAuth
-      Auth.ApiKey
+      Auth.Digest
       Auth.Feature
       Auth.JWT
       Base.Api.Handler.Account
@@ -9528,16 +9498,11 @@ library
       Entity
       Entity.Answer
       Entity.Arkham.Achievement
-      Entity.Arkham.ApiKey
       Entity.Arkham.ArkhamDBAccount
       Entity.Arkham.ArkhamDBDecklist
       Entity.Arkham.BuildAuthRequest
       Entity.Arkham.BuildConnection
-      Entity.Arkham.CardSetShare
-      Entity.Arkham.CustomCard
-      Entity.Arkham.CustomCardSet
       Entity.Arkham.Deck
-      Entity.Arkham.DeckOverlay
       Entity.Arkham.Epic
       Entity.Arkham.Game
       Entity.Arkham.GameArchive
@@ -9545,7 +9510,6 @@ library
       Entity.Arkham.GameRaw
       Entity.Arkham.LogEntry
       Entity.Arkham.Player
-      Entity.Arkham.PublishedCardSet
       Entity.Arkham.ReplayAttestation
       Entity.Arkham.StatsRefresh
       Entity.Arkham.Step
@@ -9837,7 +9801,6 @@ test-suite arkhamdb-postgres
       Postgres.ArchiveSpec
       Postgres.ClaimSeatSpec
       Postgres.ConcurrencySpec
-      Postgres.CustomCardArtSpec
       Postgres.DeleteSpec
       Postgres.DispatchSpec
       Postgres.EndToEndSpec
@@ -9946,7 +9909,6 @@ test-suite spec
       Arkham.Api.ArkhamDBSpec
       Arkham.Api.ArkhamDBWriteBackSpec
       Arkham.Api.CampaignCatalogSpec
-      Arkham.Api.CustomCardArtUploadSpec
       Arkham.Api.Events.EventCreationSpec
       Arkham.Api.Events.EventDeletionSpec
       Arkham.Api.Events.EventListSpec
@@ -10109,12 +10071,10 @@ test-suite spec
       Arkham.Card.CardCodeSpec
       Arkham.ChaosTokenFaceSpec
       Arkham.Coverage.NightOfTheZealotSpec
-      Arkham.Custom.OverlaySpec
       Arkham.Debug.ActionsSpec
       Arkham.Debug.CampaignLogSpec
       Arkham.Debug.SandboxSpec
       Arkham.Debug.SealSpec
-      Arkham.Decklist.ArkhamBuildCodesSpec
       Arkham.DecklistSpec
       Arkham.EncounterSetSpec
       Arkham.Enemy.Cards.BrethrenOfAsh.FlyingTerrors.BatHorrorSpec
@@ -10272,7 +10232,6 @@ test-suite spec
       Arkham.Matcher.NearestLocationToMostSpec
       Arkham.Matcher.OutOfPlayEnemySpec
       Arkham.Matcher.YetToTakeTurnSpec
-      Arkham.MissingCustomCardSpec
       Arkham.Modifier.CannotAttackDuringEnemyPhaseSpec
       Arkham.Modifier.SearchAllInvestigatorsSpec
       Arkham.Replay.AgesSpec

@@ -14,17 +14,12 @@ import Data.Vector qualified as V
 
 {- | The patch between two game states, as undo and redo replay it.
 
-Two fields are held out of it. @gameActionDiff@ because diffing it produces an
-enormous patch for something that is just copied across. @gameCustomCards@
-because a custom card's definition is what the author last saved, not something
-the game did: rewinding a step should not put an edited card back to the version
-it had when that step ran, which would quietly undo a fix made between the two.
-Neither is touched by the resulting patch, so both survive it as they are.
+Exclude @gameActionDiff@ to avoid recursively diffing the undo history.
 -}
 diff :: Game -> Game -> Diff.Patch
 diff a b = Diff.diff (toJSON (excluded a)) (toJSON (excluded b))
  where
-  excluded g = g {gameActionDiff = [], gameCustomCards = mempty}
+  excluded g = g {gameActionDiff = []}
 
 patch :: Game -> Diff.Patch -> Result Game
 patch g p = case Diff.patch p (toJSON g) of
@@ -132,7 +127,7 @@ navigateValue _ _ = Nothing
 -- elements before the op that hits an AndActions object.
 patchWithRecovery :: Game -> Diff.Patch -> Result Game
 patchWithRecovery g (Patch ops) =
-  case foldM applyWithRecovery (toJSON g) (dropCustomCardOps ops) of
+  case foldM applyWithRecovery (toJSON g) ops of
     Error e -> Error e
     Success v -> fromJSON v
 
@@ -143,7 +138,7 @@ fetched via ArkhamGameRaw) to avoid two full serialization cycles.
 Returns an error annotated with the failing operation index and path.
 -}
 patchValueWithRecovery :: Value -> Diff.Patch -> Result Value
-patchValueWithRecovery v (Patch ops) = foldM applyIndexed v (zip [0 :: Int ..] (dropCustomCardOps ops))
+patchValueWithRecovery v (Patch ops) = foldM applyIndexed v (zip [0 :: Int ..] ops)
  where
   applyIndexed acc (i, op) = case applyWithRecovery acc op of
     Error e ->
@@ -164,19 +159,6 @@ patchValueWithRecovery v (Patch ops) = foldM applyIndexed v (zip [0 :: Int ..] (
   renderPointer (Pointer ks) = mconcat (map renderKey ks)
   renderKey (OKey k) = "/" <> AK.toString k
   renderKey (AKey n) = "/" <> show n
-
-{- | Drop operations that would rewrite a custom card's definition.
-
-'diff' stops writing them, but every step recorded before it did still carries
-them, and replaying one of those would put an edited card back to the version it
-had when that step ran. Filtered here so old steps behave like new ones.
--}
-dropCustomCardOps :: [Operation] -> [Operation]
-dropCustomCardOps = filter (not . touchesCustomCards)
- where
-  touchesCustomCards op = case changePointer op of
-    Pointer (OKey "gameCustomCards" : _) -> True
-    _ -> False
 
 -- | Update the gameSeed field directly in a JSON Value without going through Game.
 setGameSeed :: Int -> Value -> Value

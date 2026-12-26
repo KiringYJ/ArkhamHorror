@@ -213,10 +213,6 @@
         "playerId": {
           "type": "string",
           "format": "uuid"
-        },
-        "overlay": {
-          "type": ["object", "null"],
-          "description": "Optional DeckOverlay; web sends this when custom-card overlays are applied."
         }
       }
     },
@@ -363,27 +359,6 @@
         },
         "investigatorId": {
           "type": "string"
-        }
-      }
-    },
-    {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "tag",
-        "investigatorId",
-        "overlay"
-      ],
-      "properties": {
-        "tag": {
-          "const": "ApplyOverlayAnswer"
-        },
-        "investigatorId": {
-          "type": "string"
-        },
-        "overlay": {
-          "type": ["object", "null"],
-          "description": "Optional DeckOverlay; inner shape is not yet governed."
         }
       }
     },

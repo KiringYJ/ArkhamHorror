@@ -57,7 +57,6 @@ import Arkham.Choose
 import Arkham.ClassSymbol
 import Arkham.Classes.HasQueue (QueueWrapper (..))
 import Arkham.Cost
-import Arkham.Custom.Overlay (DeckOverlay)
 import Arkham.Customization
 import Arkham.DamageEffect
 import Arkham.Debug.CardDestination
@@ -579,8 +578,6 @@ data Message
     window triggers. Set from the hidden-cards stack.
     -}
     SetCardSilenced InvestigatorId CardCode Bool
-  | SetCustomRandomWeaknessPool Bool [Text]
-  | SetPlayerCustomRandomWeaknessPool PlayerId Bool [Text]
   | SetAsIfRuling AsIfRuling
   | SetUltimatumsAndBoonsEnabled Bool
   | -- | Ultimatum of The Scream: ban this ally for the rest of the campaign
@@ -1001,11 +998,6 @@ data Message
   | ReplaceInvestigator InvestigatorId ArkhamDBDecklist
   | UpgradeDeck InvestigatorId (Maybe Text) (Deck PlayerCard) -- used to upgrade deck during campaign
   | UpgradeDecklist InvestigatorId ArkhamDBDecklist
-  | {- | Lay custom cards over an investigator's campaign deck between scenarios.
-    Not an upgrade: nothing is purchased, so no trauma is charged and no xp
-    is initialised for what it adds.
-    -}
-    ApplyDeckOverlay InvestigatorId DeckOverlay
   | FinishedUpgradingDecks
   | Flip InvestigatorId Source Target
   | Flipped Source Card
@@ -1409,16 +1401,6 @@ data Message
     -}
     Retain Message
   | Simultaneously [Message]
-  | {- | Run these custom-card steps later, for the card the target names.
-
-    The step language is otherwise read the moment a card's messages are pushed,
-    which is too early for anything that has to look at the board again: an "in
-    any order" prompt has to re-check what is still possible after each choice.
-    This carries the bindings and the steps through the queue, so they are read
-    when they run rather than when they were written. The two values are the
-    step environment and the steps, both as the author wrote them.
-    -}
-    RunCustomSteps Target Value Value
   | -- Debug
     ClearQueue
   | SetCardOwner CardId InvestigatorId
@@ -1440,12 +1422,7 @@ data Message
   | SetScenarioDifficulty Difficulty
   | SetCampaignStep CampaignStep
   | CreateCard CardId CardCode
-  | -- Debug: register a runtime-authored card (see "Arkham.Card.CustomCard") on
-    -- the game, so its def resolves for every player and survives a reload.
-    DebugRegisterCustomCard CustomCard
-  | -- Open a fixed collection pool and snapshot its custom definitions once.
-    AskCollection InvestigatorId Source [CardCode]
-  | DebugRemoveCustomCard CardCode
+  | AskCollection InvestigatorId Source [CardCode]
   | -- Debug: resolve an already-created card the way drawing it would --
     -- spawn an enemy, reveal a treachery, put a location on the board, deal a
     -- player card to a hand. Dispatches on the card's type.

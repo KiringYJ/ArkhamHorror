@@ -445,8 +445,7 @@ instance Entity InvestigatorAttrs where
 
 instance HasCardDef InvestigatorAttrs where
   toCardDef e =
-    case lookup (investigatorCardCode e) (allInvestigatorCards <> allEncounterInvestigatorCards)
-      <|> lookupCustomCardDef (investigatorCardCode e) of
+    case lookup (investigatorCardCode e) (allInvestigatorCards <> allEncounterInvestigatorCards) of
       Just def -> def
       Nothing ->
         error $ "missing card def for investigator " <> show (investigatorCardCode e)

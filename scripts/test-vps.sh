@@ -131,7 +131,6 @@ assert call('PUT',grant_endpoint,grant,token)['features']==grant['features']
 guest_profile=call('GET','whoami',token=guest_token)
 assert not guest_profile['admin'] and 'registrationInvites' in guest_profile['features']
 call('GET','admin/users',token=guest_token,status=403)
-call('GET','api-keys',token=guest_token,status=403)
 call('PUT',grant_endpoint,dict(features=[]),guest_token,status=403)
 
 admin_invite=call('POST',endpoint,{},token)

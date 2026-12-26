@@ -15,13 +15,9 @@ module Api.Handler.Arkham.Decks (
   mustReplaceInvestigatorDeck,
   replacementDeckRejection,
   toDeckErrors,
-  putApiV1ArkhamDeckOverlayR,
-  deleteApiV1ArkhamDeckOverlayR,
   savePublicSyncedDeck,
-  saveDeckOverlay,
   validatePlayableDecklist,
   putApiV1ArkhamDeckUrlR,
-  normalizeArkhamBuildDeckCodes,
 ) where
 
 import Import hiding (delete, on, update, (=.), (==.))
@@ -30,47 +26,34 @@ import Import qualified as P
 import Api.Arkham.ArkhamDBWriteBack (queueCampaignWriteBack, dispatchCampaignWriteBack)
 import Api.Arkham.Deck (DeckError (..), toDeckErrors, validateDeckUpgrade)
 import Api.Arkham.Helpers
-import Api.Handler.Arkham.CustomCards (registerUserCustomCards)
 import Api.Handler.Arkham.Games.Shared (publishToRoom, requireGameAccess, sameInvestigatorCard)
 import Arkham.Campaign.Types (campaignLog)
 import Arkham.ArkhamDB.Campaign (withCampaignWriteBackBoundary, campaignWriteBackKey)
 import Arkham.ArkhamDB.WriteBack (selectSavedDeckUpgradeTargets, savedDeckUpgradeUpdates)
-import Arkham.ArkhamDB.Service (ArkhamDBError (..), adoptDecklist, arkhamDBErrorStatus)
+import Arkham.ArkhamDB.Service (ArkhamDBError (..), arkhamDBErrorStatus)
 import Arkham.CampaignLog (CampaignLog, campaignLogRecordedSets)
 import Arkham.CampaignLogKey (CampaignLogKey (DrivenInsaneInvestigators, KilledInvestigators), recordedCardCodes)
-import Arkham.Card.CardCode
-import Arkham.Card.CustomCard (arkhamBuildCustomCardCode, isArkhamBuildCardId)
 import Arkham.Classes.Entity (attr)
 import Arkham.Classes.HasQueue
-import Arkham.Custom.Overlay (
-  DeckOverlay (..),
-  applySeatOverlay,
-  decklistCustomCards,
-  investigatorOverlay,
-  needsOverlayInvestigator,
- )
 import Arkham.Decklist
 import Arkham.Game
 import Arkham.Game.Diff
 import Arkham.Game.State (isChooseDecks)
 import Arkham.Game.Utils (gameInvestigators, modeCampaign)
 import Arkham.Id
-import Arkham.Investigator (decklistInvestigatorError, isKnownInvestigator)
+import Arkham.Investigator (decklistInvestigatorError)
 import Arkham.Investigator.Types (investigatorDeckUrl, investigatorDrivenInsane, investigatorKilled, investigatorPlayerId)
 import Arkham.Message
 import Arkham.Queue
 import Control.Exception (evaluate)
 import Control.Lens (view)
 import Control.Monad.Random (mkStdGen)
-import Data.Aeson.Key qualified as Key
-import Data.Aeson.KeyMap qualified as KeyMap
 import Data.Aeson.Types (parseEither)
 import Data.ByteString.Lazy qualified as BSL
 import Data.Map.Strict qualified as Map
 import Data.Set qualified as Set
 import Data.Text qualified as T
 import Data.Time.Clock
-import Data.UUID.V4 qualified as UUID
 import Data.Traversable (for)
 import Database.Esqueleto.Experimental hiding (isNothing, (<&>))
 import Database.Persist qualified as Persist
@@ -92,9 +75,6 @@ import UnliftIO.Exception (try)
 getApiV1ArkhamDecksR :: Handler [Entity ArkhamDeck]
 getApiV1ArkhamDecksR = do
   userId <- getRequestUserId
-  -- A deck's play list is computed as it is served, and an overlay's custom
-  -- investigator has to be resolvable for its signatures to come with it.
-  registerUserCustomCards userId
   runDB $ select do
     decks <- from $ table @ArkhamDeck
     where_ $ decks.userId ==. val userId
@@ -149,13 +129,6 @@ data CreateDeckPost = CreateDeckPost
   , deckName :: Text
   , deckUrl :: Maybe Text
   , deckList :: ArkhamDBDecklist
-  , deckOverlay :: Maybe DeckOverlay
-  }
-  deriving stock (Show, Generic)
-  deriving anyclass FromJSON
-
-newtype ValidateDeckPost = ValidateDeckPost
-  { validateDeckList :: ArkhamDBDecklist
   }
   deriving stock (Show, Generic)
   deriving anyclass FromJSON
@@ -190,23 +163,14 @@ postApiV1ArkhamDecksR :: Handler (Entity ArkhamDeck)
 postApiV1ArkhamDecksR = do
   userId <- getRequestUserId
   postData <- requireCheckJsonBody
-  -- The overlay may name cards only this user has, so the library has to be
-  -- resolvable before the list is checked or stored.
-  registerUserCustomCards userId
-  attachment <- liftIO UUID.nextRandom
-  let base = fromPostData userId postData
-      deck = maybe base (\overlay -> attachDeckOverlay attachment overlay base) $ deckOverlay postData
-  case toDeckErrors (arkhamDeckPlayList deck) of
+  let deck = fromPostData userId postData
+  case toDeckErrors (arkhamDeckList deck) of
     [] -> runDB $ insertEntity deck
     err -> sendStatusJSON status400 err
 
 postApiV1ArkhamDecksValidateR :: Handler ()
 postApiV1ArkhamDecksValidateR = do
-  userId <- getRequestUserId
-  -- The deck may name cards only this user has -- their own, or a set they are
-  -- subscribed to -- so the library has to be resolvable before it is checked,
-  -- or every one of them reads as a card that is not implemented.
-  registerUserCustomCards userId
+  _ <- getRequestUserId
   decklist <- requireCheckJsonBody
   case toDeckErrors decklist of
     [] -> sendStatusJSON status200 ()
@@ -214,8 +178,7 @@ postApiV1ArkhamDecksValidateR = do
 
 postApiV1ArkhamDecksFetchR :: Handler ArkhamDBDecklist
 postApiV1ArkhamDecksFetchR = do
-  userId <- getRequestUserId
-  registerUserCustomCards userId
+  _ <- getRequestUserId
   FetchDeckPost {..} <- requireCheckJsonBody
   fetchDecklistFor fetchDeckUrl
 
@@ -235,12 +198,6 @@ putApiV1ArkhamGameDecksR gameId = do
     (isJust <$> runDB (getBy $ UniquePlayer userId gameId))
     notFound
   postData <- requireCheckJsonBody
-  {- The upgraded list -- or a retained overlay -- may name cards, or an
-  investigator, only this user has, so the library has to be resolvable before it
-  is validated and before the engine builds anything from it. Without this a deck
-  naming a card built since the campaign started read as unimplemented, and a
-  replacement custom investigator resolved to the missing-card stand-in (#5891). -}
-  registerUserCustomCards userId
   now <- liftIO getCurrentTime
 
   -- Resolve the deck before opening the game transaction. Fetching inside it held the
@@ -262,45 +219,6 @@ putApiV1ArkhamGameDecksR gameId = do
       Just investigatorEntity -> do
         let playerId = attr investigatorPlayerId investigatorEntity
 
-        {- The deck this seat plays may have no investigator of its own: one built at
-        arkham.build on a placeholder, with the real investigator laid over it. The
-        overlay is saved on the deck row, so the upgraded list has to go through it as
-        the original did, or the engine is handed the placeholder and throws from deep
-        inside building it (#5891). Found by owner + the url the game is using, the same
-        link the write-back below walks forward; among rows sharing a url, the one whose
-        deck plays as this investigator. -}
-        deckRows <- case attr investigatorDeckUrl investigatorEntity of
-          Nothing -> pure []
-          Just deckUrl -> select do
-            decks <- from $ table @ArkhamDeck
-            where_ $ decks.userId ==. val userId
-            where_ $ decks.url ==. val (Just deckUrl)
-            pure decks
-        let savedOverlay = do
-              row <-
-                find ((== investigatorId) . (.investigator) . arkhamDeckPlayList . entityVal) deckRows
-                  <|> listToMaybe deckRows
-              arkhamDeckOverlay (entityVal row)
-
-        {- A list that brings no investigator this app can build is never a replacement:
-        an upgrade ask is about this seat, and the caller's whole library is registered
-        above, so there is nothing else it could mean. The seat keeps its investigator --
-        and gets its signatures back, which an arkham.build list cannot name. -}
-        let overlayFor decklist
-              | isJust (savedOverlay >>= overlayInvestigator) = savedOverlay
-              | needsOverlayInvestigator decklist || not (isKnownInvestigator decklist.investigator) =
-                  Just
-                    $ maybe
-                      (investigatorOverlay investigatorId)
-                      (\o -> o {overlayInvestigator = Just investigatorId})
-                      savedOverlay
-              | otherwise = savedOverlay
-
-        -- What the engine loads. The raw list is what the deck row keeps, so the overlay
-        -- stays beside it rather than being folded in (see 'putApiV1ArkhamDeckOverlayR').
-        -- A parallel front this app cannot build is dropped, so the seat plays as itself.
-        let mPlayList = (\decklist -> applySeatOverlay isKnownInvestigator (overlayFor decklist) decklist) <$> mDecklist
-
         -- A seat is owed a deck exactly while its own deck question is parked: answering
         -- drops it (and re-parks only the seats still waiting). Without this check a
         -- resubmit -- the client's upgrade buttons come back as soon as the request
@@ -314,9 +232,7 @@ putApiV1ArkhamGameDecksR gameId = do
           | not (isChooseDecks gameGameState) -> pure $ Right gameEntity
           | not (maybe False isDeckQuestion $ Map.lookup playerId gameQuestion) -> pure $ Right gameEntity
           -- Nothing is written yet, so saying no here leaves the upgrade to be retried.
-          -- Without it the engine builds the stand-in for a def it does not have and the
-          -- first read of it is a 500 with a call stack in it (#5891).
-          | Just message <- mPlayList >>= decklistInvestigatorError ->
+          | Just message <- mDecklist >>= decklistInvestigatorError ->
               pure $ Left (Status.status400, message)
           | otherwise -> do
               let killedOrInsane = killedOrInsaneInvestigatorIds arkhamGameCurrentData
@@ -326,9 +242,7 @@ putApiV1ArkhamGameDecksR gameId = do
                       (attr investigatorKilled investigatorEntity || attr investigatorDrivenInsane investigatorEntity)
                       killedOrInsane
                   takenInvestigators = Set.delete investigatorId $ Map.keysSet $ gameInvestigators arkhamGameCurrentData
-              -- Same-or-replacement is a question about the deck as played, so it is
-              -- asked of the list with its overlay laid over it.
-              case replacementDeckRejection investigatorId mustReplace killedOrInsane takenInvestigators mPlayList of
+              case replacementDeckRejection investigatorId mustReplace killedOrInsane takenInvestigators mDecklist of
                 Just reason -> pure $ Left (Status.status400, reason)
                 Nothing -> do
                   -- The engine can throw (an unimplemented card, an unusable decklist, an
@@ -345,32 +259,19 @@ putApiV1ArkhamGameDecksR gameId = do
                         unless (Map.null question') (push $ AskMap question')
                         -- No deck at all is the "continue without upgrading" path: push nothing
                         -- and let the parked continuation run.
-                        for_ mPlayList \decklist ->
-                          -- Registering first, so a card the upgrade brings in is recorded on
-                          -- the game as a seated deck's are: the registry it resolved against
-                          -- here is process-global and rebuilt from the game, so a card only in
-                          -- it is a "Missing card" to every other client and after a restart.
-                          pushAll
-                            $ map DebugRegisterCustomCard (decklistCustomCards decklist)
-                            <> [ if sameInvestigator investigatorId decklist
-                                   then UpgradeDecklist investigatorId decklist
-                                   else ReplaceInvestigator investigatorId decklist
-                               ]
+                        for_ mDecklist \decklist ->
+                          push $ if sameInvestigator investigatorId decklist
+                            then UpgradeDecklist investigatorId decklist
+                            else ReplaceInvestigator investigatorId decklist
                         runMessages (gameIdToText gameId) observers
                     ge <- readIORef gameRef
                     updatedQueue <- readIORef (queueToRef queueRef)
                     diffDown <- evaluate $ diff ge arkhamGameCurrentData
                     pure (ge, updatedQueue, diffDown, writeBackBoundary)
 
-
-                  -- Prepare all saved-list adoptions before writing either the
-                  -- game or a deck. Copying a push marker first would hide an
-                  -- unconsumed incorporated overlay from subsequent sync.
-                  -- Whether this is the same investigator is asked of the deck as played;
-                  -- what the row adopts is the RAW list, so the overlay stays beside it.
-                  prepared <- case (mDecklist, mPlayList) of
-                    (Just decklist, Just playList)
-                      | sameInvestigator investigatorId playList -> do
+                  -- Validate every saved deck before writing the game or any deck.
+                  prepared <- case mDecklist of
+                    Just decklist | sameInvestigator investigatorId decklist -> do
                       -- Write-back history must never suppress ordinary saved
                       -- upgrades. The part-aware key cannot select a legacy
                       -- full-DE association; optional enqueue has its own fence.
@@ -381,16 +282,11 @@ putApiV1ArkhamGameDecksR gameId = do
                         userId (campaignWriteBackKey gameId arkhamGameCurrentData investigatorId)
                         (attr investigatorDeckUrl investigatorEntity)
                       fmap sequence $ for (sort targets) \deckId -> do
-                        -- Overlay editing writes this row too. Read under its
-                        -- lock so consumption cannot erase a concurrent edit.
-                        -- NO KEY UPDATE (non-key columns only) still excludes
-                        -- overlay/sync and delete, but not another game's
-                        -- enqueue key-share fence (which would SKIP its push).
                         locked <- rawSql "SELECT ?? FROM arkham_decks WHERE id = ? FOR NO KEY UPDATE"
                           [toPersistValue deckId] :: DB [Entity ArkhamDeck]
                         pure $ case viaNonEmpty head locked of
                           Nothing -> Left $ ArkhamDBError "notFound" "Saved deck no longer exists"
-                          Just (Entity _ deck) -> (deckId,) <$> savedDeckUpgradeUpdates validateDeckUpgrade now deck decklist
+                          Just _ -> (deckId,) <$> savedDeckUpgradeUpdates validateDeckUpgrade now decklist
                     _ -> pure $ Right []
 
                   case (prepared, upgraded) of
@@ -481,8 +377,6 @@ fromPostData userId CreateDeckPost {..} = do
     , arkhamDeckInvestigatorName = tshow $ investigator_name deckList
     , arkhamDeckName = deckName
     , arkhamDeckList = deckList
-    , arkhamDeckOverlay = Nothing
-    , arkhamDeckOverlayAttachmentId = Nothing
     , arkhamDeckLastUsedAt = Nothing
     }
 
@@ -501,16 +395,6 @@ arkhamBuildDecklistUrl url = do
   guard $ not $ T.null decklistId
   pure $ "https://api.arkham.build/v1/public/arkhamdb/decklist/" <> decklistId
 
-{- | Read a decklist off the wire, translating its arkham.build ids first.
-
-The translation has to happen here, on the raw json, rather than on the decoded
-decklist: 'FromJSON CardCode' strips every leading @c@ (the one 'ToJSON' puts on
-so a code never serializes as a bare number), and an arkham.build id is a raw
-uuid that was never given one. An id beginning with @c@ -- Jane Doe's
-@c13c4114-...@ -- therefore arrives as @13c4114-...@, which is no longer an id
-'isArkhamBuildCardId' recognizes, so it was never translated and the card read as
-one that does not exist (#5891).
--}
 decodeDeckList :: BSL.ByteString -> Either String ArkhamDBDecklist
 decodeDeckList bytes = do
   value <- eitherDecode bytes
@@ -519,65 +403,7 @@ decodeDeckList bytes = do
     Json.Array decks -> maybe (Left "No decklist found") Right (listToMaybe $ toList decks)
     v -> Right v
   -- 'parseEither' rather than 'fromJSON': this module hides aeson's 'Success'.
-  parseEither parseJSON (normalizeArkhamBuildDeckCodes deckValue)
-
-{- | Rewrite the arkham.build card ids in a decklist to the codes an import of
-that pack gave those cards.
-
-arkham.build names a custom card by its own bare id; nothing here will try a
-custom-card lookup unless the code carries the custom prefix, so a deck naming
-those cards reads as a deck of cards that do not exist -- 'UnimplementedCard' --
-even with the pack imported and sitting in the library.
-
-On the json rather than on the decoded decklist, because that is the only place
-an id is still intact -- see 'decodeDeckList' -- and because it is where the
-client does the same rewrite (@normalizeArkhamBuildDeckCodes@ in
-@arkhamBuildImport.ts@), which this has to agree with exactly. Applied wherever a
-decklist is read off the wire rather than only in the client, since the client is
-not the only thing that reads one: syncing a deck fetches it here and writes it
-straight to the row. A decklist of printed cards comes through untouched, and a
-translated one translates to itself.
--}
-normalizeArkhamBuildDeckCodes :: Json.Value -> Json.Value
-normalizeArkhamBuildDeckCodes = \case
-  -- Qualified: esqueleto has a `Value` of its own, and this module imports both.
-  Json.Object o ->
-    Json.Object
-      $ rewrite "slots" translateSlots
-      $ rewrite "sideSlots" translateSlots
-      $ rewrite "investigator_code" translateCode
-      $ rewrite "meta" translateMeta o
-  v -> v
- where
-  rewrite key f o = maybe o (\v -> KeyMap.insert key (f v) o) (KeyMap.lookup key o)
-
-  translate t
-    | isArkhamBuildCardId t = unCardCode $ arkhamBuildCustomCardCode t
-    | otherwise = t
-
-  translateCode = \case
-    Json.String t -> Json.String (translate t)
-    v -> v
-
-  -- The quantities are the values; the cards are the keys.
-  translateSlots = \case
-    Json.Object slots ->
-      Json.Object
-        $ KeyMap.fromList [(Key.fromText $ translate $ Key.toText k, v) | (k, v) <- KeyMap.toList slots]
-    v -> v
-
-  {- The alternate front an investigator was built with is named inside `meta`,
-  which rides along as its own blob of json -- a string of it, from arkham.build.
-  Left exactly as it arrived unless there is something in it to rewrite. -}
-  translateMeta = \case
-    Json.String raw -> Json.String $ fromMaybe raw do
-      m <- decode @(Map Text Json.Value) (BSL.fromStrict $ encodeUtf8 raw)
-      front <- Map.lookup "alternate_front" m
-      let front' = translateCode front
-      guard $ front' /= front
-      pure $ decodeUtf8 $ BSL.toStrict $ encode $ Map.insert "alternate_front" front' m
-    Json.Object m -> Json.Object $ rewrite "alternate_front" translateCode m
-    v -> v
+  parseEither parseJSON deckValue
 
 getDeckList :: MonadIO m => Text -> m (Either String ArkhamDBDecklist)
 getDeckList url = liftIO case arkhamBuildDecklistUrl url of
@@ -597,7 +423,6 @@ getDeckList url = liftIO case arkhamBuildDecklistUrl url of
 getApiV1ArkhamDeckR :: ArkhamDeckId -> Handler (Entity ArkhamDeck)
 getApiV1ArkhamDeckR deckId = do
   userId <- getRequestUserId
-  registerUserCustomCards userId
   mDeck <- runDB $ selectOne do
     decks <- from $ table @ArkhamDeck
     where_ $ decks.id ==. val deckId
@@ -646,7 +471,6 @@ move. 'fetchDecklistFor' reports the reason instead.
 postApiV1ArkhamSyncDeckR :: ArkhamDeckId -> Handler (Entity ArkhamDeck)
 postApiV1ArkhamSyncDeckR deckId = do
   userId <- getRequestUserId
-  registerUserCustomCards userId
   deck <- ownedDeck deckId
   case arkhamDeckUrl deck of
     Nothing ->
@@ -665,19 +489,14 @@ holding an upgraded list whose url no longer exists -- with no way back to the d
 they built. Repointing is that way back. The list is refetched in the same call so
 the url and the list cannot disagree, and both the fetch and the validation run
 before anything is written, so a bad url leaves the deck exactly as it was.
-
-The new list is adopted under the row lock exactly as a sync's is, so a retained
-overlay and its write-back provenance survive the repoint.
 -}
 putApiV1ArkhamDeckUrlR :: ArkhamDeckId -> Handler (Entity ArkhamDeck)
 putApiV1ArkhamDeckUrlR deckId = do
   userId <- getRequestUserId
-  deck <- ownedDeck deckId
+  _ <- ownedDeck deckId
   UpdateDeckUrlPost {..} <- requireCheckJsonBody
   let deckUrl = T.strip updateDeckUrl
   when (T.null deckUrl) $ deckError "Enter the url of the deck to point this at"
-  -- The deck may name cards only this user has built.
-  registerUserCustomCards (arkhamDeckUserId deck)
   decklist <- fetchDecklistFor deckUrl >>= validateDecklist
   -- An arkham.build decklist carries no url of its own (see 'getDeckList'), so the
   -- one the player gave us is the only one there is.
@@ -692,15 +511,6 @@ ownedDeck deckId = do
   unless (arkhamDeckUserId deck == userId)
     $ sendStatusJSON Status.status400 (JSONError "Deck does not belong to this user")
   pure deck
-
--- These writers share linked sync's deck-row lock. Validation must use the
--- locked current base/overlay, not a projection prepared before waiting.
-lockedOwnedDeck :: UserId -> ArkhamDeckId -> ReaderT SqlBackend Handler ArkhamDeck
-lockedOwnedDeck userId deckId = lockDeck deckId >>= \case
-  Nothing -> lift notFound
-  Just deck -> do
-    requireDeckOwner userId deck
-    pure deck
 
 -- NO KEY UPDATE: these writers only UPDATE non-key columns (the primary key is
 -- the table's only unique index). It still serializes them with each other,
@@ -732,47 +542,6 @@ saveAdoptedDeck extraUpdates userId deckId decklist = lockDeck deckId >>= \case
   Nothing -> pure $ Left $ ArkhamDBError "notFound" "Saved deck no longer exists"
   Just current -> do
     requireDeckOwner userId current
-    case adoptDecklist current decklist of
-      Left err -> pure $ Left err
-      Right adopted -> do
-        lift $ validatePlayableDecklist $ arkhamDeckPlayList adopted
-        P.update deckId
-          $ [ ArkhamDeckList P.=. arkhamDeckList adopted
-            , ArkhamDeckOverlay P.=. arkhamDeckOverlay adopted
-            , ArkhamDeckOverlayAttachmentId P.=. arkhamDeckOverlayAttachmentId adopted
-            ]
-          <> extraUpdates
-        Right . Entity deckId <$> getJust deckId
-
-saveDeckOverlay :: UserId -> ArkhamDeckId -> Maybe DeckOverlay -> ReaderT SqlBackend Handler (Entity ArkhamDeck)
-saveDeckOverlay userId deckId overlay = do
-  current <- lockedOwnedDeck userId deckId
-  -- A PUT is a new attachment even when its JSON equals an earlier one;
-  -- removing the overlay also removes its attachment identity.
-  updated <- case overlay of
-    Nothing -> pure current {arkhamDeckOverlay = Nothing, arkhamDeckOverlayAttachmentId = Nothing}
-    Just value -> liftIO UUID.nextRandom <&> \attachment -> attachDeckOverlay attachment value current
-  lift $ validatePlayableDecklist $ arkhamDeckPlayList updated
-  P.update deckId
-    [ ArkhamDeckOverlay P.=. arkhamDeckOverlay updated
-    , ArkhamDeckOverlayAttachmentId P.=. arkhamDeckOverlayAttachmentId updated
-    ]
-  Entity deckId <$> getJust deckId
-
-{- | Lay an overlay over a deck, or take it off again.
-
-The deck's own list is untouched either way, so removing the overlay leaves the
-deck exactly as it was and a later sync from ArkhamDB keeps the overlay.
--}
-putApiV1ArkhamDeckOverlayR :: ArkhamDeckId -> Handler (Entity ArkhamDeck)
-putApiV1ArkhamDeckOverlayR deckId = do
-  deck <- ownedDeck deckId
-  overlay <- requireCheckJsonBody
-  registerUserCustomCards (arkhamDeckUserId deck)
-  runDB $ saveDeckOverlay (arkhamDeckUserId deck) deckId $ Just overlay
-
-deleteApiV1ArkhamDeckOverlayR :: ArkhamDeckId -> Handler (Entity ArkhamDeck)
-deleteApiV1ArkhamDeckOverlayR deckId = do
-  deck <- ownedDeck deckId
-  registerUserCustomCards (arkhamDeckUserId deck)
-  runDB $ saveDeckOverlay (arkhamDeckUserId deck) deckId Nothing
+    lift $ validatePlayableDecklist decklist
+    P.update deckId ((ArkhamDeckList P.=. decklist) : extraUpdates)
+    Right . Entity deckId <$> getJust deckId

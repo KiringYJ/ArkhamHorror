@@ -7,24 +7,18 @@
 -- HTTP is simulated.
 module Postgres.EndToEndSpec (spec) where
 
-import Api.Arkham.ArkhamDBStore (persistentStore)
-import Api.Arkham.ArkhamDBWriteBack (validateWriteBackDeckFor, writeBackStore)
-import Api.Handler.Arkham.CustomCards (userCustomCards)
+import Api.Arkham.ArkhamDBWriteBack (writeBackStore)
 import Api.Handler.Arkham.Decks (putApiV1ArkhamGameDecksR)
 import Api.Handler.Arkham.Games (deleteApiV1ArkhamGameR)
 import Api.Handler.Arkham.Games.Shared (updateGameWithAnswerRejectionWith)
 import Arkham.ArkhamDB
 import Arkham.ArkhamDB.Service (importRemoteDeck)
-import Arkham.ArkhamDB.WriteBack (ArkhamDBWriteBackStore (..), decodePushDeckPayload, newArkhamDBExecutor, runWriteBack, stopArkhamDBExecutor)
+import Arkham.ArkhamDB.WriteBack (ArkhamDBWriteBackStore (..), decodePushDeckPayload, newArkhamDBExecutor, stopArkhamDBExecutor)
 import Arkham.Campaign (lookupCampaign)
 import Arkham.Campaign.Types (campaignDecks, campaignMeta, campaignStep, campaignStoryCards)
 import Arkham.Campaigns.TheDreamEaters.Meta qualified as Dream
-import Arkham.Card.CardCode (CardCode (..))
-import Arkham.Card.CardDef (CardDef (..))
-import Arkham.Card.CardType (CardType (AssetType))
-import Arkham.Card.CustomCard (lookupCustomCard, missingCustomCardDef)
+import Arkham.Card.CardCode (CardCode)
 import Arkham.Classes.Entity (overAttrs, toAttrs)
-import Arkham.Custom.Overlay (DeckOverlay (..))
 import Arkham.Decklist qualified as Deck
 import Arkham.Difficulty (Difficulty (Easy))
 import Arkham.Entities (entitiesInvestigators)
@@ -39,15 +33,12 @@ import Data.Aeson (encode, object, toJSON, (.=))
 import Data.Aeson.Diff (Patch (..))
 import Data.Map.Strict qualified as Map
 import Data.Text qualified as T
-import Data.Time.Clock (addUTCTime)
 import Data.UUID qualified as UUID
 import Database.Persist (Entity (..))
 import Database.Persist qualified as P
 import Database.Persist.Sql (SqlBackend, runSqlConn)
 import Entity.Answer (Answer (Raw))
 import Entity.Arkham.ArkhamDBAccount
-import Entity.Arkham.CustomCard
-import Entity.Arkham.CustomCardSet
 import Entity.Arkham.Deck
 import Entity.Arkham.Game
 import Entity.Arkham.Step
@@ -57,7 +48,7 @@ import Network.HTTP.Types (Status)
 import Network.Wai (defaultRequest, requestHeaders, requestMethod, setRequestBodyChunks)
 import Postgres.DispatchSpec (prepareAnswer)
 import Postgres.Harness
-import Postgres.Production (runHandlerResponseBody, runStoreActions, withProductionApp, withRequest)
+import Postgres.Production (runHandlerResponseBody, runStoreActions, withRequest)
 import Postgres.Remote (push)
 import Postgres.WriteBackSpec (Fixture (..), Seed, fixture)
 import Relude
@@ -161,7 +152,7 @@ openUpgradeWindow connection f game = transaction connection do
     [ArkhamStepChoice P.=. Choice (Patch []) [DoneUpgradingDecks, FinishedUpgradingDecks]]
 
 -- The JWT-authenticated saved-upgrade PUT with a JSON body, called on the
--- real handler like Main.hs overlayRoute (route-level, not WAI routing). The
+-- real handler (route-level, not WAI routing). The
 -- handler's own runDB, engine run, enqueue and executor wake are unchanged.
 upgradeRoute :: App -> UserId -> ArkhamGameId -> Deck.ArkhamDBDecklist -> IO (Either (Status, LByteString) ())
 upgradeRoute app uid gameId decklist = do
@@ -213,13 +204,6 @@ deleteGameRoute app uid gameId = do
         {requestMethod = "DELETE", requestHeaders = [("Authorization", "Token " <> encodeUtf8 token)]}
   runHandlerResponseBody app $ withRequest request $ deleteApiV1ArkhamGameR gameId
 
--- The production sweep's dispatch for one deck: owner-library validation,
--- not Remote.push's no-op validator.
-pushValidated :: App -> ArkhamDBSettings -> ArkhamDBClient IO -> Fixture -> Int -> IO ()
-pushValidated app settings client f seconds = unsafeHandler app $
-  runWriteBack (persistentStore $ validateWriteBackDeckFor userCustomCards f.uid) writeBackStore
-    (hoistArkhamDBClient liftIO client) settings (addUTCTime (fromIntegral seconds) f.now) False f.uid f.deckId
-
 remoteSlots :: Remotes -> Text -> IO (Maybe (Map CardCode Int))
 remoteSlots remotes key = fmap (\remote -> remote.deck.slots) . Map.lookup key <$> MVar.readMVar remotes.decks
 
@@ -261,7 +245,7 @@ dreamTeamsSpec harness app settings unexpected source seed = describe "Dream-Eat
             let foundation = app {appArkhamDBWriteBackExecutor = executor}
                 database :: forall a. ReaderT SqlBackend Handler a -> Handler a
                 database = (`runSqlConn` connection)
-            unsafeHandler foundation (updateGameWithAnswerRejectionWith database mempty (xpAnswer earned) f.gameId Nothing)
+            unsafeHandler foundation (updateGameWithAnswerRejectionWith database (xpAnswer earned) f.gameId Nothing)
               `shouldReturn` Nothing
             stopArkhamDBExecutor executor
           -- One account admits a write-back attempt only every 30 seconds, so
@@ -401,50 +385,6 @@ savedUpgradeSpec harness app settings unexpected source seed = describe "Saved-u
         _ -> expectationFailure $ "Expected exactly one push, got " <> show (length jobs)
       (map arkhamDBPushCampaignKey <$> pushes connection deckA) `shouldReturn` []
       (remoteSlots remotes "457" <&> (>>= Map.lookup "01006")) `shouldReturn` Just 2
-
-  it "pushes an overlay upgrade naming the owner's own custom card after a server restart" $
-    withConnection harness \connection -> do
-      f <- fixture seed app connection "e2e-restart-custom-overlay"
-      -- No other test registers this code, so this process's custom-card
-      -- registry has never seen it: the cold registry of a restarted server.
-      let code = "*e2e-restart-owned-overlay" :: CardCode
-          overlay = DeckOverlay Nothing mempty (Map.singleton code 1) mempty
-          gameKey = UUID.toText (coerce f.gameId) <> "/01001"
-      -- Saved before the restart: the owner's custom card and an overlay on
-      -- the seat's saved deck naming it. Written directly, never through a
-      -- handler, so nothing registers the card in this process.
-      transaction connection do
-        setId <- P.insert $ ArkhamCustomCardSet f.uid "e2e-restart-set" Nothing Nothing Nothing False Nothing
-          (toJSON ([] :: [Text])) (toJSON ([] :: [Text])) f.now f.now
-        P.insert_ $ ArkhamCustomCard f.uid setId (unCardCode code)
-          (toJSON (missingCustomCardDef AssetType code) {cdTags = []}) Nothing f.now f.now
-        P.update f.deckId [ArkhamDeckOverlay P.=. Just overlay, ArkhamDeckOverlayAttachmentId P.=. Just UUID.nil]
-      isNothing (lookupCustomCard code) `shouldBe` True
-      saved <- transaction connection $ P.getJust f.deckId
-      let upgraded = (arkhamDeckList saved) {Deck.slots = Map.singleton "01006" 2}
-      openUpgradeWindow connection f $ prepareAnswer f
-      remotes <- newRemotes unexpected source
-      -- A fresh foundation and executor: the server after the restart.
-      withProductionApp harness \restarted -> do
-        upgradeRoute restarted f.uid f.gameId upgraded `shouldReturn` Right ()
-        adopted <- transaction connection $ P.getJust f.deckId
-        Deck.slots (arkhamDeckList adopted) `shouldBe` upgraded.slots
-        arkhamDeckOverlay adopted `shouldBe` Just overlay
-        map (\job -> (arkhamDBPushCampaignKey job, arkhamDBPushStatus job)) <$> pushes connection f.deckId
-          `shouldReturn` [(gameKey, "pending")]
-        pushValidated restarted settings remotes.client f 60
-        stopArkhamDBExecutor $ appArkhamDBWriteBackExecutor restarted
-      MVar.readMVar remotes.calls `shouldReturn` ["load/123", "upgrade/123/5", "load/124", "save/124", "load/124"]
-      jobs <- pushes connection f.deckId
-      case jobs of
-        [job] -> do
-          arkhamDBPushStatus job `shouldBe` "succeeded"
-          arkhamDBPushError job `shouldBe` Nothing
-          payloadUrl job `shouldSatisfy` maybe False ("/123" `T.isSuffixOf`)
-          payloadSlots job `shouldSatisfy` maybe False \slots ->
-            Map.lookup code slots == Just 1 && Map.lookup "01006" slots == Just 2
-        _ -> expectationFailure $ "Expected exactly one push, got " <> show (length jobs)
-      (remoteSlots remotes "124" <&> (>>= Map.lookup code)) `shouldReturn` Just 1
 
   -- Game deletion has no FK or hook on arkhamdb_pushes ("Game deletion leaves
   -- pushes behind", Api/Arkham/ArkhamDBWriteBack.hs). Dispatch admission

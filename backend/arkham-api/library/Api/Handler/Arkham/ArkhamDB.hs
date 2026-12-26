@@ -17,7 +17,6 @@ module Api.Handler.Arkham.ArkhamDB (
 import Api.Arkham.ArkhamDBStore qualified as Store
 import Api.Arkham.ArkhamDBWriteBack (writeBackStore, dispatchCampaignWriteBack)
 import Arkham.ArkhamDB.WriteBack
-import Api.Handler.Arkham.CustomCards (registerUserCustomCards)
 import Api.Handler.Arkham.Decks (postApiV1ArkhamSyncDeckR, validatePlayableDecklist)
 import Arkham.ArkhamDB
 import Arkham.ArkhamDB.Service
@@ -118,7 +117,6 @@ postApiV1ArkhamArkhamDBDeckImportR = do
   settings <- requireConfigured
   userId <- getRequestUserId
   ArkhamDBImportRequest remoteId <- requireCheckJsonBody
-  registerUserCustomCards userId
   client <- configuredClient
   now <- liftIO getCurrentTime
   runArkhamDB $ importRemoteDeck persistentStore client settings now userId remoteId postApiV1ArkhamSyncDeckR
@@ -127,7 +125,6 @@ postApiV1ArkhamArkhamDBDeckSyncR :: ArkhamDeckId -> Handler (Entity ArkhamDeck)
 postApiV1ArkhamArkhamDBDeckSyncR deckId = do
   settings <- requireConfigured
   userId <- getRequestUserId
-  registerUserCustomCards userId
   client <- configuredClient
   now <- liftIO getCurrentTime
   runArkhamDB $ syncRemoteDeck persistentStore client settings now userId deckId postApiV1ArkhamSyncDeckR

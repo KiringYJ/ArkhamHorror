@@ -114,10 +114,8 @@ import Text.Regex.Posix ((=~))
 -- Import all relevant handler modules here.
 -- Don't forget to add new modules to your cabal file!
 
-import Api.Handler.ApiKeys
 import Api.Handler.Arkham.Achievements
 import Api.Handler.Arkham.Admin.Archives
-import Api.Handler.Arkham.Admin.CustomCardSets
 import Api.Handler.Arkham.Admin.GameStats
 import Api.Handler.Arkham.Admin.Metrics
 import Api.Handler.Arkham.Admin.Users
@@ -125,11 +123,7 @@ import Api.Handler.Arkham.Archive
 import Api.Handler.Arkham.ArkhamDB
 import Api.Handler.Arkham.BuildConnection
 import Api.Handler.Arkham.CampaignCatalog
-import Api.Handler.Arkham.CardSetShares
-import Api.Handler.Arkham.CardSetSubmissions
 import Api.Handler.Arkham.Cards
-import Api.Handler.Arkham.CustomCardSets
-import Api.Handler.Arkham.CustomCards
 import Api.Handler.Arkham.Decks
 import Api.Handler.Arkham.Events
 import Api.Handler.Arkham.Game.Bug
@@ -141,7 +135,6 @@ import Api.Handler.Arkham.Investigators
 import Api.Handler.Arkham.Maintenance
 import Api.Handler.Arkham.Old
 import Api.Handler.Arkham.PendingGames
-import Api.Handler.Arkham.PublishedCardSets
 import Api.Handler.Arkham.Replay
 import Api.Handler.Arkham.Undo
 import Arkham.ArkhamDB (httpArkhamDBClient)
@@ -338,11 +331,6 @@ Appending, as this does, means a handler that has set its own 'Cache-Control' wo
 up with two -- and since the default here says @no-store@, the strictest of the
 pair is the one a browser keeps, which is the opposite of what the handler asked
 for. So the default is dropped for a response that already carries one.
-
-That is what lets an endpoint opt into revalidation (an @ETag@ plus
-@private, no-cache@, as 'Api.Handler.Arkham.CustomCards.setPayloadEtag' does)
-without changing what every other endpoint promises, which is still that nothing
-is stored anywhere.
 -}
 addCORSHeaders :: Middleware
 addCORSHeaders app req sendResponse =

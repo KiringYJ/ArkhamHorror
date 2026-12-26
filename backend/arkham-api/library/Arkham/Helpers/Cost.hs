@@ -451,8 +451,7 @@ getCanAffordCost_ !iid !(toSource -> source) !actions !windows' !canModify cost_
             , selectAny $ Matcher.EventWithCardId cid <> Matcher.EventReady
             , selectAny $ Matcher.EnemyWithCardId cid <> Matcher.ReadyEnemy
             ]
-        -- A target with nothing to exhaust is an unpayable cost, not a crash: the
-        -- card builder lets an author pick any 'Target' here.
+        -- Targets with nothing to exhaust cannot pay this cost.
         _ -> pure False
       ExhaustAssetCost matcher ->
         selectAny $ Matcher.replaceYouMatcher iid matcher <> Matcher.AssetReady

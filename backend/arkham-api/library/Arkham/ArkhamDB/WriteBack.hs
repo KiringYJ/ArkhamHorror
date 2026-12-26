@@ -8,13 +8,12 @@ import Arkham.ArkhamDB.Campaign (CampaignGameIdentity, CampaignKeyIdentity (..),
 import Arkham.ArkhamDB.Service
 import Arkham.Decklist (ArkhamDBDecklist)
 import Arkham.Decklist qualified as Decklist
-import Arkham.Custom.Overlay (DeckOverlay (..))
 import Control.Concurrent (ThreadId, forkIOWithUnmask, modifyMVar, modifyMVar_, withMVar, killThread)
 import Control.Exception (finally, mask_)
 import System.Timeout (timeout)
 import Control.Monad.Except
 import Data.Aeson
-import Data.Aeson.Types (parseEither, parseMaybe)
+import Data.Aeson.Types (parseEither)
 import Data.Aeson.KeyMap qualified as KM
 import Data.Time.Clock (UTCTime, addUTCTime, getCurrentTime)
 import Data.Text qualified as T
@@ -258,14 +257,11 @@ savedDeckUpgradeTargets getDeck findByUrl uid association oldUrl = case associat
 
 savedDeckUpgradeUpdates
   :: (ArkhamDBDecklist -> Either ArkhamDBError ())
-  -> UTCTime -> ArkhamDeck -> ArkhamDBDecklist -> Either ArkhamDBError [Update ArkhamDeck]
-savedDeckUpgradeUpdates validate now deck incoming = do
-  adopted <- adoptDecklist deck incoming
-  validate $ arkhamDeckPlayList adopted
+  -> UTCTime -> ArkhamDBDecklist -> Either ArkhamDBError [Update ArkhamDeck]
+savedDeckUpgradeUpdates validate now incoming = do
+  validate incoming
   pure $
-    [ ArkhamDeckList =. arkhamDeckList adopted
-    , ArkhamDeckOverlay =. arkhamDeckOverlay adopted
-    , ArkhamDeckOverlayAttachmentId =. arkhamDeckOverlayAttachmentId adopted
+    [ ArkhamDeckList =. incoming
     , ArkhamDeckLastUsedAt =. Just now
     ] <> [ArkhamDeckUrl =. incoming.url | isJust incoming.url]
 
@@ -368,15 +364,12 @@ targetLinkConflict job remote existing = do
     , arkhamDBPushRemoteDateUpdate = remote.dateUpdate, arkhamDBPushRemoteVersion = remote.deckVersion
     }
 
--- The accepted remote list is materialized, including any campaign overlay.
 keepRemoteDeckUpdates :: ArkhamDBRemoteDeck -> [Update ArkhamDeck]
 keepRemoteDeckUpdates remote =
   [ ArkhamDeckList =. remote.deck
   , ArkhamDeckUrl =. remote.deck.url
   , ArkhamDeckName =. fromMaybe remote.deck.investigator_name remote.deck.decklist_name
   , ArkhamDeckInvestigatorName =. remote.deck.investigator_name
-  , ArkhamDeckOverlay =. Nothing
-  , ArkhamDeckOverlayAttachmentId =. Nothing
   ]
 
 -- Insert with a fresh primary key, but retain this boundary's position ahead
@@ -416,9 +409,6 @@ campaignCopyDeck deck remote = deck
   { arkhamDeckName = arkhamDeckName deck <> " (campaign copy)"
   , arkhamDeckList = remote.deck
   , arkhamDeckUrl = remote.deck.url
-  -- The campaign snapshot already includes the overlay; never apply it twice.
-  , arkhamDeckOverlay = Nothing
-  , arkhamDeckOverlayAttachmentId = Nothing
   }
 
 -- A save cannot subtract XP already credited to this remote lineage. Only an
@@ -492,9 +482,9 @@ decodePushPreparation text = eitherDecodeStrict' (encodeUtf8 text) >>= parseEith
 unpreparedPushPayload :: Text -> Text
 unpreparedPushPayload text = either (const text) (encodePushDeck . snd) $ decodePushDeckPayload text
 
--- Only these fields are remote-owned. Main/story slots, taboo, campaign meta
--- and overlay provenance stay in the campaign snapshot. Absence deletes a
--- stale extra_deck key; empty/null values replace it exactly as on the source.
+-- Only these fields are remote-owned. Main/story slots, taboo, and campaign
+-- metadata stay in the campaign snapshot. Absence deletes a stale extra_deck
+-- key. Empty and null values replace it exactly as on the source.
 effectivePushDeck :: ArkhamDBDecklist -> ArkhamDBDecklist -> Either ArkhamDBError ArkhamDBDecklist
 effectivePushDeck queued remote = do
   metadata <- pushDeckMetadata queued
@@ -509,11 +499,15 @@ effectivePushDeck queued remote = do
 pushMarker :: ArkhamDBPushId -> Text
 pushMarker = UUID.toText . coerce
 
--- Preserve every existing metadata key. A non-object meta is not silently lost.
+-- Old pending writes can encode a different seat in private metadata.
+-- Reject ambiguous jobs and never send the retired field to ArkhamDB.
 markedDeck :: ArkhamDBPushId -> ArkhamDBDecklist -> Either ArkhamDBError ArkhamDBDecklist
 markedDeck key deck = do
   metadata <- pushDeckMetadata deck
-  pure deck {Decklist.meta = Just $ decodeUtf8 $ toStrict $ encode $ Object $ KM.insert "ahn_push" (String $ pushMarker key) metadata}
+  when (maybe False (/= Null) $ KM.lookup "ahn_overlay" metadata) $
+    Left $ ArkhamDBError "validationFailed" "Legacy campaign identity cannot be verified"
+  pure deck {Decklist.meta = Just $ decodeUtf8 $ toStrict $ encode $ Object $
+    KM.insert "ahn_push" (String $ pushMarker key) $ KM.delete "ahn_overlay" metadata}
 
 pushDeckMetadata :: ArkhamDBDecklist -> Either ArkhamDBError (KM.KeyMap Value)
 pushDeckMetadata deck = case Decklist.meta deck of
@@ -544,24 +538,7 @@ unmarkedDeck deck = deck {Decklist.meta = case deck.meta >>= decodeStrict' . enc
 samePushInvestigator :: ArkhamDBDecklist -> ArkhamDBRemoteDeck -> Bool
 samePushInvestigator desired remote = desired.investigator == remote.deck.investigator
 
--- New materializations record the final seat separately from the saved overlay:
--- a per-game overlay may have replaced its investigator again. Old payloads
--- retain the conservative overlay check; malformed new evidence fails closed.
--- Neither permits mutation of a remote lineage with a different investigator.
-capturedPushInvestigatorConsistent :: ArkhamDBDecklist -> Bool
-capturedPushInvestigatorConsistent deck = case exportedOverlay deck of
-  Just (Object proof) | Just captured <- KM.lookup "materializedInvestigator" proof ->
-    parseMaybe parseJSON captured == Just deck.investigator
-  provenance ->
-    let overlay = case provenance of
-          Just (Object proof) -> parseMaybe parseJSON $ fromMaybe (Object proof) $ KM.lookup "overlay" proof
-          _ -> Nothing
-        effective = deck {Decklist.investigator_code =
-          fromMaybe deck.investigator_code $ overlay >>= overlayInvestigator}
-    in deck.investigator == effective.investigator
-
--- The admitted key also captured the stable seat, even if an old payload has
--- no overlay proof. Compare only; never repair/repoint a row from this evidence.
+-- The admitted key captures the stable seat. Never repoint a row from it.
 -- Invalid keys are separately refused by persistent identity admission.
 campaignKeyContradictsPushInvestigator :: Text -> ArkhamDBDecklist -> Bool
 campaignKeyContradictsPushInvestigator key deck = case classifyCampaignKey key of
@@ -572,8 +549,13 @@ samePushedDeck :: ArkhamDBDecklist -> ArkhamDBRemoteDeck -> Bool
 samePushedDeck desired remote =
   desired.slots == remote.deck.slots && desired.sideSlots == remote.deck.sideSlots
     && desired.taboo_id == remote.deck.taboo_id && samePushInvestigator desired remote
-    && (decodeStrict' . encodeUtf8 =<< desired.meta :: Maybe Value) == (decodeStrict' . encodeUtf8 =<< remote.deck.meta)
+    && comparableMetadata desired == comparableMetadata remote.deck
     && maybe True (\name -> Just name == remote.deck.decklist_name) desired.decklist_name
+ where
+  -- A pre-upgrade write may already have completed with a null legacy field.
+  comparableMetadata deck = case Decklist.meta deck >>= decodeStrict' . encodeUtf8 of
+    Just (Object fields) | KM.lookup "ahn_overlay" fields == Just Null -> Just $ Object $ KM.delete "ahn_overlay" fields
+    value -> value
 
 samePreparedPushDeck :: Maybe PushRemoteFields -> ArkhamDBDecklist -> ArkhamDBRemoteDeck -> Bool
 samePreparedPushDeck fields desired remote =
@@ -764,8 +746,7 @@ runWriteBackWithClock clock store writes client settings now retry userId deckId
         processDeck entity link = do
           let job = entityVal entity
           (prepared, unmarked, fields) <- either (const $ throwError $ ArkhamDBError "storageFailure" "Invalid pending deck") pure $ decodePushPreparation $ arkhamDBPushPayload job
-          when (not (capturedPushInvestigatorConsistent unmarked) ||
-              campaignKeyContradictsPushInvestigator (arkhamDBPushCampaignKey job) unmarked) $
+          when (campaignKeyContradictsPushInvestigator (arkhamDBPushCampaignKey job) unmarked) $
             throwError $ ArkhamDBError "validationFailed" "Deck contains unsupported cards"
           desired <- either throwError pure $ markedDeck (entityKey entity) unmarked
           when (not prepared && (arkhamDBPushStage job /= "ready" || hasCreationIntent job)) $

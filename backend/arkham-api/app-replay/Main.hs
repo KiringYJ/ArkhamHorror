@@ -99,8 +99,6 @@ formatClientMessage = \case
   ClientUI t -> "ui " <> T.unpack t
   ClientAudio t -> "audio " <> T.unpack t
   ClientPlayabilityReport _ t _ -> "playabilityReport " <> T.unpack t
-  ClientCustomCardIssue cc detail payload ->
-    "customCardIssue " <> T.unpack cc <> " " <> T.unpack detail <> " " <> briefValue payload
  where
   briefValue v = let s = BL8.unpack (encode v) in if length s > 200 then take 200 s <> "..." else s
 

@@ -187,14 +187,14 @@ putApiV1AdminGameR :: ArkhamGameId -> Handler ()
 putApiV1AdminGameR gameId = do
   response <- requireCheckJsonBody
   mRoom <- lookupRoom gameId
-  updateGame mempty response gameId mRoom
+  updateGame response gameId mRoom
 
 -- TODO: Make this a websocket message
 putApiV1AdminGameRawR :: ArkhamGameId -> Handler ()
 putApiV1AdminGameRawR gameId = do
   response <- requireCheckJsonBody @_ @RawGameJsonPut
   mRoom <- lookupRoom gameId
-  updateGame mempty (Raw response.gameMessage) gameId mRoom
+  updateGame (Raw response.gameMessage) gameId mRoom
 
 getApiV1AdminRoomsR :: Handler [RoomData]
 getApiV1AdminRoomsR = getRoomData

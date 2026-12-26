@@ -11,7 +11,6 @@ import Arkham.Classes.HasGame
 import Arkham.Classes.HasQueue
 import Arkham.Classes.Query
 import Arkham.DamageEffect
-import Arkham.Game.Base (Game (gameCollectionCards, gameCustomCards), Transient (..))
 import Arkham.Helpers.FlavorText (FlavorTextBuilder, buildFlavor)
 import Arkham.Helpers.Query (getLead)
 import Arkham.Helpers.SkillTest.Lifted (beginSkillTestEdit)
@@ -630,27 +629,18 @@ assignDamageOrHorror iid (toSource -> source) damage horror = do
       countVar damage $ labeled "takeDamage" $ assignDamage iid source damage
       countVar horror $ labeled "takeHorror" $ assignHorror iid source horror
 
-{- | Collection searches see printed cards, this player's library, and custom
-cards already recorded on the game. Never enumerate the process-wide registry:
-it also contains other players' private libraries. Aliases collapse to one def.
--}
-collectionCardDefs :: HasGame m => m [CardDef]
-collectionCardDefs = do
-  g <- getGame
-  let custom = fromMaybe mempty (getTransient $ gameCollectionCards g) <> gameCustomCards g
+-- | Collapse aliases so each printed card is offered once.
+collectionCardDefs :: Applicative m => m [CardDef]
+collectionCardDefs =
   pure
     $ toList
     $ Map.fromList
       [ (toCardCode def, def)
-      | def <- toList allPlayerCards <> map customCardDef (toList custom)
+      | def <- toList allPlayerCards
       , def.kind `elem` [AssetType, EventType, SkillType, PlayerTreacheryType, PlayerEnemyType]
       ]
 
-{- | A fixed collection pool, represented by codes rather than repeated
-continuations. Eligible custom definitions are recorded once on the game before
-asking; gameCustomCards is excluded from undo diffs and served separately to
-clients. This also makes the question self-contained after a library deletion.
--}
+-- | Represent a fixed collection pool by codes instead of repeated continuations.
 chooseCollectionCards
   :: (ReverseQueue m, Sourceable source) => InvestigatorId -> source -> [CardDef] -> m ()
 chooseCollectionCards iid (toSource -> source) defs = unless (null defs) do

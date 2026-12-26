@@ -1,12 +1,9 @@
 module Api.Arkham.ArkhamDBWriteBack where
 
 import Api.Arkham.ArkhamDBStore
-import Api.Arkham.Deck (toDeckErrorsWith)
-import Api.Handler.Arkham.CustomCards (userCustomCards)
+import Api.Arkham.Deck (validateDeckUpgrade)
 import Arkham.ArkhamDB
-import Arkham.ArkhamDB.Service (ArkhamDBAction, ArkhamDBError (..))
-import Arkham.Card.CardCode (CardCode)
-import Arkham.Card.CustomCard (CustomCard)
+import Arkham.ArkhamDB.Service (ArkhamDBAction)
 import Arkham.Decklist (ArkhamDBDecklist)
 import Arkham.Id (PlayerId (..))
 import Arkham.ArkhamDB.Campaign (campaignWriteBackSnapshot, campaignWriteBackSeatIdentity, campaignWriteBackKey, campaignGameIdentity, campaignGameIdentityFromGameJSON, campaignAdmissionAllowed)
@@ -375,7 +372,7 @@ queueCampaignWriteBackWith afterLookup gameId step now boundary game = for_ (mod
                   when (campaignAdmissionAllowed games related key) do
                     when (isNothing association) $ insert_ $ ArkhamDBCampaignDeck key deckId uid 0
                     let story = Map.findWithDefault [] deckIid $ campaignStoryCards attrs
-                        list = campaignWriteBackSnapshot (campaignStore attrs) deckIid stableIid (arkhamDeckList deck) cards story (case campaign of Campaign c -> invalidCards c) (investigatorSideDeck ia) (investigatorTaboo ia)
+                        list = campaignWriteBackSnapshot stableIid (arkhamDeckList deck) cards story (case campaign of Campaign c -> invalidCards c) (investigatorSideDeck ia) (investigatorTaboo ia)
                         event = boundaryEventKey gameId step stableIid (entityKey history)
                     void $ insertUnique $ ArkhamDBPush deckId uid generationId event key (encodePushDeck list) (investigatorXp ia)
                       "pending" "ready" Nothing Nothing (arkhamDBDeckLinkLastSyncedDateUpdate link) (arkhamDBDeckLinkLastSyncedVersion link)
@@ -438,21 +435,11 @@ startCampaignWriteBack foundation =
     for_ rows \(Single uid, Single deckId, _) -> do
       now <- liftIO getCurrentTime
       void $ try @_ @SomeException do
-        runWriteBack (persistentStore $ validateWriteBackDeckFor userCustomCards uid) writeBackStore
+        runWriteBack (persistentStore validateWriteBackDeck) writeBackStore
           (hoistArkhamDBClient liftIO transport) settings now False uid deckId
     case viaNonEmpty last rows of
       Just (_, _, Single key) | length rows == 32 -> sweep settings transport $ Just key
       _ -> pure ()
 
--- Loading/deserializing a whole custom library is validation work, not sweep
--- admission work. In particular, blocked/throttled claims never run this action.
-validateWriteBackDeckFor
-  :: Monad m => (UserId -> m (Map CardCode CustomCard)) -> UserId -> ArkhamDBDecklist -> ArkhamDBAction m ()
-validateWriteBackDeckFor loadCards uid deck = do
-  cards <- lift $ loadCards uid
-  validateWriteBackDeck cards deck
-
-validateWriteBackDeck :: Monad m => Map CardCode CustomCard -> ArkhamDBDecklist -> ArkhamDBAction m ()
-validateWriteBackDeck cards deck =
-  unless (null $ toDeckErrorsWith (`Map.member` cards) deck) $
-    throwError $ ArkhamDBError "validationFailed" "Deck contains unsupported cards"
+validateWriteBackDeck :: Monad m => ArkhamDBDecklist -> ArkhamDBAction m ()
+validateWriteBackDeck = either throwError pure . validateDeckUpgrade

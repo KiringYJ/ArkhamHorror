@@ -12,19 +12,16 @@ import Api.Arkham.ArkhamDBStore (persistentStoreWith)
 import Api.Arkham.ArkhamDBWriteBack (writeBackStore)
 import Api.Arkham.Maintenance (Maintenance (..))
 import Api.Handler.Arkham.ArkhamDB (runArkhamDB)
-import Api.Handler.Arkham.Decks
-  ( saveDeckOverlay, savePublicSyncedDeck
-  , validatePlayableDecklist )
-import Auth.ApiKey qualified as ApiKey
+import Api.Handler.Arkham.Decks (savePublicSyncedDeck, validatePlayableDecklist)
+import Auth.Digest (digestOf)
 import Arkham.ArkhamDB.WriteBack
 import Arkham.ArkhamDB.Service
-import Arkham.Custom.Overlay (DeckOverlay (..))
 import Arkham.Decklist (ArkhamDBDecklist (..))
 import Arkham.Decklist qualified as Decklist
 import Control.Concurrent.MVar qualified as MVar
 import Control.Exception (throwIO)
 import Config (applyEnvValue)
-import Data.Aeson (Value (Bool), decode, encode, object, toJSON, (.=))
+import Data.Aeson (Value, decode, encode, object, toJSON, (.=))
 import Data.Aeson qualified as Aeson
 import Data.Aeson.KeyMap qualified as KeyMap
 import Data.Aeson.Types (parseMaybe)
@@ -44,7 +41,7 @@ import Entity.User (UserId)
 import Entity.User qualified as User
 import Foundation (App (appMaintenance, appSettings), Handler, unsafeHandler)
 import GHC.Clock (getMonotonicTime)
-import Network.HTTP.Types (Header, Method, Status, status200, status400, status401, status403, status404, status405, status409, status502, status503)
+import Network.HTTP.Types (Header, Method, Status, status200, status400, status401, status403, status404, status405, status409, status502)
 import Network.Wai (rawPathInfo, requestMethod, responseLBS)
 import Network.Wai.Handler.Warp qualified as Warp
 import Postgres.ArchiveSpec qualified as ArchiveSQL
@@ -52,7 +49,6 @@ import Postgres.Harness
 import Postgres.HarnessSpec qualified as Harness
 import Postgres.LogAudienceSpec qualified as LogAudienceSQL
 import Postgres.ClaimSeatSpec qualified as ClaimSeatSQL
-import Postgres.CustomCardArtSpec qualified as CustomCardArtSQL
 import Postgres.DispatchSpec qualified as DispatchSQL
 import Postgres.PayloadSpec qualified as PayloadSQL
 import Postgres.PendingJoinSpec qualified as PendingJoinSQL
@@ -101,7 +97,6 @@ main = withHarness \harness -> withProductionApp harness \app ->
     EventDeleteSQL.spec harness app seedUser
     MainStreetSwapSQL.spec harness app seedUser
     EventReplicateSQL.spec harness app seedUser
-    CustomCardArtSQL.spec harness app
     RedactRestSQL.spec harness app seedUser
     LogAudienceSQL.spec harness app seedUser
 
@@ -185,7 +180,7 @@ registrationInvitationSpec harness app = describe "Registration invitations" do
       (invitationId, code) <- createInvitation admin
       stored <- withConnection harness \connection -> transaction connection $
         rawSql "SELECT id::text FROM registration_invitations WHERE code_digest = ?"
-          [toPersistValue $ ApiKey.digestOf code]
+          [toPersistValue $ digestOf code]
       [identifier | Single identifier <- stored] `shouldBe` [invitationId]
       (status, body) <- adminRequest restrictedApp "GET" [admin] (object [])
       status `shouldBe` status200
@@ -200,7 +195,7 @@ registrationInvitationSpec harness app = describe "Registration invitations" do
       withConnection harness \connection -> transaction connection $
         rawExecute
           "UPDATE registration_invitations SET expires_at = CURRENT_TIMESTAMP - interval '1 second' WHERE code_digest = ?"
-          [toPersistValue $ ApiKey.digestOf code]
+          [toPersistValue $ digestOf code]
       (_, body) <- adminRequest restrictedApp "GET" [admin] (object [])
       decodeInvitations body `shouldReturn` []
       register restrictedApp "invite-expired" (Just code) >>= assertInvitationRequired
@@ -741,174 +736,10 @@ spec harness app = describe "ArkhamDB production PostgreSQL stores" do
         `shouldReturn` Just (show expected)
 
   for_ [False, True] \public ->
-    for_ [False, True] \syncFirst ->
-      for_ ["add", "replace", "remove", "invalid"] \change ->
-        it ("serializes " <> (if public then "public" else "linked") <> " sync "
-          <> (if syncFirst then "before" else "after") <> " overlay " <> toString change) $
-          withConnection harness \first -> withConnection harness \second -> withConnection harness \observer -> do
-            now <- currentTimeMicros
-            let label = "overlay-" <> (if public then "public" else "linked")
-                  <> (if syncFirst then "-first-" else "-last-") <> change
-                old = DeckOverlay Nothing mempty (Map.singleton "01007" 1) mempty
-                initial = if change `elem` ["add", "invalid"] then Nothing else Just old
-                -- A real private identity accompanies every seeded attachment.
-                seeded = UUID.fromWords 0 0 0 2 <$ initial
-                edited = case change of
-                  "remove" -> Nothing
-                  "invalid" -> Just $ DeckOverlay Nothing (Map.singleton "01016" "unimplemented-card") mempty mempty
-                  _ -> Just $ DeckOverlay Nothing mempty (Map.singleton "01008" 1) mempty
-                incoming = remote {deck = remote.deck {slots = Map.singleton "01016" 1}}
-                initialClient = hoistArkhamDBClient liftIO $ transport {loadDeck = \_ _ -> pure $ Right remote}
-                syncingClient = hoistArkhamDBClient liftIO $ transport {loadDeck = \_ _ -> pure $ Right incoming}
-            uid <- seedUser first label
-            encrypted <- encryptedAccount settings now uid $ tokens now
-            void $ seedAccount app first now uid label encrypted
-            Entity deckId _ <- either (fail . show) pure =<< runStoreActionsWith validatePlayableDecklist app first
-              (\store -> runExceptT $ importRemoteDeck store initialClient settings now uid "123" forbiddenPublic)
-            transaction first $ P.update deckId
-              [ArkhamDeckOverlay P.=. initial, ArkhamDeckOverlayAttachmentId P.=. seeded]
-            let writer connection hold sync
-                  | not sync = runHandlerResponse app $ runSqlConn
-                      (do
-                        saved <- saveDeckOverlay uid deckId edited
-                        liftIO hold
-                        pure saved)
-                      connection
-                  | public = runHandlerResponse app $ runSqlConn
-                      (do
-                        result <- savePublicSyncedDeck uid deckId incoming.deck
-                        saved <- either (liftIO . fail . show) pure result
-                        liftIO hold
-                        pure saved)
-                      connection
-                  | otherwise = runHandlerResponse app $ storeTransaction validatePlayableDecklist connection \store -> do
-                      result <- runExceptT $ syncRemoteDeck store syncingClient settings now uid deckId forbiddenPublic
-                      saved <- either (liftIO . fail . show) pure result
-                      liftIO hold
-                      pure saved
-            barrier <- newBarrier
-            firstPid <- backendPid first
-            secondPid <- backendPid second
-            withAsync (writer first (pauseAt barrier) syncFirst) \leading -> do
-              link leading
-              awaitBarrier barrier
-              withAsync (writer second (pure ()) (not syncFirst)) \following -> do
-                link following
-                awaitBlockedBy observer firstPid secondPid
-                releaseBarrier barrier
-                firstResult <- within "first overlay/sync writer" $ wait leading
-                firstSaved <- either (fail . show) pure firstResult
-                secondResult <- within "serialized overlay/sync writer" $ wait following
-                persisted <- transaction observer (P.getJust deckId)
-                -- ToJSON omits the private attachment id; compare it directly.
-                let attachmentOf = arkhamDeckOverlayAttachmentId . P.entityVal
-                    freshlyAssigned fresh = do
-                      fresh `shouldSatisfy` isJust
-                      fresh `shouldNotBe` seeded
-                if change == "invalid" then do
-                  -- The swap is dormant on the old empty base, but invalid on
-                  -- the fetched base. Whichever writes second must revalidate
-                  -- the actual locked composition and leave the first intact.
-                  either Just (const Nothing) secondResult `shouldBe` Just status400
-                  toJSON persisted `shouldBe` toJSON (P.entityVal firstSaved)
-                  arkhamDeckOverlayAttachmentId persisted `shouldBe` attachmentOf firstSaved
-                  if syncFirst
-                    then attachmentOf firstSaved `shouldBe` seeded
-                    else freshlyAssigned $ attachmentOf firstSaved
-                else do
-                  saved <- either (fail . show) pure secondResult
-                  toJSON persisted `shouldBe` toJSON (P.entityVal saved)
-                  arkhamDeckOverlay persisted `shouldBe` edited
-                  toJSON (arkhamDeckList persisted) `shouldBe`
-                    toJSON (if public then incoming.deck else remoteDecklist settings incoming)
-                  let (overlaySaved, syncSaved) = if syncFirst then (saved, firstSaved) else (firstSaved, saved)
-                      assigned = attachmentOf overlaySaved
-                  -- The overlay write owns the final identity: a fresh id for
-                  -- an attachment, none for removal. A provenance-free sync
-                  -- keeps whichever identity it found under the deck lock.
-                  arkhamDeckOverlayAttachmentId persisted `shouldBe` assigned
-                  attachmentOf syncSaved `shouldBe` if syncFirst then seeded else assigned
-                  if isNothing edited then assigned `shouldBe` Nothing else freshlyAssigned assigned
-
-  it "assigns a fresh private attachment id on every actual overlay PUT, even byte-identical, and clears it on DELETE" $
-    withConnection harness \connection -> do
-      uid <- seedUser connection "overlay-attachment-identity"
-      let overlay = DeckOverlay Nothing mempty (Map.singleton "01007" 1) mempty
-          body = toStrict $ encode overlay
-          deck = ArkhamDeck uid Nothing "Roland Banks" "Overlay attachment identity" remote.deck Nothing Nothing Nothing
-          persistedAttachment deckId = do
-            persisted <- transaction connection (P.getJust deckId)
-            arkhamDeckOverlay persisted `shouldBe` Just overlay
-            maybe (fail "Expected a persisted overlay attachment id") (pure . (,) persisted) $
-              arkhamDeckOverlayAttachmentId persisted
-      deckId <- transaction connection $ P.insert deck
-      -- The response omits the private attachment id; it must equal the row.
-      void $ expectSaved connection deckId =<< overlayRoute app uid deckId (Just body)
-      (firstPersisted, firstId) <- persistedAttachment deckId
-      -- A second PUT of the same bytes is a NEW attachment, not a no-op.
-      void $ expectSaved connection deckId =<< overlayRoute app uid deckId (Just body)
-      (secondPersisted, secondId) <- persistedAttachment deckId
-      secondId `shouldNotBe` firstId
-      toJSON secondPersisted `shouldBe` toJSON firstPersisted
-      persisted <- expectSaved connection deckId =<< overlayRoute app uid deckId Nothing
-      arkhamDeckOverlay persisted `shouldBe` Nothing
-      arkhamDeckOverlayAttachmentId persisted `shouldBe` Nothing
-      toJSON persisted `shouldBe` toJSON deck
-
-  it "dispatches overlay PUT and DELETE through WAI routing, JWT authentication, ownership and maintenance" $
-    withConnection harness \connection -> do
-      owner <- seedUser connection "overlay-route-owner"
-      stranger <- seedUser connection "overlay-route-stranger"
-      let overlay = DeckOverlay Nothing mempty (Map.singleton "01007" 1) mempty
-          replacement = DeckOverlay Nothing mempty (Map.singleton "01008" 1) mempty
-          body = encode replacement
-          seeded = UUID.fromWords 0 0 0 7
-          deck = ArkhamDeck owner Nothing "Roland Banks" "Overlay routes" remote.deck (Just overlay) (Just seeded) Nothing
-          json = [("Content-Type", "application/json")]
-      deckId <- transaction connection $ P.insert deck
-      let route method path headers = routeRequest app method (deckPath deckId path) headers
-          snapshot = transaction connection (P.getJust deckId) <&> \d -> (toJSON d, arkhamDeckOverlayAttachmentId d)
-      original <- snapshot
-      snd original `shouldBe` Just seeded
-      ownerToken <- authorizationFor app owner
-      strangerToken <- authorizationFor app stranger
-      for_ [("PUT", body), ("DELETE", "")] \(method, payload) -> do
-        let refused expected path headers = do
-              (status, _) <- route method path (headers <> json) payload
-              (method, path, status) `shouldBe` (method, path, expected)
-              snapshot `shouldReturn` original
-        refused status401 "/overlay" []
-        refused status401 "/overlay" [("Authorization", "Token not-a-jwt")]
-        refused status404 "/overlays" [ownerToken]
-        (status, response) <- route method "/overlay" (strangerToken : json) payload
-        (status, decode @Value response) `shouldBe`
-          (status400, Just $ object ["errorMsg" .= ("Deck does not belong to this user" :: Text)])
-        snapshot `shouldReturn` original
-        missing <- routeRequest app method (deckPath (ArkhamDeckKey $ UUID.fromWords 0 0 0 99) "/overlay") (ownerToken : json) payload
-        fst missing `shouldBe` status404
-        snapshot `shouldReturn` original
-      (patched, _) <- route "PATCH" "/overlay" (ownerToken : json) body
-      patched `shouldBe` status405
-      snapshot `shouldReturn` original
-      -- A foundation copy with its own maintenance flag; the shared app is untouched.
-      since <- currentTimeMicros
-      maintenance <- newTVarIO $ Just $ Maintenance since Nothing
-      for_ [("PUT", body), ("DELETE", "")] \(method, payload) -> do
-        (status, response) <- routeRequest app {appMaintenance = maintenance} method (deckPath deckId "/overlay") (ownerToken : json) payload
-        (status, decode @(Map.Map Text Value) response >>= Map.lookup "maintenance") `shouldBe` (status503, Just (Bool True))
-        snapshot `shouldReturn` original
-      -- The same owner request is accepted once routed normally.
-      saved <- expectSaved connection deckId =<< route "PUT" "/overlay" (ownerToken : json) body
-      arkhamDeckOverlay saved `shouldBe` Just replacement
-      arkhamDeckOverlayAttachmentId saved `shouldSatisfy` maybe False (/= seeded)
-
-  for_ [False, True] \public ->
-    it ("keeps an actual overlay PUT's attachment id through a later provenance-free "
-      <> (if public then "public" else "linked") <> " sync") $
+    it ("saves the fetched list through " <> (if public then "public" else "linked") <> " sync") $
       withConnection harness \connection -> do
         now <- currentTimeMicros
-        let label = if public then "public-attachment-kept" else "linked-attachment-kept"
-            overlay = DeckOverlay Nothing mempty (Map.singleton "01008" 1) mempty
+        let label = if public then "public-sync-list" else "linked-sync-list"
             incoming = remote {deck = remote.deck {slots = Map.singleton "01016" 1}}
             initialClient = hoistArkhamDBClient liftIO $ transport {loadDeck = \_ _ -> pure $ Right remote}
             syncingClient = hoistArkhamDBClient liftIO $ transport {loadDeck = \_ _ -> pure $ Right incoming}
@@ -917,9 +748,6 @@ spec harness app = describe "ArkhamDB production PostgreSQL stores" do
         void $ seedAccount app connection now uid label encrypted
         Entity deckId _ <- either (fail . show) pure =<< runStoreActionsWith validatePlayableDecklist app connection
           (\store -> runExceptT $ importRemoteDeck store initialClient settings now uid "123" forbiddenPublic)
-        attached <- expectSaved connection deckId =<< overlayRoute app uid deckId (Just $ toStrict $ encode overlay)
-        attachment <- maybe (fail "Expected the PUT to assign an attachment id") pure $
-          arkhamDeckOverlayAttachmentId attached
         (expected, synced) <- if public
           then publicSyncRoute app connection uid deckId incoming.deck <&> \(deckUrl, saved) ->
             (toJSON incoming.deck {Decklist.url = Just deckUrl}, saved)
@@ -929,47 +757,15 @@ spec harness app = describe "ArkhamDB production PostgreSQL stores" do
             (toJSON $ remoteDecklist settings incoming,) . P.entityVal <$> either (fail . show) pure result
         persisted <- transaction connection (P.getJust deckId)
         toJSON (arkhamDeckList persisted) `shouldBe` expected
-        arkhamDeckOverlay persisted `shouldBe` Just overlay
-        arkhamDeckOverlayAttachmentId persisted `shouldBe` Just attachment
-        arkhamDeckOverlayAttachmentId synced `shouldBe` Just attachment
-
-  for_ [False, True] \public ->
-    it ("consumes incorporated overlay provenance through actual " <> (if public then "public" else "linked") <> " sync") $
-      withConnection harness \connection -> do
-        now <- currentTimeMicros
-        let label = if public then "public-provenance" else "linked-provenance"
-            overlay = DeckOverlay Nothing mempty (Map.singleton "01007" 1) mempty
-            attachment = UUID.fromWords 0 0 0 1
-            incoming = remote {deck = withExportedAttachment (Just attachment) (Just overlay) $
-              remote.deck {slots = Map.singleton "01007" 1, meta = Just "{\"ahn_push\":\"fixture-push\"}"}}
-            initialClient = hoistArkhamDBClient liftIO $ transport {loadDeck = \_ _ -> pure $ Right remote}
-            syncingClient = hoistArkhamDBClient liftIO $ transport {loadDeck = \_ _ -> pure $ Right incoming}
-        uid <- seedUser connection label
-        encrypted <- encryptedAccount settings now uid $ tokens now
-        void $ seedAccount app connection now uid label encrypted
-        Entity deckId _ <- either (fail . show) pure =<< runStoreActionsWith validatePlayableDecklist app connection
-          (\store -> runExceptT $ importRemoteDeck store initialClient settings now uid "123" forbiddenPublic)
-        transaction connection $ P.update deckId
-          [ArkhamDeckOverlay P.=. Just overlay, ArkhamDeckOverlayAttachmentId P.=. Just attachment]
-        saved <- if public
-          then snd <$> publicSyncRoute app connection uid deckId incoming.deck
-          else do
-            result <- runStoreActionsWith validatePlayableDecklist app connection \store ->
-              runExceptT $ syncRemoteDeck store syncingClient settings now uid deckId forbiddenPublic
-            P.entityVal <$> either (fail . show) pure result
-        persisted <- transaction connection (P.getJust deckId)
-        arkhamDeckOverlay persisted `shouldBe` Nothing
-        arkhamDeckOverlayAttachmentId persisted `shouldBe` Nothing
-        slots (arkhamDeckPlayList persisted) `shouldBe` Map.singleton "01007" 1
-        toJSON persisted `shouldBe` toJSON saved
+        toJSON persisted `shouldBe` toJSON synced
 
   it "refuses public deck sync through WAI without a token, for another user, without a url, or off-route" $
     withConnection harness \connection -> do
       owner <- seedUser connection "public-sync-route-owner"
       stranger <- seedUser connection "public-sync-route-stranger"
       let deck = ArkhamDeck owner (Just "http://127.0.0.1:9/decklist.json") "Roland Banks" "Public sync routes"
-            remote.deck Nothing Nothing Nothing
-          snapshot deckId = transaction connection (P.getJust deckId) <&> \d -> (toJSON d, arkhamDeckOverlayAttachmentId d)
+            remote.deck Nothing
+          snapshot deckId = transaction connection (toJSON <$> P.getJust deckId)
           errorBody message = Just $ object ["errorMsg" .= (message :: Text)]
       deckId <- transaction connection $ P.insert deck
       unlinked <- transaction connection $ P.insert deck {arkhamDeckUrl = Nothing}
@@ -991,21 +787,6 @@ spec harness app = describe "ArkhamDB production PostgreSQL stores" do
         "This deck was not imported from a url, so there is nothing to sync from. Point it at one first.")
       snapshot deckId `shouldReturn` original
       snapshot unlinked `shouldReturn` originalUnlinked
-
-  it "rejects overlay removal that would expose unsupported base cards without changing the saved deck" $
-    withConnection harness \connection -> do
-      uid <- seedUser connection "invalid-overlay-removal"
-      let hidden = DeckOverlay Nothing mempty mempty $ Map.singleton "unimplemented-card" 1
-          deck = ArkhamDeck uid Nothing "Roland Banks" "Hidden unsupported card"
-            (remote.deck {slots = Map.singleton "unimplemented-card" 1}) (Just hidden) Nothing Nothing
-      deckId <- transaction connection $ P.insert deck
-      -- The owner's DELETE through routing and JWT authentication; the
-      -- route answers with the deck validation errors, not a 500.
-      (status, body) <- overlayRoute app uid deckId Nothing
-      (status, decode @Value body) `shouldBe` (status400, Just $ toJSON
-        [object ["tag" .= ("UnimplementedCard" :: Text), "contents" .= ("cunimplemented-card" :: Text)]])
-      persisted <- transaction connection (P.getJust deckId)
-      toJSON persisted `shouldBe` toJSON deck
 
   for_ [False, True] \unlink ->
     for_ ["unstarted", "uncertain-ready", "creating", "created", "acknowledged"] \checkpoint ->
@@ -1384,14 +1165,6 @@ transport = ArkhamDBClient
 forbiddenPublic :: MonadIO m => ArkhamDeckId -> m (Entity ArkhamDeck)
 forbiddenPublic _ = liftIO $ fail "Unexpected public fallback"
 
--- The JWT-authenticated overlay PUT (with a JSON body) or DELETE request,
--- dispatched by the production WAI application rather than calling a handler.
-overlayRoute :: App -> UserId -> ArkhamDeckId -> Maybe ByteString -> IO (Status, LByteString)
-overlayRoute app uid deckId body = do
-  authorization <- authorizationFor app uid
-  routeRequest app (maybe "DELETE" (const "PUT") body) (deckPath deckId "/overlay")
-    (authorization : [("Content-Type", "application/json") | isJust body]) (maybe "" toLazy body)
-
 -- The JWT-authenticated public deck sync (POST /decks/<id>/sync) through the
 -- production WAI application. The deck's stored url is pointed at a loopback
 -- HTTP fixture serving the decklist, so the handler's real fetch (getDeckList
@@ -1422,8 +1195,6 @@ publicSyncRoute app connection uid deckId served = do
 proxyVariables :: [Text]
 proxyVariables = [c | base <- ["http_proxy", "https_proxy", "all_proxy"], c <- [base, T.toUpper base]]
 
--- A 200 response whose JSON is exactly the committed row (ToJSON omits the
--- private attachment id, so callers read that from the returned row).
 expectSaved :: SqlBackend -> ArkhamDeckId -> (Status, LByteString) -> IO ArkhamDeck
 expectSaved connection deckId (status, body) = do
   persisted <- transaction connection (P.getJust deckId)

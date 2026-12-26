@@ -210,7 +210,6 @@ spec = describe "deterministic replay checkpoint harness" do
           , (ContinueCampaign, CampaignStepAnswer CS.PrologueStep)
           , (ContinueCampaign, RetireInvestigatorAnswer firstInvestigator)
           , (ContinueCampaign, RejoinInvestigatorAnswer firstInvestigator)
-          , (ContinueCampaign, ApplyOverlayAnswer firstInvestigator Nothing)
           , (ContinueCampaign, JoinCampaignAnswer)
           ]
     for_ validCases \(prompt, answer) ->
@@ -225,7 +224,6 @@ spec = describe "deterministic replay checkpoint harness" do
       , CampaignStepAnswer CS.PrologueStep
       , RetireInvestigatorAnswer firstInvestigator
       , RejoinInvestigatorAnswer firstInvestigator
-      , ApplyOverlayAnswer firstInvestigator Nothing
       , JoinCampaignAnswer
       ]
       \answer ->
@@ -506,12 +504,6 @@ spec = describe "deterministic replay checkpoint harness" do
             [ "tag" Aeson..= ("RejoinInvestigatorAnswer" :: Text)
             , "investigatorId" Aeson..= ("01001" :: Text)
             ]
-        applyOverlayAnswer =
-          Aeson.object
-            [ "tag" Aeson..= ("ApplyOverlayAnswer" :: Text)
-            , "investigatorId" Aeson..= ("01001" :: Text)
-            , "overlay" Aeson..= Aeson.Null
-            ]
         joinAnswer =
           Aeson.object ["tag" Aeson..= ("JoinCampaignAnswer" :: Text)]
         step expected value =
@@ -527,7 +519,6 @@ spec = describe "deterministic replay checkpoint harness" do
         validOrderedPlan = withAnswers [step checkpoint orderedAnswer]
         validRetirePlan = withAnswers [step checkpoint retireAnswer]
         validRejoinPlan = withAnswers [step checkpoint rejoinAnswer]
-        validApplyOverlayPlan = withAnswers [step checkpoint applyOverlayAnswer]
         validJoinPlan = withAnswers [step checkpoint joinAnswer]
         addUnknown = mapRoot $ KeyMap.insert "ignoredTamper" Aeson.Null
         sourceUnknown =
@@ -569,8 +560,6 @@ spec = describe "deterministic replay checkpoint harness" do
           withAnswers [step checkpoint $ addUnknown retireAnswer]
         rejoinAnswerUnknown =
           withAnswers [step checkpoint $ addUnknown rejoinAnswer]
-        applyOverlayAnswerUnknown =
-          withAnswers [step checkpoint $ addUnknown applyOverlayAnswer]
         joinAnswerUnknown =
           withAnswers [step checkpoint $ addUnknown joinAnswer]
         standaloneSetting =
@@ -799,7 +788,6 @@ spec = describe "deterministic replay checkpoint harness" do
       , decodeReplayPlan $ encodeStrict validOrderedPlan
       , decodeReplayPlan $ encodeStrict validRetirePlan
       , decodeReplayPlan $ encodeStrict validRejoinPlan
-      , decodeReplayPlan $ encodeStrict validApplyOverlayPlan
       , decodeReplayPlan $ encodeStrict validJoinPlan
       , decodeReplayPlan $ encodeStrict validStandalonePlan
       , decodeReplayPlan $ encodeStrict validPartnerPlan
@@ -822,7 +810,6 @@ spec = describe "deterministic replay checkpoint harness" do
       , decodeReplayPlan $ encodeStrict orderedAnswerContentsUnknown
       , decodeReplayPlan $ encodeStrict retireAnswerUnknown
       , decodeReplayPlan $ encodeStrict rejoinAnswerUnknown
-      , decodeReplayPlan $ encodeStrict applyOverlayAnswerUnknown
       , decodeReplayPlan $ encodeStrict joinAnswerUnknown
       , decodeReplayPlan $ encodeStrict standaloneSettingUnknown
       , decodeReplayPlan $ encodeStrict standaloneEntryUnknown

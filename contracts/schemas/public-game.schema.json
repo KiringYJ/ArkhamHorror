@@ -412,7 +412,6 @@
         "settingsAbilitiesCannotReactToThemselves",
         "settingsAchievementsEnabled",
         "settingsAsIfRuling",
-        "settingsCustomRandomWeaknessPools",
         "settingsRolledUltimatumOrBoon",
         "settingsScreamedAllies",
         "settingsStrictAsIfAt",
@@ -431,29 +430,6 @@
             "chapter1",
             "chapter2"
           ]
-        },
-        "settingsCustomRandomWeaknessPools": {
-          "description": "Per-player custom random basic weakness pools, keyed by PlayerId: [enabled, card codes in the pool].",
-          "type": "object",
-          "propertyNames": {
-            "format": "uuid"
-          },
-          "additionalProperties": {
-            "type": "array",
-            "prefixItems": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
-              }
-            ],
-            "minItems": 2,
-            "maxItems": 2
-          }
         },
         "settingsRolledUltimatumOrBoon": {
           "type": [

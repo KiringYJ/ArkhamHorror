@@ -9,10 +9,7 @@ whole 'Arkham.Game.Game' -- every location, asset, enemy, treachery and card --
 and then reading nine small facts off the result. The column averages 97kB of
 JSON and runs to several hundred for a late campaign, the home page's list is
 unbounded, and every row pays the parse: a player with a hundred games waits for
-a hundred games to be built so the page can print a hundred titles. Worse,
-'FromJSON' 'Arkham.Game.Game' registers the game's custom cards as it goes, and
-that drops every compiled card for every game on the process, so merely drawing
-the list disturbs the games being played.
+a hundred games to be built so the page can print a hundred titles.
 
 So ask Postgres for the nine facts instead. The paths below restate the
 serialized shape of 'Arkham.Game.Game', 'CampaignAttrs' and 'ScenarioAttrs' --
@@ -42,8 +39,6 @@ import Api.Arkham.Types.Game (
  )
 import Arkham.CampaignStep (CampaignStep)
 import Arkham.Campaigns.TheDreamEaters.Meta qualified as TheDreamEaters
-import Arkham.Card.CardCode (CardCode)
-import Arkham.Card.CustomCard (CustomCard, registerCustomCards)
 import Arkham.ClassSymbol (ClassSymbol)
 import Arkham.Difficulty (Difficulty)
 import Arkham.Game.Outcome (
@@ -136,7 +131,6 @@ summarySql =
   \  'gameState', keys.top -> 'gameGameState', \
   \  'outcome', keys.top -> 'gameOutcome', \
   \  'lastResolution', keys.top -> 'gameLastResolution', \
-  \  'customCards', COALESCE(keys.top -> 'gameCustomCards', '{}'::jsonb), \
   \  'investigators', COALESCE((SELECT jsonb_object_agg(k, v -> 'class') \
   \                             FROM jsonb_each(keys.top #> '{gameEntities,investigators}') AS e(k, v)), '{}'::jsonb), \
   \  'campaign', CASE WHEN keys.top #> '{gameMode,This}' IS NULL THEN NULL ELSE jsonb_build_object( \
@@ -160,7 +154,7 @@ summarySql =
   \CROSS JOIN LATERAL ( \
   \  SELECT jsonb_object_agg(k, v) AS top \
   \  FROM jsonb_each(g.current_data) AS t(k, v) \
-  \  WHERE k IN ('gameMode', 'gameEntities', 'gameGameState', 'gameOutcome', 'gameLastResolution', 'gameCustomCards') \
+  \  WHERE k IN ('gameMode', 'gameEntities', 'gameGameState', 'gameOutcome', 'gameLastResolution') \
   \) AS keys "
 
 {- | Run the projection and turn each row into the entry the list returns.
@@ -208,7 +202,6 @@ data GameSummary = GameSummary
   , gameState :: GameState
   , outcome :: Maybe GameOutcome
   , lastResolution :: Maybe Ending
-  , customCards :: Map CardCode CustomCard
   , investigators :: Map InvestigatorId ClassSymbol
   , campaign :: Maybe CampaignSummary
   , scenario :: Maybe ScenarioSummary
@@ -229,14 +222,6 @@ summaryEntry :: MonadIO m => ArkhamGameId -> Value -> m GameDetailsEntry
 summaryEntry gameId row = case parseEither parseJSON row of
   Left err -> pure $ FailedGameDetails gameId (rowName row) (T.pack err)
   Right summary -> do
-    {- 'lookupInvestigator' resolves a custom investigator through the card
-    registry, so this game's own definitions have to be in it first. Paid only
-    for the rare campaign that sets anybody aside, because registering drops
-    every compiled card for every game on the process. -}
-    let otherIds = maybe [] (.otherInvestigators) summary.campaign
-    unless (null otherIds || Map.null summary.customCards)
-      $ liftIO
-      $ registerCustomCards summary.customCards
     -- 'lookupInvestigator' throws on a card code it cannot resolve, so force
     -- the encoding here rather than part-way through the handler's response.
     result <- liftIO $ try @_ @SomeException $ do

@@ -469,10 +469,7 @@ investigator f cardDef Stats {..} =
                 , investigatorName = cdName cardDef
                 , investigatorCardCode = cdCardCode cardDef
                 , investigatorArt = CardCodeExact $ cdCardCode cardDef
-                , -- A printed investigator always has exactly one, so only a def
-                  -- handed to the engine at runtime can be without. Neutral is
-                  -- what the card builder reads one of those as.
-                  investigatorClass =
+                , investigatorClass =
                     fromMaybe #neutral . headMay . setToList $ cdClassSymbols cardDef
                 , investigatorHealth = health
                 , investigatorSanity = sanity

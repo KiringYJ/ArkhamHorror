@@ -4,6 +4,7 @@ module Arkham.DecklistSpec (spec) where
 
 import TestImport
 
+import Api.Arkham.Deck (DeckError (..), toDeckErrors)
 import Arkham.ClassSymbol
 import Arkham.Customization
 import Arkham.Decklist
@@ -13,12 +14,40 @@ import Arkham.PlayerCard (randomWeakness)
 import Arkham.Projection (fieldMap)
 import Arkham.Taboo.Types
 import Arkham.Trait (Trait (Ally))
+import Data.Aeson qualified as Aeson
 import Data.IntMap.Strict qualified as IntMap
 import Data.Map.Strict qualified as Map
 import Data.Text qualified as T
 
 spec :: Spec
 spec = describe "loadDecklist" $ do
+  it "accepts printed and promo investigators" do
+    for_ ["01001", "98004"] \code -> do
+      let deck = noCardPoolDecklist {investigator_code = code, slots = mempty}
+      decklistInvestigatorError deck `shouldBe` Nothing
+      toDeckErrors deck `shouldBe` []
+
+  it "rejects an unknown investigator or alternate front before loading the deck" do
+    let unknown = noCardPoolDecklist {investigator_code = "unknown"}
+        unknownFront = noCardPoolDecklist {meta = Just "{\"alternate_front\":\"unknown\"}"}
+    for_ [unknown, unknownFront] \deck -> do
+      decklistInvestigatorError deck `shouldSatisfy` isJust
+      toDeckErrors (deck {slots = mempty}) `shouldBe` [UnimplementedCard "unknown"]
+
+  it "decodes an unnamed unknown investigator so validation can report its code" do
+    let raw = "{\"investigator_code\":\"unknown\",\"slots\":{}}"
+    deck <- either fail pure $ Aeson.eitherDecode @ArkhamDBDecklist raw
+    investigator_name deck `shouldBe` "unknown"
+    toDeckErrors deck `shouldBe` [UnimplementedCard "unknown"]
+
+  it "validates only side cards that the engine will load" do
+    let deck = noCardPoolDecklist {sideSlots = Map.fromList [("01001", 1), ("unknown", 1)]}
+    toDeckErrors deck `shouldBe` [UnimplementedCard "unknown"]
+    toDeckErrors (noCardPoolDecklist {meta = Just "{\"extra_deck\":\"unknown,unknown\"}"}) `shouldBe` [UnimplementedCard "unknown"]
+    toDeckErrors (deck {meta = Just "{\"extra_deck\":\"\"}"}) `shouldBe` []
+    toDeckErrors (deck {meta = Just "{\"extra_deck\":\"01001,05153\"}"}) `shouldBe` []
+    toDeckErrors (deck {meta = Just "{\"attachments_03264\":\"unknown\"}"}) `shouldBe` []
+
   it "parses a card-code customization choice as ChosenCard, not a homebrew trait" do
     parseMaybe parseCustomizations "" "4|2|60255"
       `shouldBe` Just (IntMap.fromList [(4, (2, [ChosenCard "Dreamer's Chronicle"]))])

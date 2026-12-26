@@ -306,7 +306,7 @@ record = mkLogEntry Record
 notice :: [LogPart] -> LogEntry
 notice = mkLogEntry Notice
 
--- | An error, or a custom card that did not do what it said.
+-- | An error reported by the game.
 problem :: [LogPart] -> LogEntry
 problem = mkLogEntry Problem
 

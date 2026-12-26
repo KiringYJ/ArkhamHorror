@@ -148,7 +148,7 @@ data LogKind
     Record
   | -- | "ignored", "cannot", "no effect" -- true but subordinate.
     Notice
-  | -- | An error, or a custom card that did not do what it said.
+  | -- | An error reported by the game.
     Problem
   | {- | Something a player typed. Not an engine event at all, which is exactly
     why it has its own kind: it is drawn as a quote, it is never terse, and

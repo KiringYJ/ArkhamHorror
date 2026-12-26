@@ -9,7 +9,6 @@ module Api.Handler.Arkham.Game.Debug (
   getApiV1ArkhamGameReplayAttestationR,
   getApiV1ArkhamGameOpenSeatsR,
   postApiV1ArkhamGameClaimSeatR,
-  getApiV1ArkhamGameCustomCardsR,
 
   -- * Exposed for regression tests
   makeReplayPlayerIdReplacement,
@@ -37,11 +36,8 @@ import Api.Arkham.Helpers
 import Api.Arkham.Types.Game (ClaimSeatPost (..))
 import Api.Arkham.Types.MultiplayerVariant
 import Api.Arkham.Viewer (RedactedGame (..), viewerForUser)
-import Api.Handler.Arkham.CustomCards (forRendering, setPayloadEtag, userCustomCards)
 import Api.Handler.Arkham.Games.Shared (broadcastEventChanged, withGameAccess)
 import Arkham.Card.CardCode
-import Arkham.Card.CardDef (cdCardCode)
-import Arkham.Card.CustomCard
 import Arkham.Classes.Entity (attr)
 import Arkham.Entities (entitiesInvestigators)
 import Arkham.Game
@@ -53,12 +49,10 @@ import Arkham.Replay.ServerBuildIdentity (serverBuildIdentity)
 import Codec.Compression.GZip qualified as GZip
 import Conduit
 import Control.Exception (SomeAsyncException, evaluate)
-import Data.Aeson qualified as Aeson
 import Data.Aeson.Key qualified as Key
 import Data.Aeson.KeyMap qualified as KeyMap
 import Data.Aeson.Patch qualified as Patch
 import Data.Aeson.Pointer qualified as Pointer
-import Data.Aeson.Types (parseMaybe)
 import Data.Data (Data, cast, gmapT)
 import Data.ByteString qualified as BS
 import Data.ByteString.Lazy qualified as BSL
@@ -759,46 +753,3 @@ postApiV1ArkhamGameClaimSeatR gameId = do
     void $ remapInvestigatorUUID gameId investigatorId newPlayerId
     pure $ join mReserved
   for_ mReservedEvent broadcastEventChanged
-
-
-{- | The debug-authored cards defined in this game.
-
-Served on its own rather than folded into the game payload: a custom card
-carries its art inline (a data URI for a dropped image), which has no business
-riding every websocket update.
-
-Read through @gameCustomCards@ rather than by loading the game. @current_data@
-decodes to a whole 'Arkham.Game.Game' -- every location, asset and card, 97kB of
-JSON and several times that for a late campaign -- and this wants one key of it,
-which Postgres can hand over on its own.
-
-Stripped to 'forRendering', because the script on a custom card is read by the
-engine out of the library and by the card builder out of its own request, and by
-nothing here. 'setPayloadEtag' then lets a reader that already has these cards
-be told so, which is what makes moving between pages free rather than another
-copy of the table's whole card set.
--}
-getApiV1ArkhamGameCustomCardsR :: ArkhamGameId -> Handler [CustomCard]
-getApiV1ArkhamGameCustomCardsR gameId = do
-  userId <- getRequestUserId
-  recorded <- runDB do
-    rows :: [Single Aeson.Value] <-
-      rawSql
-        "SELECT COALESCE(current_data -> 'gameCustomCards', '{}'::jsonb) FROM arkham_games WHERE id = ?"
-        [toPersistValue gameId]
-    case rows of
-      [] -> notFound
-      Single raw : _ -> pure $ fromMaybe mempty $ parseMaybe parseJSON raw
-  -- Your own library wins over the copy recorded on the game, so editing a card
-  -- shows through at the table without having to re-add it.
-  library <- userCustomCards userId
-  {- Re-keyed by each card's own code before being listed, because the library is
-  keyed by every code a card answers to -- its own and the arkham.build aliases
-  'userCustomCards' adds underneath -- and listing it as it stands would send an
-  aliased card once per alias. The reader derives the aliases again from the def
-  it is given, so they were never worth the bytes. -}
-  let
-    deduped = Map.fromList [(cdCardCode (customCardDef c), c) | c <- toList (library <> recorded)]
-    payload = map forRendering (toList deduped)
-  setPayloadEtag payload
-  pure payload

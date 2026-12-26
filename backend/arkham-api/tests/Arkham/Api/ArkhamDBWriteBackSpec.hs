@@ -3,7 +3,7 @@
 module Arkham.Api.ArkhamDBWriteBackSpec where
 
 import Api.Arkham.Helpers (GameApp (..), runGameApp)
-import Api.Arkham.Deck (toDeckErrors, validateDeckUpgrade)
+import Api.Arkham.Deck (validateDeckUpgrade)
 import Api.Arkham.ArkhamDBWriteBack qualified as PersistentWriteBack
 import Arkham.Campaign (lookupCampaign)
 import Arkham.Campaign.Types (campaignStep, campaignDecks, campaignStoryCards, campaignStore, campaignMeta)
@@ -29,24 +29,20 @@ import Arkham.Api.ArkhamDBSpec qualified as Linking
 import Arkham.ArkhamDB
 import Arkham.ArkhamDB qualified as ArkhamDB
 import Arkham.ArkhamDB.Campaign
-import Arkham.ArkhamDB.Overlay (campaignDeckIdentityKey, moveCampaignDeckIdentity, recordCampaignDeckAttachment, overlayAttachmentProvenance)
+import Arkham.ArkhamDB.Identity (campaignDeckIdentityKey, moveCampaignDeckIdentity)
 import Arkham.ArkhamDB.Service
 import Arkham.ArkhamDB.WriteBack
 import Arkham.CampaignStep (CampaignStep (..))
-import Arkham.Custom.Overlay (DeckOverlay (..), applyOverlay)
 import Arkham.Card (Card (..), toCardCode)
-import Arkham.Card.CustomCard (CustomCard (..), missingCustomCardDef, registerCustomCards)
-import Arkham.Card.CardType (CardType (AssetType))
 import Arkham.Card.EncounterCard (EncounterCard (..))
 import Arkham.Card.Id (unsafeMakeCardId)
 import Arkham.Card.PlayerCard (PlayerCard (..))
 import Arkham.Decklist qualified as Decklist
-import Arkham.Message (Message (..), InitDeckAttrs (..), ShuffleIn (..))
+import Arkham.Message (Message (..), ShuffleIn (..))
 import Arkham.Taboo.Types (TabooList (TabooList25))
 import Arkham.Target (Target (GameTarget))
 import Arkham.Source (Source (GameSource))
 import Data.Aeson
-import Data.Aeson.Key qualified as Key
 import Data.Aeson.KeyMap qualified as KM
 import Data.Aeson.Types (Pair)
 import Data.Map.Strict qualified as Map
@@ -62,7 +58,7 @@ import Entity.Arkham.ArkhamDBAccount
 import Entity.Arkham.Deck
 import Entity.Arkham.Game
 import Entity.Arkham.Step
-import Entity.Answer (deckChosenWithOverlay, deckChosenWithAttachment)
+import Entity.Answer (deckChosen)
 import Relude hiding (state)
 import Test.Hspec
 import System.Timeout (timeout)
@@ -110,14 +106,14 @@ newHarness = newHarnessWithKey pushKey
 newHarnessWithKey :: ArkhamDBPushId -> IO Harness
 newHarnessWithKey harnessPushKey = do
   (baseStore, linked) <- Linking.newStore
-  let store = baseStore {validateDeck = PersistentWriteBack.validateWriteBackDeck mempty}
+  let store = baseStore {validateDeck = PersistentWriteBack.validateWriteBackDeck}
   Linking.linkAccount store
   imported <- runExceptT $ importRemoteDeck store Linking.stubClient Linking.settings Linking.now Linking.userId "123" Linking.forbiddenPublic
   imported `shouldSatisfy` isRight
   modifyIORef' linked \s -> s {Linking.storedLinks = Map.adjust (\l -> l {arkhamDBDeckLinkWriteBack = True}) Linking.deckId s.storedLinks}
   generation <- store.findAccountGeneration Linking.userId >>= maybe (fail "Missing account") pure
   job <- newIORef $ ArkhamDBPush Linking.deckId Linking.userId generation "game/1/iid" "game/iid"
-    (encodePushDeck $ withExportedOverlay Nothing currentDeck) 5 "pending" "ready" Nothing Nothing Linking.remote.dateUpdate Linking.remote.deckVersion
+    (encodePushDeck currentDeck) 5 "pending" "ready" Nothing Nothing Linking.remote.dateUpdate Linking.remote.deckVersion
     Nothing Nothing Nothing "normal" Linking.now Linking.now "scenarioEnd"
   remotes <- newIORef $ Map.singleton "123" Linking.remote
   calls <- newIORef []
@@ -414,39 +410,8 @@ newCampaignMessages = do
         modifyIORef' gameRef \game -> game {Game.gameQuestion = mempty}
         queue <- newQueue $ messages <> [AskMap $ Map.singleton pid ContinueCampaign]
         runGameApp (GameApp gameRef queue gen (pure . const ()) Nothing) $
-          Game.runMessages "write-back-overlay-materialization" Game.noRunObservers
+          Game.runMessages "write-back-deck-loading" Game.noRunObservers
   pure (gameRef, pid, drain)
-
--- The same two-stage materialization as DeckAnswer: saved overlay first,
--- per-game overlay second, but only the saved attachment proves adoption.
-doubleOverlaySnapshot :: IO (ArkhamDeck, Decklist.ArkhamDBDecklist)
-doubleOverlaySnapshot = do
-  (gameRef, pid, drain) <- newCampaignMessages
-  let overlay = DeckOverlay (Just "01002") mempty mempty mempty
-      perGame = DeckOverlay (Just "01003") mempty mempty mempty
-      base = Linking.remote.deck {Decklist.slots = Map.singleton "01016" 1, Decklist.meta = Nothing}
-      saved = attachDeckOverlay UUID.nil overlay $
-        ArkhamDeck Linking.userId base.url "Deck" "Roland" base Nothing Nothing Nothing
-      chosen = applyOverlay perGame $ arkhamDeckPlayList saved
-  (arkhamDeckPlayList saved).investigator `shouldBe` "01002"
-  chosen.investigator `shouldBe` "01003"
-  initial <- readIORef gameRef
-  drain $ deckChosenWithAttachment initial pid (arkhamDeckOverlayAttachmentId saved) (arkhamDeckOverlay saved) chosen
-  game <- readIORef gameRef
-  Map.keys (gameInvestigators game) `shouldBe` ["01003"]
-  (deckIid, stableIid) <- maybe (fail "Missing double-overlay seat") pure $
-    campaignWriteBackSeatIdentity game "01003"
-  let attrs = maybe (error "Missing campaign") toAttrs $ modeCampaign game.gameMode
-      cards = maybe [] unDeck $ Map.lookup deckIid $ campaignDecks attrs
-      snapshot = campaignWriteBackSnapshot (campaignStore attrs) deckIid stableIid base cards [] [] Nothing Nothing
-  snapshot.investigator_code `shouldBe` "01003"
-  snapshot.investigator `shouldBe` "01003"
-  case exportedOverlay snapshot of
-    Just (Object proof) -> do
-      KM.lookup "attachmentId" proof `shouldBe` Just (toJSON UUID.nil)
-      KM.lookup "overlay" proof `shouldBe` Just (toJSON overlay)
-    _ -> expectationFailure "Missing saved attachment proof"
-  pure (saved, snapshot)
 
 applyDeckUpdates :: [Update ArkhamDeck] -> ArkhamDeck -> ArkhamDeck
 applyDeckUpdates updates deck = entityVal $ foldl' apply (Entity Linking.deckId deck) updates
@@ -456,159 +421,14 @@ applyDeckUpdates updates deck = entityVal $ foldl' apply (Entity Linking.deckId 
 
 spec :: Spec
 spec = describe "ArkhamDB campaign write-back" do
-  it "preserves the double-overlay materialized seat through Homunculus movement and save-as-new" do
-    h <- newHarness
-    (gameRef, pid, drain) <- newCampaignMessages
-    let overlay = DeckOverlay (Just "01002") mempty mempty mempty
-        perGame = DeckOverlay (Just "01003") mempty mempty mempty
-        base = Linking.remote.deck
-          {Decklist.slots = Map.fromList [("01016", 1), ("11068a", 1)], Decklist.meta = Nothing}
-        saved = attachDeckOverlay UUID.nil overlay $
-          ArkhamDeck Linking.userId base.url "Deck" "Roland" base Nothing Nothing Nothing
-        chosen = applyOverlay perGame $ arkhamDeckPlayList saved
-        capture game liveIid = do
-          (deckIid, stableIid) <- maybe (fail "Missing transformed double-overlay identity") pure $
-            campaignWriteBackSeatIdentity game liveIid
-          (deckIid, stableIid) `shouldBe` ("11068b", "01003")
-          let attrs = maybe (error "Missing campaign") toAttrs $ modeCampaign game.gameMode
-              cards = maybe [] unDeck $ Map.lookup deckIid $ campaignDecks attrs
-              snapshot = campaignWriteBackSnapshot (campaignStore attrs) deckIid stableIid base cards [] [] Nothing Nothing
-          case exportedOverlay snapshot of
-            Just (Object proof) -> do
-              KM.lookup "materializedInvestigator" proof `shouldBe` Just (toJSON stableIid)
-              KM.lookup "attachmentId" proof `shouldBe` Just (toJSON UUID.nil)
-              KM.lookup "overlay" proof `shouldBe` Just (toJSON overlay)
-            _ -> expectationFailure "Missing moved attachment proof"
-          snapshot.investigator_code `shouldBe` stableIid
-          capturedPushInvestigatorConsistent snapshot `shouldBe` True
-          key <- maybe (fail "Missing transformed campaign key") pure $
-            campaignWriteBackKey identityGameId game liveIid
-          key `shouldBe` UUID.toText UUID.nil <> "/01003"
-          campaignKeyContradictsPushInvestigator key snapshot `shouldBe` False
-          campaignAdmissionAllowed (Map.singleton identityGameId OrdinaryCampaignGame) [] key `shouldBe` True
-          pure (key, snapshot)
-    (arkhamDeckPlayList saved).investigator `shouldBe` "01002"
-    chosen.investigator `shouldBe` "01003"
-    initial <- readIORef gameRef
-    drain $ deckChosenWithAttachment initial pid (Just UUID.nil) (Just overlay) chosen
-    seated <- readIORef gameRef
-    Map.keys (gameInvestigators seated) `shouldBe` ["01003"]
-    let seatedStore = campaignStore . toAttrs <$> modeCampaign seated.gameMode
-        seatedProof = seatedStore >>= Map.lookup (campaignDeckOverlayKey "01003")
-    -- The real campaign runner moves both the stable identity and the whole
-    -- attachment proof, while the live investigator keeps its old id until reset.
-    drain [ReloadDecks, BecomeHomunculus "01003"]
-    transformed <- readIORef gameRef
-    let movedStore = campaignStore . toAttrs <$> modeCampaign transformed.gameMode
-    (movedStore >>= Map.lookup (campaignDeckOverlayKey "01003")) `shouldBe` Nothing
-    (movedStore >>= Map.lookup (campaignDeckOverlayKey "11068b")) `shouldBe` seatedProof
-    (movedStore >>= Map.lookup (campaignDeckIdentityKey "11068b")) `shouldBe` Just (toJSON ("01003" :: InvestigatorId))
-    (beforeKey, _) <- capture transformed "01003"
-    drain [ResetGame, ForTarget GameTarget ResetGame]
-    promoted <- readIORef gameRef
-    Map.keys (gameInvestigators promoted) `shouldBe` ["11068b"]
-    (key, snapshot) <- capture promoted "11068b"
-    key `shouldBe` beforeKey
-    modifyIORef' h.job \job -> job
-      {arkhamDBPushCampaignKey = key, arkhamDBPushPayload = encodePushDeck snapshot, arkhamDBPushMode = "new"}
-    h.run False
-    assertState h "succeeded"
-    arkhamDBPushError <$> readIORef h.job `shouldReturn` Nothing
-    filter (== "new") <$> readIORef h.calls `shouldReturn` ["new"]
-    filter (T.isPrefixOf "upgrade/") <$> readIORef h.calls `shouldReturn` []
-    target <- Map.lookup "125" <$> readIORef h.remotes >>= maybe (fail "Missing independent target") pure
-    target.deck.investigator `shouldBe` "01003"
-    target.deck.slots `shouldBe` snapshot.slots
-    fmap (.deck.investigator) . Map.lookup "123" <$> readIORef h.remotes `shouldReturn` Just "01001"
+  it "refuses legacy pushes containing private deck changes" do
+    let legacy = currentDeck {Decklist.meta = Just "{\"ahn_overlay\":{}}"}
+    markedDeck pushKey legacy `shouldSatisfy` isLeft
 
-  for_ ["sync", "import", "upgrade" :: Text] \adoption ->
-    for_ ["same", "replace", "delete-reattach" :: Text] \edit ->
-      for_ [False, True] \changedBase ->
-        it ("retains a new identical attachment across two actual campaign exports: " <> show (adoption, edit, changedBase)) do
-          firstHarness <- newHarness
-          (gameRef, pid, drain) <- newCampaignMessages
-          let overlay = DeckOverlay Nothing mempty (Map.singleton "01007" 1) mempty
-              base = Linking.remote.deck {Decklist.slots = Map.singleton "01006" 1, Decklist.meta = Nothing}
-              snapshot = do
-                game <- readIORef gameRef
-                let attrs = maybe (error "Missing campaign") toAttrs $ modeCampaign game.gameMode
-                    cards = maybe [] unDeck $ Map.lookup "01001" $ campaignDecks attrs
-                pure $ campaignWriteBackSnapshot (campaignStore attrs) "01001" "01001" base cards [] [] Nothing Nothing
-              adopt h target = do
-                if adoption == "upgrade" then do
-                  saved <- Map.lookup Linking.deckId . (.storedDecks) <$> readIORef h.linked >>= maybe (fail "Missing saved deck") pure
-                  remote <- Map.lookup target <$> readIORef h.remotes >>= maybe (fail "Missing remote") pure
-                  updates <- either (fail . show) pure $ savedDeckUpgradeUpdates validateDeckUpgrade Linking.now saved remote.deck
-                  let persisted = applyDeckUpdates updates saved
-                  modifyIORef' h.linked \state -> state {Linking.storedDecks = Map.insert Linking.deckId persisted state.storedDecks}
-                  pure persisted
-                else entityVal <$> (runExceptT (if adoption == "import"
-                  then importRemoteDeck h.store h.client Linking.settings Linking.now Linking.userId target Linking.forbiddenPublic
-                  else syncRemoteDeck h.store h.client Linking.settings Linking.now Linking.userId Linking.deckId Linking.forbiddenPublic)
-                    >>= either (fail . show) pure)
-          saved <- Map.lookup Linking.deckId . (.storedDecks) <$> readIORef firstHarness.linked >>= maybe (fail "Missing saved deck") pure
-          let attached = attachDeckOverlay UUID.nil overlay saved {arkhamDeckList = base}
-          modifyIORef' firstHarness.linked \state -> state {Linking.storedDecks = Map.insert Linking.deckId attached state.storedDecks}
-          initial <- readIORef gameRef
-          drain $ deckChosenWithAttachment initial pid (arkhamDeckOverlayAttachmentId attached) (arkhamDeckOverlay attached) $ arkhamDeckPlayList attached
-          snapshot >>= \deck -> modifyIORef' firstHarness.job \job -> job {arkhamDBPushPayload = encodePushDeck deck}
-          firstHarness.run False
-          consumed <- adopt firstHarness "124"
-          arkhamDeckOverlay consumed `shouldBe` Nothing
-          arkhamDeckOverlayAttachmentId consumed `shouldBe` Nothing
-          -- The exact attachment builder used by PUT rotates even identical
-          -- JSON. These are service/store transitions, not an SQL/HTTP harness.
-          let once = attachDeckOverlay (UUID.fromWords 0 0 0 1) overlay consumed
-              cleared = once {arkhamDeckOverlay = Nothing, arkhamDeckOverlayAttachmentId = Nothing}
-              edited = case edit of
-                "same" -> once
-                "replace" -> attachDeckOverlay (UUID.fromWords 0 0 0 2) overlay once
-                _ -> attachDeckOverlay (UUID.fromWords 0 0 0 2) overlay cleared
-              reattached = edited {arkhamDeckList = (arkhamDeckList edited)
-                {Decklist.slots = if changedBase then Map.singleton "01009" 1 else Decklist.slots $ arkhamDeckList edited}}
-          modifyIORef' firstHarness.linked \state -> state {Linking.storedDecks = Map.insert Linking.deckId reattached state.storedDecks}
-          -- A real incremental campaign edit retains the OLD materialization
-          -- proof. It must not consume this NEW attachment, even on equal JSON.
-          drain [GainXP "01001" GameSource 2]
-          secondHarness <- newHarnessWithKey $ ArkhamDBPushKey $ UUID.fromWords 0 0 0 246
-          readIORef firstHarness.linked >>= writeIORef secondHarness.linked
-          readIORef firstHarness.remotes >>= writeIORef secondHarness.remotes
-          readIORef firstHarness.baseline >>= writeIORef secondHarness.baseline
-          mapping <- Map.lookup Linking.deckId . (.storedLinks) <$> readIORef secondHarness.linked >>= maybe (fail "Missing link") pure
-          deck <- snapshot
-          modifyIORef' secondHarness.job \job -> job
-            { arkhamDBPushPayload = encodePushDeck deck, arkhamDBPushTotalXp = 7
-            , arkhamDBPushExpectedDateUpdate = arkhamDBDeckLinkLastSyncedDateUpdate mapping
-            , arkhamDBPushExpectedVersion = arkhamDBDeckLinkLastSyncedVersion mapping }
-          secondHarness.run False
-          assertState secondHarness "succeeded"
-          replicateM_ 2 do
-            adopted <- adopt secondHarness "125"
-            arkhamDeckOverlay adopted `shouldBe` Just overlay
-            arkhamDeckOverlayAttachmentId adopted `shouldBe` arkhamDeckOverlayAttachmentId reattached
-            Decklist.slots (arkhamDeckPlayList adopted) `shouldBe` Map.fromList [("01006", 1), ("01007", 2)]
-          filter (T.isPrefixOf "upgrade/") <$> readIORef firstHarness.calls `shouldReturn` ["upgrade/123/5"]
-          filter (T.isPrefixOf "upgrade/") <$> readIORef secondHarness.calls `shouldReturn` ["upgrade/124/2"]
-
-  it "keeps attachment identity private in canonical Deck JSON and refuses legacy value-only proof" do
-    h <- newHarness
-    saved <- Map.lookup Linking.deckId . (.storedDecks) <$> readIORef h.linked >>= maybe (fail "Missing saved deck") pure
-    let overlay = DeckOverlay Nothing mempty (Map.singleton "01007" 1) mempty
-        attached = attachDeckOverlay UUID.nil overlay saved
-        legacy = withExportedOverlay (Just overlay) currentDeck {Decklist.meta = Just "{\"ahn_push\":\"legacy\"}"}
-    case toJSON attached of
-      Object value -> KM.member "overlayAttachmentId" value `shouldBe` False
-      _ -> expectationFailure "Deck must be an object"
-    fmap arkhamDBErrorCode (either Just (const Nothing) $ adoptDecklist attached legacy) `shouldBe` Just "validationFailed"
-    let proven = withExportedAttachment (Just UUID.nil) (Just overlay) legacy
-        unidentified = attached {arkhamDeckOverlayAttachmentId = Nothing}
-        extended = withOverlayProvenance (Just $ object
-          ["attachmentId" .= UUID.nil, "overlay" .= overlay, "informational" .= True]) legacy
-    fmap arkhamDBErrorCode (either Just (const Nothing) $ adoptDecklist unidentified proven) `shouldBe` Just "validationFailed"
-    arkhamDeckOverlay <$> adoptDecklist attached extended `shouldBe` Right Nothing
-    arkhamDeckOverlayAttachmentId <$> adoptDecklist attached (arkhamDeckList attached) `shouldBe` Right (Just UUID.nil)
-    arkhamDeckOverlayAttachmentId (campaignCopyDeck attached Linking.remote) `shouldBe` Nothing
-    arkhamDeckOverlayAttachmentId (applyDeckUpdates (keepRemoteDeckUpdates Linking.remote) attached) `shouldBe` Nothing
+  it "drops empty legacy metadata when marking a deck" do
+    let legacy = currentDeck {Decklist.meta = Just "{\"ahn_overlay\":null}"}
+        plain = currentDeck {Decklist.meta = Just "{}"}
+    markedDeck pushKey legacy `shouldBe` markedDeck pushKey plain
 
   for_ ["versions", "ownership", "recovery", "keep", "failure" :: Text] \phase ->
     it ("renews a long " <> toString phase <> " traversal under each request lock without reclaiming or repeating XP") do
@@ -634,7 +454,7 @@ spec = describe "ArkhamDB campaign write-back" do
         -- An XP-only upgrade already has the desired cards; recovery can
         -- verify its marker and finish without guessing another save/credit.
         modifyIORef' h.job \job -> job
-          {arkhamDBPushPayload = encodePushDeck $ withExportedOverlay Nothing Linking.remote.deck}
+          {arkhamDBPushPayload = encodePushDeck Linking.remote.deck}
         runWith h h.client {upgradeDeck = \token source xp metadata -> do
           _ <- h.client.upgradeDeck token source xp metadata
           pure $ Left $ ArkhamDBRemoteError "lost reply"} False
@@ -705,7 +525,7 @@ spec = describe "ArkhamDB campaign write-back" do
   for_ ["normal", "overwrite", "new"] \mode ->
     it ("freezes current remote sideboard/extra_deck with the production checkpoint before creation: " <> toString mode) do
       h <- newHarness
-      let queued = withExportedOverlay Nothing currentDeck
+      let queued = currentDeck
             {Decklist.meta = Just "{\"alternate_front\":\"01001\",\"extra_deck\":\"01100\",\"campaign\":\"kept\"}"}
           side = Map.singleton "01009" 2
           source = sourceWithNotes {dateUpdate = Just "edited", deck = Linking.remote.deck
@@ -747,7 +567,6 @@ spec = describe "ArkhamDB campaign write-back" do
       KM.lookup "extra_deck" metadata `shouldBe` Just (String "01008")
       KM.lookup "campaign" metadata `shouldBe` Just (String "kept")
       KM.lookup "remote_only" metadata `shouldBe` Nothing
-      exportedOverlay pushed.deck `shouldBe` exportedOverlay queued
 
   for_ ["normal", "new"] \mode ->
     for_ ["description", "tags", "ignored", "problem" :: Text] \field ->
@@ -841,10 +660,10 @@ spec = describe "ArkhamDB campaign write-back" do
       { arkhamDBPushStatus = "pending", arkhamDBPushStage = "ready"
       , arkhamDBPushTargetId = Nothing, arkhamDBPushSourceId = Nothing
       , arkhamDBPushBoundary = "upgrade", arkhamDBPushEventKey = "game/2/iid"
-      , arkhamDBPushPayload = encodePushDeck $ withExportedOverlay Nothing currentDeck {Decklist.slots = slots} }
+      , arkhamDBPushPayload = encodePushDeck $ currentDeck {Decklist.slots = slots} }
     modifyIORef' h.remotes $ Map.adjust (\remote -> remote {dateUpdate = Just "edited",
       deck = remote.deck {Decklist.sideSlots = side, Decklist.meta = Just $ decodeUtf8 $ toStrict $ encode $ object
-        ["ahn_push" .= pushMarker pushKey, "ahn_overlay" .= Null, "extra_deck" .= String "01008"]}}) "124"
+        ["ahn_push" .= pushMarker pushKey, "extra_deck" .= String "01008"]}}) "124"
     synced <- runExceptT $ syncRemoteDeck h.store h.client Linking.settings Linking.now Linking.userId Linking.deckId Linking.forbiddenPublic
     synced `shouldSatisfy` isRight
     h.run False
@@ -947,9 +766,7 @@ spec = describe "ArkhamDB campaign write-back" do
     h <- newHarness
     (gameRef, pid, drain) <- newCampaignMessages
     baselines <- newIORef Map.empty
-    let overlay = DeckOverlay Nothing mempty (Map.singleton "01007" 1) mempty
-        base = Linking.remote.deck {Decklist.slots = Map.fromList [("01006", 1), ("11068a", 1)], Decklist.meta = Nothing}
-        play = arkhamDeckPlayList $ ArkhamDeck Linking.userId Nothing "Deck" "Roland" base (Just overlay) Nothing Nothing
+    let base = Linking.remote.deck {Decklist.slots = Map.fromList [("01006", 1), ("01007", 1), ("11068a", 1)], Decklist.meta = Nothing}
         story code n = PlayerCard $ MkPlayerCard (unsafeMakeCardId $ UUID.fromWords 0 0 0 n) Nothing code code mempty Nothing Nothing Nothing Nothing Nothing
         writes = h.writes
           { campaignXpBaseline = \key -> Map.findWithDefault 0 key <$> readIORef baselines
@@ -965,10 +782,9 @@ spec = describe "ArkhamDB campaign write-back" do
           let attrs = maybe (error "Missing campaign") toAttrs $ modeCampaign game.gameMode
               cards = maybe [] unDeck $ Map.lookup deckId $ campaignDecks attrs
               storyCards = Map.findWithDefault [] deckId $ campaignStoryCards attrs
-              snapshot = campaignWriteBackSnapshot (campaignStore attrs) deckId stableId base cards storyCards [] Nothing Nothing
+              snapshot = campaignWriteBackSnapshot stableId base cards storyCards [] Nothing Nothing
               investigator = fromMaybe (error "Missing live investigator") $ Map.lookup liveId $ gameInvestigators game
           key <- maybe (fail "Missing campaign key") pure $ campaignWriteBackKey identityGameId game liveId
-          exportedOverlay snapshot `shouldBe` Just (toJSON overlay)
           modifyIORef' h.job \job -> job
             { arkhamDBPushCampaignKey = key, arkhamDBPushPayload = encodePushDeck snapshot
             , arkhamDBPushTotalXp = investigatorXp $ toAttrs investigator
@@ -987,7 +803,7 @@ spec = describe "ArkhamDB campaign write-back" do
               Game.runMessages "homunculus-write-back-boundary" observers
           maybe (fail "Missing actual boundary") (pure . snd) captured
     initial <- readIORef gameRef
-    drain $ deckChosenWithOverlay initial pid (Just overlay) play
+    drain $ deckChosen initial pid base
     drain [ReloadDecks, GainXP "01001" GameSource 5]
     seated <- readIORef gameRef
     void $ submit seated "01001"
@@ -1040,7 +856,7 @@ spec = describe "ArkhamDB campaign write-back" do
           modifyIORef' h.job \job -> job
             { arkhamDBPushCampaignKey = key, arkhamDBPushTotalXp = xp, arkhamDBPushStatus = "pending"
             , arkhamDBPushStage = "ready", arkhamDBPushSourceId = Nothing, arkhamDBPushTargetId = Nothing
-            , arkhamDBPushPayload = encodePushDeck $ withExportedOverlay Nothing currentDeck
+            , arkhamDBPushPayload = encodePushDeck currentDeck
             }
           let writes = h.writes
                 { campaignXpBaseline = \k -> Map.findWithDefault 0 k <$> readIORef baselines
@@ -1411,102 +1227,37 @@ spec = describe "ArkhamDB campaign write-back" do
     state <- readIORef h.linked
     fmap arkhamDBDeckLinkRemoteDeckId (Map.lookup Linking.deckId state.storedLinks) `shouldBe` Just "126"
 
-  for_ [False, True] \changedOverlay ->
-    it ("adopts a pushed list through actual upgrade persistence without intervening sync: " <> show changedOverlay) do
-      h <- newHarness
-      (gameRef, pid, drain) <- newCampaignMessages
-      let exported = DeckOverlay Nothing mempty (Map.singleton "01007" 1) mempty
-          localOverlay = if changedOverlay then exported {overlayAdd = Map.singleton "01008" 1} else exported
-          base = Linking.remote.deck {Decklist.slots = Map.singleton "01006" 1, Decklist.meta = Nothing}
-          snapshot = withExportedAttachment (Just UUID.nil) (Just exported) base {Decklist.slots = Map.fromList [("01006", 1), ("01007", 1)]}
-      modifyIORef' h.linked \state -> state
-        {Linking.storedDecks = Map.adjust (\deck -> deck
-          { arkhamDeckList = base, arkhamDeckOverlay = Just localOverlay
-          , arkhamDeckOverlayAttachmentId = Just $ if changedOverlay then UUID.fromWords 0 0 0 1 else UUID.nil
-          }) Linking.deckId state.storedDecks}
-      modifyIORef' h.job \job -> job {arkhamDBPushPayload = encodePushDeck snapshot}
-      h.run False
-      remote <- Map.lookup "124" <$> readIORef h.remotes >>= maybe (fail "Missing pushed deck") pure
-      saved <- Map.lookup Linking.deckId . (.storedDecks) <$> readIORef h.linked >>= maybe (fail "Missing saved deck") pure
-      initial <- readIORef gameRef
-      drain $ deckChosenWithOverlay initial pid Nothing base
-      drain [UpgradeDecklist "01001" remote.deck]
-      -- This exact builder is used by the UPGRADE endpoint before any game or
-      -- saved-deck write, not a test-only overlay edit or intervening sync.
-      updates <- either (fail . show) pure $ savedDeckUpgradeUpdates validateDeckUpgrade Linking.now saved remote.deck
-      let adopted = applyDeckUpdates updates saved
-          expected = Map.fromList $ [("01006", 1), ("01007", 1)] <> [("01008", 1) | changedOverlay]
-      Decklist.slots (arkhamDeckPlayList adopted) `shouldBe` expected
-      arkhamDeckOverlay adopted `shouldBe` if changedOverlay then Just localOverlay else Nothing
-      -- Display and reuse of the saved play list must agree, including after
-      -- sync sees the already-copied push marker.
-      modifyIORef' h.linked \state -> state {Linking.storedDecks = Map.insert Linking.deckId adopted state.storedDecks}
-      replicateM_ 2 do
-        result <- runExceptT $ syncRemoteDeck h.store h.client Linking.settings Linking.now Linking.userId Linking.deckId Linking.forbiddenPublic
-        synced <- either (fail . show) (pure . entityVal) result
-        Decklist.slots (arkhamDeckPlayList synced) `shouldBe` expected
-      drain [LoadDecklist pid $ arkhamDeckPlayList adopted]
-      reused <- readIORef gameRef
-      let cards = modeCampaign reused.gameMode >>= Map.lookup "01001" . campaignDecks . toAttrs
-      fmap (Map.fromListWith (+) . map (\card -> (toCardCode card, 1 :: Int)) . unDeck) cards `shouldBe` Just expected
-
-  it "refuses ambiguous upgrade persistence before copying an unknown-provenance push marker" do
+  it "adopts a pushed list through actual upgrade persistence without intervening sync" do
     h <- newHarness
+    (gameRef, pid, drain) <- newCampaignMessages
+    let base = Linking.remote.deck {Decklist.slots = Map.singleton "01006" 1, Decklist.meta = Nothing}
+        snapshot = base {Decklist.slots = Map.fromList [("01006", 1), ("01007", 1)]}
+    modifyIORef' h.linked \state -> state
+      {Linking.storedDecks = Map.adjust (\deck -> deck
+        { arkhamDeckList = base
+        }) Linking.deckId state.storedDecks}
+    modifyIORef' h.job \job -> job {arkhamDBPushPayload = encodePushDeck snapshot}
+    h.run False
+    remote <- Map.lookup "124" <$> readIORef h.remotes >>= maybe (fail "Missing pushed deck") pure
     saved <- Map.lookup Linking.deckId . (.storedDecks) <$> readIORef h.linked >>= maybe (fail "Missing saved deck") pure
-    let overlay = DeckOverlay Nothing mempty (Map.singleton "01007" 1) mempty
-        incoming = currentDeck {Decklist.meta = Just "{\"ahn_push\":\"legacy\"}"}
-    case savedDeckUpgradeUpdates validateDeckUpgrade Linking.now saved {arkhamDeckOverlay = Just overlay} incoming of
-      Left err -> arkhamDBErrorCode err `shouldBe` "validationFailed"
-      Right _ -> expectationFailure "Ambiguous upgrade must not persist"
-
-  for_ ["unimplemented-card", "01007"] \target ->
-    it ("validates an overlay swap activated by the actual upgrade builder: " <> show target) do
-      h <- newHarness
-      saved <- Map.lookup Linking.deckId . (.storedDecks) <$> readIORef h.linked >>= maybe (fail "Missing saved deck") pure
-      let overlay = DeckOverlay Nothing (Map.singleton "01016" target) mempty mempty
-          locked = attachDeckOverlay UUID.nil overlay saved
-          incoming = Linking.remote.deck {Decklist.slots = Map.singleton "01016" 1}
-      toDeckErrors (arkhamDeckPlayList locked) `shouldBe` []
-      toDeckErrors incoming `shouldBe` []
-      case savedDeckUpgradeUpdates validateDeckUpgrade Linking.now locked incoming of
-        Left err -> do
-          target `shouldBe` "unimplemented-card"
-          arkhamDBErrorCode err `shouldBe` "validationFailed"
-        Right updates -> do
-          target `shouldBe` "01007"
-          let adopted = applyDeckUpdates updates locked
-          Decklist.slots (arkhamDeckPlayList adopted) `shouldBe` Map.singleton target 1
-          arkhamDeckOverlay adopted `shouldBe` Just overlay
-
-  it "validates after consuming a proven overlay rather than reapplying its unsupported swap" do
-    h <- newHarness
-    saved <- Map.lookup Linking.deckId . (.storedDecks) <$> readIORef h.linked >>= maybe (fail "Missing saved deck") pure
-    let overlay = DeckOverlay Nothing (Map.singleton "01016" "unimplemented-card") mempty mempty
-        locked = attachDeckOverlay UUID.nil overlay saved
-    incoming <- either (fail . show) pure $ markedDeck pushKey $ withExportedAttachment (Just UUID.nil) (Just overlay)
-      Linking.remote.deck {Decklist.slots = Map.singleton "01016" 1}
-    updates <- either (fail . show) pure $ savedDeckUpgradeUpdates validateDeckUpgrade Linking.now locked incoming
-    let adopted = applyDeckUpdates updates locked
-    arkhamDeckOverlay adopted `shouldBe` Nothing
-    arkhamDeckOverlayAttachmentId adopted `shouldBe` Nothing
-    Decklist.slots (arkhamDeckPlayList adopted) `shouldBe` Map.singleton "01016" 1
-
-  it "validates a retained owned custom overlay after restoring the owner's cold registry" do
-    h <- newHarness
-    saved <- Map.lookup Linking.deckId . (.storedDecks) <$> readIORef h.linked >>= maybe (fail "Missing saved deck") pure
-    let code = "*upgrade-owned-cold-registry"
-        cards = Map.singleton code $ CustomCard (missingCustomCardDef AssetType code) Nothing
-        overlay = DeckOverlay Nothing mempty (Map.singleton code 1) mempty
-        locked = attachDeckOverlay UUID.nil overlay saved
-        incoming = Linking.remote.deck
-    isLeft (savedDeckUpgradeUpdates validateDeckUpgrade Linking.now locked incoming) `shouldBe` True
-    -- registerUserCustomCards uses this same registration operation before
-    -- resolving the incoming list or validating the locked effective list.
-    registerCustomCards cards
-    updates <- either (fail . show) pure $ savedDeckUpgradeUpdates validateDeckUpgrade Linking.now locked incoming
-    let adopted = applyDeckUpdates updates locked
-    Map.lookup code (Decklist.slots $ arkhamDeckPlayList adopted) `shouldBe` Just 1
-    arkhamDeckOverlay adopted `shouldBe` Just overlay
+    initial <- readIORef gameRef
+    drain $ deckChosen initial pid base
+    drain [UpgradeDecklist "01001" remote.deck]
+    updates <- either (fail . show) pure $ savedDeckUpgradeUpdates validateDeckUpgrade Linking.now remote.deck
+    let adopted = applyDeckUpdates updates saved
+        expected = snapshot.slots
+    Decklist.slots (arkhamDeckList adopted) `shouldBe` expected
+    -- Display and reuse of the saved play list must agree, including after
+    -- sync sees the already-copied push marker.
+    modifyIORef' h.linked \state -> state {Linking.storedDecks = Map.insert Linking.deckId adopted state.storedDecks}
+    replicateM_ 2 do
+      result <- runExceptT $ syncRemoteDeck h.store h.client Linking.settings Linking.now Linking.userId Linking.deckId Linking.forbiddenPublic
+      synced <- either (fail . show) (pure . entityVal) result
+      Decklist.slots (arkhamDeckList synced) `shouldBe` expected
+    drain [LoadDecklist pid $ arkhamDeckList adopted]
+    reused <- readIORef gameRef
+    let cards = modeCampaign reused.gameMode >>= Map.lookup "01001" . campaignDecks . toAttrs
+    fmap (Map.fromListWith (+) . map (\card -> (toCardCode card, 1 :: Int)) . unDeck) cards `shouldBe` Just expected
 
   for_ [("single-step", 5), ("multi-step", 2)] \(kind, restoredStep) -> do
     for_ [False, True] \configured -> do
@@ -1843,16 +1594,12 @@ spec = describe "ArkhamDB campaign write-back" do
     map writeBackRetryDelay [0,1,2,3,4,10] `shouldBe` [30,60,120,240,300,300]
 
   for_ ["throttled", "failed", "conflict", "running", "disabled"] \blocked ->
-    it ("does not load the owner custom library for repeated " <> toString blocked <> " claims") do
+    it ("skips validation and remote calls for repeated " <> toString blocked <> " claims") do
       h <- newHarness
       loads <- newIORef ([] :: [Text])
       account <- h.store.findAccount Linking.userId >>= maybe (fail "Missing account") pure
       let attempted = account {arkhamDBAccountLastWriteBackAttemptAt = Just Linking.now}
-          store = h.store {validateDeck = PersistentWriteBack.validateWriteBackDeckFor
-            (\uid -> do
-              uid `shouldBe` Linking.userId
-              modifyIORef' loads (<> ["load"])
-              pure mempty) Linking.userId}
+          store = h.store {validateDeck = \_ -> liftIO $ modifyIORef' loads (<> ["validate"])}
           writes = h.writes {claimPush = \now retry uid deckId ->
             if blocked == "throttled" && not (writeBackAdmissionReady now attempted)
               then pure Nothing else h.writes.claimPush now retry uid deckId}
@@ -2107,7 +1854,7 @@ spec = describe "ArkhamDB campaign write-back" do
     readIORef h.calls `shouldReturn` ["load/123", "upgrade/123/5", "load/124", "save/124", "load/124"]
     pushed <- Map.lookup "124" <$> readIORef h.remotes
     let expected = either (const currentDeck) id $ markedDeck pushKey $
-          withExportedOverlay Nothing currentDeck {Decklist.sideSlots = Linking.remote.deck.sideSlots}
+          currentDeck {Decklist.sideSlots = Linking.remote.deck.sideSlots}
     fmap (samePushedDeck expected) pushed `shouldBe` Just True
     readIORef h.baseline `shouldReturn` 5
 
@@ -2272,38 +2019,6 @@ spec = describe "ArkhamDB campaign write-back" do
     state <- readIORef h.linked
     fmap arkhamDeckList (Map.lookup Linking.deckId state.storedDecks) `shouldBe` Just (remoteDecklist Linking.settings Linking.remote)
 
-  for_ [False, True] \owned ->
-    it ("validates keep-remote custom cards against the owner library, " <> if owned then "accepting owned cards" else "rejecting globally registered foreign cards") do
-      h <- newHarness
-      loads <- newIORef ([] :: [Text])
-      let code = if owned then "*write-back-owned-validation" else "*write-back-foreign-validation"
-          cards = Map.singleton code $ CustomCard (missingCustomCardDef AssetType code) Nothing
-          incoming = Linking.remote {deck = Linking.remote.deck
-            {Decklist.slots = Map.fromList [("01006", 1), (code, 1)]}, dateUpdate = Just "edited"}
-          store = h.store {validateDeck = PersistentWriteBack.validateWriteBackDeckFor
-            (\uid -> do
-              uid `shouldBe` Linking.userId
-              modifyIORef' loads (<> ["load"])
-              pure $ if owned then cards else mempty) Linking.userId}
-      unless owned $ registerCustomCards cards
-      writeIORef h.remotes $ Map.singleton "123" incoming
-      h.run False
-      h.writes.resolvePush Linking.now Linking.userId Linking.deckId "keep" `shouldReturn` True
-      runWriteBack store h.writes h.client Linking.settings Linking.now False Linking.userId Linking.deckId
-      readIORef loads `shouldReturn` ["load"]
-      assertState h $ if owned then "cancelled" else "failed"
-      assertNoPush h
-      state <- readIORef h.linked
-      if owned then do
-        fmap arkhamDeckList (Map.lookup Linking.deckId state.storedDecks)
-          `shouldBe` Just (remoteDecklist Linking.settings incoming)
-        readIORef h.baseline `shouldReturn` 5
-      else do
-        arkhamDBPushError <$> readIORef h.job `shouldReturn` Just "validationFailed"
-        fmap arkhamDeckList (Map.lookup Linking.deckId state.storedDecks)
-          `shouldBe` Just (remoteDecklist Linking.settings Linking.remote)
-        readIORef h.baseline `shouldReturn` 0
-
   for_ [False, True] \uncertain ->
     it ("preserves deck, link, queued work and " <> (if uncertain then "uncertain" else "created") <> " XP checkpoints when keep-remote validation fails") do
       (h, rows) <- newQueuedHarness
@@ -2343,189 +2058,11 @@ spec = describe "ArkhamDB campaign write-back" do
         `shouldReturn` filter (not . T.isPrefixOf "load/") beforeCalls
       h.writes.resolvePush Linking.now Linking.userId Linking.deckId "overwrite" `shouldReturn` False
 
-  it "keeps a materialized remote snapshot without applying its overlay twice" do
-    h <- newHarness
-    let overlay = DeckOverlay Nothing mempty (Map.singleton "01006" 1) mempty
-    modifyIORef' h.linked \state -> state
-      { Linking.storedDecks = Map.adjust (\deck -> deck {arkhamDeckOverlay = Just overlay}) Linking.deckId state.storedDecks }
-    h.run False
-    modifyIORef' h.job \job -> job {arkhamDBPushStatus = "conflict"}
-    _ <- h.writes.resolvePush Linking.now Linking.userId Linking.deckId "keep"
-    h.run False
-    saved <- Map.lookup Linking.deckId . (.storedDecks) <$> readIORef h.linked
-    fmap (Decklist.slots . arkhamDeckPlayList) saved `shouldBe` Just currentDeck.slots
-    fmap arkhamDeckOverlay saved `shouldBe` Just Nothing
-
-  for_ [False, True] \viaImport ->
-    for_ ["upgrade", "reload", "replace" :: Text] \replacement ->
-      it ("tracks actual seating then " <> toString replacement <> " before export and " <> if viaImport then "re-import" else "sync") do
-        h <- newHarness
-        (gameRef, pid, drain) <- newCampaignMessages
-        let overlay = DeckOverlay Nothing mempty (Map.singleton "01007" 1) mempty
-            base = Linking.remote.deck {Decklist.slots = Map.singleton "01006" 1, Decklist.meta = Nothing}
-            upgraded = base {Decklist.investigator_code = if replacement == "replace" then "01002" else "01001"}
-            nextIid = Decklist.decklistInvestigatorId upgraded
-        modifyIORef' h.linked \state -> state
-          { Linking.storedDecks = Map.adjust (attachDeckOverlay UUID.nil overlay . (\deck -> deck {arkhamDeckList = base})) Linking.deckId state.storedDecks }
-        saved <- Map.lookup Linking.deckId . (.storedDecks) <$> readIORef h.linked >>= maybe (fail "Missing saved deck") pure
-        initial <- readIORef gameRef
-        drain $ deckChosenWithAttachment initial pid (arkhamDeckOverlayAttachmentId saved) (arkhamDeckOverlay saved) $ arkhamDeckPlayList saved
-        seated <- readIORef gameRef
-        let seatedCampaign = maybe (error "Missing seated campaign") toAttrs $ modeCampaign seated.gameMode
-        Map.lookup (campaignDeckOverlayKey "01001") (campaignStore seatedCampaign) `shouldBe` Just (overlayAttachmentProvenance (Just UUID.nil) $ Just overlay)
-        map toCardCode (maybe [] unDeck $ Map.lookup "01001" $ campaignDecks seatedCampaign) `shouldContain` ["01007"]
-        -- Actual server replacement path, NOT a hand-built campaign snapshot.
-        -- The upgrade handler replaces this saved list but preserves its overlay.
-        drain [case replacement of
-          "upgrade" -> UpgradeDecklist "01001" upgraded
-          "reload" -> LoadDecklist pid upgraded
-          _ -> ReplaceInvestigator "01001" upgraded]
-        modifyIORef' h.linked \state -> state
-          { Linking.storedDecks = Map.adjust (\deck -> deck {arkhamDeckList = upgraded}) Linking.deckId state.storedDecks }
-        replaced <- readIORef gameRef
-        let attrs = maybe (error "Missing replaced campaign") toAttrs $ modeCampaign replaced.gameMode
-            cards = maybe [] unDeck $ Map.lookup nextIid $ campaignDecks attrs
-            snapshot = campaignWriteBackSnapshot (campaignStore attrs) nextIid nextIid upgraded cards [] [] Nothing Nothing
-        map toCardCode cards `shouldBe` ["01006"]
-        exportedOverlay snapshot `shouldBe` Just Null
-        when (replacement == "replace") $
-          Map.lookup (campaignDeckOverlayKey "01001") (campaignStore attrs) `shouldBe` Nothing
-        modifyIORef' h.job \job -> job {arkhamDBPushPayload = encodePushDeck snapshot}
-        -- This provenance control uses a matching remote investigator. The
-        -- mismatched-lineage regression separately asserts refusal.
-        modifyIORef' h.remotes $ Map.adjust (\remote -> remote
-          {deck = remote.deck {Decklist.investigator_code = nextIid}}) "123"
-        h.run False
-        assertState h "succeeded"
-        replicateM_ 2 do
-          result <- runExceptT (if viaImport
-            then importRemoteDeck h.store h.client Linking.settings Linking.now Linking.userId "124" Linking.forbiddenPublic
-            else syncRemoteDeck h.store h.client Linking.settings Linking.now Linking.userId Linking.deckId Linking.forbiddenPublic)
-            >>= either (fail . show) pure
-          arkhamDeckOverlay (entityVal result) `shouldBe` Just overlay
-          Decklist.slots (arkhamDeckPlayList $ entityVal result) `shouldBe` Map.fromList [("01006", 1), ("01007", 1)]
-
-  for_ ["normal", "overwrite"] \mode ->
-    it ("captures an overlay-replaced investigator and refuses the original remote lineage: " <> toString mode) do
-      h <- newHarness
-      (gameRef, pid, drain) <- newCampaignMessages
-      let overlay = DeckOverlay (Just "01002") mempty mempty mempty
-          base = Linking.remote.deck {Decklist.slots = Map.singleton "01016" 1, Decklist.meta = Nothing}
-          saved = attachDeckOverlay UUID.nil overlay $
-            ArkhamDeck Linking.userId Nothing "Deck" "Roland" base Nothing Nothing Nothing
-      initial <- readIORef gameRef
-      drain $ deckChosenWithAttachment initial pid (Just UUID.nil) (Just overlay) $ arkhamDeckPlayList saved
-      game <- readIORef gameRef
-      Map.keys (gameInvestigators game) `shouldBe` ["01002"]
-      (deckIid, stableIid) <- maybe (fail "Missing captured identity") pure $ campaignWriteBackSeatIdentity game "01002"
-      let attrs = maybe (error "Missing campaign") toAttrs $ modeCampaign game.gameMode
-          cards = maybe [] unDeck $ Map.lookup deckIid $ campaignDecks attrs
-          snapshot = campaignWriteBackSnapshot (campaignStore attrs) deckIid stableIid base cards [] [] Nothing Nothing
-      base.investigator_code `shouldBe` "01001"
-      snapshot.investigator_code `shouldBe` "01002"
-      modifyIORef' h.job \job -> job {arkhamDBPushPayload = encodePushDeck snapshot, arkhamDBPushMode = mode}
-      h.run False
-      assertState h "failed"
-      arkhamDBPushError <$> readIORef h.job `shouldReturn` Just "validationFailed"
-      assertNoPush h
-      h.writes.resolvePush Linking.now Linking.userId Linking.deckId "new" `shouldReturn` True
-      h.run False
-      assertState h "succeeded"
-      target <- Map.lookup "125" <$> readIORef h.remotes >>= maybe (fail "Missing independent target") pure
-      target.deck.investigator_code `shouldBe` "01002"
-      target.deck.slots `shouldBe` snapshot.slots
-      fmap (.deck.investigator_code) . Map.lookup "123" <$> readIORef h.remotes `shouldReturn` Just "01001"
-
-  for_ [False, True] \prepared ->
-    for_ ["new", "normal", "overwrite"] \mode ->
-      it ("saves the double-overlay seat independently without changing the source lineage: " <> show (prepared, mode)) do
-        h <- newHarness
-        (saved, snapshot) <- doubleOverlaySnapshot
-        let payload = if prepared then encodePreparedPushDeck snapshot Nothing else encodePushDeck snapshot
-            key = UUID.toText UUID.nil <> "/01003"
-        modifyIORef' h.job \job -> job
-          { arkhamDBPushCampaignKey = key, arkhamDBPushPayload = payload, arkhamDBPushMode = mode }
-        h.run False
-        when (mode /= "new") do
-          assertState h "failed"
-          arkhamDBPushError <$> readIORef h.job `shouldReturn` Just "validationFailed"
-          -- Admission must reach the remote identity check, not reject the
-          -- valid final seat merely because the saved overlay names Daisy.
-          readIORef h.calls `shouldReturn` ["load/123"]
-          assertNoPush h
-          h.writes.resolvePush Linking.now Linking.userId Linking.deckId "new" `shouldReturn` True
-          h.run False
-        assertState h "succeeded"
-        arkhamDBPushError <$> readIORef h.job `shouldReturn` Nothing
-        filter (== "new") <$> readIORef h.calls `shouldReturn` ["new"]
-        filter (T.isPrefixOf "upgrade/") <$> readIORef h.calls `shouldReturn` []
-        target <- Map.lookup "125" <$> readIORef h.remotes >>= maybe (fail "Missing independent target") pure
-        target.deck.investigator `shouldBe` "01003"
-        target.deck.slots `shouldBe` snapshot.slots
-        fmap (.deck.investigator) . Map.lookup "123" <$> readIORef h.remotes `shouldReturn` Just "01001"
-        -- The new identity evidence must not replace the saved attachment's
-        -- investigator with Skids or consume a later reattachment.
-        arkhamDeckOverlay <$> adoptDecklist saved target.deck `shouldBe` Right Nothing
-        let reattached = attachDeckOverlay (UUID.fromWords 0 0 0 1)
-              (DeckOverlay (Just "01002") mempty mempty mempty) saved
-        arkhamDeckOverlay <$> adoptDecklist reattached target.deck `shouldBe` Right (arkhamDeckOverlay reattached)
-
-  for_ [False, True] \prepared ->
-    it ("refuses a double-overlay payload that contradicts the captured final seat: " <> show prepared) do
-      h <- newHarness
-      (_, snapshot) <- doubleOverlaySnapshot
-      -- Even matching the saved Daisy proof and campaign key cannot override
-      -- the independently captured Skids seat.
-      let stale = snapshot {Decklist.investigator_code = "01002"}
-          payload = if prepared then encodePreparedPushDeck stale Nothing else encodePushDeck stale
-      modifyIORef' h.job \job -> job
-        { arkhamDBPushCampaignKey = UUID.toText UUID.nil <> "/01002"
-        , arkhamDBPushPayload = payload, arkhamDBPushMode = "new"
-        }
-      h.run False
-      assertState h "failed"
-      arkhamDBPushError <$> readIORef h.job `shouldReturn` Just "validationFailed"
-      arkhamDBPushPayload <$> readIORef h.job `shouldReturn` payload
-      readIORef h.calls `shouldReturn` []
-      readIORef h.baseline `shouldReturn` 0
-
-  for_ [Null, object []] \invalidSeat ->
-    it ("refuses malformed materialized identity rather than falling back to the saved overlay: " <> show invalidSeat) do
-      h <- newHarness
-      let overlay = DeckOverlay (Just "01002") mempty mempty mempty
-          proof = object ["attachmentId" .= UUID.nil, "overlay" .= overlay, "materializedInvestigator" .= invalidSeat]
-          stale = withOverlayProvenance (Just proof) currentDeck
-            {Decklist.investigator_code = "01002", Decklist.meta = Nothing}
-      modifyIORef' h.job \job -> job
-        { arkhamDBPushCampaignKey = UUID.toText UUID.nil <> "/01002"
-        , arkhamDBPushPayload = encodePushDeck stale, arkhamDBPushMode = "new"
-        }
-      h.run False
-      assertState h "failed"
-      arkhamDBPushError <$> readIORef h.job `shouldReturn` Just "validationFailed"
-      readIORef h.calls `shouldReturn` []
-      readIORef h.baseline `shouldReturn` 0
-
-  for_ [False, True] \prepared ->
-    for_ ["normal", "new"] \mode ->
-      it ("fences an old payload whose overlay proves its base investigator is stale: " <> show (prepared, mode)) do
-        h <- newHarness
-        let overlay = DeckOverlay (Just "01002") mempty mempty mempty
-            stale = withExportedAttachment (Just UUID.nil) (Just overlay) currentDeck {Decklist.meta = Nothing}
-            payload = if prepared then encodePreparedPushDeck stale Nothing else encodePushDeck stale
-        modifyIORef' h.job \job -> job {arkhamDBPushPayload = payload, arkhamDBPushMode = mode}
-        h.run False
-        assertState h "failed"
-        arkhamDBPushError <$> readIORef h.job `shouldReturn` Just "validationFailed"
-        arkhamDBPushPayload <$> readIORef h.job `shouldReturn` payload
-        readIORef h.calls `shouldReturn` []
-        readIORef h.baseline `shouldReturn` 0
-
   for_ [False, True] \partQualified ->
-    it ("fences an old base identity contradicted by its captured seat even without overlay proof, partQualified=" <> show partQualified) do
+    it ("fences an old base identity contradicted by its captured seat, partQualified=" <> show partQualified) do
       h <- newHarness
       let key = UUID.toText UUID.nil <> "/01002" <> if partQualified then "/dreamQuest" else ""
-          payload = encodePushDeck $ withoutExportedOverlay currentDeck
+          payload = encodePushDeck currentDeck
       modifyIORef' h.job \job -> job {arkhamDBPushCampaignKey = key, arkhamDBPushPayload = payload}
       h.run False
       assertState h "failed"
@@ -2552,12 +2089,12 @@ spec = describe "ArkhamDB campaign write-back" do
       filter (== "new") <$> readIORef h.calls `shouldReturn` ["new"]
       readIORef h.baseline `shouldReturn` 0
 
-  it "sends the original base code when saving an unoverlaid parallel front as new" do
+  it "sends the original base code when saving a parallel front as new" do
     h <- newHarness
     created <- newIORef ([] :: [Decklist.ArkhamDBDecklist])
     let stableIid = parallelDeck.investigator
         key = UUID.toText UUID.nil <> "/90024"
-        snapshot = campaignWriteBackSnapshot mempty stableIid stableIid parallelDeck [] [] [] Nothing Nothing
+        snapshot = campaignWriteBackSnapshot stableIid parallelDeck [] [] [] Nothing Nothing
         client = h.client {createDeck = \token deck -> do
           modifyIORef' created (<> [deck])
           h.client.createDeck token deck}
@@ -2578,34 +2115,19 @@ spec = describe "ArkhamDB campaign write-back" do
     KM.lookup "alternate_back" metadata `shouldBe` Just (String "90024")
     pushRemoteFields target `shouldBe` pushRemoteFields sourceWithNotes
 
-  it "drops both old alternate faces when the captured overlay investigator differs from the saved base" do
-    (gameRef, pid, drain) <- newCampaignMessages
-    let overlay = DeckOverlay (Just "01002") mempty mempty mempty
-        atSeating = parallelDeck {Decklist.meta = Just "{\"alternate_back\":\"90024\"}"}
-        saved = attachDeckOverlay UUID.nil overlay $
-          ArkhamDeck Linking.userId Nothing "Deck" "Roland" atSeating Nothing Nothing Nothing
-    initial <- readIORef gameRef
-    drain $ deckChosenWithAttachment initial pid (Just UUID.nil) (Just overlay) $ arkhamDeckPlayList saved
-    game <- readIORef gameRef
-    Map.keys (gameInvestigators game) `shouldBe` ["01002"]
-    (deckIid, stableIid) <- maybe (fail "Missing captured identity") pure $ campaignWriteBackSeatIdentity game "01002"
-    let attrs = maybe (error "Missing campaign") toAttrs $ modeCampaign game.gameMode
-        cards = maybe [] unDeck $ Map.lookup deckIid $ campaignDecks attrs
-        -- A later saved-base sync may add its parallel front too. Neither old
-        -- face belongs to the independently materialized overlay investigator.
-        snapshot = campaignWriteBackSnapshot (campaignStore attrs) deckIid stableIid parallelDeck cards [] [] Nothing Nothing
+  it "drops stale parallel faces when a campaign investigator is replaced" do
+    let snapshot = campaignWriteBackSnapshot "01002" parallelDeck [] [] [] Nothing Nothing
     snapshot.investigator_code `shouldBe` "01002"
     snapshot.investigator `shouldBe` "01002"
     metadata <- either (fail . show) pure $ pushDeckMetadata snapshot
     KM.lookup "alternate_front" metadata `shouldBe` Nothing
     KM.lookup "alternate_back" metadata `shouldBe` Nothing
     KM.lookup "campaign" metadata `shouldBe` Just (String "kept")
-    capturedPushInvestigatorConsistent snapshot `shouldBe` True
 
   for_ ["normal", "overwrite"] \mode ->
     it ("admits a base-plus-parallel-front payload to its matching remote lineage: " <> toString mode) do
       h <- newHarness
-      let queued = withExportedOverlay Nothing parallelDeck
+      let queued = parallelDeck
           key = UUID.toText UUID.nil <> "/90024"
       modifyIORef' h.remotes $ Map.insert "123" sourceWithNotes {deck = parallelDeck}
       modifyIORef' h.job \job -> job
@@ -2621,7 +2143,7 @@ spec = describe "ArkhamDB campaign write-back" do
 
   it "admits a valid parallel payload locally but refuses a different resolved remote investigator" do
     h <- newHarness
-    let queued = withExportedOverlay Nothing parallelDeck
+    let queued = parallelDeck
         key = UUID.toText UUID.nil <> "/90024"
     modifyIORef' h.job \job -> job {arkhamDBPushCampaignKey = key, arkhamDBPushPayload = encodePushDeck queued}
     h.run False
@@ -2637,22 +2159,18 @@ spec = describe "ArkhamDB campaign write-back" do
     it ("records actual alternate-front seating identity before export and " <> if viaImport then "re-import" else "sync") do
       h <- newHarness
       (gameRef, pid, drain) <- newCampaignMessages
-      let overlay = DeckOverlay Nothing mempty (Map.singleton "01007" 1) mempty
-          base = Linking.remote.deck
+      let base = Linking.remote.deck
             {Decklist.slots = Map.singleton "01006" 1, Decklist.meta = Just "{\"alternate_front\":\"01002\"}"}
       modifyIORef' h.linked \state -> state
-        { Linking.storedDecks = Map.adjust (attachDeckOverlay UUID.nil overlay . (\deck -> deck {arkhamDeckList = base})) Linking.deckId state.storedDecks }
+        { Linking.storedDecks = Map.adjust (\deck -> deck {arkhamDeckList = base}) Linking.deckId state.storedDecks }
       saved <- Map.lookup Linking.deckId . (.storedDecks) <$> readIORef h.linked >>= maybe (fail "Missing saved deck") pure
       initial <- readIORef gameRef
-      drain $ deckChosenWithAttachment initial pid (arkhamDeckOverlayAttachmentId saved) (arkhamDeckOverlay saved) $ arkhamDeckPlayList saved
+      drain $ deckChosen initial pid $ arkhamDeckList saved
       seated <- readIORef gameRef
       Map.keys (gameInvestigators seated) `shouldBe` ["01002"]
       let attrs = maybe (error "Missing seated campaign") toAttrs $ modeCampaign seated.gameMode
           cards = maybe [] unDeck $ Map.lookup "01002" $ campaignDecks attrs
-          snapshot = campaignWriteBackSnapshot (campaignStore attrs) "01002" "01002" base cards [] [] Nothing Nothing
-      Map.lookup (campaignDeckOverlayKey "01001") (campaignStore attrs) `shouldBe` Nothing
-      Map.lookup (campaignDeckOverlayKey "01002") (campaignStore attrs) `shouldBe` Just (overlayAttachmentProvenance (Just UUID.nil) $ Just overlay)
-      exportedOverlay snapshot `shouldBe` Just (overlayAttachmentProvenance (Just UUID.nil) $ Just overlay)
+          snapshot = campaignWriteBackSnapshot "01002" base cards [] [] Nothing Nothing
       snapshot.investigator_code `shouldBe` "01001"
       snapshot.investigator `shouldBe` "01002"
       -- A base code with this same alternate front is the same investigator,
@@ -2666,98 +2184,7 @@ spec = describe "ArkhamDB campaign write-back" do
           then importRemoteDeck h.store h.client Linking.settings Linking.now Linking.userId "124" Linking.forbiddenPublic
           else syncRemoteDeck h.store h.client Linking.settings Linking.now Linking.userId Linking.deckId Linking.forbiddenPublic)
           >>= either (fail . show) pure
-        arkhamDeckOverlay (entityVal result) `shouldBe` Nothing
-        Decklist.slots (arkhamDeckPlayList $ entityVal result) `shouldBe` Map.fromList [("01006", 1), ("01007", 1)]
-
-  for_ [False, True] \initialize ->
-    it ("invalidates seated proof on an unproven raw " <> if initialize then "initialization" else "upgrade") do
-      (gameRef, pid, drain) <- newCampaignMessages
-      initial <- readIORef gameRef
-      let overlay = DeckOverlay Nothing mempty (Map.singleton "01007" 1) mempty
-          base = Linking.remote.deck {Decklist.slots = Map.singleton "01006" 1, Decklist.meta = Nothing}
-      drain $ deckChosenWithOverlay initial pid (Just overlay) $ arkhamDeckPlayList $
-        ArkhamDeck Linking.userId Nothing "Deck" "Roland" base (Just overlay) Nothing Nothing
-      seated <- readIORef gameRef
-      let attrs = maybe (error "Missing campaign") toAttrs $ modeCampaign seated.gameMode
-          deck = fromMaybe (error "Missing seated deck") $ Map.lookup "01001" $ campaignDecks attrs
-      drain [if initialize
-        then InitDeck $ InitDeckAttrs "01001" Nothing Nothing deck
-        else UpgradeDeck "01001" Nothing deck]
-      replaced <- readIORef gameRef
-      let store = campaignStore . toAttrs <$> modeCampaign replaced.gameMode
-      (store >>= Map.lookup (campaignDeckOverlayKey "01001")) `shouldBe` Nothing
-
-  for_ [False, True] \viaImport ->
-    for_ [False, True] \hadOverlay ->
-      it ("uses seated overlay provenance when the saved overlay changes before enqueue: " <> show (viaImport, hadOverlay)) do
-        h <- newHarness
-        let seated = DeckOverlay Nothing mempty (Map.singleton "01007" 1) mempty
-            replacement = DeckOverlay Nothing mempty (Map.singleton "01008" 1) mempty
-            provenance = recordCampaignDeckAttachment "01001" (Just UUID.nil) $ if hadOverlay then Just seated else Nothing
-            store = case provenance of
-              SetGlobal _ key value -> Map.singleton (Key.toText key) value
-              _ -> error "Expected campaign provenance"
-            card n code = MkPlayerCard (unsafeMakeCardId $ UUID.fromWords 0 0 0 n) Nothing code code mempty Nothing Nothing Nothing Nothing Nothing
-            campaignCards = card 1 "01006" : [card 2 "01007" | hadOverlay]
-        -- The saved row changes AFTER deck seating, but BEFORE the production
-        -- snapshot builder runs. Its current overlay was never materialized.
-        modifyIORef' h.linked \state -> state
-          { Linking.storedDecks = Map.adjust (attachDeckOverlay (UUID.fromWords 0 0 0 1) replacement) Linking.deckId state.storedDecks }
-        saved <- Map.lookup Linking.deckId . (.storedDecks) <$> readIORef h.linked >>= maybe (fail "Missing saved deck") pure
-        let snapshot = campaignWriteBackSnapshot store "01001" "01001" (arkhamDeckList saved) campaignCards [] [] Nothing Nothing
-        exportedOverlay snapshot `shouldBe` Just (overlayAttachmentProvenance (Just UUID.nil) $ if hadOverlay then Just seated else Nothing)
-        modifyIORef' h.job \job -> job {arkhamDBPushPayload = encodePushDeck snapshot}
-        h.run False
-        assertState h "succeeded"
-        replicateM_ 2 do
-          result <- runExceptT (if viaImport
-            then importRemoteDeck h.store h.client Linking.settings Linking.now Linking.userId "124" Linking.forbiddenPublic
-            else syncRemoteDeck h.store h.client Linking.settings Linking.now Linking.userId Linking.deckId Linking.forbiddenPublic)
-            >>= either (fail . show) pure
-          arkhamDeckOverlay (entityVal result) `shouldBe` Just replacement
-          Decklist.slots (arkhamDeckPlayList $ entityVal result) `shouldBe`
-            Map.fromList ([("01006", 1), ("01008", 1)] <> [("01007", 1) | hadOverlay])
-
-  for_ [False, True] \viaImport ->
-    it ("refuses ambiguous legacy overlay adoption without clearing or applying it twice: " <> show viaImport) do
-      h <- newHarness
-      let overlay = DeckOverlay Nothing mempty (Map.singleton "01006" 1) mempty
-          card n = MkPlayerCard (unsafeMakeCardId $ UUID.fromWords 0 0 0 n) Nothing "01006" "01006" mempty Nothing Nothing Nothing Nothing Nothing
-          -- A legacy campaign has no seating provenance. Even an inherited
-          -- metadata claim on the current saved list is not trusted.
-          snapshot = campaignWriteBackSnapshot mempty "01001" "01001" (withExportedOverlay (Just overlay) currentDeck) [card 1, card 2] [] [] Nothing Nothing
-      exportedOverlay snapshot `shouldBe` Nothing
-      modifyIORef' h.linked \state -> state
-        { Linking.storedDecks = Map.adjust (attachDeckOverlay UUID.nil overlay) Linking.deckId state.storedDecks }
-      beforeSync <- Map.lookup Linking.deckId . (.storedDecks) <$> readIORef h.linked
-      modifyIORef' h.job \job -> job {arkhamDBPushPayload = encodePushDeck snapshot}
-      h.run False
-      assertState h "succeeded"
-      result <- runExceptT (if viaImport
-        then importRemoteDeck h.store h.client Linking.settings Linking.now Linking.userId "124" Linking.forbiddenPublic
-        else syncRemoteDeck h.store h.client Linking.settings Linking.now Linking.userId Linking.deckId Linking.forbiddenPublic)
-      fmap arkhamDBErrorCode (either Just (const Nothing) result) `shouldBe` Just "validationFailed"
-      afterSync <- Map.lookup Linking.deckId . (.storedDecks) <$> readIORef h.linked
-      fmap (toJSON . arkhamDeckPlayList) afterSync `shouldBe` fmap (toJSON . arkhamDeckPlayList) beforeSync
-      fmap arkhamDeckOverlay afterSync `shouldBe` Just (Just overlay)
-
-  for_ [False, True] \viaImport ->
-    for_ [False, True] \replacement ->
-      it ("preserves unexported overlays before first adoption: " <> show (viaImport, replacement)) do
-        h <- newHarness
-        let exported = DeckOverlay Nothing mempty (Map.singleton "01006" 1) mempty
-            current = DeckOverlay Nothing mempty (Map.singleton "01007" 2) mempty
-        when replacement $ modifyIORef' h.job \job -> job
-          {arkhamDBPushPayload = encodePushDeck $ withExportedAttachment (Just UUID.nil) (Just exported) currentDeck}
-        h.run False
-        modifyIORef' h.linked \state -> state
-          { Linking.storedDecks = Map.adjust (attachDeckOverlay (UUID.fromWords 0 0 0 1) current) Linking.deckId state.storedDecks }
-        replicateM_ 2 do
-          result <- runExceptT (if viaImport
-            then importRemoteDeck h.store h.client Linking.settings Linking.now Linking.userId "124" Linking.forbiddenPublic
-            else syncRemoteDeck h.store h.client Linking.settings Linking.now Linking.userId Linking.deckId Linking.forbiddenPublic)
-            >>= either (fail . show) pure
-          arkhamDeckOverlay (entityVal result) `shouldBe` Just current
+        Decklist.slots (arkhamDeckList $ entityVal result) `shouldBe` base.slots
 
   for_ ["normal", "overwrite"] \mode ->
     it ("rejects a directly imported descendant owned by another campaign: " <> toString mode) do
@@ -2816,26 +2243,6 @@ spec = describe "ArkhamDB campaign write-back" do
       calls <- readIORef h.calls
       length calls `shouldSatisfy` (<= 101)
 
-  for_ [False, True] \viaImport ->
-    it ("preserves overlays attached after adopting a push through " <> if viaImport then "repeat-import sync" else "sync") do
-      h <- newHarness
-      h.run False
-      assertState h "succeeded"
-      let sync = runExceptT (if viaImport
-            then importRemoteDeck h.store h.client Linking.settings Linking.now Linking.userId "124" Linking.forbiddenPublic
-            else syncRemoteDeck h.store h.client Linking.settings Linking.now Linking.userId Linking.deckId Linking.forbiddenPublic)
-            >>= either (fail . show) pure
-          overlay = DeckOverlay Nothing mempty (Map.singleton "01006" 1) mempty
-      _ <- sync
-      modifyIORef' h.linked \state -> state
-        { Linking.storedDecks = Map.adjust (\deck -> deck {arkhamDeckOverlay = Just overlay}) Linking.deckId state.storedDecks }
-      replicateM_ 2 do
-        result <- sync
-        arkhamDeckOverlay (entityVal result) `shouldBe` Just overlay
-        Map.lookup "01006" (Decklist.slots $ arkhamDeckPlayList $ entityVal result) `shouldBe` Just 2
-        saved <- Map.lookup Linking.deckId . (.storedDecks) <$> readIORef h.linked >>= maybe (fail "Missing saved deck") pure
-        arkhamDeckOverlay saved `shouldBe` Just overlay
-
   it "rejects ancestor re-import overwrite into another campaign's resolved source lineage" do
     h <- newHarness
     -- A remains linked at 124, but the lineage continues to 125. Leave the harness's next local id available
@@ -2869,22 +2276,13 @@ spec = describe "ArkhamDB campaign write-back" do
 
   for_ [False, True] \viaImport ->
     for_ [False, True] \materialized ->
-      it ((if materialized then "adopts a materialized campaign result" else "retains the overlay for an unmaterialized remote deck") <>
+      it ((if materialized then "adopts a campaign result" else "adopts the remote deck") <>
           " through ordinary linked " <> if viaImport then "repeat-import sync" else "sync") do
         h <- newHarness
-        let overlay = DeckOverlay Nothing mempty (Map.singleton "01006" 1) mempty
-        modifyIORef' h.linked \state -> state
-          { Linking.storedDecks = Map.adjust (attachDeckOverlay UUID.nil overlay) Linking.deckId state.storedDecks }
-        -- The normal export includes the overlay in its campaign slots, and
-        -- leaves the saved local list/overlay untouched until linked sync.
         when materialized do
-          let provenance = recordCampaignDeckAttachment "01001" (Just UUID.nil) $ Just overlay
-              store = case provenance of
-                SetGlobal _ key value -> Map.singleton (Key.toText key) value
-                _ -> error "Expected campaign provenance"
-              card n code = MkPlayerCard (unsafeMakeCardId $ UUID.fromWords 0 0 0 n) Nothing code code mempty Nothing Nothing Nothing Nothing Nothing
+          let card n code = MkPlayerCard (unsafeMakeCardId $ UUID.fromWords 0 0 0 n) Nothing code code mempty Nothing Nothing Nothing Nothing Nothing
               cards = [card 1 "01006", card 2 "01100", card 3 "01007"]
-              snapshot = campaignWriteBackSnapshot store "01001" "01001" currentDeck cards [] [] Nothing Nothing
+              snapshot = campaignWriteBackSnapshot "01001" currentDeck cards [] [] Nothing Nothing
           modifyIORef' h.job \job -> job
             {arkhamDBPushPayload = encodePushDeck snapshot}
           h.run False
@@ -2894,16 +2292,13 @@ spec = describe "ArkhamDB campaign write-back" do
           then importRemoteDeck h.store h.client Linking.settings Linking.now Linking.userId target Linking.forbiddenPublic
           else syncRemoteDeck h.store h.client Linking.settings Linking.now Linking.userId Linking.deckId Linking.forbiddenPublic)
           >>= either (fail . show) pure
-        let expectedSlots = if materialized then currentDeck.slots else Map.singleton "01006" 1
-            expectedOverlay = if materialized then Nothing else Just overlay
-        -- The response and SQL assignment list must agree, not just the list.
-        Decklist.slots (arkhamDeckPlayList $ entityVal result) `shouldBe` expectedSlots
-        arkhamDeckOverlay (entityVal result) `shouldBe` expectedOverlay
+        let expectedSlots = if materialized then currentDeck.slots else Linking.remote.deck.slots
+        -- Compare the response, persisted row, and a second sync.
+        Decklist.slots (arkhamDeckList $ entityVal result) `shouldBe` expectedSlots
         saved <- Map.lookup Linking.deckId . (.storedDecks) <$> readIORef h.linked >>= maybe (fail "Missing saved deck") pure
-        Decklist.slots (arkhamDeckPlayList saved) `shouldBe` expectedSlots
-        arkhamDeckOverlay saved `shouldBe` expectedOverlay
+        Decklist.slots (arkhamDeckList saved) `shouldBe` expectedSlots
         again <- runExceptT $ syncRemoteDeck h.store h.client Linking.settings Linking.now Linking.userId Linking.deckId Linking.forbiddenPublic
-        fmap (arkhamDeckOverlay . entityVal) again `shouldBe` Right expectedOverlay
+        fmap (Decklist.slots . arkhamDeckList . entityVal) again `shouldBe` Right expectedSlots
 
   for_ ["keep" :: String, "finish", "copy"] \completion ->
     it ("records a target-link conflict atomically on " <> toString completion <> " completion") do
@@ -3052,10 +2447,8 @@ spec = describe "ArkhamDB campaign write-back" do
 
   it "blocks a second campaign and save-as-new clones only its local association" do
     h <- newHarness
-    let overlay = DeckOverlay Nothing mempty (Map.singleton "01006" 1) mempty
     modifyIORef' h.linked \state -> state
       { Linking.storedLinks = Map.adjust (\link -> link {arkhamDBDeckLinkCampaignKey = Just "first-campaign/iid"}) Linking.deckId state.storedLinks
-      , Linking.storedDecks = Map.adjust (\deck -> deck {arkhamDeckOverlay = Just overlay}) Linking.deckId state.storedDecks
       }
     h.run False
     assertState h "conflict"
@@ -3072,9 +2465,6 @@ spec = describe "ArkhamDB campaign write-back" do
     let copyId = ArkhamDeckKey $ UUID.fromWords 0 0 0 246
         copy = Map.lookup copyId state.storedDecks
         canonicalUrl = Just $ publicDeckUrl Linking.settings "125"
-    fmap (Decklist.slots . arkhamDeckPlayList) copy `shouldBe` Just currentDeck.slots
-    fmap arkhamDeckOverlay copy `shouldBe` Just Nothing
-    fmap arkhamDeckOverlay (Map.lookup Linking.deckId state.storedDecks) `shouldBe` Just (Just overlay)
     fmap arkhamDeckUrl copy `shouldBe` Just canonicalUrl
     fmap (Decklist.url . arkhamDeckList) copy `shouldBe` Just canonicalUrl
 

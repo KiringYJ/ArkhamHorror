@@ -21,8 +21,6 @@ module Api.Handler.Arkham.BuildConnection (
   disconnectArkhamBuild,
 ) where
 
-import Api.Handler.Arkham.CustomCards (registerUserCustomCards)
-import Api.Handler.Arkham.Decks (normalizeArkhamBuildDeckCodes)
 import Arkham.Card.CardCode (CardCode (..))
 import Arkham.Decklist.Type (ArkhamDBDecklist (..))
 import Arkham.Id (InvestigatorId (..))
@@ -313,9 +311,6 @@ getApiV1ArkhamBuildDecksR :: Handler Value
 getApiV1ArkhamBuildDecksR = do
   userId <- getRequestUserId
   cfg <- requireArkhamBuildConfig
-  -- A deck may name custom cards, which only resolve once this user's library is
-  -- registered.
-  registerUserCustomCards userId
   token <- arkhamBuildAccessToken cfg userId >>= either sendFailure pure
 
   manifest <- AB.fetchDeckManifest cfg token Nothing >>= either sendFailure pure
@@ -367,7 +362,7 @@ chainTips fetched = filter (not . superseded) fetched
     _ -> Nothing
 
 deckJson :: AB.ManifestEntry -> Value -> Maybe Value
-deckJson entry raw = case fromJSON (normalizeArkhamBuildDeckCodes raw) of
+deckJson entry raw = case fromJSON raw of
   Error _ -> Nothing
   Success (decklist :: ArkhamDBDecklist) ->
     Just

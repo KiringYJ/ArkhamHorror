@@ -6,7 +6,7 @@ module Base.Api.Handler.Registration
   , deleteApiV1AdminRegistrationInvitesR
   ) where
 
-import Auth.ApiKey (digestOf)
+import Auth.Digest (digestOf)
 import Auth.Feature qualified as Feature
 import Crypto.BCrypt
 import Crypto.Random (getRandomBytes)

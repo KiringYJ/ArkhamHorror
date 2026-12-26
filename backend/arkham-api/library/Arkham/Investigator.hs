@@ -10,8 +10,6 @@ import Arkham.Prelude
 
 import Arkham.Card
 import Arkham.Classes.Entity.TH
-import Arkham.Custom.Investigator (CustomInvestigator, customInvestigator)
-import Arkham.Custom.Overlay (needsOverlayInvestigator)
 import Arkham.Decklist.Type (ArkhamDBDecklist)
 import Arkham.Homebrew.Registry qualified as Registry
 import Arkham.Id
@@ -24,26 +22,11 @@ import Data.Typeable
 lookupInvestigator :: InvestigatorId -> PlayerId -> Investigator
 lookupInvestigator iid pid = case lookup (toCardCode iid) allInvestigators of
   Just c -> overAttrs (artL .~ CardCodeExact (toCardCode iid)) $ toInvestigator c pid
-  Nothing -> case lookupCustomCardDefOrMissing InvestigatorType (toCardCode iid) of
-    Just def ->
-      overAttrs (artL .~ CardCodeExact (toCardCode iid))
-        $ toInvestigator (SomeInvestigatorCard (customInvestigator def)) pid
-    Nothing -> lookupPromoInvestigator iid pid
+  Nothing -> lookupPromoInvestigator iid pid
 
-{- | Whether 'lookupInvestigator' would build this from something real.
-
-Its three branches and no more: a custom code answers 'lookupCustomCardDefOrMissing'
-whatever the registry holds, so a deck naming a deleted -- or someone else's --
-custom investigator builds the stand-in, and the first thing to read the entity's
-def errors out deep inside the engine. Asked before an investigator is built from
-a decklist, where saying so is still possible (#5891).
-
-Beside 'lookupInvestigator' so the two cannot answer differently.
--}
 isKnownInvestigator :: InvestigatorId -> Bool
 isKnownInvestigator iid =
   isJust (lookup (toCardCode iid) allInvestigators)
-    || isJust (lookupCustomCardDef (toCardCode iid))
     || isJust (lookup iid promoInvestigators)
 
 {- | Why a decklist cannot be seated as it stands, if it cannot.
@@ -55,14 +38,11 @@ it does with it.
 decklistInvestigatorError :: ArkhamDBDecklist -> Maybe Text
 decklistInvestigatorError decklist
   | isKnownInvestigator decklist.investigator = Nothing
-  | needsOverlayInvestigator decklist =
-      Just
-        "This deck is built on an arkham.build placeholder investigator (Johnny Anybody or Jane Doe), which stands in for one rather than being one. Lay one of your own investigators over the deck first."
   | otherwise =
       Just
         $ "This deck's investigator ("
         <> unCardCode (toCardCode decklist.investigator)
-        <> ") is not one this app knows. If it is a custom card, it has to be in your library."
+        <> ") is not one this app knows."
 
 normalizeInvestigatorId :: InvestigatorId -> InvestigatorId
 normalizeInvestigatorId iid = findWithDefault iid iid promoInvestigators
@@ -105,7 +85,6 @@ withInvestigatorCardCode cCode f = case lookup cCode allInvestigators of
     "05048" -> f (SomeInvestigator @ValentinoRivas)
     "05049" -> f (SomeInvestigator @PennyWhite)
     "10661" -> f (SomeInvestigator @ShatteredSelf)
-    _ | isCustomCardCode cCode -> f (SomeInvestigator @CustomInvestigator)
     _ -> error ("invalid investigators: " <> show cCode)
   Just (SomeInvestigatorCard (_ :: InvestigatorCard a)) -> f (SomeInvestigator @a)
 

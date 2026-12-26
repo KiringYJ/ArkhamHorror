@@ -8,7 +8,7 @@ import Arkham.Source as X
 import Arkham.Target as X
 
 import Arkham.Ability
-import Arkham.ArkhamDB.Overlay (campaignDeckOverlayKey, campaignDeckIdentityKey, moveCampaignDeckIdentity)
+import Arkham.ArkhamDB.Identity (campaignDeckIdentityKey, moveCampaignDeckIdentity)
 import Arkham.Campaign.Overlay (CampaignOverlay (..))
 import Arkham.CampaignLog
 import Arkham.CampaignLogKey
@@ -20,7 +20,6 @@ import Arkham.Classes.Entity
 import Arkham.Classes.GameLogger
 import Arkham.Classes.Query
 import Arkham.Classes.RunMessage
-import Arkham.Custom.Overlay (DeckOverlay (..))
 import Arkham.GameEnv
 import Arkham.GameT
 import Arkham.Helpers
@@ -50,10 +49,6 @@ defaultCampaignRunner msg a = case msg of
       $ flip overAttrs a
       $ (decksL %~ Map.mapKeys (\iid' -> if iid == iid' then "11068b" else iid'))
       . (storeL %~ moveCampaignDeckIdentity iid "11068b" (Map.keys $ campaignDecks $ toAttrs a))
-      . (storeL %~ \store ->
-          let previous = Map.lookup (campaignDeckOverlayKey iid) store
-              clean = Map.delete (campaignDeckOverlayKey "11068b") $ Map.delete (campaignDeckOverlayKey iid) store
-          in maybe clean (\value -> Map.insert (campaignDeckOverlayKey "11068b") value clean) previous)
       . (storyCardsL %~ Map.mapKeys (\iid' -> if iid == iid' then "11068b" else iid'))
       . (modifiersL %~ Map.mapKeys (\iid' -> if iid == iid' then "11068b" else iid'))
       . ( logL
@@ -170,7 +165,6 @@ defaultCampaignRunner msg a = case msg of
     pure
       $ updateAttrs a
       $ (decksL %~ Map.delete iid)
-      . (storeL %~ Map.delete (campaignDeckOverlayKey iid))
       . (storeL %~ Map.delete (campaignDeckIdentityKey iid))
       . (storyCardsL %~ Map.delete iid)
       . (modifiersL %~ Map.delete iid)
@@ -243,11 +237,8 @@ defaultCampaignRunner msg a = case msg of
               Just _ -> pure Nothing
           else pure Nothing
 
-      customWeaknesses <- getCustomRandomWeaknessCards =<< getPlayer iid
-
       (deck', baseRandomWeaknesses) <-
-        addRandomBasicWeaknessIfNeededWithCustom
-          customWeaknesses
+        addRandomBasicWeaknessIfNeeded
           investigatorClass
           playerCount
           mDecklist
@@ -260,8 +251,7 @@ defaultCampaignRunner msg a = case msg of
           then
             (: [])
               <$> ( genCard
-                      =<< getRandomBasicWeaknessExcludingWithCustom
-                        customWeaknesses
+                      =<< getRandomBasicWeaknessExcluding
                         (basicWeaknessCodes baseRandomWeaknesses)
                         investigatorClass
                         playerCount
@@ -277,7 +267,7 @@ defaultCampaignRunner msg a = case msg of
               morriganWeaknessMessages
                 iid
                 ( genCard
-                    =<< getRandomBasicWeaknessWithCustom customWeaknesses investigatorClass playerCount mDecklist
+                    =<< getRandomBasicWeakness investigatorClass playerCount mDecklist
                 )
           else pure []
       let weaknessMessages =
@@ -312,11 +302,7 @@ defaultCampaignRunner msg a = case msg of
                <> (if ancients then ancientsStartingXpMessages iid else [])
            ]
 
-      -- Raw replacement cards alone do not prove which saved overlay was
-      -- applied. A direct deck-list loader records explicit absence after
-      -- this materialization; saved-deck seating then records its actual source.
-      pure $ updateAttrs a $
-        (decksL %~ insertMap iid deck') . (storeL %~ Map.delete (campaignDeckOverlayKey iid))
+      pure $ updateAttrs a $ decksL %~ insertMap iid deck'
   DoStep 1 (InitDeck InitDeckAttrs {initDeckInvestigator = iid, initDeckDeck = deck}) -> do
     let cardCodes = map toCardCode $ unDeck deck
     mSpiritualHealing <-
@@ -345,36 +331,6 @@ defaultCampaignRunner msg a = case msg of
     let mental = getChoiceAmount "$mental" choiceMap
     push $ SufferTrauma iid physical mental
     pure a
-  {- Laying custom cards over a campaign deck between scenarios.
-
-  Deliberately not routed through 'UpgradeDeck': that is the /purchase/ path,
-  which charges trauma for what it adds and initialises xp on the new cards.
-  Nothing here is bought, so the deck is simply edited in place.
-  -}
-  ApplyDeckOverlay iid overlay -> do
-    let deck = maybe [] unDeck $ lookup iid (campaignDecks $ toAttrs a)
-    let taken = Map.toList (overlaySwaps overlay)
-    -- A swap is a removal and an addition of however many actually came out.
-    let (afterSwaps, swappedIn) = foldl' swapOut (deck, []) taken
-    let afterRemovals = foldl' removeCopies afterSwaps (Map.toList (overlayRemove overlay))
-    added <-
-      concat <$> for (swappedIn <> Map.toList (overlayAdd overlay)) \(cardCode, n) ->
-        case lookupCardDef cardCode of
-          Nothing -> pure []
-          Just def -> replicateM n (genPlayerCard def)
-    -- Answering took the continuation ask with it, so re-run the step to hand
-    -- the lead a fresh one -- the same thing the roster changes below do.
-    push (CampaignStep $ campaignStep $ toAttrs a)
-    pure $ updateAttrs a $ decksL %~ insertMap iid (Deck (afterRemovals <> added))
-   where
-    matching cardCode = (== cardCode) . toCardCode
-    removeCopies cards (cardCode, n) =
-      foldr (\_ cs -> deleteFirstMatch (matching cardCode) cs) cards [1 .. n]
-    swapOut (cards, adds) (replaced, replacement) =
-      let n = length (filter (matching replaced) cards)
-       in ( filter (not . matching replaced) cards
-          , if n > 0 then (replacement, n) : adds else adds
-          )
   UpgradeDeck iid mUrl deck -> do
     let
       oldDeck = fromJustNote "No deck? (UpgradeDeck)" $ lookup iid (campaignDecks $ toAttrs a)
@@ -408,8 +364,7 @@ defaultCampaignRunner msg a = case msg of
       <> toList mEldritchBrand
       <> [DoStep 1 (UpgradeDeck iid mUrl oldDeck)]
       <> initXp
-    pure $ updateAttrs a $
-      (decksL %~ insertMap iid deck') . (storeL %~ Map.delete (campaignDeckOverlayKey iid))
+    pure $ updateAttrs a $ decksL %~ insertMap iid deck'
   DoStep 1 (UpgradeDeck iid _ oldDeck) -> do
     -- we have lost the old deck data, so we swap in the message
     let
@@ -445,7 +400,7 @@ defaultCampaignRunner msg a = case msg of
   ReplaceInvestigator oldIid _ -> do
     pure $ updateAttrs a $
       (decksL %~ deleteMap oldIid) .
-      (storeL %~ Map.delete (campaignDeckOverlayKey oldIid) . Map.delete (campaignDeckIdentityKey oldIid))
+      (storeL %~ Map.delete (campaignDeckIdentityKey oldIid))
   FinishedUpgradingDecks -> case campaignStep (toAttrs a) of
     ChooseDecksStep nextStep' -> do
       push $ CampaignStep nextStep'
