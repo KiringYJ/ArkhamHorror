@@ -19,8 +19,6 @@ sed -e '/^http {/a\
   include /opt/room-assets-http.conf;
 ' -e '/^    location @cdn_assets {/,/^    }/c\
     location @cdn_assets { return 404; }
-' -e '/^    location \^~ \/mcp {/,/^    }/c\
-    location ^~ /mcp { return 404; }
 ' -e '/^    location \^~ \/api {/a\
         error_log /dev/null;\
         proxy_read_timeout 3600s;

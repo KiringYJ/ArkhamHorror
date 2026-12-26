@@ -47,7 +47,7 @@ can supply all three builds without GHCR.
   is busy at first launch, the launcher picks another. The admin panel uses
   a separate random local port.
 - The image entrypoint stays intact. Inside the container, app/web.sh reads
-  the pinned nginx configuration, disables MCP, serves the locally built web
+  the pinned nginx configuration, serves the locally built web
   client, preserves WebSocket upgrades, extends the API idle timeout and
   disables nginx access logs. See [image caching and offline play](asset-cache.md) for artwork storage.
 - Each installation generates its own database password and JWT key. Quick

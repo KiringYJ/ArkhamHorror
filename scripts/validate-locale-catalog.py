@@ -1242,7 +1242,7 @@ def validate_deployment_wiring(manifest: dict) -> None:
         and "ghcup -v install stack --isolate /usr/local/bin --force ${STACK}" in dockerfile,
         "the Docker build does not pin the backend GHC/Stack toolchain versions",
     )
-    if "COPY --from=mcp /opt/arkham/mcp /opt/arkham/mcp" in dockerfile:
+    if "python3" in (ROOT / "web-entrypoint.sh").read_text(encoding="utf-8"):
         app_stage_match = re.search(
             r"^FROM\s+nginx:1\.27\.5@sha256:[0-9a-f]{64}\s+AS\s+app\b(?P<body>.*)",
             dockerfile,
@@ -1257,7 +1257,7 @@ def validate_deployment_wiring(manifest: dict) -> None:
                 re.MULTILINE,
             )
             is not None,
-            "the production app image copies the MCP server without installing python3",
+            "the production app image uses Python for locale catalog setup without installing python3",
         )
     ignore = (FRONTEND / ".gitignore").read_text(encoding="utf-8")
     require("public/locale-catalog/" in ignore, "generated catalog output is not git-ignored")

@@ -177,7 +177,7 @@ stageCheckout root dest = flip catchIOError (\_ -> problem "無法讀取本機�
   rev <- C.unpack . C.strip <$> gitOutput root ["rev-parse", "HEAD"]
   names <- gitOutput root
     [ "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--"
-    , ".dockerignore", "Dockerfile", "backend", "contracts", "frontend", "mcp"
+    , ".dockerignore", "Dockerfile", "backend", "contracts", "frontend"
     , "infra/migrate.Dockerfile", "migrations", "migrate.sh", "prod.nginxconf"
     , "setup.sql", "start.sh", "web-entrypoint.sh", ":(exclude)backend/arkham-host"
     , ":(exclude)frontend/translation-private"

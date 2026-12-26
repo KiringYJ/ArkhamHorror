@@ -74,7 +74,6 @@ db=$(docker ps -q --filter "$filter" --filter label=com.docker.compose.service=d
 docker exec "$web" test -w /opt/arkham/src/frontend/dist/img/custom
 base="http://127.0.0.1:$ARKHAM_VPS_PORT"
 curl --noproxy '*' -fsS "$base/try-decks/wendy.json" >/dev/null
-[[ "$(curl --noproxy '*' -sS -o /dev/null -w '%{http_code}' "$base/mcp")" == 404 ]]
 vps bootstrap > "$scratch/invite"
 python3 - "$base" "$scratch" <<'PY'
 import json, secrets, sys, urllib.request, urllib.error, subprocess
