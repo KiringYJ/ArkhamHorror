@@ -320,7 +320,7 @@
     "heading": "冒險II",
     "setup": {
       "gatherSets": "收集以下遭遇牌組中的所有卡牌：*伊麗娜·哈珀的失蹤*、*達貢的特工*、*印斯茅斯上空的迷霧*、*當地人*、*寒冷刺骨*、*鎖閉之門*、*夜魘*與*午夜假面*。這些遭遇牌組以下列圖標表示：<section class='encounter-sets'><img src='{setImgPath}/disappearance-of-elina-harper.png' /><img src='{setImgPath}/agents-of-dagon.png' /><img src='{setImgPath}/fog-over-innsmouth.png' /><img src='{setImgPath}/locals.png' /><img src='{setImgPath}/chilling-cold.png' /><img src='{setImgPath}/locked-doors.png' /><img src='{setImgPath}/nightgaunts.png' /><img src='{setImgPath}/midnight-masks.png' /></section>收集*午夜假面*遭遇牌組時，只收集其中的五張詭計牌（2張假線索與3張獵食陰影）。不要收集該牌組中的任何其他牌。",
-      "placeLocations": "將以下地點放入遊戲中：印斯茅斯廣場、馬什煉油廠、印斯茅斯港、魚街橋、第一國民雜貨店、吉爾曼旅館與小書店。",
+      "placeLocations": "將以下地點放入遊戲中：印斯茅斯廣場、馬什煉油廠、印斯茅斯港、魚街橋、第一國民雜貨舖、吉爾曼旅館與小書店。",
       "startAt": "每位調查員從印斯茅斯廣場開始遊戲。",
       "leadsDeck": "準備情報牌庫。按以下步驟進行：",
       "findingAgentHarper": "將雙面的“尋找哈珀特工”參考卡放入遊戲中，放在劇本參考卡旁邊。",
