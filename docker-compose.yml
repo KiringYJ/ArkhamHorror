@@ -52,10 +52,9 @@ services:
       context: .
       args:
         - GHC_VERSION=9.14.1
-    environment:
-      # ASSET_HOST is auto-detected by web-entrypoint.sh:
-      #   unset (default): uses local images if present, CDN otherwise
-      # To override, uncomment one of the lines below:
+    # To override automatic asset detection or enable Redis, uncomment
+    # environment and the desired entries.
+    # environment:
       #   - ASSET_HOST=                                 # force local images
       #   - ASSET_HOST=https://assets.arkhamhorror.app # force CDN
       #   - REDIS_CONN=redis://redis:6379
