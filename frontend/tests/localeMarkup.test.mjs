@@ -2,6 +2,9 @@ import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 import test from 'node:test'
+import markup from '../scripts/check-locale-markup.cjs'
+
+const { checkLocales, listProblem } = markup
 
 const localeRoot = resolve('src/locales')
 
@@ -63,19 +66,31 @@ test('locale markup has no stray bullet-glyph artifacts', () => {
   assert.deepEqual(artifacts, [])
 })
 
-/* The other half of #5939: a <ul> whose first child is bare text, either because
- * the opening <li> is missing or because a </ul> was typed as <ul>. The entry
- * then renders outside its bullet, which is what the player sees. */
-test('locale markup opens every list with a list item', () => {
-  const strayText = []
-  const listOpeningWithText = /<ul>(?!\s*(?:<li|<ul))/g
+test('list markup accepts HTML case, attributes, comments and nested lists', () => {
+  for (const html of [
+    "<ul class='level-2'><Li>內容</li></ul>",
+    '<UL><!-- note --> <li title="a > b">a<ol><li>b</li></ol></li></UL>',
+    '<p>&lt;li&gt;</p><!-- <ul> -->',
+    '<ul><li>first</li></ul><ul><li>second</li></ul>',
+  ]) assert.equal(listProblem(html), null, html)
+})
 
-  for (const file of jsonFilesUnder(localeRoot)) {
-    const contents = readFileSync(file, 'utf8')
-    for (const match of contents.matchAll(listOpeningWithText)) {
-      strayText.push(`${relative(localeRoot, file)}:${match.index}`)
-    }
-  }
+test('list markup catches missing, extra and misordered tags before browser repair', () => {
+  for (const html of [
+    '<ul><li>one</ul>',
+    '<ul><li>one</li>',
+    '<ul><li>one</li></li></ul>',
+    '<ul><li>one</ul></li>',
+    '<ul><li>one<li>two</li></li></ul>',
+    '<ul><li>one<ul><li>two</li></ul></li>',
+    '<li>orphan</li>',
+    '<ol><li/></ol>',
+    '<ul class="steps">bare text</ul>',
+    '<ul><li>one</li>bare text</ul>',
+    '<ul><ul><li>nested without a parent item</li></ul></ul>',
+  ]) assert.ok(listProblem(html), html)
+})
 
-  assert.deepEqual(strayText, [])
+test('all locale messages, including homebrew, have valid list markup', () => {
+  assert.deepEqual(checkLocales(), [])
 })
