@@ -1,5 +1,25 @@
 [
   {
+    "code": "01001",
+    "edition": "edc835dda5f704a4e230cef3687bd0a0a7dd49196cf897f7be459b03b6102b56",
+    "kind": "contributor",
+    "reference": "Traditional Chinese translation of cards_en.json 01001 (core)",
+    "fields": {
+      "flavor": "凡事照章辦理，連最細微的地方也一絲不苟。這一套一直都管用，直到現在。"
+    },
+    "replaceIfContains": "所有的書在我眼中跟兒歌無異"
+  },
+  {
+    "code": "01501",
+    "edition": "44984203d7781b407159ee505cdeac9a218a689adcadf2b09b3e11d17bece140",
+    "kind": "contributor",
+    "reference": "Traditional Chinese translation of cards_en.json 01501 (rcore)",
+    "fields": {
+      "flavor": "凡事照章辦理，連最細微的地方也一絲不苟。這一套一直都管用，直到現在。"
+    },
+    "replaceIfContains": "所有的書在我眼中跟兒歌無異"
+  },
+  {
     "code": "03211",
     "edition": "b20060034803f07758f85a2d05f723710ec683e2539df87205d1cbabe5812462",
     "kind": "contributor",
@@ -10,6 +30,16 @@
     "descriptionSources": {
       "subname": "english"
     }
+  },
+  {
+    "code": "05001",
+    "edition": "99eccdde9eba76adbd2a05947f3ee15d25ebeced196c532e58e5229b3d08f21c",
+    "kind": "contributor",
+    "reference": "Traditional Chinese translation of cards_en.json 05001 (tcu)",
+    "fields": {
+      "back_flavor": "卡洛琳·弗恩深入他人的內心世界。她運用一套複雜的催眠術，透過夢境研究患者的心理。在這個過程中，她耳聞目睹了許多令人不安的事。有些患者聲稱自己在睡夢中遊歷異界，有些則向她描述在夢中糾纏他們的可怕生物。她的研究將她引向一樁又一樁離奇的個案，然而，她似乎仍未能更深入地理解周遭世界的種種恐怖。即便如此，在揭開這些瘋狂現象的根源之前，卡洛琳絕不會放棄。"
+    },
+    "replaceIfContains": "她似乎沒並沒有"
   },
   {
     "code": "05318",
@@ -80,6 +110,16 @@
     "descriptionSources": {
       "subname": "local"
     }
+  },
+  {
+    "code": "07004",
+    "edition": "56ad6abc858d451f21aca0117f7249c96d81dd9dd7dbd0c56a4c82293bcf815b",
+    "kind": "contributor",
+    "reference": "Traditional Chinese translation of cards_en.json 07004 (tic)",
+    "fields": {
+      "back_flavor": "戴克斯特‧德雷克從大戰歸來後，成了炙手可熱的魔術師，靠著精心設計的幻術和巧妙的舞臺戲法讓觀眾為之著迷。儘管一夕成名，戴克斯特仍渴望找到真正的魔法。戰時，他曾找到幾張燒焦撕裂的祕術殘頁，令他深深著迷。那是臭名昭著的<i>《死靈之書》</i>的殘篇。戴克斯特不惜耗費家財，追尋這門古老祕術的真相，發現的事實卻令他毛骨悚然。他知道，自己很可能是唯一有能力阻止邪惡吞噬整個世界的人。"
+    },
+    "replaceIfContains": "找的的密教"
   },
   {
     "code": "08665",
@@ -18989,7 +19029,7 @@
       "text": "每個補給階段你額外獲得 1 個資源。\n[elder_sign] 效果：你每有一個資源便 +1。",
       "back_text": "<b>牌組張數</b>：30。\n<b>牌組構築選項</b>：等級 0–5 的流浪者卡牌（[rogue]）、等級 0–5 的中立卡牌，以及至多五張其他職階的等級 0 卡牌。\n<b>牌組構築需求</b>（不計入牌組張數）：珍妮的.45雙槍、尋找伊莎貝拉、1 張隨機基礎弱點。",
       "flavor": "「別讓我再聽到你說什麼『巴恩斯小姐』了。朋友們都叫我珍妮。」",
-      "back_flavor": "珍妮·巴恩斯怎麼也沒料到，自己竟會這麼快就回到美國，更沒想到是為了這樣的事。麻薩諸塞州的阿卡姆和巴黎簡直天差地遠，可是妹妹定期寄來的信一封比一封瘋狂，最後更是音訊全無。珍妮始終揮不去一個念頭：妹妹一定出了什麼可怕的事。她才剛開始尋人，便發現伊莎貝拉並非阿卡姆唯一失蹤的女孩。這些失蹤案之間究竟有什麼關聯？還有，當地豐收節的傳單上，為什麼會印著她寄給妹妹那枚勳章上的人臉？",
+      "back_flavor": "珍妮·巴恩斯怎麼也沒料到，自己竟會這麼快就回到美國，更沒想到是為了這樣的事。麻薩諸塞州的阿卡姆和巴黎簡直天差地遠，可是妹妹定期寄來的信一封比一封瘋狂，最後更是音訊全無。珍妮始終揮不去一個念頭：妹妹一定出了什麼可怕的事。她才剛開始尋人，便發現伊莎貝拉並非阿卡姆唯一失蹤的女孩。這些失蹤案之間究竟有什麼關聯？還有，當地豐收節的傳單上，為什麼會印著她寄給妹妹那枚墜飾上的人臉？",
       "traits": "漂泊者."
     },
     "descriptionSources": {
@@ -19004,9 +19044,9 @@
     "kind": "contributor",
     "reference": "Traditional Chinese translation of cards_en.json 98002 (hoth)",
     "fields": {
-      "name": "綠人勳章",
-      "text": "僅限珍妮·巴恩斯的牌組。替換卡。\n[fast] 花費至多 3 個資源並消耗綠人勳章：將這些資源放在綠人勳章上，作為供品。\n[reaction] 當你撤退或遊戲結束時：綠人勳章上每有 6 個供品，你在下個劇本開始前購買的下一張卡牌所需經驗值便降低 1。",
-      "subname": "女獵手時刻",
+      "name": "綠人墜飾",
+      "text": "僅限珍妮·巴恩斯的牌組。替換卡。\n[fast] 花費至多 3 個資源並消耗綠人墜飾：將這些資源放在綠人墜飾上，作為供品。\n[reaction] 當你撤退或遊戲結束時：綠人墜飾上每有 6 個供品，你在下個劇本開始前購買的下一張卡牌所需經驗值便降低 1。",
+      "subname": "女獵手之時",
       "traits": "道具. 遺物."
     },
     "descriptionSources": {
@@ -19022,13 +19062,23 @@
     "fields": {
       "name": "祭祀之獸",
       "text": "僅限珍妮·巴恩斯的牌組。替換卡。\n<b>生成</b>－距離你最遠的地點。\n珍妮·巴恩斯不能透過卡牌效果獲得資源。",
-      "flavor": "粗壯的枝幹如同浸溼的枝條般渴望著伸向天際，遠高於平臺之上。它們搖曳著，珍妮分不清那究竟是痛苦的掙扎還是狂喜的戰慄。——戴夫·格羅斯《女獵手時刻》",
+      "flavor": "粗壯的枝幹如同浸溼的枝條般渴望著伸向天際，遠高於平臺之上。它們搖曳著，珍妮分不清那究竟是痛苦的掙扎還是狂喜的戰慄。——戴夫·格羅斯《女獵手之時》",
       "traits": "怪物. 黑山羊幼崽."
     },
     "descriptionSources": {
       "flavor": "local",
       "traits": "glossary"
     }
+  },
+  {
+    "code": "98004",
+    "edition": "d1afeec6096e0f576fcacbc773316a78f4d93b35da9c83ab99aecca7349ab36b",
+    "kind": "contributor",
+    "reference": "Traditional Chinese translation of cards_en.json 98004 (core)",
+    "fields": {
+      "flavor": "凡事照章辦理，連最細微的地方也一絲不苟。這一套一直都管用，直到現在。"
+    },
+    "replaceIfContains": "所有的書在我眼中跟兒歌無異"
   },
   {
     "code": "98005",
@@ -19050,9 +19100,9 @@
     "kind": "contributor",
     "reference": "Traditional Chinese translation of cards_en.json 98006 (tdor)",
     "fields": {
-      "name": "理性的輓歌",
-      "text": "僅限羅蘭·班克斯的牌組。替換卡。\n<b>揭示</b>－將你的 2 個線索放在你所在地點。若無法如此做，將你所有的線索放在你所在地點，承受 1 點恐懼，並將理性的輓歌洗回你的牌組。",
-      "flavor": "……那音樂究竟是夢境的一部分，還是夢境是音樂的一部分？——格雷姆·戴維斯《理性的輓歌》",
+      "name": "理性輓歌",
+      "text": "僅限羅蘭·班克斯的牌組。替換卡。\n<b>揭示</b>－將你的 2 個線索放在你所在地點。若無法如此做，將你所有的線索放在你所在地點，承受 1 點恐懼，並將理性輓歌洗回你的牌組。",
+      "flavor": "……那音樂究竟是夢境的一部分，還是夢境是音樂的一部分？——格雷姆·戴維斯《理性輓歌》",
       "traits": "瘋狂."
     },
     "descriptionSources": {
@@ -19084,10 +19134,10 @@
     "kind": "contributor",
     "reference": "Traditional Chinese translation of cards_en.json 98008 (iotv)",
     "fields": {
-      "name": "分割夾角",
-      "text": "僅限諾曼·威瑟斯的牌組。替換卡。\n[action]：展示遭遇牌組頂的牌。\n[fast] 消耗分割夾角並棄掉你牌組頂的牌：棄掉遭遇牌組頂的牌。",
+      "name": "劈開夾角",
+      "text": "僅限諾曼·威瑟斯的牌組。替換卡。\n[action]：展示遭遇牌組頂的牌。\n[fast] 消耗劈開夾角並棄掉你牌組頂的牌：棄掉遭遇牌組頂的牌。",
       "subname": "虛空之怒",
-      "flavor": "……另一道咒語，同樣以音譯形式呈現，用以「劈分時空之角」，實現血肉之軀穿越時間的跋涉。",
+      "flavor": "……另一道咒語，同樣以音譯形式呈現，用以「劈開夾角」，讓人以血肉之軀穿越時間。",
       "traits": "法術."
     },
     "descriptionSources": {
@@ -19104,13 +19154,23 @@
     "fields": {
       "name": "復仇獵犬",
       "text": "僅限諾曼·威瑟斯的牌組。替換卡。\n<b>獵物</b>－諾曼·威瑟斯。\n復仇獵犬與你交戰期間，你不能透過玩家卡牌效果抽牌或展示卡牌。",
-      "flavor": "「在那些極少數有人從獵犬爪下逃脫的案例中，他們並非總能永遠逍遙。遲早，那些獵手很可能會再度追獵而來。」——理查德·李·拜爾斯，《虛空之怒》",
+      "flavor": "「在那些極少數有人從獵犬爪下逃脫的案例中，他們並非總能永遠逍遙。遲早，那些獵犬很可能會再度追獵而來。」——理查德·李·拜爾斯，《虛空之怒》",
       "traits": "怪物. 異次元. 廷達洛斯."
     },
     "descriptionSources": {
       "flavor": "local",
       "traits": "glossary"
     }
+  },
+  {
+    "code": "98010",
+    "edition": "f4edd86f2925de8267ea86bfcf7dd06e5d292ae5c432aa4c376980c04bff42df",
+    "kind": "contributor",
+    "reference": "Traditional Chinese translation of cards_en.json 98010 (tftbw)",
+    "fields": {
+      "back_flavor": "卡洛琳·弗恩深入他人的內心世界。她運用一套複雜的催眠術，透過夢境研究患者的心理。在這個過程中，她耳聞目睹了許多令人不安的事。有些患者聲稱自己在睡夢中遊歷異界，有些則向她描述在夢中糾纏他們的可怕生物。她的研究將她引向一樁又一樁離奇的個案，然而，她似乎仍未能更深入地理解周遭世界的種種恐怖。即便如此，在揭開這些瘋狂現象的根源之前，卡洛琳絕不會放棄。"
+    },
+    "replaceIfContains": "她似乎沒並沒有"
   },
   {
     "code": "98011",
@@ -19121,7 +19181,7 @@
       "name": "小傻瓜",
       "text": "僅限卡洛琳·弗恩的牌組。替換卡。\n小傻瓜入場時帶有 3 點恐懼。治療牠的恐懼時，可以視為該恐懼在卡洛琳·弗恩身上。小傻瓜身上沒有恐懼時，你的所有技能值都 +1。",
       "subname": "烏撒的蠢貓",
-      "flavor": "「這次還需要我們再救你一次嗎？」愚行來回甩動著尾巴。「也許吧。也許這次換我來救你們。」",
+      "flavor": "「這次還需要我們再救你一次嗎？」小傻瓜來回甩動著尾巴。「也許吧。也許這次換我來救你們。」",
       "traits": "盟友. 生物. 幻夢境."
     },
     "descriptionSources": {
@@ -19186,13 +19246,23 @@
     "fields": {
       "name": "深海之夢",
       "text": "僅限賽拉斯‧馬什的牌組。替換卡。\n此技能卡的圖示改為從你的技能值中扣除，不加到技能值上。\n若這次技能檢定失敗，將此技能卡收回手牌。\n<b>強制</b>－你的回合結束時，若深海之夢在你的手牌中：展示此卡並承受 2 點傷害。",
-      "subname": "深處的大門",
+      "subname": "深淵之門",
       "traits": "詛咒."
     },
     "descriptionSources": {
       "subname": "local",
       "traits": "glossary"
     }
+  },
+  {
+    "code": "98016",
+    "edition": "7ff538db29d913c88c57bfd8ee2f70b6b0844ebbb78321a88057b1e20e883a9c",
+    "kind": "contributor",
+    "reference": "Traditional Chinese translation of cards_en.json 98016 (bob)",
+    "fields": {
+      "back_flavor": "戴克斯特‧德雷克從大戰歸來後，成了炙手可熱的魔術師，靠著精心設計的幻術和巧妙的舞臺戲法讓觀眾為之著迷。儘管一夕成名，戴克斯特仍渴望找到真正的魔法。戰時，他曾找到幾張燒焦撕裂的祕術殘頁，令他深深著迷。那是臭名昭著的<i>《死靈之書》</i>的殘篇。戴克斯特不惜耗費家財，追尋這門古老祕術的真相，發現的事實卻令他毛骨悚然。他知道，自己很可能是唯一有能力阻止邪惡吞噬整個世界的人。"
+    },
+    "replaceIfContains": "找的的密教"
   },
   {
     "code": "98017",
@@ -19202,7 +19272,7 @@
     "fields": {
       "name": "茉莉·麥斯威爾",
       "text": "僅限戴克斯特‧德雷克的牌組。替換卡。\n[fast] 消耗茉莉·麥斯威爾並對她造成 1 點恐懼：說出任意一種特性。從你牌組頂逐張展示卡牌，直到展示出具有該特性的支援。抽取該支援。將其他所有展示的卡牌洗回你的牌組。",
-      "subname": "異域女巫",
+      "subname": "異域的摩根娜",
       "traits": "盟友. 助理."
     },
     "descriptionSources": {
