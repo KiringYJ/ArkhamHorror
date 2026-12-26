@@ -15,7 +15,33 @@ defaults:
     working-directory: ./backend
 
 jobs:
+  host-changes:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    outputs:
+      translations_only: ${{ steps.diff.outputs.translations_only }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout: .github/workflows
+      - name: Check for changes outside translation JSON
+        id: diff
+        working-directory: .
+        run: |
+          # Compare the PR merge commit with its base, counting both sides of renames.
+          if git diff --quiet --no-renames HEAD^1 HEAD -- . \
+            ':(exclude,glob)frontend/src/locales/en/**/*.json' \
+            ':(exclude,glob)frontend/src/locales/zh-tw/**/*.json' \
+            ':(exclude)frontend/src/locales/zh-tw-cards.json' \
+            ':(exclude)frontend/public/cards_zh.json'; then
+            echo "translations_only=true" >> "$GITHUB_OUTPUT"
+          fi
+
   host:
+    needs: host-changes
+    if: "!cancelled() && needs.host-changes.outputs.translations_only != 'true'"
     name: Arkham Host / ${{ matrix.os }}
     strategy:
       fail-fast: false
