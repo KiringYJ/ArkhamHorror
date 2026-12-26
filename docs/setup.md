@@ -3,9 +3,8 @@
 Run checkout commands from the repository root unless a step specifies a different directory.
 
 For a public CDN, pass a reviewed Git ref to `scripts/publish-frontend-assets.sh`.
-Without a ref, the script builds from the working directory. That build can
-include [local translation supplements](localization/zh-tw.md#where-translations-live)
-even when Git ignores them. Keep builds with private content on a restricted host.
+Without a ref, the script builds from the working directory, including any
+uncommitted changes to the [shared translations](localization/zh-tw.md#where-translations-live).
 
 ## Playing with friends
 

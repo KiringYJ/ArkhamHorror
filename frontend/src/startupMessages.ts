@@ -1,5 +1,4 @@
-import { loadWebLocaleMessages } from '@/arkham/zhTW'
-import { normalizeIconPlaceholders, type SupportedLocale } from '@/locales/messages'
+import { loadLocaleMessages, normalizeIconPlaceholders, type SupportedLocale } from '@/locales/messages'
 import type { DefineLocaleMessage } from 'vue-i18n'
 
 // A signed-out visitor only needs the login, account and navigation strings.
@@ -12,7 +11,7 @@ export async function startupMessages(locale: SupportedLocale, guest: boolean) {
     const base = bases[`./locales/${language}/base.json`]
     const messages = guest && base
       ? normalizeIconPlaceholders(await base())
-      : (await loadWebLocaleMessages(language)).messages
+      : (await loadLocaleMessages(language)).messages
     return [language, messages] as const
   }))
   return Object.fromEntries(entries) as Record<string, DefineLocaleMessage>

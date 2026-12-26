@@ -4,7 +4,7 @@ dist/*
 !dist/.gitkeep
 public/cards/
 public/locale-catalog/
-# Generated web translations and local review data are never PR inputs.
+# Keep legacy translation files and local audit reports out of version control.
 /translation-private/
 
 

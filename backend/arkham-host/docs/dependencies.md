@@ -22,18 +22,17 @@ can supply all three builds without GHCR.
 - Redistribution rights have not been verified for every item. The client
   contains the Traditional Chinese card supplement, campaign guides, community
   scenarios and optional narrative variants. The base card file comes from
-  the selected game source. External ArkhamDB checkouts, private supplements and artwork
-  are excluded. The external comparison used the following revision and PR.
+  the selected game source. The external comparison used the following revision and PR.
   [ArkhamDB revision](https://github.com/Kamalisk/arkhamdb-json-data/tree/390728810c91b27aa3b550c8de420bb1bc14f96b) and
   [pull request #1943](https://github.com/Kamalisk/arkhamdb-json-data/pull/1943).
   The pull request covers only the five Chapter Two investigator decks. Do
   not describe community data as a complete official Traditional Chinese set.
-- The interface uses tracked Traditional Chinese messages. Priority checks run offline without a conversion dictionary.
-- You may place a review.json file and an arkhamdb folder in [app/native/local](../app/native/local)
-  if you have permission to use their contents. Stop the game before updating
-  them. The next launch rebuilds the site. Players receive the text, so keep
-  passwords and private data out of these files. Both inputs are optional.
-  See the [localization guide](../../../docs/localization/zh-tw.md) for developer instructions.
+- Host and VPS builds use the translations from the selected game source.
+  The Host checks priority coverage during the build. Use the
+  [localization guide](../../../docs/localization/zh-tw.md) to maintain
+  shared translations.
+- After upgrading from an earlier Host release, start the updated release
+  while online once to rebuild the cached web image.
 
 ## Differences from upstream
 

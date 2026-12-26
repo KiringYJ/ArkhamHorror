@@ -11,11 +11,7 @@ COPY --from=game-source /frontend ./frontend
 COPY --from=game-source /contracts ./contracts
 COPY --from=game-source /backend/arkham-api/i18n-emitted-keys.json ./backend/arkham-api/
 WORKDIR /opt/arkham/src/frontend
-COPY local /opt/tw-input
-RUN set -eu; set --; \
-    if [ -f /opt/tw-input/review.json ]; then set -- "$@" --review /opt/tw-input/review.json; fi; \
-    if [ -f /opt/tw-input/arkhamdb/translations/zh/packs.json ]; then set -- "$@" --data /opt/tw-input/arkhamdb; fi; \
-    node scripts/zh-tw.mjs "$@" --check-primary --apply --report /tmp/zh-tw.json && node scripts/zh-tw.mjs "$@" --check
+RUN node scripts/zh-tw.mjs --check-primary --report /tmp/zh-tw.json
 RUN env -i HOME=/nonexistent PATH=/usr/local/bin:/usr/bin:/bin /usr/local/bin/node scripts/locale-catalog/generator-launcher.mjs generate.mjs
 RUN /usr/local/bin/node /usr/local/lib/node_modules/npm/bin/npm-cli.js run build
 RUN env -i HOME=/nonexistent PATH=/usr/local/bin:/usr/bin:/bin /usr/local/bin/node scripts/locale-catalog/generator-launcher.mjs verify-dist.mjs --publish

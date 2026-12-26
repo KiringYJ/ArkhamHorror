@@ -246,14 +246,17 @@ frontendIdentity :: FilePath -> Images -> IO String
 frontendIdentity native images = do
   let seed = intercalate "\n" [revision images, sourceKey images, web images]
   rejectLink native
-  files <- collect ""
+  let buildFiles = [".dockerignore", "Dockerfile", "status.cjs"]
+  mapM_ (rejectLink . (native </>)) buildFiles
+  rejectLink (native </> "try-decks")
+  decks <- collect "try-decks"
   finish <$> foldM (\ctx p -> addFile ctx p B.empty (native </> p))
-    (hashUpdate hashInit (C.pack seed)) files
+    (hashUpdate hashInit (C.pack seed)) (buildFiles ++ decks)
  where
   collect parent = do
     entries <- sort <$> listDirectory (native </> parent)
     fmap concat $ forM entries $ \name -> do
-      let path = if null parent then name else parent ++ "/" ++ name
+      let path = parent ++ "/" ++ name
           file = native </> path
       rejectLink file
       dir <- doesDirectoryExist file

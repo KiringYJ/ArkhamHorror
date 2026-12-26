@@ -48,12 +48,13 @@ test('zh-tw card supplements preserve printing, symbols, traits and markup on ea
 
 test('the zh-tw audit covers every card name and every English rules field without private inputs', () => {
   const english = read('public/cards_en.json')
-  const {report} = analyze(english, read('public/cards_zh.json'), null, [], contributions)
+  const report = analyze(english, read('public/cards_zh.json'), contributions)
   assert.equal(report.total, english.length)
   assert.equal(report.counters.names.missing ?? 0, 0)
   assert.equal(report.counters.rules.missing ?? 0, 0)
   assert.equal(report.counters.descriptions.missing ?? 0, 0)
   const rows = new Map(report.rows.map(row => [row.code, row]))
+  assert.equal(rows.get('06132').fields.text, 'zh-tw-contributor')
   for (const code of ['90088', '90089', '90090', '90091', '90092']) {
     assert.equal(rows.get(code).fields.subname, 'zh-tw-contributor', code)
   }
@@ -72,10 +73,12 @@ test('zh-tw web cards fill untranslated fields without replacing a newer transla
     server: {middlewareMode: true, hmr: false},
   })
   t.after(() => server.close())
-  const {applyZhTWCards, loadWebLocaleMessages} = await server.ssrLoadModule('/src/arkham/zhTW.ts')
+  const {applyZhTWCards} = await server.ssrLoadModule('/src/arkham/zhTW.ts')
+  const {startupMessages} = await server.ssrLoadModule('/src/startupMessages.ts')
   const shipped = read('public/cards/cards_zh.json')
   await applyZhTWCards(shipped)
   const index = new Map(shipped.map(card => [card.code, card]))
+  assert.equal(index.get('06132').text, contributions.find(row => row.code === '06132').fields.text)
   for (const codes of [['90088', '90089', '90090', '90091', '90092'], ['06319', '06320', '06321']]) {
     const variants = codes.map(code => index.get(code))
     assert.equal(new Set(variants.map(card => card.name)).size, 1)
@@ -103,7 +106,7 @@ test('zh-tw web cards fill untranslated fields without replacing a newer transla
   assert.match(cards[0].back_text, /\[guardian\]/)
   assert.deepEqual(cards[1], {code:'other', name:'Daniela Reyes'})
 
-  const {messages} = await loadWebLocaleMessages('zh-tw')
+  const messages = (await startupMessages('zh-tw', false))['zh-tw']
   const board = file => read('src/locales/en/gameBoard/' + file + '.json')
   function checkKeys(english, localized, path) {
     if (typeof english === 'string') {

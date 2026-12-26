@@ -53,12 +53,22 @@ runTests = do
 
     let native = root </> "native"
     createDirectory native
+    createDirectory (native </> "try-decks")
+    writeFile (native </> ".dockerignore") ""
+    writeFile (native </> "status.cjs") ""
     writeFile (native </> "Dockerfile") "FROM scratch"
     a <- frontendIdentity native release
     b <- frontendIdentity native local
     writeFile (native </> "Dockerfile") "FROM scratch\n"
     c <- frontendIdentity native release
     check (a /= b && a /= c && length a == 64) "Localized tag did not track image base and context"
+    createDirectory (native </> "local")
+    writeFile (native </> "local" </> "review.json") "{}"
+    d <- frontendIdentity native release
+    check (c == d) "Private translation files changed the localized image tag"
+    writeFile (native </> "try-decks" </> "sample.json") "{}"
+    e <- frontendIdentity native release
+    check (d /= e) "Starter deck files did not change the localized image tag"
 #ifndef mingw32_HOST_OS
     writeFile marker (metadata key)
     cachedImages root saved local

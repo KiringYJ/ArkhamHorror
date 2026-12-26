@@ -10,7 +10,7 @@ const stats = (re, scopes) => {
     body:strings.reduce((n,s)=>n+s.source,0), absent:strings.reduce((n,s)=>n+s.missing,0)}
 }
 const summary = {edition:'native-zh-tw-1', total:report.total, primary:stats(/^0[1-5]/,top),
-  secondary:stats(/^0[67]/,second), ui:report.play.counts.ui, transcribed:report.counters.pr1943}
+  secondary:stats(/^0[67]/,second), ui:report.play.counts.ui}
 if (!process.argv[2]) {
   if (!fs.existsSync('dist/cards/cards_zh.json') || !fs.existsSync('dist/index.html')) throw Error('Incomplete build')
   fs.writeFileSync('dist/zh-tw-status.json', JSON.stringify(summary))

@@ -8,7 +8,7 @@ import { useDbCardStore } from '@/stores/dbCards'
 import { useSettings } from '@/stores/settings'
 import { isDevBuild } from '@/arkham/displayRules'
 import { languageNames, uiLocaleFor, uiLocales } from '@/locales/language'
-import { loadWebLocaleMessages as loadLocaleMessages } from '@/arkham/zhTW'
+import { loadLocaleMessages } from '@/locales/messages'
 import ArkhamBuildConnection from '@/components/ArkhamBuildConnection.vue'
 
 const props = defineProps<{

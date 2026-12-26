@@ -10780,7 +10780,6 @@
       "text": "快速。當你即將在一次曾揭示非 [auto_fail] 標記的技能檢定中失敗時打出。\n你改為以差值 0 通過該次技能檢定。若該次技能檢定中曾揭示帶有符號的標記，承受 1 點恐懼。",
       "traits": "幸運."
     },
-    "excludedTextSha256": "bd69ac68f0ed6ee91a24008b4fde1a596db81a2563bcd1cd876381f7dda5940e",
     "descriptionSources": {
       "traits": "adb1733"
     }
@@ -10900,7 +10899,6 @@
       "text": "冷漠。\n<b>生成</b>－最遠且沒有調查員或敵人的地點。\n<b>強制</b>－調查階段結束時，若無名潛伏者處於重整狀態且上面沒有毀滅標記：在它上面放置 1 個毀滅標記。",
       "traits": "類人. 怪物."
     },
-    "excludedTextSha256": "95f6ce8f604358e88d4753e427e92601b3a8a9ee8e5c98e9290481503a7c974a",
     "descriptionSources": {
       "traits": "adb1733"
     }

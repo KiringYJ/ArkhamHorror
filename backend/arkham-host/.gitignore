@@ -5,6 +5,5 @@
 /backups/
 /img/
 /bin/
-/app/native/local/*
-!/app/native/local/README.txt
+/app/native/local/
 .stack-work/

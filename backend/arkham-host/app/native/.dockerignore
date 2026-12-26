@@ -1,0 +1,6 @@
+**
+!Dockerfile
+!.dockerignore
+!status.cjs
+!try-decks/
+!try-decks/**

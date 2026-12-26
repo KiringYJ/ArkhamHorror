@@ -18,11 +18,11 @@ The paths and commands below are relative to `frontend/`.
   The `zh` suffix identifies the ArkhamDB source for Traditional Chinese.
   Match card faces and printings by card code. A shared name alone is
   insufficient to identify a card.
-- The web build can also load `translation-private/zh-tw.generated.json`.
-  This Git-ignored file contains only changes and supplemental messages.
-  The native locale catalog ignores it. The web client serves its contents
-  to site users, so confirm that you have permission to view and distribute
-  the material. Here, `private` refers only to exclusion from version control.
+- Maintain web card corrections in [zh-tw-cards.json](../../frontend/src/locales/zh-tw-cards.json).
+  All web builds use these corrections and the shared locale. Old files in
+  `translation-private/` or the Host's `app/native/local/` have no effect.
+  To carry a local correction forward, review it and update the appropriate
+  shared translation file.
 - The web client includes the [campaign guides](../../frontend/src/locales/zh-tw/guides/),
   [optional narrative rewrites](../../frontend/src/locales/zh-tw/narratives/olausWormius/)
   and community translations under each project's `locales/zh-tw/` directory.
@@ -80,104 +80,48 @@ from `frontend/` to check merged locale coverage, legacy choice rendering and
 generated examples of dynamic translation keys. These checks cannot cover
 every combination of game state and player names.
 
-## Generate and check local translations
+## Check the shipped translations
 
-Run these commands from `frontend/` with the Node version in `package.json`.
-The first command audits the tracked messages without writing an overlay.
-The last two generate and verify the optional web supplement used by the host.
+Run the audit from `frontend/` with the Node version in `package.json`.
 
-    npm run audit:zh-tw -- --check-primary --report translation-private/play.json
-    node scripts/zh-tw.mjs --check-primary --apply
-    node scripts/zh-tw.mjs --check
+    npm run audit:zh-tw -- --check-primary --fail-on-missing
 
-The audit checks selected gameplay UI and campaigns from the core set through
-cycle six against English. Inspect `play.gaps`, `play.counts` and
-`play.simplifiedWarnings`. The warning list flags selected Simplified characters
-for review and cannot detect every mixed-script string. The script never
-converts text or fills missing prompts from another Chinese locale. The
-`ready` count includes symbols and names that need no translation. The overlay
-retains scenario titles and catalog aliases. Coverage does not establish
-that a translation conveys the rules correctly.
+By default the audit only reads the shipped translations. To save diagnostics, add
+`--report <path>` with a path outside the source and public directories.
+Arkham Host uses this report to display coverage. Its build and the VPS
+build use the same translations when built from the same game revision.
 
-- `--check-primary` checks names and rules text for
-  card codes starting with `01` through `05`, plus the selected UI and campaign
-  messages from the core set through cycle four. This check excludes Return to
-  sets, standalone scenarios and the new Chapter Two release. Cycles seven
-  through ten use existing files.
+- `--check-primary` checks names and rules text for card codes starting with
+  `01` through `05`, plus selected UI and campaign messages from the core set
+  through cycle four. This check excludes Return to sets, standalone scenarios
+  and the new Chapter Two release.
 - `--fail-on-missing` requires Chinese names, rules and descriptive fields
   across the entire card list. Narrative coverage is checked separately by
   `tests/zhTWStories.test.mjs`.
 
-## Compare external data and manual reviews
+The report compares the selected gameplay UI and campaigns through cycle
+six with English. Inspect `play.gaps`, `play.counts` and `play.simplifiedWarnings`.
+Missing symbols and brand names count as gaps too. A warning flags selected
+Simplified characters for review. This check cannot detect every mixed-script
+string or establish that the text conveys the rules correctly.
 
-Use a local copy of `Kamalisk/arkhamdb-json-data` that you have permission to use,
-including `pack/`, `translations/zh/pack/` and `translations/zh/packs.json`.
-You can also use a review file alone. The following command writes a comparison
-report. Only `--apply` writes the file consumed by the build.
+### Card sources
 
-    node scripts/zh-tw.mjs --data ../../arkhamdb-json-data --review ../../my-review.json --report translation-private/compare.json
-
-Match cards by code, edition, pack code, position, variants and reprint
-relationships. Where available, the external English name, type and experience
-cost must also match. Reject conflicting sources. Review `rows[].fields`,
-`differs`, `edition`, `warnings` and `extraExternalCodes` field by field.
-The Han character check detects obvious gaps and can flag proper names or
-punctuation.
-
-### Source labels
+Each entry in `rows` identifies a printing by code and edition. The
+`fields` object records which source supplies each field.
 
 - `repo-zh-unverified` marks existing Chinese text without field-level
   confirmation against an official edition.
-- `repo-zh-face-reviewed` uses the Chinese back field for the front of
-  single-sided card `06132` only when both field hashes match.
-- `db-zh-community` marks external community data.
-- `zh-tw-contributor` marks an edition-matched bundled field. For new
-  descriptive fields, see the per-field `descriptionSources` codes below.
+- `zh-tw-contributor` marks an edition-matched correction. For descriptive
+  fields, see the per-field `descriptionSources` codes below.
 - `symbolic` identifies punctuation, rune sequences and the retained
   alphabet on 70039. No translation is required for these fields.
 - `missing` means the script found no recognizable Chinese text.
-- `print-transcription-1943` applies only to the five Chapter Two investigator
-  decks in [arkhamdb-json-data PR 1943](https://github.com/Kamalisk/arkhamdb-json-data/pull/1943).
-  The contributor reports transcribing and proofreading printed Traditional
-  Chinese cards. The script requires matching file fingerprints. This PR does
-  not cover the initial release's `01` through `05` codes. Verify other Chinese
-  sources individually before labeling them official.
 
-### Review file
-
-The review file is a JSON object with optional `cards` and `guides` arrays.
-Every entry needs a traceable `reference` and one of the following `kind` values.
-
-- `official-reviewed` means a reviewer checked the specified official edition.
-  These entries can overwrite card fields.
-- `community-reviewed` means the community verified the text.
-- `contributor` identifies a contributor's own translation.
-
-The last two kinds only fill gaps. If a new upstream translation conflicts
-with either, the script stops for review. Manually maintained UI text takes
-precedence over external story supplements.
-
-For each `cards` entry, supply `code`, the `edition` copied from the report and
-a `fields` object. Include only the fields to change, such as `name`, `text` or
-`back_text`.
-
-For each `guides` entry, supply `file` relative to `src/locales/en` (for example,
-`nightOfTheZealot/scenarios/theGathering.json`), a dot-separated `key`, translated
-`text` and `englishSha256`. Compute the latter as the lowercase hexadecimal
-SHA-256 digest of the original English string encoded in UTF-8. Changes to
-the English source, mismatched placeholders and duplicate entries stop the
-import. Save review inputs and their sources separately. Leave
-`zh-tw.generated.json` untouched.
-
-After an upstream update, compare reports using the same arguments, resolve
-conflicts manually, then add `--apply`. Replace it with `--check` to verify the
-output. Each run rebuilds the entire result, so keep the same `--review` and
-`--data` inputs throughout.
-
-Consult the [ArkhamDB API](https://arkhamdb.com/api/) and each provider's terms.
-Access alone does not grant redistribution rights for full card text, stories
-or artwork. Exclude material from pull requests unless you have permission
-to redistribute it.
+For a card correction, match the printing, copy its `edition` from the report
+and include the source in `reference`. Keep the changed fields in `fields`.
+The audit checks the edition against the English card. Confirm permission
+to redistribute any text or artwork before adding it to the repository.
 
 ## Compare community coverage
 
@@ -188,21 +132,21 @@ catalog continues to use the shared Chinese file.
 To compare a local copy of the [Matlin99 snapshot](https://github.com/Matlin99/ArkhamHorror/tree/bd619a1dff836834a42219990982dc169f550c07), run this
 from `frontend/` with the path to its original `frontend/public/cards_zh.json`.
 
-    npm run audit:zh-tw -- --compare-zh ../reference/cards_zh.json --report translation-private/comparison.json
+    npm run audit:zh-tw -- --compare-zh ../reference/cards_zh.json --report ../reference/comparison.json
 
 Inspect `comparison.mismatches` separately. The `comparison.gaps` list includes
 only matching editions with a missing field and Han characters in the reference.
-This identifies review candidates without importing the reference text. Follow
-the review process above for any independently translated or authorized additions.
+The comparison reports codes and field names only. It never imports the reference text.
 
 ## Completing the web card catalog
 
-The supplement supplies the front of 06132. The offline importer recognizes
-the original single-sided export with the translation on the back.
+The shared export places the translated text of single-sided card 06132 in
+`back_text`. The web client uses the tracked correction for its front, as it
+does for other untranslated fields.
 
-Run `npm run audit:zh-tw -- --fail-on-missing` without external inputs to check
-the shipped baseline. The web test loads the slim card file and checks every
-English name, rules and descriptive field after applying the supplement.
+Run `npm run audit:zh-tw -- --fail-on-missing` to check the shipped baseline.
+The web test loads the slim card file and checks every English name,
+rules field and descriptive field after applying the corrections.
 The snapshot has 5,929 names, 7,017 rules fields and 10,884 descriptive
 fields. The native card database continues to consume the shared Chinese
 export. Coverage checks cannot establish that every translation is accurate.
@@ -242,9 +186,6 @@ concern displayed rules only.
 | 60565 | Hidden Shelter uses a reaction at round end in the local English, print transcription and engine. The pinned external English labels it forced. |
 | 60578 | Rope Trap triggers after entry in the print transcription and `Arkham.Event.Events.RopeTrap2`. The local English says when. The zh-tw text follows the implemented timing. |
 | 10503, 10609, 10697 | Close a malformed Ally trait, close a page reference and drop an unmatched bracket before the action icon, respectively. |
-
-The importer rejects the two problematic Core Set text values by SHA-256,
-retaining names and unrelated fields. Revised text can be imported normally.
 
 ## Descriptions and stories
 

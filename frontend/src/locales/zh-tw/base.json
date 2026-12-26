@@ -1195,6 +1195,7 @@
   },
   "or2": "{0}或{1}",
   "or3": "{0}、{1}或{2}",
+  "slashOr": "{0}/{1}",
   "and": "{0}和{1}",
   "cardsUnderneath": "下方有 1 張牌 | 下方有 {count} 張牌",
   "objectiveBlockedByFast": "你無法觸發快速能力，因此無法花費線索來推進場景。",
