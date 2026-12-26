@@ -21,7 +21,9 @@ jobs:
         github.event.workflow_run.conclusion == 'success'))
     environment: production
     runs-on: ubuntu-24.04
-    timeout-minutes: 350
+    timeout-minutes: 60
+    permissions:
+      packages: read
     concurrency:
       group: arkham-production-vps
       cancel-in-progress: false
@@ -36,6 +38,7 @@ jobs:
           VPS_PORT: ${{ secrets.VPS_PORT || '22' }}
           VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
           VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           umask 077
@@ -51,7 +54,8 @@ jobs:
           printf '%s\n' "$VPS_SSH_KEY" > "$key"
           printf '%s\n' "$VPS_KNOWN_HOSTS" > "$hosts"
           unset VPS_SSH_KEY VPS_KNOWN_HOSTS
-          ssh -F /dev/null -T -n -i "$key" -p "$VPS_PORT" -l "$VPS_USER" \
+          printf '%s\n%s\n' "$GITHUB_ACTOR" "$GHCR_TOKEN" |
+          ssh -F /dev/null -T -i "$key" -p "$VPS_PORT" -l "$VPS_USER" \
             -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
             -o UserKnownHostsFile="$hosts" -o GlobalKnownHostsFile=/dev/null \
             -o ConnectTimeout=20 -o ServerAliveInterval=30 -o ServerAliveCountMax=5 \

@@ -25,6 +25,10 @@ export AH_WEB="$image_tag" AH_MIGRATE="$MIGRATE_SHA" AH_DATABASE=arkham-horror-b
 export AH_DB_FILE="$temp_dir/db.txt" AH_IMAGES="$temp_dir/img"
 export AH_PORT=0 AH_ASSET_MODE=offline
 compose=(docker compose --env-file "$temp_dir/empty.env" -p "$project" -f "$app/compose.yaml" -f "$app/live.yaml")
+export AH_PLATFORM="linux/$(docker image inspect --format '{{.Architecture}}' "$WEB_SHA")"
+if [[ "$AH_PLATFORM" == linux/arm64 ]]; then
+  compose+=(-f "$repo/infra/vps/compose.yaml")
+fi
 
 resources() {
   local kind="$1"
@@ -109,7 +113,7 @@ AH_ART_GID="$(stat -c %g -- "$AH_IMAGES")"
 AH_JWT="$(openssl rand -hex 48)"
 export AH_ART_GID AH_JWT
 
-docker buildx build --platform linux/amd64 --load --progress plain \
+docker buildx build --platform "$AH_PLATFORM" --load --progress plain \
   --build-context "game-source=$repo" --build-arg "GAME=$WEB_SHA" \
   --label "io.arkhamhost.smoke-project=$project" --tag "$image_tag" "$app/native"
 image_id="$(docker image inspect --format '{{.Id}}' "$image_tag")"

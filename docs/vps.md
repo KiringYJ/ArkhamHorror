@@ -28,7 +28,7 @@ campaigns. No desktop saves are transferred automatically.
 
    `build` uses a Git archive of the checked-out commit. Commit source
    changes before deploying them. It can require substantial disk space
-   and memory. On x86-64, if a matching private GHCR release exists, use
+   and memory. On ARM64, if a matching private GHCR release exists, use
    `docker login ghcr.io` and `bash scripts/vps.sh pull` in place of
    `build`. This pulls both SHA tags for the checkout. The launcher checks
    both revision and schema labels before starting. Use a release with
@@ -119,10 +119,10 @@ release leaves the game running. Updates disconnect players.
 
 1. Use a dedicated clean `main` checkout with `origin` pointing to
    KiringYJ/ArkhamHorror and history back to the running release.
-   Install Python 3. On x86-64 sign in once with
-   `docker login ghcr.io` as the VPS account using read-only package access.
-   On ARM64 the VPS builds both images from the tested commit with two
-   build jobs using the active Docker context before stopping the game.
+   Install Python 3. Automatic upgrades require ARM64. Actions supplies
+   a short-lived read-only package token over SSH. The VPS uses a temporary
+   Docker configuration in memory to pull the tested pair before stopping
+   the game. Manual pulls require `docker login ghcr.io`.
    Start the initial VPS as above. Git fetch, Docker pulls and public
    GitHub API reads must work without prompts. Only enable this if you
    trust main changes to run with the Docker account's privileges.

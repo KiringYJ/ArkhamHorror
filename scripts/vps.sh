@@ -50,10 +50,12 @@ AH_MIGRATE="arkham-vps-migrate:$project-$revision"
 export AH_PLATFORM=linux/amd64
 if [[ $(uname -m) == aarch64 ]]; then
   AH_PLATFORM=linux/arm64
-  [[ "$1" != pull ]] || die "Use a native build on ARM64."
+fi
+if [[ "$AH_PLATFORM" != linux/arm64 && ( "$1" == pull || "$1" == update ) ]]; then
+  die "Published VPS releases require ARM64. Use build on x86-64."
 fi
 # A release uses immutable commit tags. A source build never overwrites registry tags.
-if [[ "$AH_PLATFORM" == linux/amd64 && ( "$1" == pull || "$1" == update || ( "$1" != build && -f "$data/source" && $(<"$data/source") == release ) ) ]]; then
+if [[ "$1" == pull || "$1" == update || ( "$1" != build && -f "$data/source" && $(<"$data/source") == release ) ]]; then
   AH_WEB="ghcr.io/kiringyj/arkham-horror:sha-$revision"
   AH_MIGRATE="ghcr.io/kiringyj/arkham-horror:migrate-sha-$revision"
 fi
@@ -80,6 +82,17 @@ build_pair() {
   build_image infra/migrate.Dockerfile "$AH_MIGRATE"
   build_image Dockerfile "$AH_WEB"
 }
+pull_pair() {
+  local -a options=()
+  local socket
+  if [[ -n ${AH_PULL_CONFIG:-} ]]; then
+    socket=$(docker context inspect --format '{{.Endpoints.docker.Host}}')
+    [[ "$socket" == unix://* ]] || die "Expected a local Docker socket."
+    options=(--config "$AH_PULL_CONFIG" --host "$socket")
+  fi
+  docker "${options[@]}" pull --platform "$AH_PLATFORM" "$AH_MIGRATE"
+  docker "${options[@]}" pull --platform "$AH_PLATFORM" "$AH_WEB"
+}
 case "$1" in
   build)
     build_pair
@@ -87,8 +100,7 @@ case "$1" in
     echo local > "$data/source"
     exit 0 ;;
   pull)
-    docker pull --platform linux/amd64 "$AH_MIGRATE"
-    docker pull --platform linux/amd64 "$AH_WEB"
+    pull_pair
     verify_pair
     echo release > "$data/source"
     exit 0 ;;

@@ -58,7 +58,7 @@ jobs:
   build:
     name: Build and smoke test
     if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 360
     permissions:
       contents: read
@@ -179,13 +179,8 @@ jobs:
             --label "io.arkhamhorror.schemaRevision=${SCHEMA_REVISION}"
           )
 
-          # linux/amd64 only: the current self-hosted Portainer deployment
-          # target is amd64. The default docker buildx driver matches the
-          # existing locale-catalog serving job; no GHA cache is configured
-          # because the Haskell/Stack BuildKit cache mounts are not exported, so
-          # backend changes still pay the cold-build cost.
           docker buildx build \
-            --platform linux/amd64 \
+            --platform linux/arm64 \
             --target app \
             --load \
             "${common_labels[@]}" \
@@ -194,7 +189,7 @@ jobs:
             .
 
           docker buildx build \
-            --platform linux/amd64 \
+            --platform linux/arm64 \
             --file infra/migrate.Dockerfile \
             --load \
             "${common_labels[@]}" \
@@ -414,14 +409,14 @@ jobs:
             echo "${WEB_SHA} already published; keeping the existing digest"
             web_sha_already_published=true
           else
-            docker push --platform linux/amd64 "${WEB_SHA}"
+            docker push --platform linux/arm64 "${WEB_SHA}"
           fi
 
           if docker buildx imagetools inspect "${MIGRATE_SHA}" >/dev/null 2>&1; then
             echo "${MIGRATE_SHA} already published; keeping the existing digest"
             migrate_sha_already_published=true
           else
-            docker push --platform linux/amd64 "${MIGRATE_SHA}"
+            docker push --platform linux/arm64 "${MIGRATE_SHA}"
           fi
 
           if [[ "${PUBLISH_BRANCH}" == "true" ]]; then
@@ -453,12 +448,12 @@ jobs:
             if [[ "${web_sha_already_published}" == "true" ]]; then
               docker buildx imagetools create --prefer-index=false -t "${WEB_BRANCH}" "${WEB_SHA}"
             else
-              docker push --platform linux/amd64 "${WEB_BRANCH}"
+              docker push --platform linux/arm64 "${WEB_BRANCH}"
             fi
             if [[ "${migrate_sha_already_published}" == "true" ]]; then
               docker buildx imagetools create --prefer-index=false -t "${MIGRATE_BRANCH}" "${MIGRATE_SHA}"
             else
-              docker push --platform linux/amd64 "${MIGRATE_BRANCH}"
+              docker push --platform linux/arm64 "${MIGRATE_BRANCH}"
             fi
             echo "published=true" >> "$GITHUB_OUTPUT"
           else
@@ -475,7 +470,7 @@ jobs:
     outputs:
       published: ${{ steps.push.outputs.published }}
     if: github.event_name != 'pull_request' && github.repository == 'KiringYJ/ArkhamHorror'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 360
     permissions:
       contents: read
@@ -486,7 +481,7 @@ jobs:
     name: Start the published pair in a fresh room
     needs: publish
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.publish.outputs.published == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 60
     permissions:
       contents: read
@@ -495,21 +490,18 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-      - uses: haskell-actions/setup@bda9c527d4136f7759733016190c34a24c84f4f4
-        with:
-          ghc-version: '9.14.1'
-          stack-version: '3.7.1'
-      - name: Authenticate the disposable runner for read-only pulls
+      - name: Check the published ARM64 pair on a fresh runner
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-      - name: Launch published main with Arkham Host
-        working-directory: backend/arkham-host
-        env:
-          ARKHAM_HOST_SMOKE_REVISION: ${{ github.sha }}
+          GIT_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          stack build --system-ghc --test --no-run-tests
-          dist="$(stack path --system-ghc --dist-dir)"
-          "$dist/build/host-tests/host-tests" 2>&1 | tee "$RUNNER_TEMP/host-startup.log"
-          grep -F "Published Host startup passed for $GITHUB_SHA" "$RUNNER_TEMP/host-startup.log"
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          export WEB_SHA="$WEB_IMAGE:sha-$GIT_SHA" MIGRATE_SHA="$WEB_IMAGE:migrate-sha-$GIT_SHA"
+          for image in "$WEB_SHA" "$MIGRATE_SHA"; do
+            docker pull --platform linux/arm64 "$image"
+            [[ "$(docker image inspect --format '{{.Architecture}}' "$image")" == arm64 ]]
+          done
+          SCHEMA_REVISION=$(sed -n 's/.*schemaRevision = "\([^"]*\)".*/\1/p' backend/arkham-api/library/Base/Api/Types/Capabilities.hs)
+          export SCHEMA_REVISION
+          bash tools/host-smoke/startup.sh

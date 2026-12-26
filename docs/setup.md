@@ -39,7 +39,8 @@ on the translations.
 
 ### Linux Users
 
-The published images target `linux/amd64`. Install [Docker][docker].
+The published images target `linux/arm64`. On x86-64, including the desktop
+Host, use a local source build. Install [Docker][docker].
 Both images share a private GHCR package. Sign in with
 `docker login ghcr.io` using an account with package read access before
 running the installer. Without package access, build from a checkout using

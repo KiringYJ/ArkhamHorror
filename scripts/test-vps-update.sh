@@ -41,6 +41,7 @@ bash scripts/vps.sh init
 target=$(git rev-parse HEAD)
 previous=$(git rev-parse HEAD^)
 export target previous
+uname() { echo aarch64; }
 git() {
   case "$1" in
     branch) echo main ;;
@@ -60,8 +61,10 @@ curl() {
 }
 docker() {
   case "$1" in
-    context) echo default ;;
-    pull) return 0 ;;
+    context) if [[ "$2" == inspect ]]; then echo unix:///fixture; else echo default; fi ;;
+    --config)
+      [[ -s "$2/config.json" && "$4" == unix:///fixture && "$5" == pull && "$7" == linux/arm64 ]]
+      echo "$2" > "$scratch/config-path" ;;
     image) echo "$target|$schema" ;;
     inspect)
       if [[ "$scenario" == current ]] || grep -qx up "$scratch/events"; then echo "$target"; else echo "$previous"; fi ;;
@@ -87,21 +90,25 @@ docker() {
     *) return 1 ;;
   esac
 }
-export -f git curl docker query migrate
+export -f git curl docker query migrate uname
 export scenario
 scenario=current
 : > "$scratch/events"
 for request in '' 'deploy main' 'deploy latest; id' "deploy $previous" "deploy $target extra"; do
-  if SSH_ORIGINAL_COMMAND="$request" bash scripts/vps-ssh.sh; then exit 1; fi
+  if SSH_ORIGINAL_COMMAND="$request" bash scripts/vps-ssh.sh </dev/null; then exit 1; fi
 done
-if startup=skipped SSH_ORIGINAL_COMMAND="deploy $target" bash scripts/vps-ssh.sh; then exit 1; fi
+if startup=skipped SSH_ORIGINAL_COMMAND="deploy $target" bash scripts/vps-ssh.sh </dev/null; then exit 1; fi
 [[ ! -s "$scratch/events" ]]
-SSH_ORIGINAL_COMMAND='deploy latest' bash scripts/vps-ssh.sh
+SSH_ORIGINAL_COMMAND='deploy latest' bash scripts/vps-ssh.sh </dev/null
 [[ $(<"$scratch/events") == ps ]]
 for scenario in current backup migration ledger success changed; do
   : > "$scratch/events"
   result=0
-  SSH_ORIGINAL_COMMAND="deploy $target" bash scripts/vps-ssh.sh || result=$?
+  SSH_ORIGINAL_COMMAND="deploy $target" bash scripts/vps-ssh.sh <<< $'fixture\nfixture-token' || result=$?
+  if [[ "$scenario" != current ]]; then
+    [[ -s "$scratch/config-path" && ! -e $(<"$scratch/config-path") ]]
+    unlink "$scratch/config-path"
+  fi
   case "$scenario" in
     current) [[ "$result" == 0 && $(<"$scratch/events") == ps ]] ;;
     success)

@@ -74,12 +74,7 @@ prepare_update() {
     echo "Already running $revision."
     exit 0
   fi
-  if [[ "$AH_PLATFORM" == linux/arm64 ]]; then
-    build_pair
-  else
-    docker pull --platform linux/amd64 "$AH_MIGRATE"
-    docker pull --platform linux/amd64 "$AH_WEB"
-  fi
+  pull_pair
   verify_pair
   expected=$(git show "$revision":migrations/sqitch.plan |
     awk 'NF && $1 !~ /^[%#]/ {print $1}' | LC_ALL=C sort)
@@ -103,11 +98,7 @@ apply_update() {
   [[ "$actual" == "$expected" ]] || die "Migration ledger differs from the release plan."
   after=$(fingerprint)
   [[ "$before" == "$after" ]] || die "Protected player data changed during migration."
-  if [[ "$AH_PLATFORM" == linux/arm64 ]]; then
-    echo local > "$data/source"
-  else
-    echo release > "$data/source"
-  fi
+  echo release > "$data/source"
   trap 'compose stop --timeout 45 web' EXIT
   compose up -d --no-deps --force-recreate --no-build --pull never web
 }
