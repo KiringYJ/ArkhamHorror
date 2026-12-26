@@ -1,8 +1,12 @@
 # The VPS keeps the Host database, artwork and game available after restart.
 services:
   db:
+    platform: ${AH_PLATFORM:-linux/amd64}
     restart: unless-stopped
+  migrate:
+    platform: ${AH_PLATFORM:-linux/amd64}
   web:
+    platform: ${AH_PLATFORM:-linux/amd64}
     restart: unless-stopped
     command: ["/bin/bash", "/opt/room-web.sh", "--supervise"]
     stop_signal: SIGTERM

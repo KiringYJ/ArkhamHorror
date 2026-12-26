@@ -1,6 +1,6 @@
 # Direct VPS hosting
 
-Run the game and PostgreSQL on a Linux x86-64 VPS. Players use your HTTPS
+Run the game and PostgreSQL on a Linux x86-64 or ARM64 VPS. Players use your HTTPS
 hostname in a browser. The desktop Host panel, Cloudflare, email delivery
 and player IP lists are not required. The VPS has its own accounts and
 campaigns. No desktop saves are transferred automatically.
@@ -8,7 +8,7 @@ campaigns. No desktop saves are transferred automatically.
 ## First deployment
 
 1. Use a dedicated, non-root Linux account with access to the local Docker
-   engine, Compose v2, Buildx, Bash, Git, curl, OpenSSL and GNU coreutils.
+   engine, Compose v2, Buildx, Bash, Git, curl, OpenSSL, flock and GNU coreutils.
    Use a current Docker Engine (28 or newer). Check out the release you intend
    to run. Use this guide from the repository root. The desktop installer,
    root Compose file and `upgrade.sh` manage a different installation.
@@ -28,7 +28,7 @@ campaigns. No desktop saves are transferred automatically.
 
    `build` uses a Git archive of the checked-out commit. Commit source
    changes before deploying them. It can require substantial disk space
-   and memory. If a matching private GHCR release exists, use
+   and memory. On x86-64, if a matching private GHCR release exists, use
    `docker login ghcr.io` and `bash scripts/vps.sh pull` in place of
    `build`. This pulls both SHA tags for the checkout. The launcher checks
    both revision and schema labels before starting. Use a release with
@@ -106,9 +106,89 @@ for future games. Starter decks are at `/try-decks/`. Check that players
 can take seats, make a move, refresh and reconnect after a period of
 inactivity. The VPS stays up when the desktop computer shuts down.
 
-## Backup and upgrade
+## Automatic upgrades with GitHub Actions
 
-Wait for players to finish their actions before maintenance.
+[Deploy VPS](../.github/workflows/deploy-vps.yml) runs after a successful
+main push publication. The VPS independently checks the latest successful
+push SHA and requires the published Host startup test to have passed.
+Manual publications, pull requests, stale triggers and skipped startup
+tests cannot deploy. The production job runs one at a time. An unchanged
+release leaves the game running. Updates disconnect players.
+
+### One-time setup
+
+1. Use a dedicated clean `main` checkout with `origin` pointing to
+   KiringYJ/ArkhamHorror and history back to the running release.
+   Install Python 3. On x86-64 sign in once with
+   `docker login ghcr.io` as the VPS account using read-only package access.
+   On ARM64 the VPS builds both images from the tested commit with two
+   build jobs using the active Docker context before stopping the game.
+   Start the initial VPS as above. Git fetch, Docker pulls and public
+   GitHub API reads must work without prompts. Only enable this if you
+   trust main changes to run with the Docker account's privileges.
+2. Create a dedicated Ed25519 key pair for Actions on a trusted computer.
+   Use a new filename and no passphrase. Add the public key as a single
+   line in the VPS account's `~/.ssh/authorized_keys`, replacing the path
+   and key below. Keep your own operator key separate.
+
+   ```text
+   restrict,command="/usr/bin/bash <repo>/scripts/vps-ssh.sh" ssh-ed25519 AAAA... github-actions
+   ```
+
+   For custom installations, prefix the forced command with
+   `/usr/bin/env ARKHAM_VPS_DATA=/absolute/private/path ARKHAM_VPS_PORT=3001`
+   using the original installation values. Allow SSH connectivity from the
+   selected Actions runner. Keep operator access restricted.
+3. Create the GitHub environment `production` and restrict deployment to
+   the `main` branch. Set these **environment secrets**.
+
+   | Secret | Value |
+   | --- | --- |
+   | `VPS_HOST` | SSH hostname or IP address |
+   | `VPS_USER` | Linux account running the existing installation |
+   | `VPS_PORT` | Optional SSH port, defaults to 22 |
+   | `VPS_SSH_KEY` | Complete dedicated private key, including header and footer |
+   | `VPS_KNOWN_HOSTS` | Verified OpenSSH host entry for this host, using `[host]:port` for a custom port |
+
+   Verify the host key through the VPS console or a previously trusted
+   connection. Never commit keys or accept an unverified host key in CI.
+4. Set the Actions **repository variable** `VPS_DEPLOY_ENABLED` to `true`.
+   Use **Actions → Deploy VPS → Run workflow** on main to request the
+   latest successful release again. Check the run result and the private
+   `deploy.log` in the VPS data directory. The forced command accepts only
+   `deploy latest` or `deploy` followed by a full lowercase commit SHA.
+   Detailed logs remain on the VPS because the Actions logs are public.
+
+When adopting a verified local build without Git commit ancestry, record
+its exact running image revision in `adopt-revision` in the private data
+directory for the first upgrade only. Remove it after the upgrade.
+
+The updater stops web writes, fingerprints every existing public table except
+the migration ledger, saves and reads back a full database dump, then runs
+the migration image against the existing database. Before starting web it
+requires the exact release migration list and unchanged row fingerprints.
+The invitation owner migration treats a missing owner as null. Other intentional
+row transformations need a reviewed validation rule before rollout. This
+check does not validate external files, sequences or application-level save
+compatibility. The final checks cover health, API schema and running revision.
+Monitor disk space for retained dumps and images.
+
+If maintenance fails, `update.pending` in the data directory blocks retries.
+Set `VPS_DEPLOY_ENABLED` to `false`,
+check the private deployment log and inspect the recorded revisions. Keep web
+stopped until the database is verified. SQL files may have committed
+individually. Restore the pre-upgrade dump to a separate empty database
+with `pg_restore --exit-on-error --single-transaction`, verify it against
+the previous release and recover from that copy if necessary. Preserve the
+original volume. Remove the marker only after confirming the running release,
+accounts and saves, then re-enable deployments.
+
+## Manual backup and upgrade
+
+Disable automatic upgrades before manual maintenance. Wait for players to
+finish their actions. Prefer `bash scripts/vps.sh update` for published
+releases. For a manual source upgrade with no concurrent writes use the
+following commands.
 
 ```sh
 bash scripts/vps.sh backup
@@ -127,6 +207,10 @@ on a separate instance before relying on a backup. Never remove the
 database volume as part of an upgrade.
 
 ## Local verification
+
+Run `bash scripts/test-vps-update.sh IMAGE_ID` with a local PostgreSQL 14
+Alpine image ID. The isolated test uses real PostgreSQL, SQL migrations,
+backup and restore. It exercises the forced command with simulated SSH requests, Git transport, GitHub responses, image pulls and web startup.
 
 Run `bash scripts/test-vps.sh` on Linux with Python 3, Docker and the
 build tools above. The check builds a disposable project, verifies

@@ -1,0 +1,58 @@
+name: Deploy VPS
+
+on:
+  workflow_run:
+    workflows: [Publish container images]
+    branches: [main]
+    types: [completed]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  deploy:
+    if: >-
+      github.repository == 'KiringYJ/ArkhamHorror' &&
+      github.ref == 'refs/heads/main' &&
+      vars.VPS_DEPLOY_ENABLED == 'true' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.conclusion == 'success'))
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    concurrency:
+      group: arkham-production-vps
+      cancel-in-progress: false
+    steps:
+      # Never check out triggering code or download artifacts in this job.
+      - name: Request verified release over SSH
+        shell: bash
+        env:
+          RELEASE: ${{ github.event.workflow_run.head_sha || 'latest' }}
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_PORT || '22' }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ "$RELEASE" =~ ^(latest|[0-9a-f]{40})$ ]]
+          [[ "$VPS_HOST" =~ ^[a-zA-Z0-9:][a-zA-Z0-9.:-]*$ ]]
+          [[ "$VPS_USER" =~ ^[a-zA-Z_][a-zA-Z0-9_-]*$ ]]
+          [[ "$VPS_PORT" =~ ^[1-9][0-9]{0,4}$ && "$VPS_PORT" -le 65535 ]]
+          [[ -n "$VPS_SSH_KEY" && -n "$VPS_KNOWN_HOSTS" ]]
+          key=$(mktemp)
+          trap 'rm -f -- "$key"' EXIT
+          hosts=$(mktemp)
+          trap 'rm -f -- "$key" "$hosts"' EXIT
+          printf '%s\n' "$VPS_SSH_KEY" > "$key"
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > "$hosts"
+          unset VPS_SSH_KEY VPS_KNOWN_HOSTS
+          ssh -F /dev/null -T -n -i "$key" -p "$VPS_PORT" -l "$VPS_USER" \
+            -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$hosts" -o GlobalKnownHostsFile=/dev/null \
+            -o ConnectTimeout=20 -o ServerAliveInterval=30 -o ServerAliveCountMax=5 \
+            "$VPS_HOST" "deploy $RELEASE"
