@@ -28,18 +28,67 @@ The paths and commands below are relative to `frontend/`.
   and community translations under each project's `locales/zh-tw/` directory.
   These work without the Windows control panel or external data.
 
+## Translation charter
+
+**Use minimal repair.** Keep established names, voice, imagery and rhythm.
+Revise the smallest passage that fixes a mistranslation, restores an omission,
+removes an unsupported addition or resolves an ambiguity introduced by the
+translation. Preserve deliberate ambiguity in the original. A smoother
+sentence or a preferred synonym alone is no reason to change a translation.
+
+Prefer the official Traditional Chinese wording when you can verify the
+edition. Otherwise, prefer the matching wording in ArkhamDB and Arkham Cards.
+Treat both as community references even when they agree. A clear error in
+either source still warrants a correction, including in a published title.
+Keep a condensed subtitle if it preserves the central image and players
+can still identify the right card or version.
+
+**Localize for Traditional Chinese (Taiwan).** In `zh-tw`, established local
+usage can justify a change to a character, term or idiom even when ArkhamDB
+and Arkham Cards agree. Check the sense and register in a Ministry of
+Education dictionary or a relevant specialist source. For Gothic architecture,
+including in location names, prefer 哥德式. The [dictionary entry](https://dict.revised.moe.edu.tw/dictView.jsp?ID=67958&la=0&powerMode=0)
+also lists 哥特式 as a variant. Where both forms are natural locally and
+there is no established preference, keep the existing wording.
+
+**Use one name for the same rule or game object.** When adopting a term,
+update every reference to that concept in the same change. Keep the surrounding
+prose intact. For example, use 敵人階段 for every Enemy phase, even on cards
+outside the cycle under review. Leave unrelated uses of 敵軍 in stories alone.
+
+Keep the same root for a card's action and its state. Translate the verb
+“ready” as 準備 and the state “ready” as 準備狀態. For example, “ready Duke”
+is 準備杜克 and “if Duke is ready” is 如果杜克處於準備狀態. Apply this rule
+to card mechanics only. Read lobby prompts and narrative prose in context.
+
+Search for both the old and new wording across card faces, linked copies,
+reprints, supplements, UI choices, guides, achievements and campaign logs.
+Check that instructions and conditions use the names players see on cards
+and in the log. Confirm matches by card code, message key and context.
+Review remaining hits for distinct meanings, intentional aliases or quotations.
+If a rename cannot be completed consistently, defer it as a whole.
+
+In review, identify the misunderstanding or local convention behind each
+change. Keep a justified term change separate from edits to the surrounding
+prose. Check meaning against the English text, applicable errata and gameplay.
+For example, “fail by 2 or less” includes failing by zero. Keep the upper
+bound even if listing the usual outcomes sounds clearer. If the evidence
+leaves more than one plausible reading, keep the existing one if it fits
+and flag the uncertainty.
+
 ## Translation references
 
-Use [Arkham Cards Traditional Chinese translations](https://github.com/zzorba/arkham-cards-data/tree/master/i18n/zh)
-as a key reference when translating or reviewing campaign names, scenarios,
-achievements and rules. For achievements, look in the relevant `campaign.po`
-under `campaigns/` or `return_campaigns/`. Match the English `msgid` to the
-entry in this project and compare the corresponding `msgstr`.
+- For card names, text and upgrade headings, match the code, printing and
+  face in [ArkhamDB](https://github.com/Kamalisk/arkhamdb-json-data/tree/master/translations/zh/pack).
+- Compare campaign names, scenarios, achievements and rules with
+  [Arkham Cards](https://github.com/zzorba/arkham-cards-data/tree/master/i18n/zh).
+  For achievements, match the English `msgid` in the relevant `campaign.po`
+  under `campaigns/` or `return_campaigns/` and read its `msgstr` in context.
 
-Treat these as community translations. Preserve confirmed project terminology
-and check gameplay conditions against the English source and game behavior.
-If a translation is missing or conflicts with the current rules, translate
-from the English source using the glossary below.
+Use the [translation charter](#translation-charter) to review differences.
+Where neither source supplies a translation, work from the English original
+and the glossary below. Apply confirmed project terminology only to the
+concept it names.
 
 ## Traditional Chinese terminology
 
@@ -53,6 +102,15 @@ plural branches. For example, the English `and` message says “or”, but
 | --- | --- | --- |
 | investigator / lead investigator | 調查員 / 調查員隊長 | Player characters |
 | campaign / scenario | 戰役 / 劇本 | Game structure |
+| Campaign Log | 戰役紀錄 | Use the same name when recording and checking entries |
+| Victory Display | 勝利區 | The English zone name does not specify cards. Use the same term throughout. |
+| trait / Warden | 屬性 / 監守 | Match printed investigator traits and deck restrictions |
+| Concealed / concealed mini-card | 隱匿 / 隱匿小卡 | Keyword and the cards it places |
+| shroud | 隱藏值 | Location statistic |
+| Massive / Elusive | 龐大 / 避戰 | Enemy keywords |
+| exhaust / exhausted | 消耗 / 消耗狀態 | Card action and state |
+| ready (verb) / ready (adjective) | 準備 / 準備狀態 | Card action and state |
+| Parley | 談判 | Action designator |
 | Ultimatums / Boons | 究極試煉 / 恩惠 | Game setup, deck rules and achievements |
 | act / agenda | 場景 / 密謀 | Add 卡 when referring to the card |
 | asset / story asset | 支援卡 / 劇情支援卡 | Card type |
@@ -62,10 +120,39 @@ plural branches. For example, the English `and` message says “or”, but
 | skill test / skill value | 技能檢定 / 技能值 | Test and statistic |
 | damage / horror | 傷害 / 恐懼 | Separate types of harm |
 | round / phase / turn | 輪 / 階段 / 回合 | Timing |
+| Enemy phase | 敵人階段 | Use this phase name consistently, including where a source uses 敵軍階段 |
 | setup / settings | 設置 / 設定 | Scenario preparation vs. preferences |
 | undo / reset | 復原 / 重設 | History vs. defaults |
 | Elder Sign | 遠古印記 | Chaos token and investigator ability |
 | Swarming X / swarm card / host card | 蜂擁 X / 蜂擁卡牌 / 頭領卡牌 | Keyword and card roles in The Dream-Eaters |
+
+### Card and scenario names
+
+Use these names in card text, setup, choices, logs and achievements.
+Preserve version suffixes and use the card code to distinguish namesakes.
+
+| English | Traditional Chinese | Codes |
+| --- | --- | --- |
+| Sanguine Shadows | 血色陰影 | 09545 and its encounter set |
+| The Sanguine Watcher | 血色監視者 | 09563, 09754 |
+| Hypochondria | 疑病症 | 01100, 01600 |
+| Box Office | 售票處 | 03054 |
+| Mercurial and Mischievous | 調皮搗蛋 | 03081 subtitle, also referenced by 52021 |
+| What Must Be Done | 必行之事 | 05331, 54057 (version II) |
+| Extinguished Light | 光明靜熄 | 10610b, 10611b |
+
+For these five scenarios in *The Feast of Hemlock Vale*, follow the
+[Arkham Cards scenario choices](https://github.com/zzorba/arkham-cards-data/blob/33d8154a057bfffafc3aa618de88846a79d2d516/i18n/zh/campaigns/fhv/01_prologue.po#L421-L446).
+
+| English | Traditional Chinese | Code |
+| --- | --- | --- |
+| Written in Rock | 銘刻於石 | 10501 |
+| Hemlock House | 鐵杉之家 | 10523 |
+| The Silent Heath | 靜寂荒原 | 10549 |
+| The Lost Sister | 迷途姊妹 | 10569 |
+| The Thing in the Depths | 池底之物 | 10588 |
+
+### Legacy game choices
 
 Some older game choices arrive as complete English phrases, without a
 translation key. The web client recognizes these in
