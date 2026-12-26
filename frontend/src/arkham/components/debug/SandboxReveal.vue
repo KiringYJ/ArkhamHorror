@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { withRunes } from '@/arkham/helpers'
 /* Two modes: "Reveal only" draws real tokens out of the bag without revealing
  * them to the game, so nothing triggers and the calculator beside them changes
  * nothing; "Skill test" starts a real test with no card behind it. Shown
@@ -43,7 +44,7 @@ const mode = ref<'reveal' | 'test'>('reveal')
 function nameOf(code: string): string {
   const found = cards.cards.find((card) => card.cardCode === code)
     ?? cards.cards.find((card) => card.cardCode === code.replace(/^c/, ''))
-  return found ? cardName(found) : code
+  return found ? withRunes(t, cardName(found)) : code
 }
 
 const investigators = computed(() =>

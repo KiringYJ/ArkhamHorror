@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { withRunes } from '@/arkham/helpers'
 import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useDbCardStore } from '@/stores/dbCards'
@@ -262,10 +263,10 @@ function reset() {
           :key="card.index"
           type="button"
           class="picker-card"
-          :aria-label="t('questionFilter.choose', { name: card.name })"
+          :aria-label="t('questionFilter.choose', { name: withRunes(t, card.name) })"
           @click="emit('choose', card.index)"
         >
-          <img class="card" :src="cardImage(card.code)" :alt="card.name" loading="lazy" />
+          <img class="card" :src="cardImage(card.code)" :alt="withRunes(t, card.name)" loading="lazy" />
         </button>
       </template>
     </div>

@@ -1,8 +1,9 @@
 <script lang="ts" setup>
+import RuneText from '@/arkham/components/RuneText.vue'
 import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { isCustomCardCode } from '@/arkham/customCards'
-import { arkhamDBBaseUrl } from '@/arkham/helpers'
+import { arkhamDBBaseUrl, withRunes } from '@/arkham/helpers'
 import { altFrontImage, cardBackImage, cardFrontImage, hasCardBackArt } from '@/arkham/cardArt'
 import { cardCost, cardIcons, cardSet, cardSetText, cardTraits, cardType, levelText } from '@/arkham/cardDetails'
 import type { CardDef } from '@/arkham/types/CardDef'
@@ -82,7 +83,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 <template>
   <Teleport to="body">
     <div class="backdrop" @click.self="emit('close')">
-      <div class="details" role="dialog" aria-modal="true" :aria-label="title">
+      <div class="details" role="dialog" aria-modal="true" :aria-label="withRunes(t, title)">
         <div class="controls">
           <button
             class="step"
@@ -104,19 +105,19 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
         </div>
 
         <div class="faces">
-          <img class="face" :src="frontDisplay ?? undefined" :alt="title" @error="onFrontError" />
+          <img class="face" :src="frontDisplay ?? undefined" :alt="withRunes(t, title)" @error="onFrontError" />
           <img
             v-if="backDisplay && !backFailed"
             class="face"
             :src="backDisplay"
-            :alt="`${title} — ${$t('cardDetails.back')}`"
+            :alt="`${withRunes(t, title)} — ${$t('cardDetails.back')}`"
             @error="backFailed = true"
           />
         </div>
 
         <div class="info">
-          <h2>{{ title }}<span v-if="levelText(card)" class="level">{{ levelText(card) }}</span></h2>
-          <p v-if="card.name.subtitle" class="subtitle">{{ card.name.subtitle }}</p>
+          <h2><RuneText :text="title" /><span v-if="levelText(card)" class="level">{{ levelText(card) }}</span></h2>
+          <p v-if="card.name.subtitle" class="subtitle"><RuneText :text="card.name.subtitle" /></p>
           <p v-if="unimplemented" class="not-implemented">{{ $t('cardDetails.notImplemented') }}</p>
 
           <dl>

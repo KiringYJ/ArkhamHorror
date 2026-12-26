@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import RuneText from '@/arkham/components/RuneText.vue'
 import { computed, ref, inject, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { Game } from '@/arkham/types/Game'
@@ -230,7 +231,7 @@ function confirm() {
           />
           <span v-if="isSelected(candidate.code)" class="bsd-check" aria-hidden="true">✓</span>
         </div>
-        <span class="bsd-card-name">{{ candidate.name }}</span>
+        <span class="bsd-card-name"><RuneText :text="candidate.name" /></span>
       </button>
     </div>
     <div v-else class="bsd-empty">{{ t('standalone.laidToRest.buildSpiritDeck.noResults') }}</div>

@@ -1,3 +1,4 @@
+import type { useI18n } from 'vue-i18n'
 import { useSiteSettingsStore } from '@/stores/site_settings'
 import { useSettings } from '@/stores/settings'
 import { reprintedArt, variantArt } from '@/arkham/artVariants'
@@ -173,6 +174,21 @@ export function splitRunes(body: string): RuneSegment[] {
   }
   if (cursor < body.length) segments.push({ text: body.slice(cursor) })
   return segments
+}
+
+/* A rune is a glyph in the panel and has no word to print, so it keeps its
+   letter and the locale decides how to frame it. */
+function runeText(t: ReturnType<typeof useI18n>['t'], rune: string): string {
+  const framed = t('log.rune', { rune })
+  return framed === 'log.rune' ? `[${rune}]` : framed
+}
+
+/* Rune markers inside a card name or a text run become their letters rather
+   than the raw `[tdc_rune_m]` the markup uses. */
+export function withRunes(t: ReturnType<typeof useI18n>['t'], body: string): string {
+  return splitRunes(body)
+    .map((seg) => (seg.rune ? runeText(t, seg.rune) : seg.text))
+    .join('')
 }
 
 export type InvestigatorClass =

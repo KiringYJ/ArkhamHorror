@@ -1,17 +1,17 @@
 <script lang="ts" setup>
+import RuneText from '@/arkham/components/RuneText.vue'
 import {
   ComputedRef,
   reactive,
   ref,
   computed,
-  h,
   watch,
   watchEffect,
   onMounted,
   onUnmounted,
   type VNodeRef,
 } from 'vue'
-import { cardImg, formatContent, imgsrc, splitRunes, toCamelCase } from '@/arkham/helpers'
+import { cardImg, formatContent, imgsrc, toCamelCase } from '@/arkham/helpers'
 import { runeTokenPlaceholder } from '@/arkham/icons'
 import { useUnwatermarked, warmCards } from '@/arkham/unwatermark'
 import { homebrewTokenMap } from '@/arkham/homebrewAssets'
@@ -1024,10 +1024,6 @@ const skillItems = computed<SkillRender[]>(() => {
  * ========================================================================== */
 
 const dbCardName = ref<string>('')
-// Card names remain escaped text. Only an identified rune becomes a span.
-const OverlayTitle = () => h('b', splitRunes(dbCardName.value).map(segment =>
-  segment.rune ? h('span', { class: `rune-${segment.rune}` }) : segment.text
-))
 const dbCardTypeName = ref<string>('')
 const dbCardFactionName = ref<string>('')
 const dbCardFactionCode = ref<string>('')
@@ -1376,7 +1372,7 @@ watchEffect(() => {
       :class="{ reversed, Reversed: upsideDown, [`faction-${dbCardFactionCode || 'neutral'}`]: true }"
     >
       <div class="card-data-header">
-        <p v-if="dbCardName"><OverlayTitle /></p>
+        <p v-if="dbCardName"><b><RuneText :text="dbCardName" /></b></p>
       </div>
       <div class="card-data-body">
         <div class="card-info">
@@ -1415,7 +1411,7 @@ watchEffect(() => {
       :class="{ [`faction-${dbCardFactionCode || 'neutral'}`]: true }"
     >
       <div class="card-data-header">
-        <p v-if="dbCardName"><OverlayTitle /></p>
+        <p v-if="dbCardName"><b><RuneText :text="dbCardName" /></b></p>
       </div>
       <div class="card-data-body">
         <p v-html="dbCardCustomizationText"></p>

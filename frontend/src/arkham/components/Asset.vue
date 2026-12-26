@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import RuneText from '@/arkham/components/RuneText.vue'
 import { useI18n } from 'vue-i18n'
 import { computed, watch, ref } from 'vue';
 import { Dropdown } from 'floating-vue';
@@ -444,7 +445,7 @@ function startDrag(event: DragEvent) {
                         :src="marketDeckCardImage(slot.card)"
                         :data-image-id="marketDeckCardImageId(slot.card)"
                       />
-                      <span class="market-popover__card-name">{{ marketDeckCardName(slot.card) }}</span>
+                      <span class="market-popover__card-name"><RuneText :text="marketDeckCardName(slot.card)" /></span>
                     </template>
                     <span v-else class="market-popover__unknown">-------</span>
                   </div>

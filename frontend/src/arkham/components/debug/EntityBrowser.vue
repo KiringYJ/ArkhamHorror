@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import RuneText from '@/arkham/components/RuneText.vue'
 /* Every in-play entity, grouped by kind, with the id its placement points at
  * resolved against the map that should hold it.
  *
@@ -330,7 +331,7 @@ async function copyJson() {
               <tr v-for="row in group.visible" :key="row.id" :class="{ 'row--dangling': row.dangling.length > 0 }">
                 <td class="col-id" :title="row.id">{{ shortId(row.id) }}</td>
                 <td class="col-code">{{ row.cardCode }}</td>
-                <td class="col-name">{{ row.name }}<span v-if="row.extra" class="extra"> · {{ row.extra }}</span></td>
+                <td class="col-name"><RuneText :text="row.name" /><span v-if="row.extra" class="extra"> · {{ row.extra }}</span></td>
                 <td class="col-placement">
                   {{ row.placement }}
                   <span v-for="d in row.dangling" :key="d" class="dangling-flag">{{ d }}</span>

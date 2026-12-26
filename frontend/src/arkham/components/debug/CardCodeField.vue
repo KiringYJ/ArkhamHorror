@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import RuneText from '@/arkham/components/RuneText.vue'
 /* Choosing a card where a card code is wanted.
  *
  * A code is not something anyone can recall -- a custom card's is a minted uuid
@@ -136,8 +137,7 @@ function choose(code: string) {
               <i v-for="c in card.classes" :key="c" :class="`${CLASS_ICONS[c] ?? 'neutral'}-icon`" />
             </span>
             <code class="option-name"
-              ><span class="code-note">{{ card.code }}</span>{{ card.title
-              }}<span v-if="card.subtitle" class="option-subtitle">{{ card.subtitle }}</span></code
+              ><span class="code-note">{{ card.code }}</span><RuneText :text="card.title" /><span v-if="card.subtitle" class="option-subtitle"><RuneText :text="card.subtitle" /></span></code
             >
             <span class="option-detail">{{ card.set ?? ($te(`customCardSets.types.${card.kind}Type`) ? $t(`customCardSets.types.${card.kind}Type`) : card.kind) }}</span>
             <span class="option-origin">{{ card.custom ? $t('debugUi.card.yours') : '' }}</span>
@@ -160,8 +160,7 @@ function choose(code: string) {
             @click="open = true"
           >
             <template v-if="chosen"
-              >{{ chosen.title
-              }}<span v-if="chosen.subtitle" class="chip-subtitle">{{ chosen.subtitle }}</span>
+              ><RuneText :text="chosen.title" /><span v-if="chosen.subtitle" class="chip-subtitle"><RuneText :text="chosen.subtitle" /></span>
             </template>
             <template v-else>{{ modelValue || placeholder || $t('debugUi.card.choose') + '…' }}</template>
           </button>

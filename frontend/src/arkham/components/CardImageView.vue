@@ -1,8 +1,9 @@
 <script lang="ts" setup>
+import RuneText from '@/arkham/components/RuneText.vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import * as Arkham from '@/arkham/types/CardDef'
-import { arkhamDBBaseUrl } from '@/arkham/helpers'
+import { arkhamDBBaseUrl, withRunes } from '@/arkham/helpers'
 import { cardGroupKey as groupKey, groupCards } from '@/arkham/cardDetails'
 import CardImage from '@/arkham/components/CardImage.vue'
 
@@ -161,7 +162,7 @@ const cardName = (card: Arkham.CardDef) => {
       </div>
       <div v-if="attachedCards(card).length > 0" class="attachments-panel">
         <div class="attachments-title" :class="{ 'attachments-title--spirit': card.art === '90052' }">
-          <font-awesome-icon :icon="card.art === '90052' ? ['fas', 'ghost'] : 'paperclip'" /> {{ attachmentTitle(card) }}
+          <font-awesome-icon :icon="card.art === '90052' ? ['fas', 'ghost'] : 'paperclip'" /> <RuneText :text="attachmentTitle(card)" />
         </div>
         <div class="attachment-grid">
           <a
@@ -170,11 +171,11 @@ const cardName = (card: Arkham.CardDef) => {
             class="attachment-card"
             target="_blank"
             :href="`${arkhamDBBaseUrl}/card/${entry.card.art}`"
-            :title="cardName(entry.card)"
+            :title="withRunes(t, cardName(entry.card))"
           >
             <CardImage :card="entry.card" />
             <span class="attachment-label">
-              <span class="attachment-name">{{ card.art === '11080' ? t('deck.branded', { name: cardName(entry.card) }) : cardName(entry.card) }}</span>
+              <span class="attachment-name"><RuneText :text="card.art === '11080' ? t('deck.branded', { name: cardName(entry.card) }) : cardName(entry.card)" /></span>
               <span v-if="card.art !== '11080' || entry.count > 1" class="attachment-count">x {{ entry.count }}</span>
             </span>
           </a>

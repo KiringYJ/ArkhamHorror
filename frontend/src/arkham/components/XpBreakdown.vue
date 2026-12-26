@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RuneText from '@/arkham/components/RuneText.vue'
 
 import { replaceIcons } from '@/arkham/helpers';
 import { portraitImage } from '@/arkham/cardImages'
@@ -189,7 +190,7 @@ const scenarioIcon = computed<string | null>(() => campaignStepIcon(props.step))
         <header class="entry-header"><h3>{{ $t('upgrade.victoryDisplay') }}</h3><span class="amount" :class="{ 'amount--negative': totalVictoryDisplay < 0 }">{{ $t('upgrade.xp', {total: totalVictoryDisplay}) }}</span></header>
         <div class="entries">
           <div v-for="(entry, idx) in allVictoryDisplay" :key="idx" class="entry">
-            <span>{{format(entry.details.sourceName)}}</span>
+            <span><RuneText :text="plain(entry.details.sourceName)" /></span>
             <span class="amount">+{{entry.details.amount}}</span>
           </div>
         </div>

@@ -1,7 +1,7 @@
 import type { useI18n } from 'vue-i18n'
 import { chaosTokenKey } from '@/arkham/types/ChaosToken'
 import { formatKey, logKeyTitle } from '@/arkham/types/Log'
-import { splitRunes } from '@/arkham/helpers'
+import { withRunes } from '@/arkham/helpers'
 import {
   groupLogEntries,
   type LogEntry,
@@ -41,21 +41,6 @@ export interface TranscriptContext {
 function translateOr(t: TranslateFn, key: string, fallback: string): string {
   const translated = t(key)
   return translated === key ? fallback : translated
-}
-
-/* A rune is a glyph in the panel and has no word to print, so it keeps its
-   letter and the locale decides how to frame it. */
-function runeText(t: TranslateFn, rune: string): string {
-  const framed = t('log.rune', { rune })
-  return framed === 'log.rune' ? `[${rune}]` : framed
-}
-
-/* Rune markers inside a card name or a text run become their letters rather
-   than the raw `[tdc_rune_m]` the markup uses. */
-function withRunes(t: TranslateFn, body: string): string {
-  return splitRunes(body)
-    .map((seg) => (seg.rune ? runeText(t, seg.rune) : seg.text))
-    .join('')
 }
 
 function titleCase(word: string): string {

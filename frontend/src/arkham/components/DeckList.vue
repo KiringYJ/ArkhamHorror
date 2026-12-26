@@ -1,7 +1,8 @@
 <script lang="ts" setup>
+import RuneText from '@/arkham/components/RuneText.vue'
 import { watch, ref, computed, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n'
-import { cardImg, deckUrlToPage, arkhamDBBaseUrl } from '@/arkham/helpers';
+import { cardImg, deckUrlToPage, arkhamDBBaseUrl, withRunes } from '@/arkham/helpers';
 import * as Arkham from '@/arkham/types/CardDef';
 import type { Deck} from '@/arkham/types/Deck';
 import { useDbCardStore, ArkhamDBCard } from '@/stores/dbCards'
@@ -322,7 +323,7 @@ watch(deckRef, (el) => {
           </div>
           <div v-if="attachedCards(card).length > 0" class="attachments-panel">
             <div class="attachments-title" :class="{ 'attachments-title--spirit': card.art === '90052' }">
-              <font-awesome-icon :icon="card.art === '90052' ? ['fas', 'ghost'] : 'paperclip'" /> {{ attachmentHeading(card) }}
+              <font-awesome-icon :icon="card.art === '90052' ? ['fas', 'ghost'] : 'paperclip'" /> <RuneText :text="attachmentHeading(card)" />
             </div>
             <div class="attachment-grid">
               <a
@@ -331,11 +332,11 @@ watch(deckRef, (el) => {
                 class="attachment-card"
                 target="_blank"
                 :href="`${arkhamDBBaseUrl}/card/${entry.card.art}`"
-                :title="cardName(entry.card)"
+                :title="withRunes(t, cardName(entry.card))"
               >
                 <CardImage :card="entry.card" />
                 <span class="attachment-label">
-                  <span class="attachment-name">{{ cardName(entry.card) }}</span>
+                  <span class="attachment-name"><RuneText :text="cardName(entry.card)" /></span>
                   <span class="attachment-count">x {{ entry.count }}</span>
                 </span>
               </a>
@@ -353,7 +354,7 @@ watch(deckRef, (el) => {
               <td>
                 <div class="card-name-cell">
                   <span class="deck-card-count">x {{ count }}</span>
-                  <span>{{cardName(card)}}{{levelText(card)}}</span>
+                  <span><RuneText :text="cardName(card)" />{{levelText(card)}}</span>
                   <span v-if="isUnderworldMarketCard(card)" class="market-badge" v-tooltip="marketTooltip(card)" :aria-label="marketTooltip(card)">
                     <font-awesome-icon icon="store" />
                     <span>x {{ marketCardCount(card) }}</span>
@@ -377,7 +378,7 @@ watch(deckRef, (el) => {
               <td colspan="7">
                 <div class="attachments-list">
                   <div class="attachments-heading" :class="{ 'attachments-heading--spirit': card.art === '90052' }">
-                    <font-awesome-icon :icon="card.art === '90052' ? ['fas', 'ghost'] : 'paperclip'" /> {{ attachmentHeading(card) }}
+                    <font-awesome-icon :icon="card.art === '90052' ? ['fas', 'ghost'] : 'paperclip'" /> <RuneText :text="attachmentHeading(card)" />
                   </div>
                   <div class="attachment-pills">
                     <a
@@ -387,7 +388,7 @@ watch(deckRef, (el) => {
                       target="_blank"
                       :href="`${arkhamDBBaseUrl}/card/${entry.card.art}`"
                     >
-                      <span class="attachment-name">{{ cardName(entry.card) }}{{ levelText(entry.card) }}</span>
+                      <span class="attachment-name"><RuneText :text="cardName(entry.card)" />{{ levelText(entry.card) }}</span>
                       <span class="attachment-count">x {{ entry.count }}</span>
                     </a>
                   </div>

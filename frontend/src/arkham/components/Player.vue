@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import RuneText from '@/arkham/components/RuneText.vue'
 import type { CardContents } from '@/arkham/types/Card';
 import * as CardT from '@/arkham/types/Card';
 import gsap from 'gsap';
@@ -1350,7 +1351,7 @@ function closeHand() {
           />
         </label>
         <p v-if="debugAddCardLoading" class="debug-add-card-status">{{ t('tableCards.playerLoading') }}</p>
-        <p v-if="debugAddCardError" class="debug-add-card-error">{{ debugAddCardError }}</p>
+        <p v-if="debugAddCardError" class="debug-add-card-error"><RuneText :text="debugAddCardError" /></p>
         <div v-else class="debug-add-card-results">
           <button
             v-for="card in filteredDebugPlayerCards"
@@ -1358,7 +1359,7 @@ function closeHand() {
             type="button"
             @click="debugAddCardToHand(card)"
           >
-            <span>{{ debugCardLabel(card) }}</span>
+            <span><RuneText :text="debugCardLabel(card)" /></span>
             <small>{{ dbCards.getDbCard(debugCardCode(card))?.type_name ?? card.cardType }} · {{ debugCardClasses(card) }}</small>
           </button>
         </div>

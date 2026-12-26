@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import RuneText from '@/arkham/components/RuneText.vue'
 import { useI18n } from 'vue-i18n'
 import { computed, ref } from 'vue'
 import Draggable from '@/components/Draggable.vue'
@@ -360,7 +361,7 @@ async function debugAddCardToDeck(card: CardDef) {
             />
           </label>
           <p v-if="debugAddCardLoading" class="debug-add-card-status">{{ t('encounterDeck.loading') }}</p>
-          <p v-if="debugAddCardError" class="debug-add-card-error">{{ debugAddCardError }}</p>
+          <p v-if="debugAddCardError" class="debug-add-card-error"><RuneText :text="debugAddCardError" /></p>
           <div v-else class="debug-add-card-results">
             <button
               v-for="card in filteredDebugEncounterCards"
@@ -370,7 +371,7 @@ async function debugAddCardToDeck(card: CardDef) {
               @click="debugAddCardToDeck(card)"
             >
               <span>
-                {{ debugCardLabel(card) }}
+                <RuneText :text="debugCardLabel(card)" />
                 <em v-if="isOutsideScenarioSets(card)" class="debug-add-card-foreign">{{ t('encounterDeck.outside') }}</em>
               </span>
               <small>{{ dbCards.getDbCard(debugCardCode(card))?.type_name ?? card.cardType }} · {{ card.encounterSet }}</small>

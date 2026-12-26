@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import RuneText from '@/arkham/components/RuneText.vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useDbCardStore } from '@/stores/dbCards'
@@ -133,9 +134,9 @@ const attachmentHeading = (card: Arkham.CardDef) => {
                   >+</button>
                 </span>
                 <span v-if="showCounts" class="deck-card-count">x {{ shownCount(card, count) }}</span>
-                <button v-if="selectable" type="button" class="card-choice-name" :data-image="cardImage(card.cardCode)" @click.stop="emit('choose', index)">{{ cardName(card) }}{{ levelText(card) }}</button>
-                <span v-else-if="isCustomCardCode(card.art)" class="card-name">{{ cardName(card) }}{{ levelText(card) }}</span>
-                <a v-else target="_blank" :href="`${arkhamDBBaseUrl}/card/${card.art}`">{{ cardName(card) }}{{ levelText(card) }}</a>
+                <button v-if="selectable" type="button" class="card-choice-name" :data-image="cardImage(card.cardCode)" @click.stop="emit('choose', index)"><RuneText :text="cardName(card)" />{{ levelText(card) }}</button>
+                <span v-else-if="isCustomCardCode(card.art)" class="card-name"><RuneText :text="cardName(card)" />{{ levelText(card) }}</span>
+                <a v-else target="_blank" :href="`${arkhamDBBaseUrl}/card/${card.art}`"><RuneText :text="cardName(card)" />{{ levelText(card) }}</a>
                 <span v-if="isUnderworldMarketCard(card)" class="market-badge" v-tooltip="marketTooltip(card)" :aria-label="marketTooltip(card)">
                   <font-awesome-icon icon="store" />
                   <span>x {{ marketCardCount(card) }}</span>
@@ -182,7 +183,7 @@ const attachmentHeading = (card: Arkham.CardDef) => {
             <td colspan="7">
               <div class="attachments-list">
                 <div class="attachments-heading" :class="{ 'attachments-heading--spirit': card.art === '90052' }">
-                  <font-awesome-icon :icon="card.art === '90052' ? ['fas', 'ghost'] : 'paperclip'" /> {{ attachmentHeading(card) }}
+                  <font-awesome-icon :icon="card.art === '90052' ? ['fas', 'ghost'] : 'paperclip'" /> <RuneText :text="attachmentHeading(card)" />
                 </div>
                 <div v-if="card.art === '11080'" class="attachment-pills">
                   <a
@@ -192,7 +193,7 @@ const attachmentHeading = (card: Arkham.CardDef) => {
                     target="_blank"
                     :href="`${arkhamDBBaseUrl}/card/${entry.card.art}`"
                   >
-                    <span class="attachment-name">{{ t('deck.branded', { name: cardName(entry.card) + levelText(entry.card) }) }}</span>
+                    <span class="attachment-name"><RuneText :text="t('deck.branded', { name: cardName(entry.card) + levelText(entry.card) })" /></span>
                     <span v-if="entry.count > 1" class="attachment-count">x {{ entry.count }}</span>
                   </a>
                 </div>
@@ -204,7 +205,7 @@ const attachmentHeading = (card: Arkham.CardDef) => {
                     target="_blank"
                     :href="`${arkhamDBBaseUrl}/card/${entry.card.art}`"
                   >
-                    <span class="attachment-name">{{ cardName(entry.card) }}{{ levelText(entry.card) }}</span>
+                    <span class="attachment-name"><RuneText :text="cardName(entry.card)" />{{ levelText(entry.card) }}</span>
                     <span class="attachment-count">x {{ entry.count }}</span>
                   </a>
                 </div>

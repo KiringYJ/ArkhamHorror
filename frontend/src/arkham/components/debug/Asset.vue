@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import RuneText from '@/arkham/components/RuneText.vue'
 import { useI18n } from 'vue-i18n'
 import Draggable from '@/components/Draggable.vue';
 import { computed, ref } from 'vue';
@@ -173,7 +174,7 @@ const hasPool = computed(() => {
               :src="spiritDeckCardImage(card)"
               :data-image-id="spiritDeckCardImageId(card)"
             />
-            <span class="spirit-deck-inspector__name">{{ spiritDeckCardName(card) }}</span>
+            <span class="spirit-deck-inspector__name"><RuneText :text="spiritDeckCardName(card)" /></span>
           </div>
         </div>
         <div v-else class="spirit-deck-inspector__empty">{{ $t('debugUi.spirit.empty') }}</div>

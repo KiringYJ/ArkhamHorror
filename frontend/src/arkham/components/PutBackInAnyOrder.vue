@@ -2,7 +2,7 @@
 import { computed, inject, onUnmounted, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useDbCardStore } from '@/stores/dbCards';
-import { imgsrc } from '@/arkham/helpers';
+import { imgsrc, withRunes } from '@/arkham/helpers';
 import { cardArt } from '@/arkham/cardImages';
 import { cardImage, toCardContents } from '@/arkham/types/Card';
 import type { Game } from '@/arkham/types/Game';
@@ -150,7 +150,7 @@ const putBackName = (pick: PutBackPick) => {
                     type="button"
                     class="put-back__placed"
                     :aria-disabled="putBackSubmitting"
-                    :aria-label="t('putBackInAnyOrder.takeBack', { name: putBackName(slot) })"
+                    :aria-label="t('putBackInAnyOrder.takeBack', { name: withRunes(t, putBackName(slot)) })"
                     @click="unplacePutBack(slot)"
                   >
                     <img class="put-back__thumb" :src="imgsrc(cardImage(slot.card))" alt="" />

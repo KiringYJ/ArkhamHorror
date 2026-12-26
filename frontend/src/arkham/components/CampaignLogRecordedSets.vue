@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import RuneText from '@/arkham/components/RuneText.vue'
 import { computed, ref } from 'vue'
 import { imgsrc } from '@/arkham/helpers'
 import { formatKey, logKeyTitle, withHomebrewScope } from '@/arkham/types/Log'
@@ -124,7 +125,7 @@ const setValueKey = (setKey: string, setValue: any, idx: number): string => {
           :key="setValueKey(setKey, setValue, idx)"
           :class="{ 'crossed-out': setValue.tag === 'CrossedOut', circled: setValue.circled }"
         >
-          {{ displayRecordValue(setKey, setValue) }}
+          <RuneText :text="displayRecordValue(setKey, setValue)" />
         </li>
       </ul>
     </div>
