@@ -651,7 +651,7 @@
     ],
     "label": {
       "discardAsset": "棄掉1張支援",
-      "whichVehicle": "選擇載具",
+      "whichVehicle": "選擇你開始遊戲時搭乘的載具。",
       "whereWillEnemySpawn": "選擇敵人出現地點"
     },
     "intro": {
@@ -824,9 +824,9 @@
       }
     ],
     "label": {
-      "discardTwoCards": "棄掉2張卡牌",
+      "discardTwoCards": "從你的手牌棄掉 2 張牌。",
       "discardAsset": "棄掉1張支援",
-      "takeControlOfThomasDawson": "控制托馬斯·道森",
+      "takeControlOfThomasDawson": "選擇一位調查員取得托馬斯·道森的控制權。",
       "tellOceirosNothing": "不告訴奧塞羅斯任何事。",
       "lieToOceiros": "對奧塞羅斯說謊。",
       "tellOceirosEverything": "把一切告訴奧塞羅斯。"
@@ -1036,20 +1036,20 @@
     },
     "treacherousDepths": {
       "label": {
-        "increaseFloodLevel": "提高淹沒等級",
+        "increaseFloodLevel": "提高你所在地點的淹沒等級。",
         "discardAssetsToShroud": "棄掉你遊戲區域內總資源費用至少為X的支援，X為你所在地點的隱匿值。"
       }
     },
     "conspiracyOfDeepOnes": {
       "label": {
-        "placeDoomCanAdvance": "放置1個毀滅標記（可能推進密謀）",
-        "ancientOneAttacks": "古神攻擊"
+        "placeDoomCanAdvance": "在當前密謀上放置 1 個毀滅標記（此效果可能使當前密謀推進）。",
+        "ancientOneAttacks": "場上距離你最近的「古神」敵人攻擊你。"
       }
     },
     "cityOfTheDeep": {
       "label": {
         "continuePlaying": "繼續遊戲",
-        "proceedToR1": "進入結局1"
+        "proceedToR1": "立即進入結局 1。"
       }
     },
     "label": {

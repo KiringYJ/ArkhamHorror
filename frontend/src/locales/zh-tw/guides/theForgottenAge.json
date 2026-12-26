@@ -412,8 +412,8 @@
     },
     "label": {
       "expeditionCamp": {
-        "bottom": "將牌放在牌庫底",
-        "top": "將牌放在牌庫頂"
+        "bottom": "將 1 張牌放到探索牌組底。",
+        "top": "將該牌放到探索牌組頂。"
       }
     },
     "intro": {

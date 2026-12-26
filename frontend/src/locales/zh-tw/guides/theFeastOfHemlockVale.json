@@ -84,7 +84,7 @@
     "psychotropicSpores": {
       "pay": "為本次檢定承受1點直接恐懼以自動成功"
     },
-    "chooseAssetToKeepForNextSurvey": "選擇1張支援保留至下一冒險。遊戲區域中每張其他非起始牌支援均被棄掉。",
+    "chooseAssetToKeepForNextSurvey": "選擇 1 張支援保留到下個劇本。棄掉你遊戲區域內其餘所有非起始支援。",
     "reclaimedByNature": {
       "nearestEnemyAttacks": "選擇最近的敵人。該敵人攻擊你",
       "enemiesHeal": "你所在地與每個連接地點的每名敵人各治療1點傷害"
@@ -1234,7 +1234,7 @@
     },
     "tooltips": {
       "theUndergroundMaze": {
-        "slide": "{'{'}action{'}'} 共同花費1{'{'}perPlayer{'}'}個資源：將一個已揭示地點滑入相鄰空格。（團隊每回合限一次。）",
+        "slide": "{'{'}action{'}'} 花費 1{'{'}perPlayer{'}'} 個資源，將一個已揭示的地點滑入相鄰空格。（每輪全隊合計限一次。）",
         "prismaticShard": "{'{'}action{'}'} 若稜柱碎片劇情支援在你所在地：控制它。"
       }
     },

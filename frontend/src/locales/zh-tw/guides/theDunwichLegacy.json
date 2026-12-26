@@ -148,7 +148,7 @@
     },
     "label": {
       "alchemyLabs": {
-        "investigate": "取得鍊金合劑"
+        "investigate": "取得「煉金試劑」。"
       }
     }
   },
@@ -466,7 +466,7 @@
     },
     "tooltips": {
       "villageCommons": {
-        "resign": "\"我還不確定死！我要找個地方躲起來！\""
+        "resign": "「這根本是送死！我們還是找個地方躲到天亮吧。」"
       }
     }
   },
