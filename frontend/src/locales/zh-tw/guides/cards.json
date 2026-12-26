@@ -608,7 +608,7 @@
       "releaseABlessToken": "釋放一個{'{'}bless{'}'}標記"
     },
     "honedInstinct": {
-      "another": "再進行一個行動，然後將敏銳直覺從遊戲中移除（習慣成自然）",
+      "another": "再執行一次行動，然後將「磨練本能」移出遊戲（習慣使然）。",
       "skip": "不再進行額外行動"
     },
     "hope": {
@@ -619,7 +619,7 @@
       "exhaustHuntersArmorToDraw1Card": "橫置獵人護甲以抽取1張卡牌"
     },
     "hyperphysicalShotcasterTheoreticalDevice": {
-      "matterweaver": "物質操控",
+      "matterweaver": "物質編織者",
       "moveNothingAfter": "不移動(定位變換之後)",
       "moveNothingBefore": "不移動(定位變換之前)",
       "railshooter": "軌道射擊",
