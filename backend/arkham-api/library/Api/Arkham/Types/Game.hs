@@ -24,6 +24,7 @@ import Arkham.Game.State
 import Arkham.Id
 import Arkham.Name
 import Arkham.UltimatumsAndBoons.Types (UltimatumOrBoon)
+import Control.Monad.Fail qualified as Fail
 import Data.Aeson
 import Entity.Arkham.Deck (ArkhamDeckId)
 import Entity.Arkham.Epic (ArkhamEpicEventId)
@@ -59,8 +60,13 @@ instance FromJSON CreateGamePost where
   parseJSON = withObject "CreateGamePost" \o -> do
     deckIds <- o .: "deckIds"
     playerCount <- o .: "playerCount"
-    campaignId <- o .:? "campaignId"
+    requestedCampaign <- o .:? "campaignId"
     scenarioId <- o .:? "scenarioId"
+    -- The registered standalone placeholder has no campaign bag. Only
+    -- scenario mode runs StandaloneSetup and builds the scenario's own bag.
+    let campaignId = if requestedCampaign == Just "00" then Nothing else requestedCampaign
+    when (isNothing campaignId && (isNothing scenarioId || scenarioId == Just "")) $
+      Fail.fail "A standalone game requires a scenarioId"
     difficulty <- o .: "difficulty"
     campaignName <- o .: "campaignName"
     multiplayerVariant <- o .: "multiplayerVariant"

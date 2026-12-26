@@ -2038,6 +2038,22 @@ spec = describe "Native client contract fixtures" do
         False
         True
 
+  it "routes campaign 00 through standalone setup and keeps real partial campaigns" do
+    fields <- loadFixtureField "game-lifecycle.json" "createGameDefaults" :: IO Aeson.Object
+    let request cid = Aeson.Object $ AesonKeyMap.insert "campaignId" (Aeson.String cid) fields
+    standalone <- loadFixtureField "game-lifecycle.json" "createGameDefaults" :: IO CreateGamePost
+    Aeson.fromJSON (request "00") `shouldBe` Aeson.Success standalone
+    Aeson.fromJSON (request "01") `shouldBe` Aeson.Success (standalone {campaignId = Just "01"})
+
+  it "rejects standalone creation without a scenario" do
+    fields <- loadFixtureField "game-lifecycle.json" "createGameDefaults" :: IO Aeson.Object
+    for_ [Aeson.Null, Aeson.String "00"] \cid -> for_ [Nothing, Just Aeson.Null, Just (Aeson.String "")] \sid -> do
+      let request = Aeson.Object $ AesonKeyMap.insert "campaignId" cid $
+            maybe (AesonKeyMap.delete "scenarioId" fields) (\s -> AesonKeyMap.insert "scenarioId" s fields) sid
+      case Aeson.fromJSON @CreateGamePost request of
+        Aeson.Error _ -> pure ()
+        Aeson.Success _ -> expectationFailure "Created a standalone game without a scenario"
+
   it "applies the real create-game request defaults" do
     request <-
       loadFixtureField "game-lifecycle.json" "createGameDefaults"

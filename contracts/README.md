@@ -968,6 +968,8 @@ generation metadata rather than server-authenticated claims.
 
 - Creating a game requires authentication and at least one non-null
   `campaignId` or `scenarioId`. A campaign may also name its starting scenario.
+  The reserved campaign ID `"00"` selects standalone play and requires a
+  nonempty `scenarioId`. The scenario supplies its own starting chaos bag.
   The legacy `deckIds` field remains required but is currently decoded without
   affecting initialization. Creation has no idempotency key, so clients must
   not automatically retry an ambiguous failure.

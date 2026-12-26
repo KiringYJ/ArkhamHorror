@@ -19,6 +19,22 @@ If you have trouble, refer to the [Yesod Quickstart guide](https://www.yesodweb.
 
 ## Development
 
+### Engine message limits
+
+The following limits apply when adding card effects. The call sites below
+cover authored game messages. Imported queues and manually constructed
+messages can still contain unsupported combinations.
+
+| Operation | Supported path and current callers |
+| --- | --- |
+| Remove found cards from the game | Reversed Lovers and upright Tower in `Arkham/Scenario.hs` target the investigator. `Investigator/Runner/Search.hs` handles `RemoveFoundFromGame`. The scenario deck runner does not. |
+| Search zones | Both runners handle the deck, its top or bottom, and discard. Only investigator searches support hand, as used by The Raven Quill, Audience Participation and Fate of the Vale. Neither runner handles play, out of play or collection as search sources. |
+| Even assignment | Eyes in the Walls sends `DamageEvenly` with horror only. The runner also supports damage alone. A single assignment with both positive amounts is unsupported. |
+| Draw a specific card | `drawThisCardFromBy` handles player cards. Normal draws come from a player deck. Ikiaq and Your Other Half use `drawThisCardFrom` to redraw weaknesses. Encounter draws need the encounter draw flow. |
+| Standalone setup | Create a game with a scenario ID and no campaign. The API treats campaign ID `00` as the same request. The scenario's `StandaloneSetup` supplies the bag. The saved campaign placeholder has no default tokens. |
+
+### Development server
+
 Start a development server with:
 
 ```

@@ -9,7 +9,9 @@ standaloneCampaign :: Difficulty -> StandaloneCampaign
 standaloneCampaign = campaign StandaloneCampaign (CampaignId "00") "Standalone campaign"
 
 instance IsCampaign StandaloneCampaign where
-  campaignTokens = const [] -- TODO implement Difficulty -> [ChaosTokenFace]
+  -- Retained for saved campaigns. New standalone games use the scenario's
+  -- StandaloneSetup, which selects the bag for that scenario and difficulty.
+  campaignTokens = const []
   nextStep a = case campaignStep (toAttrs a) of
     PrologueStep -> Nothing
     EpilogueStep -> Nothing
