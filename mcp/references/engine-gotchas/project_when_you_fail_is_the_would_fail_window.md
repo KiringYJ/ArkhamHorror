@@ -21,16 +21,9 @@ Getting that wrong leads somewhere worse than nothing. The other way in is a
 handler on the `Will (FailedSkillTest ...)` the runner announces while the
 table is still looking at the Apply Results button, and it *works* -- but the
 runner re-announces that message as the failure resolves, so the ability is
-offered again after each use. A custom card written that way asked three times
-and spent three supplies on one failed test, and no ability limit stopped it:
-`GroupLimit`/`PlayerLimit` compare whole `Ability` records, and each
-announcement produced a fresh offer.
+offered again after each use. A fresh offer can bypass `GroupLimit` or `PlayerLimit`
+because both compare whole `Ability` records.
 
-Two smaller things that bit on the way:
-
-* `FailedSkillTest_` lives on `SkillTestMessage`, so a handler matching
-  `{"field": "tag", "of": "$0"}` against `"FailedSkillTest"` matches nothing --
-  `$0`'s own tag is `"SkillTestMessage"`.
-* A `fast` ability stood up for a handler to call is also clickable whenever the
-  player likes. Gate it (`DuringSkillTest SkillTestWasFailed`) or, better, make
-  it the reaction it is printed as.
+A `fast` ability created for a handler is also available to the player.
+Restrict it with `DuringSkillTest SkillTestWasFailed` or implement the printed
+reaction directly.

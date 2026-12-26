@@ -208,8 +208,7 @@ recorded rather than discarded.
 
 ### Creating and replacing
 
-`createDeck` would export a deck built here — a homebrew list, or one assembled
-in the card builder — to the player's arkham.build account. `replaceDeck` fits
+`createDeck` would export a deck to the player's arkham.build account. `replaceDeck` fits
 a deck we already own there and want to keep in step without starting a new
 history chain. Neither has a user-facing reason yet.
 

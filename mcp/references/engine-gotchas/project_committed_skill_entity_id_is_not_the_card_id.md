@@ -26,11 +26,6 @@ committed" ability on a *skill card* was unreachable -- the one card type where
 that wording is most common. There is no error and no log line; the ability
 simply never fires, and the only tell is that nothing happens.
 
-Found across 16 custom printings at once (Circus Ex Mortis: Concentration,
-Fluke?, Escalation, Synchronized, Court Death, Breathtaking, Team Effort,
-Laugh it Off, at two levels each). It took a `TakeResources` probe as the
-ability's first step and watching the resource count not move.
-
 The same asymmetry matters at teardown: `Do (SkillTestEnds)` in
 `Game/Runner.hs` sweeps exactly the skills whose placement is `Limbo`, so a
 skill a card stands up in `InPlayArea` survives the test while the committed

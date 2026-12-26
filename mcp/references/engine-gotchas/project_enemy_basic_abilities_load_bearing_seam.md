@@ -24,8 +24,8 @@ the investigator / a central generation site was abandoned after discovery. Four
    enemy-sourced abilities out of the global sweep. There are TWO parallel sweeps:
    `getGameAbilities` (monadic, blank-aware, Game.hs:2044) and pure `HasAbilities Game →
    getAllAbilities` (GameEnv.hs:195, feeds getActions); both would need mirrored generation.
-4. **Plain enemies get basics via `deriving newtype HasAbilities`** (→ attrs instance); custom cards
-   use `extend attrs […]`. Deleting from attrs propagates uniformly — but so does the breakage.
+4. **Plain enemies get basics via `deriving newtype HasAbilities`** through the attrs instance.
+   Enemies that add abilities use `extend attrs […]`. Deleting from attrs propagates uniformly — but so does the breakage.
 
 **Conclusion**: HasAbilities + criteria + `CriteriaOverride` modifiers already IS the
 "entities nominate what you can do to them" protocol. What survived: `Arkham.Action.Nomination`

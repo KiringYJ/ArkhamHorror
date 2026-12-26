@@ -85,7 +85,7 @@ behavior modules in this campaign folder; the two entry modules discover them.
 Preserve printed abilities and default entity abilities as required by AGENTS.md.
 Keep `dev: true` until the campaign is playable. Local assets use the existing
 Vite homebrew middleware; normal `make sync-images` handles later publication.
-No assets or custom-card definitions have been uploaded to production.
+No assets have been uploaded to production.
 
 ## Campaign layer implemented
 

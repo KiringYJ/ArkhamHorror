@@ -10,8 +10,8 @@ tables are built from different things:
 - builders come from the **behaviour modules** (`Enemies/Foo.hs` exporting `foo :: EnemyCard Foo`,
   gathered by `cards-discover --homebrew-content` into `CardEntries.hs`).
 
-`Arkham.Enemy.lookupEnemy` (`Enemy.hs:41-46`) resolves a card code against `allEnemies` — the
-*builder* table — then falls back to the database custom-card path, and otherwise
+`Arkham.Enemy.lookupEnemy` resolves the card code against the
+`allEnemies` builder table. A missing entry triggers this error.
 
 ```haskell
 Nothing -> error $ "Unknown enemy (lookupEnemy): " <> show cardCode

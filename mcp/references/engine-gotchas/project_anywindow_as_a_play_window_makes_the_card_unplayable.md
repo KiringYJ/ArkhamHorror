@@ -15,9 +15,7 @@ all, and no error is raised -- the same shape as
 [[project_always_true_forced_on_anywindow_makes_a_card_unplayable]], from the
 same cause.
 
-No official card uses `AnyWindow` as a play window. Four custom printings did
-(Firewalking ×2, Multitasking (1), Prestidigitation (1)) and every one of them
-was dead on the table while reading as a finished card.
+No official card uses `AnyWindow` as a play window.
 
 Found by sweeping every printing with a driver that plays the card and diffs
 the game state: an offered card whose diff is empty is the tell, and it is the

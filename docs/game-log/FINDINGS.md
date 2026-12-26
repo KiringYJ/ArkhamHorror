@@ -71,7 +71,7 @@ concatenate raw English.
   per-message zlib cost was fixed by enabling context takeover; the
   **per-message frame** was not.
 - `toClientText` (:772) maps everything except `ClientText` to `Nothing`, so
-  cards, draws, reveals, tarot and custom-card issues are **live-only** and
+  cards, draws, reveals and tarot are **live-only** and
   absent from history.
 
 `Arkham/Game.hs:699` — `data PublicGame gid = PublicGame gid Text [Text] Game`.

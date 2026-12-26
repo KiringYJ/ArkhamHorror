@@ -12,16 +12,14 @@ Use, in order of preference:
 
 1. **No ability at all.** If the effect is a consequence of a message
    ("when you commit this card to a skill test, ..."), handle the message.
-   For a custom card that is a `_handlers` entry; for a Haskell card it is a
-   `runMessage` case. Nothing is offered, nothing is labelled, nothing shows up
+   Use a `runMessage` case. Nothing is offered, labelled or shown
    in the ability list.
 2. **`SilentForcedAbility`** (`silent`) when you do need a window-triggered
    ability but the card prints no "Forced" — it behaves as forced without
    claiming to be.
 3. **`ForcedAbility`** (`forced`) only when the card prints __Forced__.
 
-Applies equally to `ForcedAbilityWithCost` and to `_abilities` written in the
-custom card builder, where the type is chosen as JSON and nothing checks it.
+The same rule applies to `ForcedAbilityWithCost`.
 
 ## The converse, which is just as strict
 
@@ -43,8 +41,5 @@ cannot be told apart from his own parley putting him out of play, because
 `Window.LeavePlay`. The answer is a meta flag set by the parley that drops the
 ability from the list, not a `Discard` case in `RunMessage`.
 
-Found when Royal Joker (a custom signature whose text is a plain "When you
-commit this card to a skill test, you may ...") was written as a
-`ForcedAbility`, which would have displayed a Forced prompt the card never had.
 See also [[project_activate_dual_action_type]] for the other place an ability's
 declared type changes what the rules say about it.

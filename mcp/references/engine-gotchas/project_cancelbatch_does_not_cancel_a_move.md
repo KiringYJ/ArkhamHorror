@@ -51,3 +51,10 @@ the destination and spending the Catacombs clue toll.
 `CancelBatch` is still right for batches whose payload *is* batched — the would-be-defeated
 batch (TidalMemento, Maria Rivera, Old Memory) and the scenario-event batches Milkhouse
 cancels. Read the producer before assuming.
+
+The upkeep hand-size discard also has no batch. `handleDiscardFromHand`
+in `Investigator/Runner/Card.hs` raises `WouldDiscardFromHand` with
+`checkWhen` and pushes `Do msg`. The discard count is already fixed, so
+removing a card during the window costs the player another card. To shuffle
+the discarded card back instead, put `ShuffleIntoDeckInsteadOfDiscard` on
+its `CardIdTarget` for `AddToDiscard` to read.

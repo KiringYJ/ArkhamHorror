@@ -14,10 +14,4 @@ source is an `AssetSource`/`EventSource`/`SkillSource` and the criterion is
 false, so the ability it guards never fires -- which looks exactly like a card
 that has nothing to do.
 
-It reads as "this copy, not the other one", which is what put it on Feats of
-Daring, a custom asset with two permanents in play. The thing that actually
-distinguishes one copy from another is its own state -- what it remembers, what
-is attached to it -- not `Self`.
-
-The custom-card checker now rejects `Self` in the meta of a non-investigator
-card.
+To distinguish two copies of a card in play, check each copy’s state or attachments.

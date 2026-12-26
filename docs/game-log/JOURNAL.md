@@ -108,11 +108,6 @@ ROUND 1                             <- gold, biggest break
 | resources | ✅ |
 | chaos token reveal (batched) | ✅ |
 | card played | ✅ |
-| **custom investigator names** | ✅ |
-
-**The custom investigator bug is fixed and verified**: the code the user saw
-raw, `c*7a1f2c9e4b6d48f0a3c5e7d9b1f3a5c70`, now renders as "Isabel La Fratta:
-The Pianist".
 
 ### Clean-up owed
 

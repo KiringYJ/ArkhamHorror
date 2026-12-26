@@ -31,14 +31,6 @@ honest shapes instead:
   no def-level equivalent, and no equivalent at all for an event, which is what
   pushes an event toward the first shape.
 
-Found on a custom card (Safety Net, Circus Ex Mortis), whose supplies were also
-missing -- making the criterion true from the moment it entered play -- but the
-unplayability does not depend on that: any always-true criterion does it.
-
-Nothing static catches this. The def validates, every constructor exists, no binding
-is unbound, and the ability is well formed. It is only visible by playing the card
-and noticing the step counter stay put.
-
 ## What actually stops a Forced repeating
 
 `defaultAbilityLimit` gives every Forced shape a *group* limit, and the window

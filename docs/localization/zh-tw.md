@@ -78,7 +78,7 @@ submission, and leave ambiguous card titles unchanged.
 Run `node --test tests/questionLabels.test.mjs tests/dynamicI18n.test.mjs`
 from `frontend/` to check merged locale coverage, legacy choice rendering and
 generated examples of dynamic translation keys. These checks cannot cover
-every combination of game state, player names and custom card text.
+every combination of game state and player names.
 
 ## Generate and check local translations
 

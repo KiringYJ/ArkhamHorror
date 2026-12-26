@@ -122,7 +122,7 @@ data LogKind
   | Narrative   -- flavour / story text
   | Record      -- campaign- and scenario-log writes
   | Notice      -- "ignored", "cannot", "no effect"
-  | Problem     -- errors, custom-card issues
+  | Problem     -- errors
 
 data LogPart
   = Lit Text

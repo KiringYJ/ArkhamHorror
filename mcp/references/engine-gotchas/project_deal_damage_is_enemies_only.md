@@ -25,9 +25,3 @@ is the distinction the card text makes:
 Note the asset message carries damage *and* horror at once, while `DealDamage`'s
 assignment record has no horror field at all -- horror on an asset or an
 investigator has to go through one of the above.
-
-Two custom cards did this: Tarun Chandavarkar's elder sign ("deal 1 damage or
-horror to a card you control") and Uncontrolled Fire ("deal 1 damage to each
-investigator at your location"). Both read as finished cards and both halves
-were dead. The custom-card checker now rejects a `DealDamage_` whose target is
-not an enemy.

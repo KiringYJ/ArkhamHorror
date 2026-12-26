@@ -10,7 +10,7 @@ on Windows and Linux. It is an unofficial fan project.
 - [Arkham Host](backend/arkham-host/README.md) describes the local launcher and backup tools.
 - [Traditional Chinese localization](docs/localization/zh-tw.md) explains how translation files reach the client.
 - [Game content](docs/content.md) lists implemented features and scenarios.
-- [Homebrew development](docs/homebrew.md) covers custom cards and campaigns.
+- [Homebrew development](docs/homebrew.md) covers built-in fan content.
 
 Keep credentials, game exports and private artwork out of commits and public
 issues. A local translation file can still reach players through a web build.
