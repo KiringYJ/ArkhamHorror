@@ -386,7 +386,7 @@
     "easternExpedition": "<p>_東行探險：_登陸以來，你始終無法移開注視那片幻異天際線的目光。你答應陪露比向東，她嘴角露出一絲笑意：“行，跟來吧，只要別拖我後腿。”不祥的風穿過危險峽谷，帶著古老腐朽與另一種更甜膩的氣味；遠方風暴雲翻湧不息。</p>",
     "theExpeditionHeadedWest": "在戰役紀錄中記錄*探險隊向西進發*。",
     "andyVanNortwick": "選擇一位調查員將安迪·範·諾特維克劇情支援加入自己的牌庫。這張卡牌不計入其牌庫卡牌張數，可在*探險*遭遇組中找到。該遭遇組的圖標為：<section class='encounter-sets'><img src='{setImgPath}/tdc_expedition.png' /></section>",
-    "westernChaosTokens": "從混亂袋中移除1個{'{'}tablet{'}'}標記。將1個{'{'}cultist{'}'}標記加入混亂袋，直到劇本結束。",
+    "westernChaosTokens": "從混亂袋中移除1個{'{'}tablet{'}'}標記。將1個{'{'}cultist{'}'}標記加入混亂袋，直到戰役結束。",
     "proceedToTheWesternWall": "進入_西牆_。",
     "theExpeditionHeadedEast": "在戰役紀錄中記錄*探險隊向東進發*。",
     "rubyStandish": "選擇一位調查員將露比·斯坦迪什劇情支援加入自己的牌庫。這張卡牌不計入其牌庫卡牌張數，可在*探險*遭遇組中找到。該遭遇組的圖標為：<section class='encounter-sets'><img src='{setImgPath}/tdc_expedition.png' /></section>",

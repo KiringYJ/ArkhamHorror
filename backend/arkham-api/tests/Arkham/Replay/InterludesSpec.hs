@@ -78,7 +78,21 @@ expedition attrs = foldl' addPartner attrs expeditionTeam
   addPartner a def = a & logL . partnersL . at (toCardCode def) ?~ CampaignLogPartner 0 0 Safe
 
 spec :: Spec
-spec = describe "Campaign interlude experience" do
+spec = describe "Campaign interludes" do
+  for_ [("west", [Cultist, Tablet, Skull]), ("east", [Tablet, Tablet, Skull])] \(route, expected) ->
+    it ("applies the campaign bag change for the " <> T.unpack route <> " expedition") . scenarioTest "11501" $ \_ -> do
+      attach "11" \a -> a {campaignChaosBag = [Tablet, Tablet, Skull]}
+      prompts <- stepMessages $ Step.InterludeStep 2 Nothing
+      branch <- answer (namedChoice route) prompts
+      -- Leave the ally choice and next scenario outside this interlude test.
+      for_ branch \case
+        msg@Msg.RemoveChaosToken {} -> run msg
+        msg@Msg.RemoveAllChaosTokens {} -> run msg
+        msg@Msg.AddChaosTokenWith {} -> run msg
+        _ -> pure ()
+      These campaign _ <- gameMode <$> getGame
+      liftIO $ campaignChaosBag (toAttrs campaign) `shouldBe` expected
+
   for_ [(1, "08501c"), (2, "08596"), (3, "08621")] \(night, sid) ->
     it ("takes Cookie's advice on night " <> show night) . scenarioTest sid $ \self -> do
       attach "08" expedition

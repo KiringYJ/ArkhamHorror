@@ -181,6 +181,8 @@ instance RunMessage TheDrownedCity where
                 li "westernChaosTokens"
                 li "proceedToTheWesternWall"
             addCampaignCardToDeckChoice_ =<< genPlayerCard Assets.andyVanNortwick
+            removeChaosToken Tablet
+            addChaosToken Cultist
             setNextCampaignStep TheWesternWall
           labeled "east" do
             record TheExpeditionHeadedEast
@@ -192,8 +194,6 @@ instance RunMessage TheDrownedCity where
                 li "rubyStandish"
                 li "proceedToObsidianCanyons"
             addCampaignCardToDeckChoice_ =<< genPlayerCard Assets.rubyStandish
-            -- TODO: swap a chaos token (remove 1 / add 1) for the remainder of the
-            -- campaign, per the Eastern Expedition setup.
             setNextCampaignStep ObsidianCanyons
         pure c
       {- The Sepulchre of the Sleeper's intro decides whether the scenario is played
